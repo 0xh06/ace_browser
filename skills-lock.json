@@ -1,0 +1,61 @@
+{
+  "version": 2,
+  "skills": {
+    "author": {
+      "source": "Autodesk/claude-browser-test-skills",
+      "commit": "f11f48f4976811b46e2f65825e4010ea875d1da3",
+      "sourceType": "github",
+      "skillPath": "skills/author/SKILL.md",
+      "computedHash": "c4ac78f5598ea67e1dede0a6073b14700bb9082584c7eacbaf17d8fe68a53e6c"
+    },
+    "compiler": {
+      "source": "Autodesk/claude-browser-test-skills",
+      "commit": "f11f48f4976811b46e2f65825e4010ea875d1da3",
+      "sourceType": "github",
+      "skillPath": "skills/compiler/SKILL.md",
+      "computedHash": "2aa652e4b3d2f2160b73dc1f0c6a92ee47d6de8d58861648a3c8caafe7f5d9b8"
+    },
+    "playwright-skill": {
+      "source": "lackeyjb/playwright-skill",
+      "commit": "dd47a6a023e249eb1b36e9e943eab89d0900865d",
+      "sourceType": "github",
+      "skillPath": "skills/playwright-skill/SKILL.md",
+      "computedHash": "11a5e9fbfdb24afdd7f7a682711f68a9caa6be91b70d8531e578fdce438e0fad"
+    },
+    "prove-it-ran": {
+      "source": "agentkitco/agentkit-dev-skills",
+      "commit": "faf519703a833f01faf810e677f15101c86353e7",
+      "sourceType": "github",
+      "skillPath": "skills/prove-it-ran/SKILL.md",
+      "computedHash": "5d2ae259d6983c977a07c53a51cf6b220a6966e137b9c75ae5a8f31628c705b6"
+    },
+    "refiner": {
+      "source": "Autodesk/claude-browser-test-skills",
+      "commit": "f11f48f4976811b46e2f65825e4010ea875d1da3",
+      "sourceType": "github",
+      "skillPath": "skills/refiner/SKILL.md",
+      "computedHash": "1d8c39d4a7964869a11d407fd4889b159f7c727648f3925b89b7c96c59d0a245"
+    },
+    "runner": {
+      "source": "Autodesk/claude-browser-test-skills",
+      "commit": "f11f48f4976811b46e2f65825e4010ea875d1da3",
+      "sourceType": "github",
+      "skillPath": "skills/runner/SKILL.md",
+      "computedHash": "e23e693de2c1bbfa53c038601914b4bb169ca91aa21edd3b4c7e62e4735acf29"
+    },
+    "security-reviewer": {
+      "source": "Jeffallan/claude-skills",
+      "commit": "a8be463010e2ca23afe00ea00773aea7128e8971",
+      "sourceType": "github",
+      "skillPath": "plugin/skills/security-reviewer/SKILL.md",
+      "computedHash": "fc24b5c29d6693b0c6bb792a5b0d47c29190d7eb584ef6909e6a28bba00274bb"
+    },
+    "wreck-it": {
+      "source": "miyannishar/wreck-it",
+      "commit": "b559056101c12c5cf83f087f02caeec2ed588197",
+      "sourceType": "github",
+      "skillPath": "skills/wreck-it/SKILL.md",
+      "computedHash": "3f5f877f2afaf4ddfde5a7ff3ebe2ec0fd892574fcf3d5931d6c2c0fe44852c7"
+    }
+  }
+}

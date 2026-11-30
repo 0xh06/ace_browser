@@ -1,0 +1,95 @@
+{
+  "name": "browser-electron",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A privacy-first desktop browser built with Electron and React",
+  "author": "an06s",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:e2e:debug": "playwright test --debug",
+    "test:e2e:headed": "playwright test --headed",
+    "test:wreck-it": "node scripts/wreck-it-test.js",
+    "package:win": "cross-env NODE_ENV=production npm run build && electron-builder --dir --win --x64",
+    "package:mac": "cross-env NODE_ENV=production npm run build && electron-builder --mac --x64",
+    "package:linux": "cross-env NODE_ENV=production npm run build && electron-builder --linux --x64",
+    "scripts:icons": "node scripts/generate-icons.js"
+  },
+  "dependencies": {
+    "electron-updater": "^5.3.0",
+    "lucide-react": "^1.83.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "canvas": "^3.2.3",
+    "cross-env": "^10.1.0",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "png-to-ico": "^3.0.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.0.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "minimatch": "^11.0.9"
+  },
+  "build": {
+    "appId": "fr.browser.desktop",
+    "productName": "browser",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "out/**/*",
+      "assets/icons/icon.png",
+      "assets/icons/icon-src.png"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        "nsis",
+        "portable",
+        "msi",
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icons/icon.ico"
+    },
+    "mac": {
+      "icon": "assets/icons/icon.png"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb",
+        "rpm",
+        "snap",
+        "flatpak"
+      ]
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "an06s",
+      "repo": "browser-electron"
+    },
+    "afterSign": "scripts/after-sign.js"
+  }
+}
