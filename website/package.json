@@ -1,0 +1,15 @@
+{
+  "name": "browser-website",
+  "version": "1.0.0",
+  "description": "Browser website with real-time stats",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "sqlite3": "^5.1.7",
+    "cors": "^2.8.5"
+  }
+}

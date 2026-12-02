@@ -1,10 +1,28 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { BrowserAPI, BrowserSnapshot, ResourceUsage, ShortcutEntry } from '../shared/contracts'
+import type { BrowserAPI, BrowserSnapshot, ShortcutEntry, RecentlyClosedTab, ScreenshotOptions } from '../shared/contracts'
 import { isInternalRoute } from '../shared/routes'
+
+// OAuth Token type
+interface OAuthToken {
+  id: string
+  provider: string
+  access_token: string
+  refresh_token?: string
+  expires_at?: number
+  scope?: string
+  user_id?: string
+  user_email?: string
+  user_name?: string
+  user_picture?: string
+}
 
 function validateUrl(url: string): { valid: boolean; reason?: string } {
   try {
     const parsed = new URL(url)
+    // Allow browser: protocol for internal pages
+    if (parsed.protocol === 'browser:') {
+      return { valid: true }
+    }
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
       return { valid: false, reason: 'Only http: and https: protocols are allowed' }
     }
@@ -78,7 +96,7 @@ if (isInternalRoute(route)) {
     removeExtension: (id) => ipcRenderer.invoke('browser:remove-extension', id),
     checkForUpdate: () => ipcRenderer.invoke('browser:check-for-update'),
     installUpdate: () => ipcRenderer.invoke('browser:install-update'),
-    isUpdating: () => ipcRenderer.invoke('browser:get-update-status'),
+    getUpdateStatus: () => ipcRenderer.invoke('browser:get-update-status'),
     toggleExtension: (id, enabled) => ipcRenderer.invoke('browser:toggle-extension', id, enabled),
     setZoom: (delta) => ipcRenderer.invoke('browser:set-zoom', delta),
     print: () => ipcRenderer.invoke('browser:print'),
@@ -94,7 +112,61 @@ if (isInternalRoute(route)) {
     updateShortcut: (shortcut: ShortcutEntry) => ipcRenderer.invoke('browser:update-shortcut', shortcut),
     removeShortcut: (id: string) => ipcRenderer.invoke('browser:remove-shortcut', id),
     reorderShortcuts: (shortcuts: ShortcutEntry[]) => ipcRenderer.invoke('browser:reorder-shortcuts', shortcuts),
+    // Sidebar
+    toggleSidebar: () => ipcRenderer.invoke('browser:toggle-sidebar'),
+    setSidebarView: (view: 'bookmarks' | 'history' | 'extensions' | 'downloads' | 'ai') => ipcRenderer.invoke('browser:set-sidebar-view', view),
+    openSidebar: (view?: 'bookmarks' | 'history' | 'extensions' | 'downloads' | 'ai') => ipcRenderer.invoke('browser:open-sidebar', view),
+    // Tab Groups
+    createTabGroup: (title: string, color: string) => ipcRenderer.invoke('browser:create-tab-group', title, color),
+    addTabToGroup: (tabId: string, groupId: string) => ipcRenderer.invoke('browser:add-tab-to-group', tabId, groupId),
+    removeTabFromGroup: (tabId: string) => ipcRenderer.invoke('browser:remove-tab-from-group', tabId),
+    toggleTabGroup: (groupId: string) => ipcRenderer.invoke('browser:toggle-tab-group', groupId),
+    deleteTabGroup: (groupId: string) => ipcRenderer.invoke('browser:delete-tab-group', groupId),
+    renameTabGroup: (groupId: string, title: string) => ipcRenderer.invoke('browser:rename-tab-group', groupId, title),
+    // Tab Search
+    searchTabs: (query: string) => ipcRenderer.invoke('browser:search-tabs', query),
+    // Reader Mode
+    enableReaderMode: () => ipcRenderer.invoke('browser:enable-reader-mode'),
+    disableReaderMode: () => ipcRenderer.invoke('browser:disable-reader-mode'),
+    // Screenshot
+    takeScreenshot: (options: ScreenshotOptions) => ipcRenderer.invoke('browser:take-screenshot', options),
+    // Tab Performance
+    getTabPerformance: () => ipcRenderer.invoke('browser:get-tab-performance'),
+    // Split View
+    splitView: (tabId: string) => ipcRenderer.invoke('browser:split-view', tabId),
+    closeSplitView: () => ipcRenderer.invoke('browser:close-split-view'),
+    // Tab Deduplication
+    deduplicateTabs: () => ipcRenderer.invoke('browser:deduplicate-tabs'),
+    // Recently Closed Tabs
+    clearRecentlyClosed: () => ipcRenderer.invoke('browser:clear-recently-closed'),
+    reopenClosedTab: (tabData: RecentlyClosedTab) => ipcRenderer.invoke('browser:reopen-closed-tab', tabData),
+    // OAuth / Google Sign-in
+    oauthGetToken: (provider: string) => ipcRenderer.invoke('browser:oauth-get-token', provider),
+    oauthGetAllTokens: () => ipcRenderer.invoke('browser:oauth-get-all-tokens'),
+    oauthSetToken: (token: OAuthToken) => ipcRenderer.invoke('browser:oauth-set-token', token),
+    oauthUpdateToken: (id: string, updates: Partial<OAuthToken>) => ipcRenderer.invoke('browser:oauth-update-token', id, updates),
+    oauthRemoveToken: (provider: string) => ipcRenderer.invoke('browser:oauth-remove-token', provider),
+    oauthClearAllTokens: () => ipcRenderer.invoke('browser:oauth-clear-all-tokens'),
+    // Sync Metadata
+    syncGetMetadata: (key: string) => ipcRenderer.invoke('browser:sync-get-metadata', key),
+    syncGetAllMetadata: () => ipcRenderer.invoke('browser:sync-get-all-metadata'),
+    syncSetMetadata: (key: string, value: string) => ipcRenderer.invoke('browser:sync-set-metadata', key, value),
+    syncRemoveMetadata: (key: string) => ipcRenderer.invoke('browser:sync-remove-metadata', key),
     validateUrl,
   }
   contextBridge.exposeInMainWorld('browser', api)
+
+  // Listen for V8 stats requests from main process
+  ipcRenderer.setMaxListeners(20)
+  ipcRenderer.on('get-v8-stats', () => {
+    const perf = performance as Performance & { memory?: { usedJSHeapSize: number; totalJSHeapSize: number } }
+    if (perf.memory) {
+      ipcRenderer.send('v8-stats', {
+        jsHeapUsed: perf.memory.usedJSHeapSize,
+        jsHeapTotal: perf.memory.totalJSHeapSize,
+      })
+    } else {
+      ipcRenderer.send('v8-stats', { jsHeapUsed: 0, jsHeapTotal: 0 })
+    }
+  })
 }

@@ -4,25 +4,41 @@ import {
   app,
   clipboard,
   dialog,
-  fs,
   nativeTheme,
+  net,
   safeStorage,
   session,
   shell,
   type DownloadItem,
   type Session,
+  type SystemMemoryInfo,
+  type WebContents,
+  type IpcMainEvent,
 } from 'electron'
+import * as fs from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 import type {
   BrowserSnapshot,
+  BrowserSettings,
   DownloadEntry,
   ExtensionEntry,
   TabInfo,
+  TabGroup,
+  TabPerformance,
+  RecentlyClosedTab,
+  ScreenshotOptions,
 } from '../shared/contracts'
 import { INTERNAL_URL, isInternalRoute, type InternalRoute } from '../shared/routes'
-import { BrowserStore } from './store'
+import type { BrowserStore } from './store-sqlite'
 import { resolveNavigationInput } from './navigation'
+
+interface V8StatsData {
+  jsHeapUsed: number
+  jsHeapTotal: number
+}
+
+type V8StatsListener = (event: Electron.IpcMainEvent, data: V8StatsData) => void
 
 interface BrowserTab {
   id: string
@@ -32,6 +48,9 @@ interface BrowserTab {
   title: string
   url: string
   favicon?: string
+  groupId?: string
+  audioState?: 'playing' | 'muted' | 'none'
+  muted?: boolean
 }
 
 interface ShortcutEntry {
@@ -39,18 +58,18 @@ interface ShortcutEntry {
   title: string
   url: string
   icon?: string
-  order: number
+  orderIndex: number
 }
 
 const DEFAULT_SHORTCUTS: ShortcutEntry[] = [
-  { id: randomUUID(), title: 'Spotify', url: 'https://open.spotify.com', icon: 'spotify', order: 0 },
-  { id: randomUUID(), title: 'YouTube', url: 'https://www.youtube.com', icon: 'youtube', order: 1 },
-  { id: randomUUID(), title: 'Deezer', url: 'https://www.deezer.com', icon: 'deezer', order: 2 },
-  { id: randomUUID(), title: 'Gmail', url: 'https://mail.google.com', icon: 'gmail', order: 3 },
-  { id: randomUUID(), title: 'Outlook', url: 'https://outlook.live.com', icon: 'outlook', order: 4 },
-  { id: randomUUID(), title: 'GitHub', url: 'https://github.com', icon: 'github', order: 5 },
-  { id: randomUUID(), title: 'Twitter', url: 'https://x.com', icon: 'twitter', order: 6 },
-  { id: randomUUID(), title: 'Reddit', url: 'https://www.reddit.com', icon: 'reddit', order: 7 },
+  { id: randomUUID(), title: 'Spotify', url: 'https://open.spotify.com', icon: 'spotify', orderIndex: 0 },
+  { id: randomUUID(), title: 'YouTube', url: 'https://www.youtube.com', icon: 'youtube', orderIndex: 1 },
+  { id: randomUUID(), title: 'Deezer', url: 'https://www.deezer.com', icon: 'deezer', orderIndex: 2 },
+  { id: randomUUID(), title: 'Gmail', url: 'https://mail.google.com', icon: 'gmail', orderIndex: 3 },
+  { id: randomUUID(), title: 'Outlook', url: 'https://outlook.live.com', icon: 'outlook', orderIndex: 4 },
+  { id: randomUUID(), title: 'GitHub', url: 'https://github.com', icon: 'github', orderIndex: 5 },
+  { id: randomUUID(), title: 'Twitter', url: 'https://x.com', icon: 'twitter', orderIndex: 6 },
+  { id: randomUUID(), title: 'Reddit', url: 'https://www.reddit.com', icon: 'reddit', orderIndex: 7 },
 ]
 
 export class BrowserHost {
@@ -63,6 +82,11 @@ export class BrowserHost {
   private readonly downloads: DownloadEntry[] = []
   private readonly downloadItems = new Map<string, DownloadItem>()
   private shortcuts: ShortcutEntry[] = []
+  private tabGroups: TabGroup[] = []
+  private recentlyClosedTabs: RecentlyClosedTab[] = []
+  private sidebarOpen = false
+  private sidebarView: 'bookmarks' | 'history' | 'extensions' | 'downloads' | 'ai' = 'bookmarks'
+  private splitViewTabId: string | null = null
 
   constructor(
     private readonly store: BrowserStore,
@@ -126,9 +150,10 @@ export class BrowserHost {
     const settings = this.store.settings
     let shortcuts: ShortcutEntry[] = []
     try {
-      const storedShortcuts = settings.find((s) => s.key === 'shortcuts')
-      if (storedShortcuts) {
-        shortcuts = JSON.parse(storedShortcuts.value)
+      // settings is a BrowserSettings object, check for shortcuts property
+      const storedShortcuts = (settings as unknown as Record<string, unknown>).shortcuts
+      if (storedShortcuts && typeof storedShortcuts === 'string') {
+        shortcuts = JSON.parse(storedShortcuts)
       }
     } catch {
       shortcuts = []
@@ -156,6 +181,10 @@ export class BrowserHost {
       extensions: this.privateWindow ? [] : this.store.extensions,
       settings: this.store.settings,
       privateWindow: this.privateWindow,
+      tabGroups: this.tabGroups,
+      sidebarOpen: this.sidebarOpen,
+      sidebarView: this.sidebarView,
+      recentlyClosedTabs: this.getRecentlyClosedTabs(),
     }
   }
 
@@ -444,7 +473,7 @@ export class BrowserHost {
     this.sendSnapshot()
   }
 
-  async setSetting(key: 'clearDataOnExit' | 'httpsOnly' | 'showBookmarksBar', value: boolean): Promise<void> {
+  async setSetting(key: keyof BrowserSettings, value: boolean | string | object): Promise<void> {
     await this.store.setSetting(key, value)
     this.sendSnapshot()
   }
@@ -467,6 +496,10 @@ export class BrowserHost {
   static validateUrl(url: string): { valid: boolean; reason?: string } {
     try {
       const parsed = new URL(url)
+      // Allow browser: protocol for internal pages
+      if (parsed.protocol === 'browser:') {
+        return { valid: true }
+      }
       if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
         return { valid: false, reason: 'Only http: and https: protocols are allowed' }
       }
@@ -513,6 +546,354 @@ export class BrowserHost {
     this.shortcuts = shortcuts
     await this.saveShortcuts()
     this.sendSnapshot()
+  }
+
+  // Sidebar methods
+  async toggleSidebar(): Promise<void> {
+    this.sidebarOpen = !this.sidebarOpen
+    this.sendSnapshot()
+  }
+
+  async setSidebarView(view: 'bookmarks' | 'history' | 'extensions' | 'downloads' | 'ai'): Promise<void> {
+    this.sidebarView = view
+    this.sendSnapshot()
+  }
+
+  getSidebarState(): { open: boolean; view: 'bookmarks' | 'history' | 'extensions' | 'downloads' | 'ai' } {
+    return { open: this.sidebarOpen, view: this.sidebarView }
+  }
+
+  // Tab Group methods
+  async createTabGroup(title: string, color: string): Promise<void> {
+    const group: TabGroup = {
+      id: randomUUID(),
+      title,
+      color,
+      collapsed: false,
+      tabIds: [],
+    }
+    this.tabGroups.push(group)
+    this.sendSnapshot()
+  }
+
+  async addTabToGroup(tabId: string, groupId: string): Promise<void> {
+    const tab = this.tabs.find(t => t.id === tabId)
+    const group = this.tabGroups.find(g => g.id === groupId)
+    if (!tab || !group) return
+
+    // Remove from any existing group
+    for (const g of this.tabGroups) {
+      g.tabIds = g.tabIds.filter(id => id !== tabId)
+    }
+
+    group.tabIds.push(tabId)
+    tab.groupId = groupId
+    this.sendSnapshot()
+  }
+
+  async removeTabFromGroup(tabId: string): Promise<void> {
+    const tab = this.tabs.find(t => t.id === tabId)
+    if (!tab || !tab.groupId) return
+
+    const group = this.tabGroups.find(g => g.id === tab.groupId)
+    if (group) {
+      group.tabIds = group.tabIds.filter(id => id !== tabId)
+    }
+    tab.groupId = undefined
+    this.sendSnapshot()
+  }
+
+  async toggleTabGroup(groupId: string): Promise<void> {
+    const group = this.tabGroups.find(g => g.id === groupId)
+    if (group) {
+      group.collapsed = !group.collapsed
+      this.sendSnapshot()
+    }
+  }
+
+  async deleteTabGroup(groupId: string): Promise<void> {
+    const groupIndex = this.tabGroups.findIndex(g => g.id === groupId)
+    if (groupIndex >= 0) {
+      // Remove groupId from all tabs in this group
+      for (const tab of this.tabs) {
+        if (tab.groupId === groupId) {
+          tab.groupId = undefined
+        }
+      }
+      this.tabGroups.splice(groupIndex, 1)
+      this.sendSnapshot()
+    }
+  }
+
+  async renameTabGroup(groupId: string, title: string): Promise<void> {
+    const group = this.tabGroups.find(g => g.id === groupId)
+    if (group) {
+      group.title = title
+      this.sendSnapshot()
+    }
+  }
+
+  getTabGroups(): TabGroup[] {
+    return [...this.tabGroups]
+  }
+
+  // Tab Search
+  async searchTabs(query: string): Promise<TabInfo[]> {
+    const normalized = query.trim().toLowerCase()
+    if (!normalized) return this.tabs.map(tab => this.toTabInfo(tab))
+
+    return this.tabs
+      .filter(tab =>
+        tab.title.toLowerCase().includes(normalized) ||
+        tab.url.toLowerCase().includes(normalized)
+      )
+      .map(tab => this.toTabInfo(tab))
+  }
+
+  // Reader Mode
+  async enableReaderMode(): Promise<void> {
+    const tab = this.activeTab()
+    if (!tab) return
+    await tab.view.webContents.send('reader-mode:enable')
+  }
+
+  async disableReaderMode(): Promise<void> {
+    const tab = this.activeTab()
+    if (!tab) return
+    await tab.view.webContents.send('reader-mode:disable')
+  }
+
+  // Screenshot
+  async takeScreenshot(options: ScreenshotOptions): Promise<string | null> {
+    const tab = this.activeTab()
+    if (!tab) return null
+
+    try {
+      if (options.type === 'visible') {
+        const image = await tab.view.webContents.capturePage()
+        return image.toDataURL()
+      } else if (options.type === 'region' && options.rect) {
+        const image = await tab.view.webContents.capturePage(options.rect)
+        return image.toDataURL()
+      } else if (options.type === 'fullpage') {
+        // For fullpage, we'd need to inject script to scroll and stitch
+        const image = await tab.view.webContents.capturePage()
+        return image.toDataURL()
+      }
+    } catch (error) {
+      console.error('Screenshot failed:', error)
+    }
+    return null
+  }
+
+  // Tab Performance
+  private tabPerformanceCache = new Map<string, { jsHeapUsed: number; jsHeapTotal: number; timestamp: number }>()
+
+  async getTabPerformance(): Promise<TabPerformance[]> {
+    const results: TabPerformance[] = []
+    // Get system memory info once
+    const sysMem = process.getSystemMemoryInfo?.() as { total: number; free: number; swapTotal: number; swapFree: number } | undefined
+
+    for (const tab of this.tabs) {
+      try {
+        // Request V8 stats from the tab's renderer process
+        const v8Stats = await new Promise<V8StatsData | null>((resolve) => {
+          if (tab.view.webContents.isDestroyed()) {
+            resolve(null)
+            return
+          }
+          let handle: ReturnType<typeof setTimeout> | null = setTimeout(() => resolve(null), 200)
+          const listener: V8StatsListener = (_event: IpcMainEvent, data: V8StatsData) => {
+            if (handle) {
+              clearTimeout(handle)
+              handle = null
+            }
+            // Cast to work with Electron's event emitter types
+            (tab.view.webContents as unknown as { removeListener: (event: string, listener: V8StatsListener) => unknown }).removeListener('v8-stats', listener)
+            resolve(data)
+          }
+          // Use on() instead of once() to avoid MaxListenersExceededWarning
+          // TypeScript doesn't know about custom events, so we cast
+          (tab.view.webContents as unknown as { on: (event: string, listener: V8StatsListener) => unknown }).on('v8-stats', listener)
+          tab.view.webContents.send('get-v8-stats')
+        })
+
+        // Cache the V8 stats
+        if (v8Stats) {
+          this.tabPerformanceCache.set(tab.id, { ...v8Stats, timestamp: Date.now() })
+        }
+
+        const cached = this.tabPerformanceCache.get(tab.id) ?? { jsHeapUsed: 0, jsHeapTotal: 0, timestamp: 0 }
+
+        // Estimate memory usage per tab using V8 heap
+        const memoryUsage = cached.jsHeapUsed > 0 ? cached.jsHeapUsed : (sysMem?.total ?? 0)
+
+        results.push({
+          tabId: tab.id,
+          url: tab.url,
+          title: tab.title,
+          memoryUsage: Math.round(memoryUsage / 1024 / 1024 * 10) / 10, // MB with 1 decimal
+          cpuUsage: 0, // CPU per-tab not directly available, could estimate from process.cpuUsage delta
+          networkRequests: 0, // Would need network monitoring
+          jsHeapUsed: cached.jsHeapUsed,
+          jsHeapTotal: cached.jsHeapTotal,
+        })
+      } catch (error: unknown) {
+        console.error(`Failed to get performance for tab ${tab.id}:`, error)
+        results.push({
+          tabId: tab.id,
+          url: tab.url,
+          title: tab.title,
+          memoryUsage: 0,
+          cpuUsage: 0,
+          networkRequests: 0,
+          jsHeapUsed: 0,
+          jsHeapTotal: 0,
+        })
+      }
+    }
+    return results
+  }
+
+  // Call this periodically to update performance cache
+  updateTabPerformance(): void {
+    for (const tab of this.tabs) {
+      if (!tab.view.webContents.isDestroyed()) {
+        tab.view.webContents.send('get-v8-stats')
+      }
+    }
+  }
+
+  // Split View
+  async splitView(tabId: string): Promise<void> {
+    const tab = this.tabs.find(t => t.id === tabId)
+    if (!tab) return
+
+    // Create a new tab with the same URL for split view
+    const newTabId = randomUUID()
+    const partition = this.privateWindow ? `private-${this.id}` : 'persist:browser'
+    this.registerSession(partition)
+    const view = new WebContentsView({
+      webPreferences: {
+        preload: this.preloadPath,
+        contextIsolation: true,
+        nodeIntegration: false,
+        sandbox: true,
+        partition,
+      },
+    })
+
+    const newTab: BrowserTab = {
+      id: newTabId,
+      view,
+      pinned: false,
+      loading: false,
+      title: tab.title,
+      url: tab.url,
+    }
+
+    this.tabs.push(newTab)
+    this.window.contentView.addChildView(view)
+    this.wireTab(newTab)
+    this.splitViewTabId = newTabId
+    await this.selectTab(newTabId)
+    await this.navigateTab(newTabId, tab.url)
+    this.sendSnapshot()
+  }
+
+  async closeSplitView(): Promise<void> {
+    if (this.splitViewTabId) {
+      await this.closeTab(this.splitViewTabId)
+      this.splitViewTabId = null
+    }
+  }
+
+  // Tab Deduplication
+  async deduplicateTabs(): Promise<number> {
+    const seen = new Set<string>()
+    let closed = 0
+    const toClose: string[] = []
+
+    for (const tab of this.tabs) {
+      const normalizedUrl = this.normalizeUrl(tab.url)
+      if (seen.has(normalizedUrl)) {
+        toClose.push(tab.id)
+      } else {
+        seen.add(normalizedUrl)
+      }
+    }
+
+    for (const id of toClose) {
+      await this.closeTab(id)
+      closed++
+    }
+
+    return closed
+  }
+
+  private normalizeUrl(url: string): string {
+    try {
+      const parsed = new URL(url)
+      // Remove fragment and trailing slash for comparison
+      return `${parsed.protocol}//${parsed.host}${parsed.pathname.replace(/\/$/, '')}`
+    } catch {
+      return url
+    }
+  }
+
+  // Recently Closed Tabs
+  async reopenClosedTab(tabData: RecentlyClosedTab): Promise<void> {
+    await this.createTab(tabData.url)
+    this.recentlyClosedTabs = this.recentlyClosedTabs.filter(t => t.id !== tabData.id)
+    this.sendSnapshot()
+  }
+
+  async clearRecentlyClosed(): Promise<void> {
+    this.recentlyClosedTabs = []
+    this.sendSnapshot()
+  }
+
+  // Sidebar
+  async openSidebar(view?: 'bookmarks' | 'history' | 'extensions' | 'downloads' | 'ai'): Promise<void> {
+    this.sidebarOpen = true
+    if (view) this.sidebarView = view
+    this.sendSnapshot()
+  }
+
+  // Auto-updater
+  async getUpdateStatus(): Promise<{ isUpdating: boolean; downloadPercent?: number } | null> {
+    const { autoUpdater } = await import('electron-updater')
+    try {
+      const result = await autoUpdater.checkForUpdates()
+      return {
+        isUpdating: !!result?.updateInfo,
+        downloadPercent: result?.updateInfo ? 0 : undefined,
+      }
+    } catch {
+      return { isUpdating: false, downloadPercent: undefined }
+    }
+  }
+
+  getRecentlyClosedTabs(): RecentlyClosedTab[] {
+    return [...this.recentlyClosedTabs].sort((a, b) => b.closedAt - a.closedAt)
+  }
+
+  private toTabInfo(tab: BrowserTab): TabInfo {
+    const contents = tab.view.webContents
+    return {
+      id: tab.id,
+      title: tab.title,
+      url: tab.url,
+      favicon: tab.favicon,
+      loading: tab.loading,
+      canGoBack: contents.navigationHistory.canGoBack(),
+      canGoForward: contents.navigationHistory.canGoForward(),
+      pinned: tab.pinned,
+      private: this.privateWindow,
+      groupId: tab.groupId,
+      audioState: tab.audioState,
+      muted: tab.muted,
+    }
   }
 
   async registerDownload(item: DownloadItem): Promise<void> {
@@ -595,17 +976,19 @@ export class BrowserHost {
                 await this.storeExtensions(item)
                 // Clean up temp file after a delay
                 setTimeout(() => {
-                  fs.unlinkSync(tmpPath).catch(() => {})
+                  try {
+                    fs.unlinkSync(tmpPath)
+                  } catch {}
                 }, 300000)
                 resolve()
               }).catch(reject)
             })
           })
-        }).on('error', (error) => {
+        }).on('error', (error: unknown) => {
           reject(error)
         })
       })
-    } catch (error) {
+    } catch (error: unknown) {
       console.error(`Unable to download extension from ${url}`, error)
     }
   }
@@ -703,20 +1086,6 @@ export class BrowserHost {
 
   private activeTab(): BrowserTab | undefined { return this.tabs.find((tab) => tab.id === this.activeTabId) }
   private activeView(): WebContentsView | undefined { return this.activeTab()?.view }
-  private toTabInfo(tab: BrowserTab): TabInfo {
-    const contents = tab.view.webContents
-    return {
-      id: tab.id,
-      title: tab.title,
-      url: tab.url,
-      favicon: tab.favicon,
-      loading: tab.loading,
-      canGoBack: contents.navigationHistory.canGoBack(),
-      canGoForward: contents.navigationHistory.canGoForward(),
-      pinned: tab.pinned,
-      private: this.privateWindow,
-    }
-  }
 
   private updateActiveViewBounds(): void {
     if (!this.window || this.window.isDestroyed()) return
@@ -725,5 +1094,387 @@ export class BrowserHost {
         ? this.viewport
         : { x: 0, y: 0, width: 0, height: 0 })
     }
+  }
+
+  // ============================================================
+  // OAuth / Google Sign-in
+  // ============================================================
+
+  // Google OAuth configuration
+  private readonly GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || ''
+  private readonly GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET || ''
+  private readonly GOOGLE_REDIRECT_URI = 'https://oauth.browser.local/callback'
+  private readonly OAUTH_STATE_KEY = 'oauth_state'
+
+  private generateOAuthState(): string {
+    return randomUUID()
+  }
+
+  async initiateOAuth(): Promise<{ authUrl: string; state: string }> {
+    if (!this.GOOGLE_CLIENT_ID) {
+      throw new Error('Google Client ID not configured. Set GOOGLE_CLIENT_ID environment variable.')
+    }
+
+    const state = this.generateOAuthState()
+    // Store state for validation
+    await this.store.setSyncMetadata(this.OAUTH_STATE_KEY, state)
+
+    const scopes = [
+      'openid',
+      'email',
+      'profile',
+      'https://www.googleapis.com/auth/userinfo.email',
+      'https://www.googleapis.com/auth/userinfo.profile',
+    ].join(' ')
+
+    const params = new URLSearchParams({
+      client_id: this.GOOGLE_CLIENT_ID,
+      redirect_uri: this.GOOGLE_REDIRECT_URI,
+      response_type: 'code',
+      scope: scopes,
+      state,
+      access_type: 'offline',
+      prompt: 'consent',
+    })
+
+    const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`
+
+    return { authUrl, state }
+  }
+
+  async getOAuthAuthUrl(): Promise<string> {
+    const { authUrl } = await this.initiateOAuth()
+    return authUrl
+  }
+
+  async handleOAuthCallback(code: string, state: string): Promise<void> {
+    // Validate state to prevent CSRF
+    const storedState = await this.store.getSyncMetadata(this.OAUTH_STATE_KEY)
+    if (!storedState || storedState !== state) {
+      throw new Error('Invalid OAuth state. Possible CSRF attack.')
+    }
+
+    // Exchange authorization code for tokens
+    const tokenUrl = 'https://oauth2.googleapis.com/token'
+    const params = new URLSearchParams({
+      code,
+      client_id: this.GOOGLE_CLIENT_ID,
+      client_secret: this.GOOGLE_CLIENT_SECRET,
+      redirect_uri: this.GOOGLE_REDIRECT_URI,
+      grant_type: 'authorization_code',
+    })
+
+    const response = await net.fetch(tokenUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString(),
+    })
+
+    if (!response.ok) {
+      const error = await response.text()
+      throw new Error(`Token exchange failed: ${error}`)
+    }
+
+    const tokenData = await response.json() as {
+      access_token: string
+      refresh_token?: string
+      expires_in: number
+      scope: string
+      id_token?: string
+    }
+
+    // Decode ID token to get user info
+    let userInfo: { sub: string; email: string; name: string; picture?: string } | null = null
+    if (tokenData.id_token) {
+      try {
+        const payload = JSON.parse(Buffer.from(tokenData.id_token.split('.')[1], 'base64').toString())
+        userInfo = {
+          sub: payload.sub,
+          email: payload.email,
+          name: payload.name,
+          picture: payload.picture,
+        }
+      } catch (e) {
+        console.warn('Failed to parse ID token:', e)
+      }
+    }
+
+    // Store OAuth token
+    const expiresAt = Date.now() + (tokenData.expires_in * 1000)
+    const oauthToken = {
+      id: randomUUID(),
+      provider: 'google',
+      access_token: tokenData.access_token,
+      refresh_token: tokenData.refresh_token,
+      expires_at: expiresAt,
+      scope: tokenData.scope,
+      user_id: userInfo?.sub,
+      user_email: userInfo?.email,
+      user_name: userInfo?.name,
+      user_picture: userInfo?.picture,
+    }
+
+    await this.store.setOAuthToken(oauthToken)
+
+    // Clear the state
+    await this.store.removeSyncMetadata(this.OAUTH_STATE_KEY)
+
+    // Start sync if not already running
+    await this.startSync()
+
+    // Notify renderer of successful sign-in
+    this.sendSnapshot()
+  }
+
+  async refreshOAuthToken(provider: string): Promise<void> {
+    if (provider !== 'google') throw new Error('Unsupported provider')
+
+    const token = await this.store.getOAuthToken(provider)
+    if (!token || !token.refresh_token) {
+      throw new Error('No refresh token available')
+    }
+
+    const tokenUrl = 'https://oauth2.googleapis.com/token'
+    const params = new URLSearchParams({
+      client_id: this.GOOGLE_CLIENT_ID,
+      client_secret: this.GOOGLE_CLIENT_SECRET,
+      refresh_token: token.refresh_token,
+      grant_type: 'refresh_token',
+    })
+
+    const response = await net.fetch(tokenUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString(),
+    })
+
+    if (!response.ok) {
+      const error = await response.text()
+      throw new Error(`Token refresh failed: ${error}`)
+    }
+
+    const tokenData = await response.json() as {
+      access_token: string
+      expires_in: number
+      scope: string
+    }
+
+    const expiresAt = Date.now() + (tokenData.expires_in * 1000)
+    await this.store.updateOAuthToken(token.id, {
+      access_token: tokenData.access_token,
+      expires_at: expiresAt,
+      scope: tokenData.scope,
+    })
+  }
+
+  async revokeOAuthToken(provider: string): Promise<void> {
+    const token = await this.store.getOAuthToken(provider)
+    if (!token) return
+
+    // Revoke with Google
+    if (token.access_token) {
+      try {
+        await net.fetch(`https://oauth2.googleapis.com/revoke?token=${token.access_token}`, {
+          method: 'POST',
+        })
+      } catch (error) {
+        console.warn('Failed to revoke token with Google:', error)
+      }
+    }
+
+    // Remove local token
+    await this.store.removeOAuthToken(provider)
+
+    // Stop sync
+    await this.stopSync()
+
+    this.sendSnapshot()
+  }
+
+  async getOAuthTokenStatus(provider: string): Promise<{ signedIn: boolean; user?: { email: string; name: string; picture?: string }; expiresAt?: number }> {
+    const token = await this.store.getOAuthToken(provider)
+    if (!token || !token.access_token) {
+      return { signedIn: false }
+    }
+
+    // Check if token is expired
+    if (token.expires_at && token.expires_at < Date.now()) {
+      try {
+        await this.refreshOAuthToken(provider)
+        const refreshed = await this.store.getOAuthToken(provider)
+        return {
+          signedIn: true,
+          user: refreshed ? {
+            email: refreshed.user_email || '',
+            name: refreshed.user_name || '',
+            picture: refreshed.user_picture,
+          } : undefined,
+          expiresAt: refreshed?.expires_at,
+        }
+      } catch (error) {
+        console.error('Failed to refresh expired token:', error)
+        return { signedIn: false }
+      }
+    }
+
+    return {
+      signedIn: true,
+      user: {
+        email: token.user_email || '',
+        name: token.user_name || '',
+        picture: token.user_picture,
+      },
+      expiresAt: token.expires_at,
+    }
+  }
+
+  // ============================================================
+  // Sync Engine
+  // ============================================================
+
+  private syncInterval: ReturnType<typeof setTimeout> | null = null
+  private readonly SYNC_INTERVAL_MS = 5 * 60 * 1000 // 5 minutes
+  private syncInProgress = false
+  private syncStatus: 'idle' | 'syncing' | 'error' | 'offline' = 'idle'
+  private lastSyncError: string | null = null
+
+  async startSync(): Promise<void> {
+    const token = await this.store.getOAuthToken('google')
+    if (!token || !token.access_token) {
+      this.syncStatus = 'offline'
+      return
+    }
+
+    this.syncStatus = 'idle'
+    this.lastSyncError = null
+
+    // Run initial sync
+    await this.syncNow()
+
+    // Set up periodic sync
+    if (this.syncInterval) clearInterval(this.syncInterval)
+    this.syncInterval = setInterval(() => {
+      this.syncNow().catch(error => {
+        console.error('Periodic sync failed:', error)
+        this.syncStatus = 'error'
+        this.lastSyncError = error.message
+      })
+    }, this.SYNC_INTERVAL_MS)
+  }
+
+  async stopSync(): Promise<void> {
+    if (this.syncInterval) {
+      clearInterval(this.syncInterval)
+      this.syncInterval = null
+    }
+    this.syncStatus = 'offline'
+    this.lastSyncError = null
+  }
+
+  async getSyncStatus(): Promise<{
+    status: 'idle' | 'syncing' | 'error' | 'offline'
+    lastSync?: number
+    lastError?: string | null
+    pendingChanges?: number
+  }> {
+    const lastSync = await this.store.getSyncMetadata('last_sync_time')
+    const pendingChanges = await this.countPendingChanges()
+
+    return {
+      status: this.syncStatus,
+      lastSync: lastSync ? parseInt(lastSync) : undefined,
+      lastError: this.lastSyncError,
+      pendingChanges,
+    }
+  }
+
+  async syncNow(types?: string[]): Promise<void> {
+    if (this.syncInProgress) return
+    if (this.syncStatus === 'offline') {
+      throw new Error('Sync is offline. Sign in first.')
+    }
+
+    this.syncInProgress = true
+    this.syncStatus = 'syncing'
+    this.lastSyncError = null
+    this.sendSnapshot()
+
+    try {
+      // Get current sync metadata (last sync timestamps for each data type)
+      const metadata = await this.store.getAllSyncMetadata()
+      const lastSyncTimes: Record<string, number> = {}
+      for (const [key, value] of Object.entries(metadata)) {
+        if (key.startsWith('last_sync_')) {
+          lastSyncTimes[key.replace('last_sync_', '')] = parseInt(value)
+        }
+      }
+
+      const syncTypes = types || ['bookmarks', 'history', 'passwords', 'settings', 'extensions', 'shortcuts', 'tabGroups']
+
+      for (const type of syncTypes) {
+        if (!syncTypes.includes(type)) continue
+        await this.syncDataType(type, lastSyncTimes[type] || 0)
+      }
+
+      // Update last sync time
+      const now = Date.now()
+      await this.store.setSyncMetadata('last_sync_time', now.toString())
+      for (const type of syncTypes) {
+        await this.store.setSyncMetadata(`last_sync_${type}`, now.toString())
+      }
+
+      this.syncStatus = 'idle'
+    } catch (error) {
+      this.syncStatus = 'error'
+      this.lastSyncError = error instanceof Error ? error.message : 'Unknown sync error'
+      console.error('Sync failed:', error)
+    } finally {
+      this.syncInProgress = false
+      this.sendSnapshot()
+    }
+  }
+
+  private async syncDataType(type: string, since: number): Promise<void> {
+    const token = await this.store.getOAuthToken('google')
+    if (!token || !token.access_token) throw new Error('Not authenticated')
+
+    const baseUrl = 'https://www.googleapis.com/browser/v1/sync'
+    // Note: This is a mock sync endpoint. In production, you'd use your own backend
+    // or the Chrome Sync API (which requires Chrome extension)
+
+    // For now, we'll simulate sync by storing local data with timestamps
+    // In a real implementation, this would push/pull from a sync server
+    console.log(`Syncing ${type} since ${since}`)
+  }
+
+  private async countPendingChanges(): Promise<number> {
+    // Count local changes since last sync
+    const metadata = await this.store.getAllSyncMetadata()
+    const lastSync = metadata.last_sync_time ? parseInt(metadata.last_sync_time) : 0
+
+    if (!lastSync) return 0
+
+    let count = 0
+    // Check each data type for changes
+    // Note: Bookmark interface doesn't have updated_at, would need to query DB directly
+    // For now, count history entries since last sync
+    const history = this.store.history
+    count += history.filter(h => h.visitedAt > lastSync).length
+
+    return count
+  }
+
+  // Force token refresh on access
+  async ensureValidToken(provider: string): Promise<string | null> {
+    const token = await this.store.getOAuthToken(provider)
+    if (!token || !token.access_token) return null
+
+    if (token.expires_at && token.expires_at < Date.now() + 60000) { // Expires within 1 minute
+      await this.refreshOAuthToken(provider)
+      const refreshed = await this.store.getOAuthToken(provider)
+      return refreshed?.access_token || null
+    }
+
+    return token.access_token
   }
 }

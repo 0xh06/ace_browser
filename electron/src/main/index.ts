@@ -14,9 +14,9 @@ import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { extname, join, relative, resolve, sep } from 'node:path'
 import { BrowserHost } from './browser-host'
-import { BrowserStore } from './store'
+import { BrowserStore } from './store-sqlite'
 import { isInternalRoute, type InternalRoute } from '../shared/routes'
-import type { BrowserSettings, SearchEngine, Theme } from '../shared/contracts'
+import type { BrowserSettings, SearchEngine, Theme, Density, AccentColor, ShortcutEntry, ScreenshotOptions, RecentlyClosedTab, OAuthToken } from '../shared/contracts'
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -218,9 +218,30 @@ function validSearchEngine(value: unknown): SearchEngine {
   throw new TypeError('Invalid search engine')
 }
 
-function validSettingKey(value: unknown): keyof Pick<BrowserSettings, 'clearDataOnExit' | 'httpsOnly' | 'showBookmarksBar'> {
-  if (value === 'clearDataOnExit' || value === 'httpsOnly' || value === 'showBookmarksBar') return value
+function validSettingKey(value: unknown): keyof BrowserSettings {
+  const validKeys: (keyof BrowserSettings)[] = [
+    'theme', 'searchEngine', 'homePage', 'showBookmarksBar',
+    'clearDataOnExit', 'httpsOnly', 'density', 'accentColor',
+    'verticalTabs', 'adaptiveToolbar', 'focusMode', 'readerModeEnabled',
+    'reducedMotion', 'highContrast', 'sidebarOpen', 'sidebarView', 'ntpBackground'
+  ]
+  if (typeof value === 'string' && validKeys.includes(value as keyof BrowserSettings)) return value as keyof BrowserSettings
   throw new TypeError('Invalid setting')
+}
+
+function validDensity(value: unknown): Density {
+  if (value === 'normal' || value === 'compact' || value === 'touch') return value
+  throw new TypeError('Invalid density')
+}
+
+function validAccentColor(value: unknown): AccentColor {
+  if (typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value)) return value
+  throw new TypeError('Invalid accent color (must be hex format #RRGGBB)')
+}
+
+function validSidebarView(value: unknown): BrowserSettings['sidebarView'] {
+  if (value === 'bookmarks' || value === 'history' || value === 'extensions' || value === 'downloads' || value === 'ai') return value
+  throw new TypeError('Invalid sidebar view')
 }
 
 function validateUrl(url: string): { valid: boolean; reason?: string } {
@@ -290,19 +311,48 @@ function registerIpc(): void {
   register('browser:set-search-engine', (host, value) => host.setSearchEngine(validSearchEngine(value)))
   register('browser:set-home-page', (host, value) => host.setHomePage(argumentString(value, 'homePage')))
   register('browser:set-setting', (host, key, value) => {
-    if (typeof value !== 'boolean') throw new TypeError('setting value must be boolean')
-    return host.setSetting(validSettingKey(key), value)
+    const keyStr = validSettingKey(key)
+    if (keyStr === 'theme') {
+      return host.setSetting(keyStr, validTheme(value))
+    }
+    if (keyStr === 'searchEngine') {
+      return host.setSetting(keyStr, validSearchEngine(value))
+    }
+    if (keyStr === 'homePage') {
+      return host.setSetting(keyStr, argumentString(value, 'homePage'))
+    }
+    if (keyStr === 'density') {
+      return host.setSetting(keyStr, validDensity(value))
+    }
+    if (keyStr === 'accentColor') {
+      return host.setSetting(keyStr, validAccentColor(value))
+    }
+    if (keyStr === 'sidebarView') {
+      return host.setSetting(keyStr, validSidebarView(value))
+    }
+    if (keyStr === 'ntpBackground') {
+      if (typeof value !== 'object' || value === null) throw new TypeError('ntpBackground must be an object')
+      return host.setSetting(keyStr, value)
+    }
+    // Boolean settings
+    const booleanSettings: (keyof BrowserSettings)[] = [
+      'clearDataOnExit', 'httpsOnly', 'showBookmarksBar', 'verticalTabs',
+      'adaptiveToolbar', 'focusMode', 'readerModeEnabled', 'reducedMotion',
+      'highContrast', 'sidebarOpen'
+    ]
+    if (booleanSettings.includes(keyStr)) {
+      if (typeof value !== 'boolean') throw new TypeError('setting value must be boolean')
+      return host.setSetting(keyStr, value)
+    }
+    // For any other settings, expect string
+    return host.setSetting(keyStr, argumentString(value, 'value'))
   })
   register('browser:get-suggestions', (host, query) => host.getSuggestions(argumentString(query, 'query')))
 
 // Auto-updater IPC handlers
 register('browser:check-for-update', () => autoUpdater.checkForUpdates())
-register('browser:install-update', () => autoUpdater.installAndRestart())
-register('browser:is-updating', () => autoUpdater.isUpdating())
-register('browser:get-update-status', () => ({
-  isUpdating: autoUpdater.isUpdating(),
-  downloadProgress: autoUpdater.getDownloadStatus ? autoUpdater.getDownloadStatus() : null,
-}))
+register('browser:install-update', () => autoUpdater.quitAndInstall())
+register('browser:get-update-status', (host) => host.getUpdateStatus())
   register('browser:open-page', (host, route) => {
     const target = argumentString(route, 'route')
     if (!isInternalRoute(target) || target === 'shell') throw new TypeError('Invalid internal page')
@@ -325,7 +375,7 @@ register('browser:get-update-status', () => ({
     if (typeof enabled !== 'boolean') throw new TypeError('enabled must be boolean')
     return host.toggleExtension(argumentString(id, 'id'), enabled)
   }, true)
-  register('browser:download-extension', (host, url) => host.downloadExtension(url), true)
+  register('browser:download-extension', (host, url) => host.downloadExtension(argumentString(url, 'url')), true)
   register('browser:set-zoom', (host, delta) => {
     if (delta !== -1 && delta !== 0 && delta !== 1) throw new TypeError('Invalid zoom adjustment')
     return host.setZoom(delta)
@@ -338,10 +388,56 @@ register('browser:get-update-status', () => ({
   register('browser:resume-download', (host, id) => host.resumeDownload(argumentString(id, 'id')))
   register('browser:cancel-download', (host, id) => host.cancelDownload(argumentString(id, 'id')))
   register('browser:get-shortcuts', (host) => host.getShortcuts())
-  register('browser:add-shortcut', (host, shortcut) => host.addShortcut(shortcut))
-  register('browser:update-shortcut', (host, shortcut) => host.updateShortcut(shortcut))
+  register('browser:add-shortcut', (host, shortcut) => host.addShortcut(shortcut as Omit<ShortcutEntry, 'id'>))
+  register('browser:update-shortcut', (host, shortcut) => host.updateShortcut(shortcut as ShortcutEntry))
   register('browser:remove-shortcut', (host, id) => host.removeShortcut(argumentString(id, 'id')))
-  register('browser:reorder-shortcuts', (host, shortcuts) => host.reorderShortcuts(shortcuts))
+  register('browser:reorder-shortcuts', (host, shortcuts) => host.reorderShortcuts(shortcuts as ShortcutEntry[]))
+  register('browser:toggle-sidebar', (host) => host.toggleSidebar())
+  register('browser:set-sidebar-view', (host, view) => host.setSidebarView(validSidebarView(view)))
+  register('browser:create-tab-group', (host, title, color) => host.createTabGroup(argumentString(title, 'title'), argumentString(color, 'color')))
+  register('browser:add-tab-to-group', (host, tabId, groupId) => host.addTabToGroup(argumentString(tabId, 'tabId'), argumentString(groupId, 'groupId')))
+  register('browser:remove-tab-from-group', (host, tabId) => host.removeTabFromGroup(argumentString(tabId, 'tabId')))
+  register('browser:toggle-tab-group', (host, groupId) => host.toggleTabGroup(argumentString(groupId, 'groupId')))
+  register('browser:delete-tab-group', (host, groupId) => host.deleteTabGroup(argumentString(groupId, 'groupId')))
+  register('browser:rename-tab-group', (host, groupId, title) => host.renameTabGroup(argumentString(groupId, 'groupId'), argumentString(title, 'title')))
+  register('browser:search-tabs', (host, query) => host.searchTabs(argumentString(query, 'query')))
+  register('browser:enable-reader-mode', (host) => host.enableReaderMode())
+  register('browser:disable-reader-mode', (host) => host.disableReaderMode())
+  register('browser:take-screenshot', (host, options) => host.takeScreenshot(options as ScreenshotOptions))
+  register('browser:get-tab-performance', (host) => host.getTabPerformance())
+  register('browser:split-view', (host, tabId) => host.splitView(argumentString(tabId, 'tabId')))
+  register('browser:close-split-view', (host) => host.closeSplitView())
+  register('browser:deduplicate-tabs', (host) => host.deduplicateTabs())
+  register('browser:clear-recently-closed', (host) => host.clearRecentlyClosed())
+  register('browser:reopen-closed-tab', (host, tabData) => host.reopenClosedTab(tabData as RecentlyClosedTab))
+  register('browser:open-sidebar', (host, view) => host.openSidebar(view as 'bookmarks' | 'history' | 'extensions' | 'downloads' | 'ai'))
+
+  // OAuth / Google Sign-in
+  register('browser:oauth-get-token', (host, provider) => store.getOAuthToken(argumentString(provider, 'provider')), true)
+  register('browser:oauth-get-all-tokens', () => store.getAllOAuthTokens(), true)
+  register('browser:oauth-set-token', (host, token) => store.setOAuthToken(token as OAuthToken), true)
+  register('browser:oauth-update-token', (host, id, updates) => store.updateOAuthToken(argumentString(id, 'id'), updates as Partial<OAuthToken>), true)
+  register('browser:oauth-remove-token', (host, provider) => store.removeOAuthToken(argumentString(provider, 'provider')), true)
+  register('browser:oauth-clear-all-tokens', () => store.clearAllOAuthTokens(), true)
+
+  // OAuth Flow - Initiate Google OAuth
+  register('browser:oauth-initiate', (host) => host.initiateOAuth(), true)
+  register('browser:oauth-callback', (host, code, state) => host.handleOAuthCallback(argumentString(code, 'code'), argumentString(state, 'state')), true)
+  register('browser:oauth-refresh-token', (host, provider) => host.refreshOAuthToken(argumentString(provider, 'provider')), true)
+  register('browser:oauth-revoke', (host, provider) => host.revokeOAuthToken(argumentString(provider, 'provider')), true)
+  register('browser:oauth-get-auth-url', (host) => host.getOAuthAuthUrl(), true)
+
+  // Sync Engine
+  register('browser:sync-start', (host) => host.startSync(), true)
+  register('browser:sync-stop', (host) => host.stopSync(), true)
+  register('browser:sync-status', (host) => host.getSyncStatus(), true)
+  register('browser:sync-now', (host, types) => host.syncNow(types as string[]), true)
+
+  // Sync Metadata
+  register('browser:sync-get-metadata', (host, key) => store.getSyncMetadata(argumentString(key, 'key')), true)
+  register('browser:sync-get-all-metadata', () => store.getAllSyncMetadata(), true)
+  register('browser:sync-set-metadata', (host, key, value) => store.setSyncMetadata(argumentString(key, 'key'), argumentString(value, 'value')), true)
+  register('browser:sync-remove-metadata', (host, key) => store.removeSyncMetadata(argumentString(key, 'key')), true)
 
   ipcMain.on('browser:set-viewport', (event, value: unknown) => {
     const host = getShellHost(event)
@@ -429,6 +525,17 @@ app.whenReady().then(async () => {
     setInterval(() => {
       checkForUpdates()
     }, 6 * 60 * 60 * 1000)
+
+    // Periodic tab performance updates (every 5 seconds)
+    setInterval(() => {
+      for (const host of hosts) {
+        try {
+          host.updateTabPerformance()
+        } catch (error) {
+          console.error('Failed to update tab performance:', error)
+        }
+      }
+    }, 5000)
   } catch (error) {
     console.error('Unable to start browser', error)
     app.quit()

@@ -7,6 +7,8 @@ export const INTERNAL_ROUTES = [
   'passwords',
   'extensions',
   'settings',
+  'sync',
+  'ai',
 ] as const
 
 export type InternalRoute = (typeof INTERNAL_ROUTES)[number]

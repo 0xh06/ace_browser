@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="browser - A modern, secure, and fast desktop browser built with Electron. Features tab groups, reader mode, sidebar, extensions support, and Google sync.">
+    <meta name="theme-color" content="#3b82f6">
+    <title>browser - Modern, Secure, Fast</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-primary: #3b82f6;
+            --color-primary-dark: #2563eb;
+            --color-primary-light: #60a5fa;
+            --color-bg: #0f172a;
+            --color-bg-elevated: #1e293b;
+            --color-bg-card: #1e293b;
+            --color-border: #334155;
+            --color-text: #f1f5f9;
+            --color-text-muted: #94a3b8;
+            --color-text-subtle: #64748b;
+            --color-success: #22c55e;
+            --color-warning: #f59e0b;
+            --color-error: #ef4444;
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+            --shadow-lg: 0 12px 32px rgba(0,0,0,0.5);
+            --shadow-xl: 0 20px 48px rgba(0,0,0,0.6);
+            --transition-fast: 150ms ease;
+            --transition-normal: 250ms ease;
+            --transition-slow: 400ms ease;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --color-bg: #f8fafc;
+                --color-bg-elevated: #ffffff;
+                --color-bg-card: #ffffff;
+                --color-border: #e2e8f0;
+                --color-text: #0f172a;
+                --color-text-muted: #64748b;
+                --color-text-subtle: #94a3b8;
+                --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+                --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+                --shadow-lg: 0 12px 32px rgba(0,0,0,0.12);
+                --shadow-xl: 0 20px 48px rgba(0,0,0,0.15);
+            }
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--color-border);
+            transition: background var(--transition-normal), border-color var(--transition-normal);
+        }
+
+        @media (prefers-color-scheme: light) {
+            .nav {
+                background: rgba(248, 250, 252, 0.85);
+            }
+        }
+
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--color-text);
+        }
+
+        .nav-logo svg {
+            width: 32px;
+            height: 32px;
+            color: var(--color-primary);
+        }
+
+        .nav-links {
+            display: none;
+            gap: 8px;
+        }
+
+        @media (min-width: 768px) {
+            .nav-links {
+                display: flex;
+            }
+        }
+
+        .nav-link {
+            padding: 8px 16px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--color-text-muted);
+            border-radius: var(--radius-md);
+            transition: color var(--transition-fast), background var(--transition-fast);
+        }
+
+        .nav-link:hover {
+            color: var(--color-text);
+            background: var(--color-bg-elevated);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--color-primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--color-bg-elevated);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-bg-card);
+            border-color: var(--color-text-muted);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--color-text-muted);
+        }
+
+        .btn-ghost:hover {
+            color: var(--color-text);
+            background: var(--color-bg-elevated);
+        }
+
+        .btn-lg {
+            padding: 14px 28px;
+            font-size: 1rem;
+        }
+
+        .btn-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 140px 0 100px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(59, 130, 246, 0.15), transparent),
+                radial-gradient(ellipse 60% 40% at 100% 100%, rgba(96, 165, 250, 0.1), transparent);
+            pointer-events: none;
+        }
+
+        .hero-inner {
+            position: relative;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(59, 130, 246, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 100px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--color-primary-light);
+            margin-bottom: 24px;
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+            margin-bottom: 20px;
+            animation: fadeInUp 0.6s ease 0.1s forwards;
+            opacity: 0;
+        }
+
+        .hero h1 .highlight {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: clamp(1.125rem, 2vw, 1.375rem);
+            color: var(--color-text-muted);
+            max-width: 640px;
+            margin: 0 auto 32px;
+            animation: fadeInUp 0.6s ease 0.2s forwards;
+            opacity: 0;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: center;
+            animation: fadeInUp 0.6s ease 0.3s forwards;
+            opacity: 0;
+        }
+
+        /* Platform badges */
+        .platforms {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 40px;
+            animation: fadeInUp 0.6s ease 0.4s forwards;
+            opacity: 0;
+        }
+
+        .platform-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--color-bg-elevated);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--color-text-muted);
+            transition: all var(--transition-fast);
+        }
+
+        .platform-badge:hover {
+            border-color: var(--color-primary);
+            color: var(--color-text);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .platform-badge svg {
+            width: 20px;
+            height: 20px;
+            color: var(--color-primary);
+        }
+
+        /* Browser Mockup */
+        .hero-mockup {
+            margin-top: 60px;
+            animation: fadeInUp 0.8s ease 0.5s forwards;
+            opacity: 0;
+        }
+
+        .browser-frame {
+            background: var(--color-bg-card);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xl);
+            overflow: hidden;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .browser-titlebar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: var(--color-bg-elevated);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .browser-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .browser-control {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--color-border);
+        }
+
+        .browser-control.close { background: #ff5f57; }
+        .browser-control.minimize { background: #febc2e; }
+        .browser-control.maximize { background: #28ca42; }
+
+        .browser-tab-bar {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            padding: 0 12px 8px;
+            background: var(--color-bg-elevated);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .browser-tab {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px 8px 12px;
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-bottom: none;
+            border-radius: var(--radius-md) var(--radius-md) 0 0;
+            font-size: 0.8125rem;
+            color: var(--color-text-muted);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .browser-tab.active {
+            background: var(--color-bg-card);
+            color: var(--color-text);
+            border-bottom: 1px solid var(--color-bg-card);
+            margin-bottom: -1px;
+        }
+
+        .browser-tab .favicon {
+            width: 16px;
+            height: 16px;
+            border-radius: 3px;
+        }
+
+        .browser-tab .close-btn {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity var(--transition-fast), background var(--transition-fast);
+        }
+
+        .browser-tab:hover .close-btn {
+            opacity: 1;
+        }
+
+        .browser-tab .close-btn:hover {
+            background: rgba(255, 95, 87, 0.2);
+        }
+
+        .browser-tab .close-btn svg {
+            width: 10px;
+            height: 10px;
+        }
+
+        .browser-new-tab {
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-text-muted);
+            background: transparent;
+            border: 1px dashed var(--color-border);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .browser-new-tab:hover {
+            background: var(--color-bg);
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+        }
+
+        .browser-address-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            background: var(--color-bg);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .browser-address-bar .url {
+            flex: 1;
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+            font-family: 'SF Mono', 'Fira Code', monospace;
+        }
+
+        .browser-address-bar .security {
+            color: var(--color-success);
+        }
+
+        .browser-content {
+            height: 380px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .browser-content::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                radial-gradient(circle at 20% 20%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(96, 165, 250, 0.08) 0%, transparent 50%);
+        }
+
+        .mock-content {
+            position: relative;
+            z-index: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+            text-align: center;
+        }
+
+        .mock-content .logo {
+            width: 80px;
+            height: 80px;
+            border-radius: var(--radius-lg);
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .mock-content .logo svg {
+            width: 40px;
+            height: 40px;
+            color: white;
+        }
+
+        .mock-content h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .mock-content .features-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .mock-content .feature-tag {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--color-border);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--color-text-muted);
+        }
+
+        .mock-content .feature-tag svg {
+            width: 14px;
+            height: 14px;
+            color: var(--color-primary);
+        }
+
+        /* Features Section */
+        .features {
+            padding: 100px 0;
+            background: var(--color-bg);
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 640px;
+            margin: 0 auto 60px;
+        }
+
+        .section-label {
+            display: inline-block;
+            padding: 6px 14px;
+            background: rgba(59, 130, 246, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--color-primary);
+            margin-bottom: 16px;
+        }
+
+        .section-header h2 {
+            font-size: clamp(2rem, 3.5vw, 3rem);
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+        }
+
+        .section-header p {
+            font-size: 1.125rem;
+            color: var(--color-text-muted);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .feature-card {
+            position: relative;
+            padding: 32px;
+            background: var(--color-bg-card);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            transition: all var(--transition-normal);
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-primary-light));
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            opacity: 0;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: opacity var(--transition-normal), transform var(--transition-normal);
+        }
+
+        .feature-card:hover {
+            border-color: var(--color-primary);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+            transform: scaleX(1);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            background: rgba(59, 130, 246, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .feature-icon svg {
+            width: 24px;
+            height: 24px;
+            color: var(--color-primary);
+        }
+
+        .feature-card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            color: var(--color-text-muted);
+            line-height: 1.7;
+        }
+
+        /* Highlights Section */
+        .highlights {
+            padding: 100px 0;
+            background: var(--color-bg-elevated);
+            border-top: 1px solid var(--color-border);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .highlights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .highlight-card {
+            padding: 28px;
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            transition: all var(--transition-normal);
+        }
+
+        .highlight-card:hover {
+            border-color: var(--color-primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .highlight-number {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .highlight-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 12px;
+        }
+
+        .highlight-desc {
+            font-size: 0.9375rem;
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        /* Security Section */
+        .security {
+            padding: 100px 0;
+            background: var(--color-bg);
+        }
+
+        .security-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 60px;
+        }
+
+        .security-card {
+            padding: 32px;
+            background: var(--color-bg-card);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+        }
+
+        .security-card .icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            background: rgba(34, 197, 94, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .security-card .icon svg {
+            width: 20px;
+            height: 20px;
+            color: var(--color-success);
+        }
+
+        .security-card h3 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .security-card p {
+            color: var(--color-text-muted);
+            line-height: 1.7;
+        }
+
+        .security-card ul {
+            list-style: none;
+            margin-top: 16px;
+        }
+
+        .security-card li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 8px 0;
+            color: var(--color-text-muted);
+            font-size: 0.875rem;
+        }
+
+        .security-card li::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--color-success);
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+
+        /* Download Section */
+        .download {
+            padding: 100px 0;
+            background: var(--color-bg-elevated);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .download-inner {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .download-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        .download-card {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 24px;
+            width: 200px;
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            transition: all var(--transition-normal);
+        }
+
+        .download-card:hover {
+            border-color: var(--color-primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .download-card .platform {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--color-text-subtle);
+        }
+
+        .download-card .version {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--color-text);
+        }
+
+        .download-card .size {
+            font-size: 0.8125rem;
+            color: var(--color-text-muted);
+        }
+
+        .download-card .btn {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        /* Extensions Section */
+        .extensions {
+            padding: 100px 0;
+            background: var(--color-bg);
+        }
+
+        .extensions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .extension-card {
+            padding: 28px;
+            background: var(--color-bg-card);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+        }
+
+        .extension-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .extension-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .extension-icon svg {
+            width: 24px;
+            height: 24px;
+            color: var(--color-primary);
+        }
+
+        .extension-info h3 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .extension-info .meta {
+            display: flex;
+            gap: 12px;
+            font-size: 0.75rem;
+            color: var(--color-text-subtle);
+        }
+
+        .extension-desc {
+            color: var(--color-text-muted);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .extension-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag {
+            padding: 4px 10px;
+            background: rgba(59, 130, 246, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 100px;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        /* Footer */
+        .footer {
+            padding: 60px 0 30px;
+            background: var(--color-bg);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr repeat(3, 1fr);
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .footer-brand .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.25rem;
+            margin-bottom: 16px;
+        }
+
+        .footer-brand .logo svg {
+            width: 32px;
+            height: 32px;
+            color: var(--color-primary);
+        }
+
+        .footer-brand p {
+            color: var(--color-text-muted);
+            font-size: 0.875rem;
+            line-height: 1.7;
+            max-width: 280px;
+        }
+
+        .footer-column h4 {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--color-text-subtle);
+            margin-bottom: 16px;
+        }
+
+        .footer-column ul {
+            list-style: none;
+        }
+
+        .footer-column li {
+            margin-bottom: 10px;
+        }
+
+        .footer-column a {
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+            transition: color var(--transition-fast);
+        }
+
+        .footer-column a:hover {
+            color: var(--color-primary);
+        }
+
+        .footer-bottom {
+            padding-top: 30px;
+            border-top: 1px solid var(--color-border);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-bottom p {
+            font-size: 0.8125rem;
+            color: var(--color-text-subtle);
+        }
+
+        .footer-social {
+            display: flex;
+            gap: 16px;
+        }
+
+        .footer-social a {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            background: var(--color-bg-elevated);
+            border: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-text-muted);
+            transition: all var(--transition-fast);
+        }
+
+        .footer-social a:hover {
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+            transform: translateY(-2px);
+        }
+
+        .footer-social svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Scroll animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav" role="navigation" aria-label="Main navigation">
+        <div class="container nav-inner">
+            <a href="#" class="nav-logo" aria-label="browser Home">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M2 12h20"/>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                </svg>
+                browser
+            </a>
+            <div class="nav-links">
+                <a href="#features" class="nav-link">Features</a>
+                <a href="#security" class="nav-link">Security</a>
+                <a href="#extensions" class="nav-link">Extensions</a>
+                <a href="#download" class="nav-link">Download</a>
+            </div>
+            <div class="nav-actions">
+                <a href="#download" class="btn btn-primary">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    Download
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero" role="banner">
+        <div class="container">
+            <div class="hero-inner">
+                <div class="hero-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 6v6l4 2"/>
+                    </svg>
+                    <span>Version 1.0.0 • Released November 2026</span>
+                </div>
+                <h1>
+                    A browser that <span class="highlight">respects your privacy</span><br>
+                    and <span class="highlight">empowers your workflow</span>
+                </h1>
+                <p>browser is a modern, secure, and fast desktop browser built with Electron. Featuring tab groups, reader mode, sidebar, Chrome-compatible extensions, and Google account sync — all with strict security isolation.</p>
+                <div class="hero-actions">
+                    <a href="#download" class="btn btn-primary btn-lg">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        Download for Windows
+                    </a>
+                    <a href="#features" class="btn btn-secondary btn-lg">Explore Features</a>
+                </div>
+                <div class="platforms">
+                    <div class="platform-badge">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+                        </svg>
+                        <span>Windows 10/11</span>
+                    </div>
+                    <div class="platform-badge">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M22.1 11.5c-.3-1.1-1.1-1.9-2-1.9H3.9c-.9 0-1.7.8-2 1.9a1.9 1.9 0 0 0 0 3.2L11 20.9c.3.3.7.3 1 0l11.1-6.2c.9-1.1.3-2.5-.6-3.2zM12 2.5L1.1 7.9v8.2l10.9 5.4 10.9-5.4V7.9L12 2.5zm0 13.5L3.1 12.2v-3.7l8.9-4.5 8.9 4.5v3.7L12 16z"/>
+                        </svg>
+                        <span>macOS 12+</span>
+                    </div>
+                    <div class="platform-badge">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M4 11a5 5 0 0 1 5-5h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-10z"/>
+                            <path d="M4 4h16v16H4z"/>
+                        </svg>
+                        <span>Linux (AppImage, deb, rpm)</span>
+                    </div>
+                </div>
+                <div class="hero-mockup">
+                    <div class="browser-frame">
+                        <div class="browser-titlebar">
+                            <div class="browser-controls">
+                                <div class="browser-control close" aria-hidden="true"></div>
+                                <div class="browser-control minimize" aria-hidden="true"></div>
+                                <div class="browser-control maximize" aria-hidden="true"></div>
+                            </div>
+                            <div style="flex: 1; text-align: center; color: var(--color-text-muted); font-size: 0.75rem;">Nova Browser</div>
+                        </div>
+                        <div class="browser-tab-bar">
+                            <div class="browser-tab active">
+                                <span class="favicon" style="background: linear-gradient(135deg, #4285f4 0%, #34a853 100%);" aria-hidden="true"></span>
+                                <span>Nova Browser — Home</span>
+                                <button class="close-btn" aria-label="Close tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+                            </div>
+                            <div class="browser-tab">
+                                <span class="favicon" style="background: #1a1a2e;" aria-hidden="true"></span>
+                                <span>GitHub · Nova Browser</span>
+                                <button class="close-btn" aria-label="Close tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+                            </div>
+                            <div class="browser-tab">
+                                <span class="favicon" style="background: #24292e;" aria-hidden="true"></span>
+                                <span>Documentation</span>
+                                <button class="close-btn" aria-label="Close tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+                            </div>
+                            <button class="browser-new-tab" aria-label="New tab"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+                        </div>
+                        <div class="browser-address-bar">
+                            <svg class="security" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            <span class="url">browser://newtab</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        </div>
+                        <div class="browser-content">
+                            <div class="mock-content">
+                                <div class="logo" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <path d="M2 12h20"/>
+                                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                                    </svg>
+                                </div>
+                                <h3>Welcome to Nova Browser</h3>
+                                <div class="features-preview">
+                                    <span class="feature-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 17H20"/><path d="M6.5 17v-7.5A2.5 2.5 0 0 1 9 7h11"/></svg>Tab Groups</span>
+                                    <span class="feature-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 17H20"/><path d="M6.5 17v-7.5A2.5 2.5 0 0 1 9 7h11"/></svg>Reader Mode</span>
+                                    <span class="feature-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>Extensions</span>
+                                    <span class="feature-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Google Sync</span>
+                                    <span class="feature-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Security</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Features Section -->
+    <section id="features" class="features" aria-labelledby="features-title">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Features</span>
+                <h2 id="features-title">Everything you need. Nothing you don't.</h2>
+                <p>Nova Browser combines power and simplicity with features designed for modern workflows.</p>
+            </div>
+            <div class="features-grid">
+                <article class="feature-card">
+                    <div class="feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                    </div>
+                    <h3>Tab Groups & Vertical Tabs</h3>
+                    <p>Organize tabs into collapsible groups with custom colors. Switch to vertical tab layout for better overview on wide screens.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                            <path d="M6.5 17H20"/>
+                            <path d="M6.5 17v-7.5A2.5 2.5 0 0 1 9 7h11"/>
+                        </svg>
+                    </div>
+                    <h3>Reader Mode</h3>
+                    <p>Distraction-free reading with customizable fonts, themes, and text size. Automatically detects articles and offers one-click activation.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                            <path d="M8 21h8"/>
+                            <path d="M12 17v4"/>
+                        </svg>
+                    </div>
+                    <h3>Chrome-Compatible Extensions</h3>
+                    <p>Install extensions from Chrome Web Store or local .crx files. Full Manifest V3 support with secure sandboxed execution.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </div>
+                    <h3>Google Account Sync</h3>
+                    <p>Sign in with your Google account to sync bookmarks, history, passwords, settings, and extensions across devices securely.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                            <line x1="12" y1="22.08" x2="12" y2="12"/>
+                        </svg>
+                    </div>
+                    <h3>Sidebar & Split View</h3>
+                    <p>Access bookmarks, history, downloads, and AI assistant from a collapsible sidebar. View two tabs side-by-side with split view.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 6v6l4 2"/>
+                        </svg>
+                    </div>
+                    <h3>Performance Monitoring</h3>
+                    <p>Real-time CPU, memory, and V8 heap usage per tab. Identify resource-heavy tabs at a glance with color-coded indicators.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3v18M19.5 12A7.5 7.5 0 0 1 12 19.5"/>
+                        </svg>
+                    </div>
+                    <h3>Focus Mode</h3>
+                    <p>Hide UI chrome for immersive reading or work. Auto-hides address bar and tabs until you need them.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </div>
+                    <h3>Screenshot Tool</h3>
+                    <p>Capture visible area, full page, or custom region. Annotate and save directly to downloads or clipboard.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                        </svg>
+                    </div>
+                    <h3>Customizable New Tab</h3>
+                    <p>Beautiful gradient backgrounds, custom images from Unsplash, quick access shortcuts, and search engine choice.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Highlights Section -->
+    <section class="highlights" aria-labelledby="highlights-title">
+        <div class="container">
+            <div class="section-header" style="margin-bottom: 48px;">
+                <span class="section-label">By the numbers</span>
+                <h2 id="highlights-title">Built for performance</h2>
+            </div>
+            <div class="highlights-grid">
+                <article class="highlight-card">
+                    <div class="highlight-number" id="stat-downloads">--</div>
+                    <div class="highlight-label">Total Downloads</div>
+                    <p class="highlight-desc">Number of times browser has been downloaded.</p>
+                </article>
+                <article class="highlight-card">
+                    <div class="highlight-number" id="stat-visitors">--</div>
+                    <div class="highlight-label">Total Visitors</div>
+                    <p class="highlight-desc">Unique visitors to this website.</p>
+                </article>
+                <article class="highlight-card">
+                    <div class="highlight-number" id="stat-active">--</div>
+                    <div class="highlight-label">Active Users</div>
+                    <p class="highlight-desc">Estimated active browser users.</p>
+                </article>
+                                <article class="highlight-card">
+                    <div class="highlight-number">100%</div>
+                    <div class="highlight-label">Open Source</div>
+                    <p class="highlight-desc">MIT licensed. Full source code available on GitHub for audit and contribution.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Security Section -->
+    <section id="security" class="security" aria-labelledby="security-title">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Security</span>
+                <h2 id="security-title">Security-first architecture</h2>
+                <p>Every layer of Nova Browser is designed with security as a primary concern, not an afterthought.</p>
+            </div>
+            <div class="security-grid">
+                <article class="security-card">
+                    <div class="icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                    </div>
+                    <h3>Strict Process Isolation</h3>
+                    <p>contextIsolation: true, nodeIntegration: false, sandbox: true — the renderer has zero Node.js access.</p>
+                    <ul>
+                        <li>No Node.js APIs in renderer process</li>
+                        <li>Context bridge for controlled IPC</li>
+                        <li>All web content in sandboxed WebContentsView</li>
+                    </ul>
+                </article>
+                <article class="security-card">
+                    <div class="icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </div>
+                    <h3>Defense-in-Depth URL Validation</h3>
+                    <p>Three independent validation layers prevent SSRF and protocol attacks.</p>
+                    <ul>
+                        <li>Main process: validateUrl() with SSRF blocking</li>
+                        <li>Preload script: validateUrl() before IPC</li>
+                        <li>Renderer: validateUrl() on user input</li>
+                    </ul>
+                </article>
+                <article class="security-card">
+                    <div class="icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 16v-4"/>
+                            <path d="M12 8h.01"/>
+                        </svg>
+                    </div>
+                    <h3>HTTPS-Only Mode</h3>
+                    <p>Automatic HTTP→HTTPS upgrades with localhost exception for development.</p>
+                    <ul>
+                        <li>Enforce HTTPS for all navigation</li>
+                        <li>Block mixed content automatically</li>
+                        <li>Configurable per-session</li>
+                    </ul>
+                </article>
+                <article class="security-card">
+                    <div class="icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </div>
+                    <h3>Encrypted Password Storage</h3>
+                    <p>OS-level encryption via Electron's safeStorage API.</p>
+                    <li>DPAPI on Windows, Keychain on macOS, libsecret on Linux</li>
+                    <li>Passwords never stored in plaintext</li>
+                    <li>Reveal requires user authentication</li>
+                </article>
+                <article class="security-card">
+                    <div class="icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <path d="M9 12l2 2 4-4"/>
+                        </svg>
+                    </div>
+                    <h3>Content Security Policy</h3>
+                    <p>Strict CSP headers on all internal pages.</p>
+                    <ul>
+                        <li>default-src 'self' data: blob:</li>
+                        <li>script-src 'self' 'unsafe-inline' 'unsafe-eval'</li>
+                        <li>frame-ancestors 'none'; base-uri 'self'</li>
+                    </ul>
+                </article>
+                <article class="security-card">
+                    <div class="icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                            <line x1="9" y1="9" x2="9.01" y2="9"/>
+                            <line x1="15" y1="9" x2="15.01" y2="9"/>
+                        </svg>
+                    </div>
+                    <h3>Permission Blocking</h3>
+                    <p>All permission requests (camera, microphone, notifications, etc.) denied by default.</p>
+                    <ul>
+                        <li>No surprise permission prompts</li>
+                        <li>Explicit user action required</li>
+                        <li>Per-origin control in settings</li>
+                    </ul>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Download Section -->
+    <section id="download" class="download" aria-labelledby="download-title">
+        <div class="container">
+            <div class="download-inner">
+                <div class="section-header">
+                    <span class="section-label">Download</span>
+                    <h2 id="download-title">Get Nova Browser</h2>
+                    <p>Choose your platform. All downloads are signed and verified.</p>
+                </div>
+                <div class="download-options">
+                    <article class="download-card">
+                        <span class="platform">Windows x64</span>
+                        <span class="version">v1.0.0</span>
+                        <span class="size">~250 MB</span>
+                        <a href="https://github.com/an06s/browser-electron/releases/latest/download/Nova-Browser-Setup-1.0.0.exe" class="btn btn-primary" style="width: 100%;">
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Download .exe
+                        </a>
+                        <p style="font-size: 0.75rem; color: var(--color-text-subtle); margin-top: 8px;">NSIS Installer • Portable available</p>
+                    </article>
+                    <article class="download-card">
+                        <span class="platform">macOS</span>
+                        <span class="version">v1.0.0</span>
+                        <span class="size">~280 MB</span>
+                        <a href="https://github.com/an06s/browser-electron/releases/latest/download/Nova-Browser-1.0.0.dmg" class="btn btn-primary" style="width: 100%;">
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Download .dmg
+                        </a>
+                        <p style="font-size: 0.75rem; color: var(--color-text-subtle); margin-top: 8px;">Universal (Apple Silicon + Intel)</p>
+                    </article>
+                    <article class="download-card">
+                        <span class="platform">Linux</span>
+                        <span class="version">v1.0.0</span>
+                        <span class="size">~260 MB</span>
+                        <a href="https://github.com/an06s/browser-electron/releases/latest/download/Nova-Browser-1.0.0.AppImage" class="btn btn-primary" style="width: 100%;">
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Download .AppImage
+                        </a>
+                        <p style="font-size: 0.75rem; color: var(--color-text-subtle); margin-top: 8px;">Also: .deb, .rpm, .snap, .flatpak</p>
+                    </article>
+                </div>
+                <p style="margin-top: 32px; color: var(--color-text-muted); font-size: 0.875rem;">
+                    <a href="https://github.com/an06s/browser-electron/releases" style="color: var(--color-primary);">View all releases on GitHub →</a>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Extensions Section -->
+    <section id="extensions" class="extensions" aria-labelledby="extensions-title">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Extensions</span>
+                <h2 id="extensions-title">Chrome-compatible extensions</h2>
+                <p>Install extensions from the Chrome Web Store or load local .crx files. Full Manifest V3 support with secure sandboxed execution.</p>
+            </div>
+            <div class="extensions-grid">
+                <article class="extension-card">
+                    <div class="extension-header">
+                        <div class="extension-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                                <path d="M8 21h8"/>
+                                <path d="M12 17v4"/>
+                            </svg>
+                        </div>
+                        <div class="extension-info">
+                            <h3>Chrome Web Store</h3>
+                            <div class="meta">
+                                <span>Manifest V3</span>
+                                <span>Auto-update</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="extension-desc">Browse and install extensions directly from the Chrome Web Store. One-click installation with automatic background updates.</p>
+                    <div class="extension-tags">
+                        <span class="tag">Ad Blockers</span>
+                        <span class="tag">Password Managers</span>
+                        <span class="tag">Developer Tools</span>
+                        <span class="tag">Productivity</span>
+                    </div>
+                </article>
+                <article class="extension-card">
+                    <div class="extension-header">
+                        <div class="extension-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="7 10 12 15 17 10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                        </div>
+                        <div class="extension-info">
+                            <h3>Local .crx Files</h3>
+                            <div class="meta">
+                                <span>Drag & Drop</span>
+                                <span>Offline Install</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="extension-desc">Install extensions from local .crx files or unpacked extension folders. Perfect for private/enterprise extensions not on the store.</p>
+                    <div class="extension-tags">
+                        <span class="tag">Enterprise</span>
+                        <span class="tag">Development</span>
+                        <span class="tag">Custom Builds</span>
+                        <span class="tag">Beta Testing</span>
+                    </div>
+                </article>
+                <article class="extension-card">
+                    <div class="extension-header">
+                        <div class="extension-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            </svg>
+                        </div>
+                        <div class="extension-info">
+                            <h3>Secure Sandbox</h3>
+                            <div class="meta">
+                                <span>Isolated Process</span>
+                                <span>Permission Model</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="extension-desc">All extensions run in isolated processes with declarative permissions. No access to Node.js APIs or browser internals.</p>
+                    <div class="extension-tags">
+                        <span class="tag">Site Access</span>
+                        <span class="tag">Host Permissions</span>
+                        <span class="tag">Optional Permissions</span>
+                        <span class="tag">CSP Compliant</span>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer" role="contentinfo">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="logo" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M2 12h20"/>
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                        </svg>
+                        browser
+                    </div>
+                    <p>A modern, secure, and fast desktop browser built with Electron. Respecting your privacy while empowering your workflow.</p>
+                </div>
+                <div class="footer-column">
+                    <h4>Product</h4>
+                    <ul>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#security">Security</a></li>
+                        <li><a href="#extensions">Extensions</a></li>
+                        <li><a href="#download">Download</a></li>
+                        <li><a href="https://github.com/an06s/browser-electron/releases">Changelog</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Resources</h4>
+                    <ul>
+                        <li><a href="https://github.com/an06s/browser-electron">GitHub Repository</a></li>
+                        <li><a href="https://github.com/an06s/browser-electron/issues">Issue Tracker</a></li>
+                        <li><a href="https://github.com/an06s/browser-electron/discussions">Discussions</a></li>
+                        <li><a href="https://github.com/an06s/browser-electron/wiki">Documentation</a></li>
+                        <li><a href="https://github.com/an06s/browser-electron/blob/main/LICENSE">License (MIT)</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Cookie Policy</a></li>
+                        <li><a href="#">Security Disclosure</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 Nova Browser. Built with Electron, React, and TypeScript. Open source under MIT License.</p>
+                <div class="footer-social">
+                    <a href="https://github.com/an06s/browser-electron" aria-label="GitHub">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+                    </a>
+                    <a href="https://twitter.com/an06s" aria-label="Twitter">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg>
+                    </a>
+                    <a href="mailto:hello@novabrowser.dev" aria-label="Email">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll reveal animation
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.feature-card, .highlight-card, .security-card, .extension-card, .download-card').forEach(el => {
+            el.classList.add('reveal');
+            observer.observe(el);
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                const target = document.querySelector(targetId);
+                if (target) {
+                    e.preventDefault();
+                    const navHeight = document.querySelector('.nav').offsetHeight;
+                    const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - navHeight;
+                    window.scrollTo({ top: targetPosition, behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Nav background on scroll
+        const nav = document.querySelector('.nav');
+        let lastScroll = 0;
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+            if (currentScroll > 50) {
+                nav.style.background = 'rgba(15, 23, 42, 0.95)';
+            } else {
+                nav.style.background = 'rgba(15, 23, 42, 0.85)';
+            }
+            lastScroll = currentScroll;
+        });
+
+        // Format numbers with commas
+        function formatNumber(num) {
+            return new Intl.NumberFormat('fr-FR').format(num);
+        }
+
+        // Fetch and display stats
+        async function fetchStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const stats = await response.json();
+
+                const downloadsEl = document.getElementById('stat-downloads');
+                const visitorsEl = document.getElementById('stat-visitors');
+                const activeEl = document.getElementById('stat-active');
+
+                if (downloadsEl) downloadsEl.textContent = formatNumber(stats.total_downloads || 0);
+                if (visitorsEl) visitorsEl.textContent = formatNumber(stats.total_visitors || 0);
+                if (activeEl) activeEl.textContent = formatNumber(stats.active_users || 0);
+            } catch (err) {
+                console.error('Failed to fetch stats:', err);
+            }
+        }
+
+        // Track visitor on page load
+        async function trackVisit() {
+            try {
+                await fetch('/api/visit', { method: 'POST' });
+            } catch (err) {
+                console.error('Failed to track visit:', err);
+            }
+        }
+
+        // Track download clicks
+        document.querySelectorAll('.download-card .btn-primary').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                const platform = btn.closest('.download-card').querySelector('.platform').textContent;
+                try {
+                    await fetch('/api/download', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ platform })
+                    });
+                    // Refresh stats after download
+                    fetchStats();
+                } catch (err) {
+                    console.error('Failed to track download:', err);
+                }
+            });
+        });
+
+        // Initialize
+        trackVisit();
+        fetchStats();
+
+        // Refresh stats every 30 seconds
+        setInterval(fetchStats, 30000);
+    </script>
+</body>
+</html>

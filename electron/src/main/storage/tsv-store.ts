@@ -77,27 +77,31 @@ export class TsvStore<T extends TsvRow> {
   private readonly filePath: string
   private readonly columns: string[]
   private writeQueue: Promise<void> = Promise.resolve()
-  private cache: T[] | null = null
+  private _cache: T[] | null = null
 
   constructor(name: string, columns: string[]) {
     this.filePath = join(DATA_DIR, `${name}.tsv`)
     this.columns = columns
   }
 
+  get cache(): T[] | null {
+    return this._cache
+  }
+
   async load(): Promise<T[]> {
-    if (this.cache) return this.cache
+    if (this._cache) return this._cache
 
     try {
       const content = await readFile(this.filePath, 'utf-8')
-      this.cache = parseTsv(content, this.columns) as T[]
+      this._cache = parseTsv(content, this.columns) as T[]
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-        this.cache = []
+        this._cache = []
       } else {
         throw error
       }
     }
-    return this.cache!
+    return this._cache!
   }
 
   async save(items: T[]): Promise<void> {
@@ -112,14 +116,14 @@ export class TsvStore<T extends TsvRow> {
       await writeFile(temporary, content, { mode: 0o600 })
       await rename(temporary, this.filePath)
 
-      this.cache = items
+      this._cache = items
     })
     return this.writeQueue
   }
 
   async add(item: Omit<T, 'id'> & { id?: string }): Promise<T> {
     const items = await this.load()
-    const newItem = { ...item, id: item.id || randomUUID() } as T
+    const newItem = { ...item, id: item.id || randomUUID() } as unknown as T
     await this.save([newItem, ...items])
     return newItem
   }
@@ -154,7 +158,7 @@ export class TsvStore<T extends TsvRow> {
   }
 
   invalidateCache(): void {
-    this.cache = null
+    this._cache = null
   }
 }
 

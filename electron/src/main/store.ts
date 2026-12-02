@@ -10,6 +10,10 @@ import type {
   PasswordEntry,
   SearchEngine,
   Theme,
+  Density,
+  AccentColor,
+  OAuthToken,
+  SyncMetadata,
 } from '../shared/contracts'
 
 interface StoredPassword {
@@ -35,8 +39,8 @@ export class BrowserStore {
     ])
   }
 
-  get settings(): BrowserSettings {
-    const settingsRows = browserStore.settingsStore.cache || []
+  async getSettings(): Promise<BrowserSettings> {
+    const settingsRows = await browserStore.settingsStore.load()
     const settings: BrowserSettings = {
       theme: 'system',
       searchEngine: 'google',
@@ -44,22 +48,58 @@ export class BrowserStore {
       showBookmarksBar: true,
       clearDataOnExit: false,
       httpsOnly: false,
+      density: 'normal',
+      accentColor: '#3b82f6',
+      verticalTabs: false,
+      adaptiveToolbar: false,
+      focusMode: false,
+      readerModeEnabled: true,
+      reducedMotion: false,
+      highContrast: false,
+      sidebarOpen: false,
+      sidebarView: 'bookmarks',
+      ntpBackground: {
+        type: 'gradient',
+        value: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
+        position: 'center',
+        size: 'cover',
+      },
     }
     for (const row of settingsRows) {
       const key = row.key as keyof BrowserSettings
       if (key in settings) {
         const value = row.value
-        if (key === 'theme') settings[key] = value as Theme
+        // Handle ntpBackground object first (before boolean check)
+        if (key === 'ntpBackground') {
+          try {
+            settings[key] = JSON.parse(value)
+          } catch {
+            // Keep default
+          }
+        }
+        // Handle boolean settings
+        else if (typeof settings[key] === 'boolean' ||
+                 key === 'showBookmarksBar' || key === 'clearDataOnExit' ||
+                 key === 'httpsOnly' || key === 'verticalTabs' ||
+                 key === 'adaptiveToolbar' || key === 'focusMode' ||
+                 key === 'readerModeEnabled' || key === 'reducedMotion' ||
+                 key === 'highContrast' || key === 'sidebarOpen') {
+          (settings[key] as boolean) = value === 'true'
+        }
+        // Handle string enum settings
+        else if (key === 'theme') settings[key] = value as Theme
         else if (key === 'searchEngine') settings[key] = value as SearchEngine
+        else if (key === 'density') settings[key] = value as Density
+        else if (key === 'accentColor') settings[key] = value as AccentColor
         else if (key === 'homePage') settings[key] = value
-        else if (typeof settings[key] === 'boolean') settings[key] = value === 'true'
+        else if (key === 'sidebarView') settings[key] = value as BrowserSettings['sidebarView']
       }
     }
     return settings
   }
 
-  get bookmarks(): Bookmark[] {
-    const rows = browserStore.bookmarksStore.cache || []
+  async getBookmarks(): Promise<Bookmark[]> {
+    const rows = await browserStore.bookmarksStore.load()
     return rows.map(row => ({
       id: row.id,
       title: row.title,
@@ -67,8 +107,8 @@ export class BrowserStore {
     }))
   }
 
-  get history(): HistoryEntry[] {
-    const rows = browserStore.historyStore.cache || []
+  async getHistory(): Promise<HistoryEntry[]> {
+    const rows = await browserStore.historyStore.load()
     return rows.map(row => ({
       id: row.id,
       title: row.title,
@@ -77,8 +117,8 @@ export class BrowserStore {
     }))
   }
 
-  get downloads(): DownloadEntry[] {
-    const rows = browserStore.downloadsStore.cache || []
+  async getDownloads(): Promise<DownloadEntry[]> {
+    const rows = await browserStore.downloadsStore.load()
     return rows.map(row => ({
       id: row.id,
       filename: row.filename,
@@ -89,8 +129,8 @@ export class BrowserStore {
     }))
   }
 
-  get extensions(): ExtensionEntry[] {
-    const rows = browserStore.extensionsStore.cache || []
+  async getExtensions(): Promise<ExtensionEntry[]> {
+    const rows = await browserStore.extensionsStore.load()
     return rows.map(row => ({
       id: row.id,
       name: row.name,
@@ -116,8 +156,8 @@ export class BrowserStore {
     return this.updateSetting(key, value.toString())
   }
 
-  private async updateSetting(key: string, value: string): Promise<void> {
-    const settings = this.settings
+  async updateSetting(key: string, value: string): Promise<void> {
+    const settings = await this.getSettings()
     const existing = await browserStore.settingsStore.find(key)
     if (existing) {
       await browserStore.settingsStore.update(key, { value })
@@ -251,5 +291,72 @@ export class BrowserStore {
 
   async removePassword(id: string): Promise<void> {
     await browserStore.passwordsStore.remove(id)
+  }
+
+  // OAuth Token methods
+  async setOAuthToken(token: OAuthToken): Promise<void> {
+    const { oauthTokens } = await import('./database')
+    const existing = oauthTokens.getByProvider(token.provider) as { id: string; provider: string; access_token: string; refresh_token?: string; expires_at?: number; scope?: string; user_id?: string; user_email?: string; user_name?: string; user_picture?: string } | undefined
+    if (existing) {
+      oauthTokens.update(existing.id, {
+        access_token: token.access_token,
+        refresh_token: token.refresh_token,
+        expires_at: token.expires_at,
+        scope: token.scope,
+        user_id: token.user_id,
+        user_email: token.user_email,
+        user_name: token.user_name,
+        user_picture: token.user_picture,
+      })
+    } else {
+      oauthTokens.create({ ...token, id: token.id || randomUUID() })
+    }
+  }
+
+  async updateOAuthToken(id: string, updates: Partial<OAuthToken>): Promise<void> {
+    const { oauthTokens } = await import('./database')
+    oauthTokens.update(id, updates)
+  }
+
+  async removeOAuthToken(provider: string): Promise<void> {
+    const { oauthTokens } = await import('./database')
+    oauthTokens.delete(provider)
+  }
+
+  async getOAuthToken(provider: string): Promise<OAuthToken | null> {
+    const { oauthTokens } = await import('./database')
+    const result = oauthTokens.getByProvider(provider) as { id: string; provider: string; access_token: string; refresh_token?: string; expires_at?: number; scope?: string; user_id?: string; user_email?: string; user_name?: string; user_picture?: string } | undefined
+    return result || null
+  }
+
+  async getAllOAuthTokens(): Promise<OAuthToken[]> {
+    const { oauthTokens } = await import('./database')
+    return oauthTokens.getAll() as OAuthToken[]
+  }
+
+  async clearAllOAuthTokens(): Promise<void> {
+    const { oauthTokens } = await import('./database')
+    oauthTokens.deleteAll()
+  }
+
+  // Sync Metadata methods
+  async setSyncMetadata(key: string, value: string): Promise<void> {
+    const { syncMetadata } = await import('./database')
+    syncMetadata.set(key, value)
+  }
+
+  async getSyncMetadata(key: string): Promise<string | undefined> {
+    const { syncMetadata } = await import('./database')
+    return syncMetadata.get(key)
+  }
+
+  async getAllSyncMetadata(): Promise<Record<string, string>> {
+    const { syncMetadata } = await import('./database')
+    return syncMetadata.getAll()
+  }
+
+  async removeSyncMetadata(key: string): Promise<void> {
+    const { syncMetadata } = await import('./database')
+    syncMetadata.delete(key)
   }
 }
