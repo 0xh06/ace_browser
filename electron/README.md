@@ -1,6 +1,24 @@
-# browser — prototype Electron
+# browser-electron — Open Source Desktop Browser
 
-Cette version reste un prototype parallèle; elle ne remplace pas le produit natif. Pour le navigateur Windows actuel, la cible recommandée est le projet C++20/Win32/WebView2 à la racine, déjà doté des onglets, du mode privé, du bloqueur, de l’historique, des favoris, de la vue scindée et de la mise en veille. Le CMake racine reste donc le point d’entrée de production. Aucun fichier Electron n’est supprimé ici.
+**License:** MIT License
+
+A privacy-first desktop browser built with Electron, React, and TypeScript.
+
+## Features
+
+- **Tab Groups & Vertical Tabs** — Organize tabs into collapsible groups with custom colors
+- **Reader Mode** — Distraction-free reading with customizable fonts, themes, and text sizes
+- **Chrome-Compatible Extensions** — Install extensions from the Chrome Web Store or local .crx files
+- **Google Account Sync** — Sync bookmarks, history, passwords, settings, and extensions
+- **Sidebar & Split View** — Access bookmarks, history, downloads, and AI assistant from a collapsible sidebar
+- **Performance Monitoring** — Real-time CPU, memory, and V8 heap per tab with color-coded indicators
+- **Focus Mode** — Hide the UI for immersive reading or work
+- **Capture Tool** — Capture visible area, full page, or custom region with annotation
+- **Customizable New Tab** — Beautiful gradient backgrounds, custom images, and quick-access shortcuts
+- **HTTPS-Only Mode** — Automatic HTTP to HTTPS upgrade with localhost exception
+- **Encrypted Password Storage** — OS-level encryption via Electron's safeStorage API
+- **Strict Content Security Policy** — CSP headers on all internal pages
+- **Defense-in-Depth URL Validation** — Three independent validation layers prevent SSRF
 
 ## Architecture
 
@@ -8,59 +26,73 @@ Cette version reste un prototype parallèle; elle ne remplace pas le produit nat
 electron/
 ├── src/
 │   ├── main/
-│   │   ├── index.ts          # Fenêtres, browser://, sessions et IPC validé
-│   │   ├── browser-host.ts   # Onglets WebContentsView, navigation, téléchargements
-│   │   ├── navigation.ts     # Résolution URL/recherche
-│   │   └── store.ts          # JSON versionné et coffre safeStorage
+│   │   ├── index.ts           # Windows, browser://, sessions, and validated IPC
+│   │   ├── browser-host.ts    # Tab WebContentsView, navigation, downloads
+│   │   └── store-sqlite.ts    # Versioned JSON store with safeStorage encryption
 │   ├── preload/
-│   │   └── index.ts          # API contextBridge limitée aux pages browser://
+│   │   └── index.ts           # Limited contextBridge API for browser:// pages
 │   ├── renderer/
-│   │   ├── App.tsx           # Barre du navigateur et pages internes React
-│   │   ├── styles.css        # Tokens sémantiques et styles clair/sombre
+│   │   ├── App.tsx            # Browser UI, toolbar, and internal pages
+│   │   ├── styles.css         # Semantic tokens and light/dark styles
 │   │   └── index.html
 │   └── shared/
-│       ├── contracts.ts     # Contrats typés Main/Preload/Renderer
-│       ├── routes.ts        # Allowlist des pages internes
-│       └── translations.ts  # Libellés français
+│       ├── contracts.ts       # Typed contracts Main/Preload/Renderer
+│       └── routes.ts          # Allowlist of internal routes
 ├── electron.vite.config.ts
 └── package.json
 ```
 
-### Routes internes
+### Internal Routes
 
-| Route | Contenu |
-| --- | --- |
-| `browser://newtab` | Recherche et raccourcis issus de l’historique local |
-| `browser://history` | Recherche et suppression de l’historique |
-| `browser://downloads` | Progression, pause, reprise, ouverture des téléchargements |
-| `browser://bookmarks` | Ajout, ouverture et suppression des favoris |
-| `browser://passwords` | Gestion des identifiants chiffrés par le système |
-| `browser://extensions` | Chargement local, activation et retrait d’extensions |
-| `browser://settings` | Apparence, accueil, moteur, confidentialité |
+| Route | Content |
+|---|---|
+| `browser://newtab` | Search and quick access from local history |
+| `browser://history` | Search and delete browsing history |
+| `browser://downloads` | Progress, pause, resume, and open downloads |
+| `browser://bookmarks` | Add, open, and remove bookmarks |
+| `browser://passwords` | Encrypted credentials management via safeStorage |
+| `browser://extensions` | Load, enable, and manage extensions |
+| `browser://settings` | Appearance, homepage, search engine, privacy |
+| `browser://shell` | Browser chrome interface (tabs, address bar, menu) |
 
-`browser://shell` est l’interface de chrome (onglets, barre d’adresse et menu), pas une page utilisateur.
+## Development
 
-## Démarrer et vérifier
-
-Depuis `electron/` :
-
-```powershell
+```bash
+cd electron
 npm install
-npm run dev
-npm run typecheck
-npm test
-npm run build
-npm run package:win
+npm run dev           # Development mode
+npm run build         # Production build
+npm run preview       # Preview built files
+npm run typecheck     # TypeScript type checking
+npm test              # Unit tests
+npm run test:e2e      # End-to-end tests
+npm run package:win   # Package for Windows
+npm run package:mac   # Package for macOS
+npm run package:linux # Package for Linux
 ```
 
-Le paquet Windows non installé est créé dans `release/win-unpacked/browser.exe`. Le build n’est pas signé; Windows peut afficher un avertissement pour un binaire local non signé.
+## Security
 
-## Données et limites de sécurité
+- **contextIsolation**: Enabled — renderer has no Node.js access
+- **nodeIntegration**: Disabled — no Node.js APIs in renderer
+- **sandbox**: Enabled — all web content in sandboxed WebContentsView
+- **safeStorage**: OS-level encryption for passwords (DPAPI/Keychain/libsecret)
+- **URL Validation**: 3-layer SSRF prevention (main process, preload, renderer)
+- **Permission Blocking**: All permission requests denied by default
+- **CSP**: Strict Content Security Policy on all internal pages
 
-- Les données sont stockées dans `browser-data.json` sous `app.getPath('userData')`; le schéma est versionné (`version: 1`) et les écritures sont atomiques.
-- Les mots de passe utilisent `safeStorage`. Si le chiffrement système est indisponible, l’enregistrement échoue au lieu d’écrire en clair.
-- `contextIsolation` est activé, `nodeIntegration` désactivé et les API du preload ne sont exposées qu’aux hôtes `browser://` autorisés.
-- Les requêtes IPC contrôlent l’origine, le frame principal, la fenêtre propriétaire et les types d’arguments. Les permissions web sont refusées par défaut.
-- Chaque fenêtre privée utilise une partition non persistante; son historique, ses suggestions d’historique et ses téléchargements ne sont pas écrits dans le store.
-- Les extensions unpacked sont chargées uniquement après sélection explicite d’un dossier local. N’ajoutez que des extensions de confiance.
-- Ce prototype ne comprend pas encore de bloqueur de publicité/traqueurs, de synchronisation, de restauration des onglets fermés ni de signature de publication.
+## Build Outputs
+
+- Windows: `release/win-unpacked/browser.exe` (portable, NSIS installer, MSI)
+- macOS: `release/browser.dmg` (Universal — Apple Silicon + Intel)
+- Linux: AppImage, deb, rpm, snap, flatpak in `release/`
+
+## Distribution
+
+Auto-updates are published to GitHub Releases: [an06s/browser-electron](https://github.com/an06s/browser-electron/releases)
+
+---
+
+## Related Projects
+
+- **Website** (closed source): See the root [`website/`](../website/) directory for the marketing site

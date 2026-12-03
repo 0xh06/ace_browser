@@ -81,7 +81,7 @@ A modern, secure, fast desktop browser built with Electron. Features: tab groups
 ├─────────────────────────────────────────────────────────────────┤
 │ BY THE NUMBERS (inline stats, no cards)                          │
 │ 2,341        1,207        847           100%                    │
-│ downloads    visitors     active       open source              │
+│ downloads    visitors     active       closed source             │
 ├─────────────────────────────────────────────────────────────────┤
 │ SECURITY (6 items, alternating layout)                           │
 │ ┌────────────────────────────┐  ┌────────────────────────────┐  │
@@ -103,7 +103,7 @@ A modern, secure, fast desktop browser built with Electron. Features: tab groups
 ├─────────────────────────────────────────────────────────────────┤
 │ FOOTER (4-col, left-aligned)                                     │
 │ browser  Product  Resources  Legal                               │
-│ © 2026 browser. MIT License.          [GitHub] [Twitter] [Mail]  │
+│ © 2026 browser. Proprietary and confidential.          [Twitter] [Mail]  │
 └─────────────────────────────────────────────────────────────────┘
 ```
 

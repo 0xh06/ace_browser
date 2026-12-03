@@ -1,0 +1,250 @@
+{
+  "meta": {
+    "title": "browser - Modern, Secure, Fast",
+    "description": "browser - A modern, secure, and fast desktop browser built with Electron. Tab groups, reader mode, sidebar, Chrome-compatible extensions, Google sync.",
+    "ogTitle": "browser - Modern, Secure, Fast",
+    "ogDescription": "A modern, secure, and fast desktop browser built with Electron. Respects your privacy while accelerating your workflow.",
+    "ogType": "website",
+    "ogImage": "https://browser.dev/og-image.png",
+    "ogLocale": "en_US",
+    "twitterCard": "summary_large_image",
+    "twitterTitle": "browser - Modern, Secure, Fast",
+    "twitterDescription": "A modern, secure, and fast desktop browser. Tab groups, reader mode, Chrome extensions, Google sync."
+  },
+  "nav": {
+    "home": "Home",
+    "features": "Features",
+    "security": "Security",
+    "extensions": "Extensions",
+    "download": "Download",
+    "downloadBtn": "Download"
+  },
+  "hero": {
+    "badge": "v1.0.0 • November 2026",
+    "title": "A browser that <br>respects your privacy<br>and <span class=\"accent\">accelerates your work</span>",
+    "description": "browser is a modern, secure, and fast desktop browser built with Electron. Tab groups, reader mode, sidebar, Chrome-compatible extensions, Google sync — all with strict security isolation.",
+    "ctaPrimary": "Download for Windows",
+    "ctaSecondary": "View Features",
+    "stats": {
+      "downloads": "downloads",
+      "visitors": "visitors",
+      "active": "active"
+    }
+  },
+  "features": {
+    "title": "Everything you need. Nothing you don't.",
+    "description": "browser combines power and simplicity with features designed for modern workflows.",
+    "items": [
+      {
+        "title": "Tab Groups & Vertical Tabs",
+        "description": "Organize tabs into collapsible groups with custom colors. Switch to vertical layout for a better overview on large screens."
+      },
+      {
+        "title": "Reader Mode",
+        "description": "Distraction-free reading with customizable fonts, themes, and text sizes. Automatically detects articles and offers one-click activation."
+      },
+      {
+        "title": "Chrome-Compatible Extensions",
+        "description": "Install extensions from the Chrome Web Store or local .crx files. Full Manifest V3 support with secure sandboxed execution."
+      },
+      {
+        "title": "Google Account Sync",
+        "description": "Sign in with your Google account to sync bookmarks, history, passwords, settings, and extensions across devices securely."
+      },
+      {
+        "title": "Sidebar & Split View",
+        "description": "Access bookmarks, history, downloads, and AI assistant from a collapsible sidebar. View two tabs side-by-side with split view."
+      },
+      {
+        "title": "Performance Monitoring",
+        "description": "Real-time CPU, memory, and V8 heap per tab. Identify resource-heavy tabs at a glance with color-coded indicators."
+      },
+      {
+        "title": "Focus Mode",
+        "description": "Hide the UI for immersive reading or work. Automatically hides the address bar and tabs until you need them."
+      },
+      {
+        "title": "Capture Tool",
+        "description": "Capture visible area, full page, or custom region. Annotate and save directly to downloads or clipboard."
+      },
+      {
+        "title": "Customizable New Tab",
+        "description": "Beautiful gradient backgrounds, custom Unsplash images, quick-access shortcuts, and search engine choice."
+      }
+    ]
+  },
+  "highlights": {
+    "title": "By the Numbers",
+    "stats": {
+      "downloads": "downloads",
+      "visitors": "visitors",
+      "active": "active",
+      "private": "closed source"
+    }
+  },
+  "security": {
+    "title": "Security-First Architecture",
+    "description": "Every layer of browser is designed with security as a primary concern, not an afterthought.",
+    "items": [
+      {
+        "title": "Strict Process Isolation",
+        "config": "contextIsolation: true · nodeIntegration: false · sandbox: true",
+        "description": "The renderer process has zero access to Node.js. All web content runs in sandboxed WebContentsView.",
+        "details": [
+          "No Node.js APIs in the renderer process",
+          "Context bridge for controlled IPC",
+          "All web content in sandboxed WebContentsView"
+        ]
+      },
+      {
+        "title": "Defense-in-Depth URL Validation",
+        "config": "3 independent validation layers",
+        "description": "Three independent validation layers prevent SSRF and protocol attacks.",
+        "details": [
+          "Main process: validateUrl() with SSRF blocking",
+          "Preload script: validateUrl() before IPC",
+          "Renderer: validateUrl() on user input"
+        ]
+      },
+      {
+        "title": "HTTPS-Only Mode",
+        "config": "Auto HTTP→HTTPS upgrade · localhost excepted",
+        "description": "Automatic HTTP to HTTPS upgrade with localhost exception for development.",
+        "details": [
+          "HTTPS enforced for all navigation",
+          "Mixed content blocked automatically",
+          "Configurable per session"
+        ]
+      },
+      {
+        "title": "Encrypted Password Storage",
+        "config": "safeStorage API · OS-level encryption",
+        "description": "OS-level encryption via Electron's safeStorage API.",
+        "details": [
+          "DPAPI on Windows, Keychain on macOS, libsecret on Linux",
+          "Passwords never stored in plaintext",
+          "Reveal requires user authentication"
+        ]
+      },
+      {
+        "title": "Strict Content Security Policy",
+        "config": "default-src 'self' data: blob: · frame-ancestors 'none'",
+        "description": "Strict CSP headers on all internal pages.",
+        "details": [
+          "default-src 'self' data: blob:",
+          "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+          "frame-ancestors 'none'; base-uri 'self'"
+        ]
+      },
+      {
+        "title": "Permission Blocking",
+        "config": "All denied by default · Explicit action required",
+        "description": "All permission requests (camera, microphone, notifications, etc.) denied by default.",
+        "details": [
+          "No surprise permission prompts",
+          "Explicit user action required",
+          "Per-origin control in settings"
+        ]
+      }
+    ]
+  },
+  "download": {
+    "title": "Get browser",
+    "description": "Choose your platform. All downloads are signed and verified.",
+    "platforms": [
+      {
+        "platform": "WIN x64",
+        "version": "v1.0.0",
+        "size": "~250 MB",
+        "btnText": "Download .exe",
+        "note": "NSIS Installer • Portable available"
+      },
+      {
+        "platform": "MAC ARM64",
+        "version": "v1.0.0",
+        "size": "~280 MB",
+        "btnText": "Download .dmg",
+        "note": "Universal (Apple Silicon + Intel)"
+      },
+      {
+        "platform": "LINUX AppImage",
+        "version": "v1.0.0",
+        "size": "~260 MB",
+        "btnText": "Download .AppImage",
+        "note": "Also: .deb, .rpm, .snap, .flatpak"
+      }
+    ],
+    "footerLink": "Contact for access →"
+  },
+  "extensions": {
+    "title": "Chrome-Compatible Extensions",
+    "description": "Install extensions from the Chrome Web Store or load local .crx files. Full Manifest V3 support with secure sandboxed execution.",
+    "items": [
+      {
+        "title": "Chrome Web Store",
+        "meta": ["Manifest V3", "Auto-update"],
+        "description": "Browse and install extensions directly from the Chrome Web Store. One-click installation with automatic background updates.",
+        "tags": ["Ad Blockers", "Password Managers", "Dev Tools", "Productivity"]
+      },
+      {
+        "title": "Local .crx Files",
+        "meta": ["Drag & Drop", "Offline Install"],
+        "description": "Install extensions from local .crx files or unpacked extension folders. Perfect for private/enterprise extensions not on the store.",
+        "tags": ["Enterprise", "Development", "Custom Builds", "Beta Testing"]
+      },
+      {
+        "title": "Secure Sandbox",
+        "meta": ["Isolated Process", "Permission Model"],
+        "description": "All extensions run in isolated processes with declarative permissions. No access to Node.js APIs or browser internals.",
+        "tags": ["Host Permissions", "Optional Permissions", "Site Access", "CSP Compliant"]
+      }
+    ]
+  },
+  "footer": {
+    "brand": "A modern, secure, and fast desktop browser built with Electron. Respecting your privacy while accelerating your workflow.",
+    "columns": {
+      "product": {
+        "title": "Product",
+        "links": [
+          { "text": "Features", "href": "#features" },
+          { "text": "Security", "href": "#security" },
+          { "text": "Extensions", "href": "#extensions" },
+          { "text": "Download", "href": "#download" },
+          { "text": "Changelog", "href": "#" }
+        ]
+      },
+      "resources": {
+        "title": "Resources",
+        "links": [
+          { "text": "Documentation", "href": "#" },
+          { "text": "Support", "href": "#" },
+          { "text": "Changelog", "href": "#" },
+          { "text": "License", "href": "#" }
+        ]
+      },
+      "legal": {
+        "title": "Legal",
+        "links": [
+          { "text": "Privacy Policy", "href": "#" },
+          { "text": "Terms of Service", "href": "#" },
+          { "text": "Cookie Policy", "href": "#" },
+          { "text": "Security Disclosure", "href": "#" }
+        ]
+      }
+    },
+    "copyright": "© 2026 browser. Proprietary and confidential. All rights reserved."
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Error",
+    "retry": "Retry",
+    "close": "Close",
+    "learnMore": "Learn More",
+    "github": "GitHub",
+    "twitter": "Twitter",
+    "email": "Email",
+    "language": "Language",
+    "french": "Français",
+    "english": "English"
+  }
+}
