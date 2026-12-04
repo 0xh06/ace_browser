@@ -29,6 +29,7 @@ import {
   recentlyClosedTabs,
   oauthTokens,
   syncMetadata,
+  vacuum as vacuumDb,
   close as closeDb,
 } from './database'
 
@@ -519,8 +520,7 @@ export class BrowserStore {
   // Database maintenance
   vacuum(): void {
     ensureDbInitialized()
-    const { vacuum } = require('./database')
-    vacuum()
+    vacuumDb()
   }
 
   close(): void {

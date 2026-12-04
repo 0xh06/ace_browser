@@ -30,6 +30,8 @@ import type {
   ScreenshotOptions,
 } from '../shared/contracts'
 import { INTERNAL_URL, isInternalRoute, type InternalRoute } from '../shared/routes'
+import { validateUrl } from '../shared/url-validation'
+import { browserHostLogger, extensionLogger, oauthLogger, syncLogger } from '../shared/logger'
 import type { BrowserStore } from './store-sqlite'
 import { resolveNavigationInput } from './navigation'
 
@@ -304,9 +306,9 @@ export class BrowserHost {
     const tab = this.tabs.find((item) => item.id === id)
     if (!tab) return
     const resolved = resolveNavigationInput(input, this.store.settings.searchEngine)
-    const urlValidation = BrowserHost.validateUrl(resolved)
+    const urlValidation = validateUrl(resolved)
     if (!urlValidation.valid) {
-      console.warn(`Navigation blocked: ${urlValidation.reason}`)
+      browserHostLogger.warn(`Navigation blocked: ${urlValidation.reason}`)
       return
     }
     await tab.view.webContents.loadURL(resolved)
@@ -493,29 +495,7 @@ export class BrowserHost {
     this.sendSnapshot()
   }
 
-  static validateUrl(url: string): { valid: boolean; reason?: string } {
-    try {
-      const parsed = new URL(url)
-      // Allow browser: protocol for internal pages
-      if (parsed.protocol === 'browser:') {
-        return { valid: true }
-      }
-      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-        return { valid: false, reason: 'Only http: and https: protocols are allowed' }
-      }
-      // Prevent SSRF: block localhost, loopback, and private IPs in production
-      if (process.env.NODE_ENV === 'production') {
-        const blockedHostnames = ['localhost', '127.0.0.1', '::1', '0.0.0.0']
-        if (blockedHostnames.includes(parsed.hostname)) {
-          return { valid: false, reason: 'Localhost addresses are blocked in production mode' }
-        }
-      }
-      return { valid: true }
-    } catch {
-      return { valid: false, reason: 'Invalid URL format' }
-    }
-  }
-
+  
   getShortcuts(): ShortcutEntry[] {
     return [...this.shortcuts]
   }
@@ -681,7 +661,7 @@ export class BrowserHost {
         return image.toDataURL()
       }
     } catch (error) {
-      console.error('Screenshot failed:', error)
+      browserHostLogger.error('Screenshot failed', undefined, error as Error)
     }
     return null
   }
@@ -739,7 +719,7 @@ export class BrowserHost {
           jsHeapTotal: cached.jsHeapTotal,
         })
       } catch (error: unknown) {
-        console.error(`Failed to get performance for tab ${tab.id}:`, error)
+        browserHostLogger.error(`Failed to get performance for tab ${tab.id}`, undefined, error as Error)
         results.push({
           tabId: tab.id,
           url: tab.url,
@@ -947,9 +927,9 @@ export class BrowserHost {
 
   async downloadExtension(url: string): Promise<void> {
     if (this.privateWindow) return
-    const urlValidation = BrowserHost.validateUrl(url)
+    const urlValidation = validateUrl(url)
     if (!urlValidation.valid) {
-      console.warn(`Invalid extension URL: ${urlValidation.reason}`)
+      extensionLogger.warn(`Invalid extension URL: ${urlValidation.reason}`)
       return
     }
     try {
@@ -989,7 +969,7 @@ export class BrowserHost {
         })
       })
     } catch (error: unknown) {
-      console.error(`Unable to download extension from ${url}`, error)
+      extensionLogger.error(`Unable to download extension from ${url}`, undefined, error as Error)
     }
   }
 
@@ -1009,7 +989,7 @@ export class BrowserHost {
       update()
       if (!this.privateWindow) {
         void this.store.addHistory(tab.title, url).then(() => this.sendSnapshot()).catch((error: unknown) => {
-          console.error('Unable to save browser history', error)
+          browserHostLogger.error('Unable to save browser history', undefined, error as Error)
         })
       }
     })
@@ -1195,7 +1175,7 @@ export class BrowserHost {
           picture: payload.picture,
         }
       } catch (e) {
-        console.warn('Failed to parse ID token:', e)
+        oauthLogger.warn('Failed to parse ID token', undefined, e as Error)
       }
     }
 
@@ -1278,7 +1258,7 @@ export class BrowserHost {
           method: 'POST',
         })
       } catch (error) {
-        console.warn('Failed to revoke token with Google:', error)
+        oauthLogger.warn('Failed to revoke token with Google', undefined, error as Error)
       }
     }
 
@@ -1312,7 +1292,7 @@ export class BrowserHost {
           expiresAt: refreshed?.expires_at,
         }
       } catch (error) {
-        console.error('Failed to refresh expired token:', error)
+        oauthLogger.error('Failed to refresh expired token', undefined, error as Error)
         return { signedIn: false }
       }
     }
@@ -1355,7 +1335,7 @@ export class BrowserHost {
     if (this.syncInterval) clearInterval(this.syncInterval)
     this.syncInterval = setInterval(() => {
       this.syncNow().catch(error => {
-        console.error('Periodic sync failed:', error)
+        syncLogger.error('Periodic sync failed', undefined, error as Error)
         this.syncStatus = 'error'
         this.lastSyncError = error.message
       })
@@ -1427,7 +1407,7 @@ export class BrowserHost {
     } catch (error) {
       this.syncStatus = 'error'
       this.lastSyncError = error instanceof Error ? error.message : 'Unknown sync error'
-      console.error('Sync failed:', error)
+      syncLogger.error('Sync failed', undefined, error as Error)
     } finally {
       this.syncInProgress = false
       this.sendSnapshot()
@@ -1444,7 +1424,7 @@ export class BrowserHost {
 
     // For now, we'll simulate sync by storing local data with timestamps
     // In a real implementation, this would push/pull from a sync server
-    console.log(`Syncing ${type} since ${since}`)
+    syncLogger.info(`Syncing ${type} since ${since}`)
   }
 
   private async countPendingChanges(): Promise<number> {

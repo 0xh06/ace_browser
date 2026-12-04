@@ -1,6 +1,7 @@
 import type { SearchEngine } from '../shared/contracts'
 import { INTERNAL_URL, isInternalRoute } from '../shared/routes'
-import { BrowserHost } from './browser-host'
+import { validateUrl } from '../shared/url-validation'
+import { navigationLogger } from '../shared/logger'
 
 const searchUrls: Record<SearchEngine, string> = {
   google: 'https://www.google.com/search?q=',
@@ -37,9 +38,9 @@ export function resolveNavigationInput(input: string, searchEngine: SearchEngine
     isLocalhost || /^[\w-]+(?:\.[\w-]+)+(?:\:\d+)?(?:\/.*)?$/.test(value)
   )
   if (looksLikeHost) {
-    const validation = BrowserHost.validateUrl(`${isLocalhost ? 'http' : 'https'}://${value}`)
+    const validation = validateUrl(`${isLocalhost ? 'http' : 'https'}://${value}`)
     if (!validation.valid) {
-      console.warn(`Navigation blocked: ${validation.reason}`)
+      navigationLogger.warn(`Navigation blocked: ${validation.reason}`)
       return INTERNAL_URL('newtab')
     }
     return `${isLocalhost ? 'http' : 'https'}://${value}`
@@ -54,9 +55,9 @@ export function resolveNavigationInput(input: string, searchEngine: SearchEngine
   }
 
   const defaultUrl = `${searchUrls[searchEngine]}${encodeURIComponent(value)}`
-  const validation = BrowserHost.validateUrl(defaultUrl)
+  const validation = validateUrl(defaultUrl)
   if (!validation.valid) {
-    console.warn(`Navigation blocked: ${validation.reason}`)
+    navigationLogger.warn(`Navigation blocked: ${validation.reason}`)
     return INTERNAL_URL('newtab')
   }
   return defaultUrl

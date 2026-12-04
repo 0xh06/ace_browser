@@ -2,6 +2,7 @@ import { app } from 'electron'
 import { mkdir, readFile, writeFile, rename, unlink } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
+import { storageLogger } from '../../shared/logger'
 
 const DATA_DIR = join(app.getPath('userData'), 'storage')
 
@@ -227,10 +228,10 @@ export async function migrateFromJson(): Promise<void> {
 
     // Rename old file as backup
     await rename(oldPath, `${oldPath}.bak.${Date.now()}`)
-    console.log('Migration from JSON to TSV completed successfully')
+    storageLogger.info('Migration from JSON to TSV completed successfully')
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
-      console.error('Migration failed:', error)
+      storageLogger.error('Migration failed', undefined, error as Error)
       throw error
     }
   }

@@ -234,6 +234,19 @@
     },
     "copyright": "© 2026 browser. Proprietary and confidential. All rights reserved."
   },
+  "jsonLd": {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "browser",
+    "operatingSystem": "Windows, macOS, Linux",
+    "applicationCategory": "Browser",
+    "applicationSuite": "browser",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  },
   "common": {
     "loading": "Loading...",
     "error": "Error",

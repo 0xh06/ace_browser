@@ -16,6 +16,8 @@ import { extname, join, relative, resolve, sep } from 'node:path'
 import { BrowserHost } from './browser-host'
 import { BrowserStore } from './store-sqlite'
 import { isInternalRoute, type InternalRoute } from '../shared/routes'
+import { validateUrl } from '../shared/url-validation'
+import { indexLogger } from '../shared/logger'
 import type { BrowserSettings, SearchEngine, Theme, Density, AccentColor, ShortcutEntry, ScreenshotOptions, RecentlyClosedTab, OAuthToken } from '../shared/contracts'
 
 protocol.registerSchemesAsPrivileged([
@@ -48,6 +50,23 @@ const mimeTypes: Record<string, string> = {
   '.woff2': 'font/woff2',
 }
 
+const nonces = new Map<string, string>()
+
+function generateNonce(): string {
+  const array = new Uint8Array(16)
+  crypto.getRandomValues(array)
+  return Buffer.from(array).toString('base64')
+}
+
+function getNonceForHost(hostId: string): string {
+  let nonce = nonces.get(hostId)
+  if (!nonce) {
+    nonce = generateNonce()
+    nonces.set(hostId, nonce)
+  }
+  return nonce
+}
+
 async function serveBrowserProtocol(request: Request): Promise<Response> {
   const url = new URL(request.url)
   if (!isInternalRoute(url.hostname)) return new Response('Not found', { status: 404 })
@@ -73,10 +92,44 @@ async function serveBrowserProtocol(request: Request): Promise<Response> {
   try {
     const body = await readFile(filePath)
     const contentType = mimeTypes[extname(filePath).toLowerCase()] ?? 'application/octet-stream'
+
+    // Only inject nonce CSP for HTML files
+    if (contentType === 'text/html; charset=utf-8') {
+      const hostId = url.hostname // e.g., 'shell', 'settings', etc.
+      const nonce = getNonceForHost(hostId)
+
+      // Inject nonce into HTML for inline scripts/styles
+      let html = body.toString('utf-8')
+      html = html.replace('<head>', `<head>\n  <meta name="csp-nonce" content="${nonce}">`)
+
+      const csp = [
+        "default-src 'self' data: blob:",
+        `script-src 'self' 'nonce-${nonce}'`,
+        `style-src 'self' 'nonce-${nonce}'`,
+        "img-src 'self' data: blob:",
+        "font-src 'self' data:",
+        "connect-src 'self' https: wss:",
+        "frame-ancestors 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ].join('; ')
+
+      return new Response(html, {
+        headers: {
+          'Content-Type': contentType,
+          'Content-Security-Policy': csp,
+          'X-Content-Type-Options': 'nosniff',
+          'X-Frame-Options': 'DENY',
+          'X-XSS-Protection': '1; mode=block',
+          'Referrer-Policy': 'strict-origin-when-cross-origin',
+        },
+      })
+    }
+
     return new Response(body, {
       headers: {
         'Content-Type': contentType,
-        'Content-Security-Policy': "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+        'Content-Security-Policy': "default-src 'self' data: blob:; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
         'X-Content-Type-Options': 'nosniff',
         'X-Frame-Options': 'DENY',
         'X-XSS-Protection': '1; mode=block',
@@ -85,7 +138,7 @@ async function serveBrowserProtocol(request: Request): Promise<Response> {
     })
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return new Response('Not found', { status: 404 })
-    console.error('Unable to serve internal browser resource', error)
+    indexLogger.error('Unable to serve internal browser resource', undefined, error as Error)
     return new Response('Internal error', { status: 500 })
   }
 }
@@ -107,7 +160,7 @@ function getSession(partition: string): Session {
         requestUrl.hostname === '[::1]'
       callback(isLoopback ? {} : { redirectURL: details.url.replace(/^http:/i, 'https:') })
     } catch (error) {
-      console.error('Unable to apply HTTPS-only navigation', error)
+      indexLogger.error('Unable to apply HTTPS-only navigation', undefined, error as Error)
       callback({})
     }
   })
@@ -120,7 +173,7 @@ function getSession(partition: string): Session {
       return
     }
     void owner.registerDownload(item).catch((error: unknown) => {
-      console.error('Unable to track browser download', error)
+      indexLogger.error('Unable to track browser download', undefined, error as Error)
     })
   })
   return browserSession
@@ -131,13 +184,13 @@ async function loadExtensions(host: BrowserHost): Promise<void> {
   for (const extension of store.extensions) {
     if (!extension.enabled || session.defaultSession.getExtension(extension.id)) continue
     if (!existsSync(extension.path)) {
-      console.error(`Extension folder no longer exists: ${extension.path}`)
+      indexLogger.error(`Extension folder no longer exists: ${extension.path}`)
       continue
     }
     try {
       await session.defaultSession.loadExtension(extension.path, { allowFileAccess: false })
     } catch (error) {
-      console.error(`Unable to load extension ${extension.name}`, error)
+      indexLogger.error(`Unable to load extension ${extension.name}`, undefined, error as Error)
     }
   }
 }
@@ -151,7 +204,7 @@ async function createHost(privateWindow: boolean): Promise<BrowserHost> {
   const host = new BrowserHost(
     store,
     (closed) => hosts.delete(closed),
-    () => { void createHost(true).catch((error: unknown) => console.error('Unable to open private window', error)) },
+    () => { void createHost(true).catch((error: unknown) => indexLogger.error('Unable to open private window', undefined, error as Error)) },
     loadExtensions,
     (owner) => owner.promptForExtension(),
     removeExtension,
@@ -244,24 +297,6 @@ function validSidebarView(value: unknown): BrowserSettings['sidebarView'] {
   throw new TypeError('Invalid sidebar view')
 }
 
-function validateUrl(url: string): { valid: boolean; reason?: string } {
-  try {
-    const parsed = new URL(url)
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-      return { valid: false, reason: 'Only http: and https: protocols are allowed' }
-    }
-    // Prevent SSRF: block localhost, loopback, and private IPs in production
-    if (process.env.NODE_ENV === 'production') {
-      const blockedHostnames = ['localhost', '127.0.0.1', '::1', '0.0.0.0']
-      if (blockedHostnames.includes(parsed.hostname)) {
-        return { valid: false, reason: 'Localhost addresses are blocked in production mode' }
-      }
-    }
-    return { valid: true }
-  } catch {
-    return { valid: false, reason: 'Invalid URL format' }
-  }
-}
 
 function registerIpc(): void {
   register('browser:get-snapshot', (host) => host.getSnapshot())
@@ -486,20 +521,20 @@ app.whenReady().then(async () => {
 
     // Log events
     autoUpdater.on('checking-for-update', () => {
-      console.log('Checking for update...')
+      indexLogger.info('Checking for update...')
     })
     autoUpdater.on('update-available', (info) => {
-      console.log('Update available:', info)
+      indexLogger.info('Update available', { info })
     })
     autoUpdater.on('update-not-available', (info) => {
-      console.log('Update not available:', info)
+      indexLogger.info('Update not available', { info })
     })
     autoUpdater.on('error', (error) => {
-      console.error('Auto-updater error:', error)
+      indexLogger.error('Auto-updater error', undefined, error as Error)
     })
     autoUpdater.on('download-progress', (progressObj) => {
-      let logMessage = `Download speed: ${progressObj.bytesPerSecond} b/s - Downloaded ${progressObj.percent}%`
-      console.log(logMessage)
+      const logMessage = `Download speed: ${progressObj.bytesPerSecond} b/s - Downloaded ${progressObj.percent}%`
+      indexLogger.info(logMessage)
     })
 
     // Check for update on ready, and also set periodic check

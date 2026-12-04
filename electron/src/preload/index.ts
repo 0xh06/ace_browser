@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { BrowserAPI, BrowserSnapshot, ShortcutEntry, RecentlyClosedTab, ScreenshotOptions } from '../shared/contracts'
 import { isInternalRoute } from '../shared/routes'
+import { validateUrl } from '../shared/url-validation'
 
 // OAuth Token type
 interface OAuthToken {
@@ -14,22 +15,6 @@ interface OAuthToken {
   user_email?: string
   user_name?: string
   user_picture?: string
-}
-
-function validateUrl(url: string): { valid: boolean; reason?: string } {
-  try {
-    const parsed = new URL(url)
-    // Allow browser: protocol for internal pages
-    if (parsed.protocol === 'browser:') {
-      return { valid: true }
-    }
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-      return { valid: false, reason: 'Only http: and https: protocols are allowed' }
-    }
-    return { valid: true }
-  } catch {
-    return { valid: false, reason: 'Invalid URL format' }
-  }
 }
 
 const route = location.protocol === 'browser:' ? location.hostname : ''
@@ -152,7 +137,7 @@ if (isInternalRoute(route)) {
     syncGetAllMetadata: () => ipcRenderer.invoke('browser:sync-get-all-metadata'),
     syncSetMetadata: (key: string, value: string) => ipcRenderer.invoke('browser:sync-set-metadata', key, value),
     syncRemoveMetadata: (key: string) => ipcRenderer.invoke('browser:sync-remove-metadata', key),
-    validateUrl,
+    validateUrl: (url: string) => validateUrl(url, true),
   }
   contextBridge.exposeInMainWorld('browser', api)
 

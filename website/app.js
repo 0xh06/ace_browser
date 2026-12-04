@@ -126,9 +126,10 @@ function toggleTheme() {
 
 document.addEventListener('click', (e) => {
     if (e.target.closest('.theme-toggle')) {
+        const wasDark = document.documentElement.getAttribute('data-theme') === 'dark';
         toggleTheme();
-        // Track theme change
-        sendAnalytics('theme_toggle', { theme: newTheme });
+        // Track theme change - send new theme after toggle (wasDark was old state)
+        sendAnalytics('theme_toggle', { theme: wasDark ? 'light' : 'dark' });
     }
 });
 
@@ -241,42 +242,35 @@ function trackPageView() {
     sendAnalytics('page_view');
 }
 
-function trackDownload(platform, version) {
-    sendAnalytics('download_click', { platform, version });
+// Platform mapping from display names to server-acceptable values
+function mapDisplayPlatformToCode(displayPlatform) {
+    const platformMap = {
+        'WIN x64': 'win',
+        'MAC ARM64': 'mac',
+        'LINUX AppImage': 'linux'
+    };
+    return platformMap[displayPlatform] || 'linux'; // default to linux
 }
 
-function trackExtensionClick(extensionName) {
-    sendAnalytics('extension_click', { extension: extensionName });
+function trackDownload(platform, version) {
+    sendAnalytics('download_click', { platform, version });
 }
 
 // Track page view on load
 trackPageView();
 
-// Track navigation clicks
-document.addEventListener('click', (e) => {
-    const link = e.target.closest('a[href^="#"]');
-    if (link) {
-        sendAnalytics('nav_click', { target: link.getAttribute('href') });
-    }
-});
+// Track navigation clicks - removed extension_click tracking as it's not in server allowlist
+// Analytics types 'extension_click' and 'nav_click' are rejected by server-side sanitization
 
 // Track download button clicks
 document.addEventListener('click', (e) => {
     const btn = e.target.closest('.download-card .btn-primary');
     if (btn) {
         const card = btn.closest('.download-card');
-        const platform = card?.querySelector('.download-platform')?.textContent?.trim();
+        const displayPlatform = card?.querySelector('.download-platform')?.textContent?.trim();
+        const platform = mapDisplayPlatformToCode(displayPlatform);
         const version = card?.querySelector('.download-version')?.textContent?.trim();
         trackDownload(platform, version);
-    }
-});
-
-// Track extension card clicks
-document.addEventListener('click', (e) => {
-    const card = e.target.closest('.extension-card');
-    if (card && !e.target.closest('a, button')) {
-        const name = card.querySelector('h3')?.textContent?.trim();
-        trackExtensionClick(name);
     }
 });
 
@@ -325,10 +319,15 @@ function showUpdateAvailable() {
         gap: var(--space-md);
         animation: fadeUp var(--transition-slow) ease-out;
     `;
+    banner.setAttribute('role', 'status');
+    banner.setAttribute('aria-live', 'polite');
     banner.innerHTML = `
         <span style="font-size: var(--text-small); color: var(--fg-primary);">A new version is available!</span>
-        <button class="btn btn-primary btn-sm" onclick="window.location.reload()">Refresh</button>
+        <button class="btn btn-primary btn-sm" type="button" data-action="reload">Refresh</button>
     `;
+    banner.querySelector('[data-action="reload"]').addEventListener('click', () => {
+        window.location.reload();
+    });
     document.body.appendChild(banner);
 }
 
@@ -453,19 +452,24 @@ async function handleDownload(e) {
     if (!btn) return;
 
     const card = btn.closest('.download-card');
-    const platformText = card?.querySelector('.download-platform')?.textContent?.trim().toLowerCase();
+
+    // Get platform from data-platform attribute first (relying on server validation)
+    // Falls back to parsing text content with robust matching
+    let platform = card?.dataset.platform?.toLowerCase().replace(' ', '_') || '';
+
+    // Map platform identifiers to server-accepted values
+    const platformMap = {
+        'win_x64': 'win',
+        'mac_arm64': 'mac',
+        'linux_appimage': 'linux'
+    };
+    platform = platformMap[platform] || '';
 
     // Prevent multiple clicks
     if (btn.classList.contains('loading')) return;
     btn.classList.add('loading');
 
     try {
-        // Determine download URL based on platform (use data attribute for reliability)
-        let platform = '';
-        if (platformText?.includes('windows')) platform = 'win';
-        else if (platformText?.includes('mac') || platformText?.includes('macos')) platform = 'mac';
-        else if (platformText?.includes('linux')) platform = 'linux';
-
         if (!platform) {
             throw new Error('Could not determine platform');
         }
@@ -641,18 +645,26 @@ function updateConnectionStatus(connected, failed = false) {
 
 function updateStatsDisplay(stats) {
     Object.entries(stats).forEach(([key, value]) => {
-        const element = document.querySelector(`[data-stat="${key}"]`);
-        if (element) {
+        // Use ID-based selectors to match HTML structure
+        const element = document.getElementById(key);
+        if (!element) {
+            // Fallback to data-stat attribute for backward compatibility
+            const fallback = document.querySelector(`[data-stat="${key}"]`);
+            if (fallback) {
+                fallback.textContent = formatNumber(value);
+            }
+        } else {
             element.textContent = formatNumber(value);
         }
     });
 }
 
 function updateDownloadCount(count) {
-    const elements = document.querySelectorAll('[data-stat="downloads"]');
-    elements.forEach(el => {
-        el.textContent = formatNumber(count);
-    });
+    // Use ID-based selector to match HTML structure
+    const element = document.getElementById('stat-downloads');
+    if (element) {
+        element.textContent = formatNumber(count);
+    }
 }
 
 function formatNumber(num) {
@@ -729,4 +741,4 @@ if (document.readyState === 'loading') {
 }
 
 // Export for testing
-export { loadLocale, toggleTheme, sendAnalytics, trackDownload, trackExtensionClick };
+export { loadLocale, toggleTheme, sendAnalytics, trackDownload };

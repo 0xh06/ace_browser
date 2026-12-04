@@ -106,6 +106,7 @@ import type {
 } from '../shared/contracts'
 import { isInternalRoute, type InternalRoute } from '../shared/routes'
 import { fr } from '../shared/translations'
+import { rendererLogger } from '../shared/logger'
 
 const routeTitles: Record<InternalRoute, string> = {
   shell: 'browser',
@@ -297,7 +298,7 @@ function BrowserShell({
         const data = await window.browser.getResources()
         setResources(data)
       } catch (err) {
-        console.error('Failed to fetch resources:', err)
+        rendererLogger.error('Failed to fetch resources', undefined, err instanceof Error ? err : new Error(String(err)))
       }
     }
     fetchResources()
@@ -312,7 +313,7 @@ function BrowserShell({
         const data = await window.browser.getTabPerformance()
         setTabPerformance(data)
       } catch (err) {
-        console.error('Failed to fetch tab performance:', err)
+        rendererLogger.error('Failed to fetch tab performance', undefined, err instanceof Error ? err : new Error(String(err)))
       }
     }
     fetchPerformance()
@@ -899,9 +900,11 @@ function NewTabPage({ snapshot, run }: BrowserStateProps) {
   // Load shortcuts from main process
   useEffect(() => {
     window.browser.getShortcuts().then(setShortcuts).catch((err) => {
-      console.error('Failed to load shortcuts:', err)
+      rendererLogger.error('Failed to load shortcuts', undefined, err instanceof Error ? err : new Error(String(err)))
       // Fallback: try to reload from store
-      window.browser.getSnapshot().then(() => window.browser.getShortcuts().then(setShortcuts).catch(console.error))
+      window.browser.getSnapshot().then(() => window.browser.getShortcuts().then(setShortcuts).catch((err) =>
+        rendererLogger.error('Failed to load shortcuts (fallback)', undefined, err instanceof Error ? err : new Error(String(err)))
+      ))
     })
   }, [])
 
@@ -928,7 +931,7 @@ function NewTabPage({ snapshot, run }: BrowserStateProps) {
     if (!manualTitle.trim() || !manualUrl.trim()) return
     const urlValidation = window.browser.validateUrl(manualUrl.trim())
     if (!urlValidation.valid) {
-      console.warn(`Invalid URL blocked: ${urlValidation.reason}`)
+      rendererLogger.warn(`Invalid URL blocked: ${urlValidation.reason}`)
       return
     }
     await window.browser.addShortcut({
@@ -949,7 +952,7 @@ function NewTabPage({ snapshot, run }: BrowserStateProps) {
     if (!manualExtUrl.trim()) return
     const urlValidation = window.browser.validateUrl(manualExtUrl.trim())
     if (!urlValidation.valid) {
-      console.warn(`Invalid extension URL blocked: ${urlValidation.reason}`)
+      rendererLogger.warn(`Invalid extension URL blocked: ${urlValidation.reason}`)
       return
     }
     await window.browser.downloadExtension(manualExtUrl.trim())
@@ -963,7 +966,7 @@ function NewTabPage({ snapshot, run }: BrowserStateProps) {
       setIsCheckingUpdate(false)
       setUpdateStatus(status)
     }).catch((err) => {
-      console.error('Failed to check update', err)
+      rendererLogger.error('Failed to check update', undefined, err instanceof Error ? err : new Error(String(err)))
       setIsCheckingUpdate(false)
     })
   }
@@ -974,7 +977,7 @@ function NewTabPage({ snapshot, run }: BrowserStateProps) {
     window.browser.installUpdate().then(() => {
       setIsCheckingUpdate(false)
     }).catch((err) => {
-      console.error('Failed to install update', err)
+      rendererLogger.error('Failed to install update', undefined, err instanceof Error ? err : new Error(String(err)))
       setIsCheckingUpdate(false)
     })
   }
@@ -984,7 +987,7 @@ function NewTabPage({ snapshot, run }: BrowserStateProps) {
     if (!editingId || !editTitle.trim() || !editUrl.trim()) return
     const urlValidation = window.browser.validateUrl(editUrl.trim())
     if (!urlValidation.valid) {
-      console.warn(`Invalid URL blocked: ${urlValidation.reason}`)
+      rendererLogger.warn(`Invalid URL blocked: ${urlValidation.reason}`)
       return
     }
     await window.browser.updateShortcut({ id: editingId, title: editTitle.trim(), url: editUrl.trim(), icon: editIcon.trim() || undefined, orderIndex: shortcuts.find(s => s.id === editingId)?.orderIndex ?? 0 })
@@ -1499,7 +1502,7 @@ function ProfileButton({
           setOauthState({ signedIn: false, loading: false })
         }
       } catch (err) {
-        console.error('Failed to check OAuth status:', err)
+        rendererLogger.error('Failed to check OAuth status', undefined, err instanceof Error ? err : new Error(String(err)))
         setOauthState({ signedIn: false, loading: false })
       }
     }
@@ -1514,7 +1517,7 @@ function ProfileButton({
       // We need to trigger the OAuth flow from the main process
       await window.browser.oauthSetToken({ provider: 'google' } as any)
     } catch (err) {
-      console.error('Sign in failed:', err)
+      rendererLogger.error('Sign in failed', undefined, err instanceof Error ? err : new Error(String(err)))
       setError(fr.signInFailed)
     }
   }
@@ -1535,7 +1538,7 @@ function ProfileButton({
       setOauthState({ signedIn: false, loading: false })
       setDropdownOpen(false)
     } catch (err) {
-      console.error('Sign out failed:', err)
+      rendererLogger.error('Sign out failed', undefined, err instanceof Error ? err : new Error(String(err)))
     }
   }
 
@@ -1710,7 +1713,7 @@ function SyncPage({ snapshot, run, runWithState, error, setError, sidebarOpen, s
           openTabs: openTabs !== 'false',
         })
       } catch (err) {
-        console.error('Failed to load sync data:', err)
+        rendererLogger.error('Failed to load sync data', undefined, err as Error)
       }
     }
     loadSyncData()
@@ -1722,7 +1725,7 @@ function SyncPage({ snapshot, run, runWithState, error, setError, sidebarOpen, s
     try {
       await window.browser.syncSetMetadata('sync_enabled', String(enabled))
     } catch (err) {
-      console.error('Failed to toggle sync:', err)
+      rendererLogger.error('Failed to toggle sync', undefined, err as Error)
       setSyncEnabled(!enabled)
     }
   }
@@ -1733,7 +1736,7 @@ function SyncPage({ snapshot, run, runWithState, error, setError, sidebarOpen, s
     try {
       await window.browser.syncSetMetadata(`sync_${key}`, String(value))
     } catch (err) {
-      console.error(`Failed to toggle ${key}:`, err)
+      rendererLogger.error(`Failed to toggle ${key}`, undefined, err as Error)
     }
   }
 
@@ -1743,7 +1746,7 @@ function SyncPage({ snapshot, run, runWithState, error, setError, sidebarOpen, s
     try {
       await window.browser.syncSetMetadata('sync_interval', interval)
     } catch (err) {
-      console.error('Failed to change sync interval:', err)
+      rendererLogger.error('Failed to change sync interval', undefined, err as Error)
     }
   }
 
@@ -1761,7 +1764,7 @@ function SyncPage({ snapshot, run, runWithState, error, setError, sidebarOpen, s
         await window.browser.syncSetMetadata('pending_changes', '0')
       }
     } catch (err) {
-      console.error('Sync failed:', err)
+      rendererLogger.error('Sync failed', undefined, err as Error)
       setError(fr.syncError)
     } finally {
       setSyncing(false)
@@ -1781,7 +1784,7 @@ function SyncPage({ snapshot, run, runWithState, error, setError, sidebarOpen, s
       setPendingChanges(0)
       setLastSync(null)
     } catch (err) {
-      console.error('Sign out failed:', err)
+      rendererLogger.error('Sign out failed', undefined, err as Error)
     }
   }
 
@@ -1945,7 +1948,7 @@ function SyncPage({ snapshot, run, runWithState, error, setError, sidebarOpen, s
               <button className="primary-button" onClick={() => {
                 setSignInLoading(true)
                 window.browser.oauthSetToken({ provider: 'google' } as any).catch((err: any) => {
-                  console.error('Sign in failed:', err)
+                  rendererLogger.error('Sign in failed', undefined, err as Error)
                   setError(fr.signInFailed)
                   setSignInLoading(false)
                 })

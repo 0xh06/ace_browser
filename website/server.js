@@ -234,6 +234,12 @@ app.use(helmet({
   crossOriginResourcePolicy: { policy: 'same-origin' },
 }));
 
+// Permissions-Policy header - controls browser features
+app.use((req, res, next) => {
+  res.setHeader('Permissions-Policy', 'accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()');
+  next();
+});
+
 // Rate limiting with IP fallback for shared IPs (corporate NAT/VPN)
 // Uses express-rate-limit's built-in ipKeyGenerator for proper IPv6 handling
 function getRateLimitKey(req) {
