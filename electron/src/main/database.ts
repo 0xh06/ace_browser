@@ -2,6 +2,7 @@ import Database from 'better-sqlite3'
 import { app } from 'electron'
 import * as path from 'path'
 import * as fs from 'fs'
+import { randomUUID } from 'node:crypto'
 import type { OAuthToken } from '../shared/contracts'
 
 // Type definitions for better-sqlite3
@@ -597,6 +598,48 @@ export const oauthTokens = {
   },
   delete: (provider: string): void => { db.prepare('DELETE FROM oauth_tokens WHERE provider = ?').run(provider) },
   deleteAll: (): void => { db.prepare('DELETE FROM oauth_tokens').run() },
+}
+
+// Permissions table
+db.exec(`
+  CREATE TABLE IF NOT EXISTS permissions (
+    id TEXT PRIMARY KEY,
+    origin TEXT NOT NULL,
+    permission TEXT NOT NULL,
+    granted INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    UNIQUE(origin, permission)
+  )
+`)
+
+db.exec(`
+  CREATE INDEX IF NOT EXISTS idx_permissions_origin ON permissions(origin)
+`)
+
+// Permissions
+export const permissions = {
+  getAll: (): DatabaseRow[] => db.prepare('SELECT * FROM permissions ORDER BY origin').all() as DatabaseRow[],
+  getByOrigin: (origin: string): DatabaseRow[] => db.prepare('SELECT * FROM permissions WHERE origin = ?').all(origin) as DatabaseRow[],
+  get: (origin: string, permission: string): DatabaseRow | undefined => db.prepare('SELECT * FROM permissions WHERE origin = ? AND permission = ?').get(origin, permission) as DatabaseRow | undefined,
+  set: (origin: string, permission: string, granted: boolean): void => {
+    const now = Date.now()
+    db.prepare(`
+      INSERT INTO permissions (id, origin, permission, granted, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+      ON CONFLICT(origin, permission) DO UPDATE SET
+        granted = excluded.granted,
+        updated_at = excluded.updated_at
+    `).run(randomUUID(), origin, permission, granted ? 1 : 0, now, now)
+  },
+  delete: (origin: string, permission?: string): void => {
+    if (permission) {
+      db.prepare('DELETE FROM permissions WHERE origin = ? AND permission = ?').run(origin, permission)
+    } else {
+      db.prepare('DELETE FROM permissions WHERE origin = ?').run(origin)
+    }
+  },
+  clearAll: (): void => { db.prepare('DELETE FROM permissions').run() },
 }
 
 // Sync Metadata

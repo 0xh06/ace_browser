@@ -4,6 +4,7 @@ Allow: /locales/
 Allow: /sw.js
 Allow: /manifest.json
 
+# Sitemap references
 Sitemap: https://browser.dev/sitemap.xml
 
 # Crawl delay for polite crawling
@@ -13,3 +14,42 @@ Crawl-delay: 1
 Disallow: /api/
 Disallow: /admin/
 Disallow: /download/
+Disallow: /search/
+Disallow: /stats/
+
+# Disallow tracking parameters
+Disallow: /*?*
+Disallow: /*?ref=
+Disallow: /*?utm_
+
+# Noindex for dynamically generated content and specific pages
+User-agent: *
+Disallow: /noindex/
+Disallow: /changelog/
+Disallow: /documentation/
+Disallow: /support/
+
+# Specific crawler rules
+User-agent: Googlebot
+Allow: /
+Crawl-delay: 0.5
+
+User-agent: Bingbot
+Allow: /
+Crawl-delay: 1
+
+User-agent: Slurp
+Crawl-delay: 2
+
+User-agent: DuckDuckBot
+Crawl-delay: 1
+
+User-agent: Baiduspider
+Crawl-delay: 2
+
+User-agent: YandexBot
+Crawl-delay: 2
+
+# Cache control hints for search engines
+# Longer cache for static assets
+Cache-Control: max-age=31536000, public

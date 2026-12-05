@@ -3,6 +3,7 @@ const path = require('path');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const helmet = require('helmet');
+const compression = require('compression');
 const rateLimit = require('express-rate-limit');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -137,8 +138,38 @@ app.use(helmet({
 }));
 
 // Permissions-Policy header - controls browser features
+// Limits access to sensitive APIs for better security
 app.use((req, res, next) => {
-  res.setHeader('Permissions-Policy', 'accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()');
+  res.setHeader('Permissions-Policy', 'accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), fullscreen=(),picture-in-picture=(), screen-wake-lock=(), web-share=()');
+  next();
+});
+
+// X-Content-Type-Options header - prevents MIME sniffing
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  next();
+});
+
+// Compression middleware - Gzip/Brotli
+// Compresses text-based responses for better performance
+app.use(compression({
+  threshold: 1024,  // Only compress responses > 1KB
+  level: 6,         // Compression level (1-9)
+  filter: (req, res) => {
+    // Don't compress responses with dynamic cache-control
+    if (res.getHeader('Cache-Control')?.includes('no-store')) return false;
+    return compression.filter(req, res);
+  }
+}));
+
+// Performance headers middleware
+app.use((req, res, next) => {
+  // Remove server identification
+  res.removeHeader('X-Powered-By');
+
+  // Add ETag support for cache validation
+  res.setHeader('ETag', 'W/"' + crypto.createHash('md5').update(Date.now().toString()).digest('hex') + '"');
+
   next();
 });
 
@@ -311,7 +342,11 @@ for (const file of ['app.js', 'styles.css', 'manifest.json', 'sw.js']) {
 // Static file serving for images with long cache
 app.use('/icons', express.static(path.join(__dirname, 'icons'), {
   maxAge: '1y',
-  dotfiles: 'deny'
+  dotfiles: 'deny',
+  setHeaders: (res, filePath) => {
+    // Enable ETag and add immutable for better cache busting
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  }
 }));
 app.get('/screenshot-desktop.png', (req, res, next) => {
   res.setHeader('Cache-Control', 'public, max-age=86400'); // 1 day
@@ -330,6 +365,26 @@ app.use('/locales', express.static(path.join(__dirname, 'locales'), {
     }
   }
 }));
+
+// Serve og-image.svg with proper headers (use flame logo)
+app.get('/og-image.svg', (req, res, next) => {
+  res.setHeader('Content-Type', 'image/svg+xml');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.setHeader('Vary', 'Accept-Encoding');
+  res.sendFile(path.join(__dirname, 'logo-flame.svg'), (error) => {
+    if (error) next(error);
+  });
+});
+
+// Serve logo with proper headers (legacy logo.svg for backward compatibility)
+app.get('/logo.svg', (req, res, next) => {
+  res.setHeader('Content-Type', 'image/svg+xml');
+  res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  res.setHeader('Vary', 'Accept-Encoding');
+  res.sendFile(path.join(__dirname, 'logo-flame.svg'), (error) => {
+    if (error) next(error);
+  });
+});
 
 // Apply rate limiters to specific routes (order matters - specific routes first)
 app.use('/api/download', downloadLimiter);

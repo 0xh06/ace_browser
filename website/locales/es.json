@@ -5,7 +5,7 @@
     "ogTitle": "browser - Navegador moderno, seguro y rápido",
     "ogDescription": "Un navegador de escritorio moderno, seguro y rápido construido con Electron. Respeta tu privacidad mientras aceleras tu flujo de trabajo.",
     "ogType": "website",
-    "ogImage": "/og-image.svg",
+    "ogImage": "/logo-flame.svg",
     "ogLocale": "es_ES",
     "twitterCard": "summary_large_image",
     "twitterTitle": "browser - Navegador moderno, seguro y rápido",
@@ -174,7 +174,11 @@
         "note": "También: .deb, .rpm, .snap, .flatpak"
       }
     ],
-    "footerLink": "Contactar para acceso"
+    "footerLink": "Contactar para acceso",
+    "cookiePolicy": "Política de cookies",
+    "securityDisclosure": "Divulgación de seguridad",
+    "documentation": "Documentación",
+    "support": "Soporte"
   },
   "extensions": {
     "title": "Extensiones compatibles con Chrome",
@@ -216,19 +220,19 @@
       "resources": {
         "title": "Recursos",
         "links": [
-          { "text": "Documentación", "href": "#" },
-          { "text": "Soporte", "href": "#" },
-          { "text": "Changelog", "href": "#" },
-          { "text": "Licencia", "href": "#" }
+          { "text": "Documentación", "href": "/documentation" },
+          { "text": "Soporte", "href": "/support" },
+          { "text": "Changelog", "href": "/changelog" },
+          { "text": "Licencia", "href": "/license" }
         ]
       },
       "legal": {
         "title": "Legal",
         "links": [
-          { "text": "Política de privacidad", "href": "#" },
-          { "text": "Términos de servicio", "href": "#" },
-          { "text": "Política de cookies", "href": "#" },
-          { "text": "Divulgación de seguridad", "href": "#" }
+          { "text": "Política de privacidad", "href": "/privacy" },
+          { "text": "Términos de servicio", "href": "/terms" },
+          { "text": "Política de cookies", "href": "/cookie-policy" },
+          { "text": "Divulgación de seguridad", "href": "/security-disclosure" }
         ]
       }
     },

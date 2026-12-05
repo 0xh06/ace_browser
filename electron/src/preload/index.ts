@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { BrowserAPI, BrowserSnapshot, ShortcutEntry, RecentlyClosedTab, ScreenshotOptions } from '../shared/contracts'
+import type { BrowserAPI, BrowserSnapshot, ShortcutEntry, RecentlyClosedTab, ScreenshotOptions, PermissionType } from '../shared/contracts'
 import { isInternalRoute } from '../shared/routes'
 import { validateUrl } from '../shared/url-validation'
 
@@ -138,6 +138,17 @@ if (isInternalRoute(route)) {
     syncSetMetadata: (key: string, value: string) => ipcRenderer.invoke('browser:sync-set-metadata', key, value),
     syncRemoveMetadata: (key: string) => ipcRenderer.invoke('browser:sync-remove-metadata', key),
     validateUrl: (url: string) => validateUrl(url, true),
+    // Permissions
+    requestPermission: (origin: string, permission: PermissionType) =>
+      ipcRenderer.invoke('browser:request-permission', origin, permission),
+    checkPermission: (origin: string, permission: PermissionType) =>
+      ipcRenderer.invoke('browser:check-permission', origin, permission),
+    setPermissionPreference: (origin: string, permission: PermissionType, value: 'ask' | 'allow' | 'block') =>
+      ipcRenderer.invoke('browser:set-permission-preference', origin, permission, value),
+    getPermissionPreferences: (origin: string) =>
+      ipcRenderer.invoke('browser:get-permission-preferences', origin),
+    clearPermissionPreferences: (origin: string) =>
+      ipcRenderer.invoke('browser:clear-permission-preferences', origin),
   }
   contextBridge.exposeInMainWorld('browser', api)
 

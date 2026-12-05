@@ -14,6 +14,8 @@ import type {
   TabGroup,
   RecentlyClosedTab,
   ShortcutEntry,
+  PermissionType,
+  PermissionEntry,
 } from '../shared/contracts'
 import {
   initializeDatabase,
@@ -29,6 +31,7 @@ import {
   recentlyClosedTabs,
   oauthTokens,
   syncMetadata,
+  permissions,
   vacuum as vacuumDb,
   close as closeDb,
 } from './database'
@@ -515,6 +518,39 @@ export class BrowserStore {
   async removeSyncMetadata(key: string): Promise<void> {
     ensureDbInitialized()
     syncMetadata.delete(key)
+  }
+
+  // Permissions
+  async getPermissionPreferences(origin: string): Promise<Record<PermissionType, 'ask' | 'allow' | 'block'>> {
+    ensureDbInitialized()
+    const rows = permissions.getByOrigin(origin) as Array<{ permission: string; granted: number }>
+    const prefs: Record<PermissionType, 'ask' | 'allow' | 'block'> = {
+      'media': 'ask',
+      'geolocation': 'ask',
+      'notifications': 'ask',
+      'clipboard-read': 'ask',
+      'clipboard-sanitized-write': 'ask',
+    }
+    for (const row of rows) {
+      if (row.permission in prefs) {
+        prefs[row.permission as PermissionType] = row.granted ? 'allow' : 'block'
+      }
+    }
+    return prefs
+  }
+
+  async setPermissionPreference(origin: string, permission: PermissionType, value: 'ask' | 'allow' | 'block'): Promise<void> {
+    ensureDbInitialized()
+    if (value === 'ask') {
+      permissions.delete(origin, permission)
+    } else {
+      permissions.set(origin, permission, value === 'allow')
+    }
+  }
+
+  async clearPermissionPreferences(origin: string): Promise<void> {
+    ensureDbInitialized()
+    permissions.delete(origin)
   }
 
   // Database maintenance

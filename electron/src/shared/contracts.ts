@@ -7,6 +7,17 @@ export type Density = 'normal' | 'compact' | 'touch'
 export type AccentColor = string
 export type TabGroupId = string
 
+export type PermissionType = 'media' | 'geolocation' | 'notifications' | 'clipboard-read' | 'clipboard-sanitized-write'
+
+export interface PermissionEntry {
+  id: string
+  origin: string
+  permission: PermissionType
+  granted: boolean
+  createdAt: number
+  updatedAt: number
+}
+
 export interface ScreenshotOptions {
   type: 'region' | 'fullpage' | 'visible'
   rect?: { x: number; y: number; width: number; height: number }
@@ -136,6 +147,8 @@ export interface BrowserSettings {
     position?: string
     size?: string
   }
+  // Permission preferences per origin
+  permissions: Record<string, Record<PermissionType, 'ask' | 'allow' | 'block'>>
 }
 
 export interface ResourceUsage {
@@ -318,6 +331,12 @@ export interface BrowserAPI {
   // Screenshot
   takeScreenshot(options: ScreenshotOptions): Promise<string | null>
   validateUrl: (url: string) => { valid: boolean; reason?: string }
+  // Permissions
+  requestPermission(origin: string, permission: PermissionType): Promise<'granted' | 'denied'>
+  checkPermission(origin: string, permission: PermissionType): Promise<'granted' | 'denied' | 'ask'>
+  setPermissionPreference(origin: string, permission: PermissionType, value: 'ask' | 'allow' | 'block'): Promise<void>
+  getPermissionPreferences(origin: string): Promise<Record<PermissionType, 'ask' | 'allow' | 'block'>>
+  clearPermissionPreferences(origin: string): Promise<void>
 }
 
 export interface BrowserPageAPI {

@@ -28,6 +28,7 @@ import type {
   TabPerformance,
   RecentlyClosedTab,
   ScreenshotOptions,
+  PermissionType,
 } from '../shared/contracts'
 import { INTERNAL_URL, isInternalRoute, type InternalRoute } from '../shared/routes'
 import { validateUrl } from '../shared/url-validation'
@@ -478,6 +479,26 @@ export class BrowserHost {
   async setSetting(key: keyof BrowserSettings, value: boolean | string | object): Promise<void> {
     await this.store.setSetting(key, value)
     this.sendSnapshot()
+  }
+
+  async requestPermission(origin: string, permission: PermissionType): Promise<'granted' | 'denied'> {
+    return this.store.getPermissionPreferences(origin).then(prefs => prefs[permission] === 'allow' ? 'granted' : 'denied')
+  }
+
+  async checkPermission(origin: string, permission: PermissionType): Promise<'granted' | 'denied' | 'ask'> {
+    return this.store.getPermissionPreferences(origin).then(prefs => prefs[permission])
+  }
+
+  async setPermissionPreference(origin: string, permission: PermissionType, value: 'ask' | 'allow' | 'block'): Promise<void> {
+    await this.store.setPermissionPreference(origin, permission, value)
+  }
+
+  async getPermissionPreferences(origin: string): Promise<Record<PermissionType, 'ask' | 'allow' | 'block'>> {
+    return this.store.getPermissionPreferences(origin)
+  }
+
+  async clearPermissionPreferences(origin: string): Promise<void> {
+    await this.store.clearPermissionPreferences(origin)
   }
 
   async setSearchEngine(engine: 'google' | 'duckduckgo' | 'brave'): Promise<void> {

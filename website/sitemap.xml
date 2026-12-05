@@ -65,4 +65,40 @@
     <xhtml:link rel="alternate" hreflang="en-US" href="https://browser.dev/en/terms"/>
     <xhtml:link rel="alternate" hreflang="es-ES" href="https://browser.dev/es/terms"/>
   </url>
+  <url>
+    <loc>https://browser.dev/cookie-policy</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://browser.dev/cookie-policy"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://browser.dev/en/cookie-policy"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://browser.dev/es/cookie-policy"/>
+  </url>
+  <url>
+    <loc>https://browser.dev/security-disclosure</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://browser.dev/security-disclosure"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://browser.dev/en/security-disclosure"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://browser.dev/es/security-disclosure"/>
+  </url>
+  <url>
+    <loc>https://browser.dev/changelog</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://browser.dev/changelog"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://browser.dev/en/changelog"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://browser.dev/es/changelog"/>
+  </url>
+  <url>
+    <loc>https://browser.dev/documentation</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://browser.dev/documentation"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://browser.dev/en/documentation"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://browser.dev/es/documentation"/>
+  </url>
 </urlset>

@@ -7,6 +7,7 @@ import {
   type IpcMainEvent,
   type IpcMainInvokeEvent,
   type Session,
+  type WebContents,
 } from 'electron'
 import { autoUpdater } from 'electron-updater'
 import process from 'node:process'
@@ -18,7 +19,7 @@ import { BrowserStore } from './store-sqlite'
 import { isInternalRoute, type InternalRoute } from '../shared/routes'
 import { validateUrl } from '../shared/url-validation'
 import { indexLogger } from '../shared/logger'
-import type { BrowserSettings, SearchEngine, Theme, Density, AccentColor, ShortcutEntry, ScreenshotOptions, RecentlyClosedTab, OAuthToken } from '../shared/contracts'
+import type { BrowserSettings, SearchEngine, Theme, Density, AccentColor, ShortcutEntry, ScreenshotOptions, RecentlyClosedTab, OAuthToken, PermissionType } from '../shared/contracts'
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -164,8 +165,74 @@ function getSession(partition: string): Session {
       callback({})
     }
   })
-  browserSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false))
-  browserSession.setPermissionCheckHandler(() => false)
+
+  // Permission request handler - checks stored preferences, prompts user if 'ask'
+  browserSession.setPermissionRequestHandler((contents: WebContents, permission: string, callback: (granted: boolean) => void) => {
+    const origin = contents.getURL()
+    try {
+      const url = new URL(origin)
+      const permissionOrigin = url.origin
+      const permType = permission as PermissionType
+      const prefs = store.getPermissionPreferences(permissionOrigin)
+      const pref = prefs[permType] ?? 'ask'
+
+      if (pref === 'allow') {
+        indexLogger.info('Permission granted (stored preference)', { origin: permissionOrigin, permission: permType })
+        callback(true)
+        return
+      }
+      if (pref === 'block') {
+        indexLogger.info('Permission denied (stored preference)', { origin: permissionOrigin, permission: permType })
+        callback(false)
+        return
+      }
+
+      // 'ask' - prompt user via IPC
+      // Find the host that owns this WebContents
+      const host = [...hosts].find((h) => h.hasWebContents(contents))
+      if (!host) {
+        indexLogger.warn('No host found for permission request, denying', { origin: permissionOrigin, permission: permType })
+        callback(false)
+        return
+      }
+
+      const requestId = `${Date.now()}-${Math.random().toString(36).slice(2)}`
+
+      // Send IPC to renderer to show permission prompt
+      host.window.webContents.send('browser:permission-request', {
+        origin: permissionOrigin,
+        permission: permType,
+        requestId,
+      })
+
+      // Store callback for when user responds
+      // We'll handle the response via a separate IPC handler
+      permissionCallbacks.set(requestId, callback)
+    } catch (error) {
+      indexLogger.error('Error handling permission request', undefined, error as Error)
+      callback(false)
+    }
+  })
+
+  // Permission check handler - used for checking without prompting
+  browserSession.setPermissionCheckHandler((contents: WebContents, permission: string, requestingOrigin: string, details: { securityOrigin?: string; fullscreen?: boolean; contextIsolated?: boolean }) => {
+    try {
+      const url = new URL(requestingOrigin)
+      const permissionOrigin = url.origin
+      const permType = permission as PermissionType
+      const prefs = store.getPermissionPreferences(permissionOrigin)
+      const pref = prefs[permType] ?? 'ask'
+
+      if (pref === 'allow') {
+        return true
+      }
+      return false
+    } catch (error) {
+      indexLogger.error('Error checking permission', undefined, error as Error)
+      return false
+    }
+  })
+
   browserSession.on('will-download', (_event, item, contents) => {
     const owner = [...hosts].find((host) => host.hasWebContents(contents))
     if (!owner) {
@@ -178,6 +245,9 @@ function getSession(partition: string): Session {
   })
   return browserSession
 }
+
+// Map to store pending permission request callbacks
+const permissionCallbacks = new Map<string, (granted: boolean) => void>()
 
 async function loadExtensions(host: BrowserHost): Promise<void> {
   if (host.privateWindow) return
@@ -473,6 +543,25 @@ register('browser:get-update-status', (host) => host.getUpdateStatus())
   register('browser:sync-get-all-metadata', () => store.getAllSyncMetadata(), true)
   register('browser:sync-set-metadata', (host, key, value) => store.setSyncMetadata(argumentString(key, 'key'), argumentString(value, 'value')), true)
   register('browser:sync-remove-metadata', (host, key) => store.removeSyncMetadata(argumentString(key, 'key')), true)
+
+  // Permissions
+  register('browser:request-permission', (host, origin: string, permission: PermissionType) =>
+    host.requestPermission(argumentString(origin, 'origin'), permission))
+  register('browser:check-permission', (host, origin: string, permission: PermissionType) =>
+    host.checkPermission(argumentString(origin, 'origin'), permission))
+  register('browser:set-permission-preference', (host, origin: string, permission: PermissionType, value: 'ask' | 'allow' | 'block') =>
+    host.setPermissionPreference(argumentString(origin, 'origin'), permission, value))
+  register('browser:get-permission-preferences', (host, origin: string) =>
+    host.getPermissionPreferences(argumentString(origin, 'origin')))
+  register('browser:clear-permission-preferences', (host, origin: string) =>
+    host.clearPermissionPreferences(argumentString(origin, 'origin')))
+  register('browser:permission-response', (host, requestId: string, granted: boolean) => {
+    const callback = permissionCallbacks.get(requestId)
+    if (callback) {
+      callback(granted)
+      permissionCallbacks.delete(requestId)
+    }
+  })
 
   ipcMain.on('browser:set-viewport', (event, value: unknown) => {
     const host = getShellHost(event)

@@ -24,10 +24,10 @@
     <meta property="og:description" id="og-description" content="">
     <meta property="og:type" id="og-type" content="website">
     <meta property="og:url" id="og-url" content="">
-    <meta property="og:image" id="og-image" content="/og-image.svg">
+    <meta property="og:image" id="og-image" content="/logo-flame.svg">
     <meta property="og:image:width" id="og-image-width" content="1200">
     <meta property="og:image:height" id="og-image-height" content="630">
-    <meta property="og:image:alt" id="og-image-alt" content="browser - Modern Secure Fast Desktop Browser">
+    <meta property="og:image:alt" id="og-image-alt" content="browser - Modern Secure Fast Desktop Browser with flame logo">
     <meta property="og:locale" id="og-locale" content="fr-FR">
     <meta property="og:locale:alternate" id="og-locale-alt" content="en_US es_ES">
     <meta property="og:site_name" content="browser">
@@ -37,8 +37,8 @@
     <meta name="twitter:site" id="twitter-site" content="@browser">
     <meta name="twitter:title" id="twitter-title" content="">
     <meta name="twitter:description" id="twitter-description" content="">
-    <meta name="twitter:image" id="twitter-image" content="https://browser.dev/og-image.svg">
-    <meta name="twitter:image:alt" id="twitter-image-alt" content="browser - Modern Secure Fast Desktop Browser">
+    <meta name="twitter:image" id="twitter-image" content="/logo-flame.svg">
+    <meta name="twitter:image:alt" id="twitter-image-alt" content="browser - Modern Secure Fast Desktop Browser with flame logo">
 
     <!-- hreflang alternates -->
     <link rel="alternate" hreflang="fr-FR" id="hreflang-fr" href="https://browser.dev/">
@@ -46,14 +46,25 @@
     <link rel="alternate" hreflang="es-ES" id="hreflang-es" href="https://browser.dev/es/">
     <link rel="alternate" hreflang="x-default" id="hreflang-xdefault" href="https://browser.dev/">
 
+    <!-- Canonical URLs -->
+    <link rel="canonical" id="canonical-url" href="https://browser.dev/">
+    <link rel="canonical" hreflang="x-default" href="https://browser.dev/">
+    <link rel="canonical" hreflang="fr-FR" href="https://browser.dev/">
+    <link rel="canonical" hreflang="en-US" href="https://browser.dev/en/">
+    <link rel="canonical" hreflang="es-ES" href="https://browser.dev/es/">
+
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json" id="json-ld"></script>
+
+    <!-- Noindex for dynamic pages (injected server-side when needed) -->
+    <meta name="robots" id="robots-meta" content="index, follow">
 
     <!-- CSP Nonce (injected server-side for inline script/style security) -->
     <meta name="csp-nonce" id="csp-nonce" content="">
 
     <!-- PWA Manifest -->
     <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo-flame.svg" sizes="180x180">
 
     <!-- Preload critical resources -->
     <link rel="preload" href="/styles.css" as="style">
@@ -66,6 +77,40 @@
     <!-- Font Stylesheet (with print-to-all fallback for FOCP) -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Martian+Mono:wght@100..800&display=swap" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="/styles.css">
+
+    <!-- PWA Mobile Web App Configuration -->
+    <meta name="apple-mobile-web-app-title" content="browser">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <!-- Theme color for mobile browsers -->
+    <meta name="theme-color" content="#2563EB" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1e293b" media="(prefers-color-scheme: dark)">
+    <meta name="msapplication-TileColor" content="#2563EB">
+    <meta name="msapplication-TileImage" content="/logo-flame.svg">
+
+    <!-- Accessibility: Reduced motion preference -->
+    <style>
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+
+    <!-- Accessibility: High contrast mode support -->
+    <style>
+        @media (prefers-contrast: high) {
+            .hero-title,
+            .feature-title,
+            .security-title,
+            .download-platform {
+                font-weight: 600;
+            }
+        }
+    </style>
 </head>
 <body>
     <!-- ========================================
@@ -78,12 +123,12 @@
          ======================================== -->
     <nav class="nav" role="navigation" aria-label="Main navigation">
         <div class="nav-inner">
-            <a href="/" class="nav-brand" aria-label="ACE home">
+            <a href="/" class="nav-brand" aria-label="browser home">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="10"/>
                     <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
                 </svg>
-                <span>ACE</span>
+                <span aria-hidden="true">browser</span>
             </a>
             <ul class="nav-links" role="menubar">
                 <li role="none"><a href="#features" role="menuitem" data-i18n="nav.features">Features</a></li>
@@ -93,16 +138,20 @@
             </ul>
             <div class="nav-actions">
                 <div class="lang-switcher" role="group" aria-label="Language selection">
-                    <button class="lang-btn" aria-haspopup="true" aria-expanded="false" aria-label="Current language: French">
+                    <button class="lang-btn" aria-haspopup="true" aria-expanded="false" aria-label="Select language: French" data-lang="fr" data-lang-name="fr">
                         <span class="lang-code">FR</span>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
                     </button>
-                    <div class="lang-dropdown" role="menu">
+                    <div class="lang-dropdown" role="menu" aria-label="Language options">
                         <button role="menuitem" data-lang="fr" aria-label="Français">Français</button>
                         <button role="menuitem" data-lang="en" aria-label="English">English</button>
                         <button role="menuitem" data-lang="es" aria-label="Español">Español</button>
                     </div>
                 </div>
+                <button class="theme-toggle" aria-label="Toggle theme" aria-pressed="false" title="Toggle between light and dark mode">
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                </button>
                 <button class="theme-toggle" aria-label="Toggle theme" aria-pressed="false">
                     <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                     <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
@@ -118,10 +167,11 @@
     <!-- ========================================
          HERO
          ======================================== -->
-    <header class="hero" id="home" role="banner">
+    <header class="hero" id="home" role="banner" aria-labelledby="home-heading">
+        <h1 id="home-heading" class="visually-hidden">browser - Desktop Browser</h1>
         <div class="hero-grid">
             <div class="hero-content">
-                <div class="hero-badge badge animate-in" data-i18n="hero.badge">v1.0.0 • November 2026</div>
+                <div class="hero-badge badge animate-in" data-i18n="hero.badge">v1.0.0 • December 2026</div>
                 <h1 class="hero-title animate-in delay-1" data-i18n-html="hero.title">A browser that <br>respects your privacy<br>and accelerates your work</h1>
                 <p class="hero-description animate-in delay-2" data-i18n="hero.description">browser is a modern, secure, and fast desktop browser built with Electron. Tab groups, reader mode, sidebar, Chrome-compatible extensions, Google sync — all with strict security isolation.</p>
                 <div class="hero-cta animate-in delay-3">

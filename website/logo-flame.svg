@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="flameGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF6B35"/>
+      <stop offset="50%" stop-color="#D32F2F"/>
+      <stop offset="100%" stop-color="#7B1FA2"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <clipPath id="flameClip">
+      <path d="M128 30 L145 80 L165 80 L150 120 L128 145 L105 120 L90 80 L110 80 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Background gradient circle -->
+  <circle cx="128" cy="128" r="120" fill="url(#grad-bg)">
+    <animate attributeName="r" values="110;130;110" dur="2s" repeatCount="indefinite"/>
+  </circle>
+
+  <defs>
+    <linearGradient id="grad-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Flame -->
+  <g filter="url(#glow)">
+    <path d="M128 70 L145 100 L128 145 L110 100 Z" fill="url(#flameGrad)" clip-path="url(#flameClip)"/>
+  </g>
+
+  <!-- Flame inner glow -->
+  <circle cx="128" cy="100" r="18" fill="white" fill-opacity="0.8"/>
+</svg>

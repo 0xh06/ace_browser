@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, beforeAll, vi } from 'vitest'
+import type { PermissionType } from '../../shared/contracts'
 
 // Singleton mock objects - defined OUTSIDE vi.mock factory so they persist across vi.resetModules() calls
 const mockStmt = {
@@ -1247,6 +1248,107 @@ describe('BrowserStore', () => {
         await browserStore.removeSyncMetadata('key')
 
         expect(database.syncMetadata.delete).toHaveBeenCalledWith('key')
+      })
+    })
+  })
+
+  describe('Permissions', () => {
+    describe('getPermissionPreferences', () => {
+      it('should return default preferences when no permissions stored', async () => {
+        database.permissions.getByOrigin = vi.fn(() => [])
+
+        const prefs = await browserStore.getPermissionPreferences('https://example.com')
+
+        expect(prefs).toEqual({
+          media: 'ask',
+          geolocation: 'ask',
+          notifications: 'ask',
+          'clipboard-read': 'ask',
+          'clipboard-sanitized-write': 'ask',
+        })
+      })
+
+      it('should map stored permissions to preferences', async () => {
+        database.permissions.getByOrigin = vi.fn(() => [
+          { permission: 'media', granted: 1 },
+          { permission: 'geolocation', granted: 0 },
+          { permission: 'notifications', granted: 1 },
+        ])
+
+        const prefs = await browserStore.getPermissionPreferences('https://example.com')
+
+        expect(prefs).toEqual({
+          media: 'allow',
+          geolocation: 'block',
+          notifications: 'allow',
+          'clipboard-read': 'ask',
+          'clipboard-sanitized-write': 'ask',
+        })
+      })
+
+      it('should handle all permission types', async () => {
+        const permissionTypes: PermissionType[] = ['media', 'geolocation', 'notifications', 'clipboard-read', 'clipboard-sanitized-write']
+        database.permissions.getByOrigin = vi.fn(() =>
+          permissionTypes.map((p, i) => ({ permission: p, granted: i % 2 }))
+        )
+
+        const prefs = await browserStore.getPermissionPreferences('https://example.com')
+
+        expect(prefs.media).toBe('allow')
+        expect(prefs.geolocation).toBe('block')
+        expect(prefs.notifications).toBe('allow')
+        expect(prefs['clipboard-read']).toBe('block')
+        expect(prefs['clipboard-sanitized-write']).toBe('allow')
+      })
+    })
+
+    describe('setPermissionPreference', () => {
+      it('should delete permission when value is ask', async () => {
+        database.permissions.delete = vi.fn()
+
+        await browserStore.setPermissionPreference('https://example.com', 'media', 'ask')
+
+        expect(database.permissions.delete).toHaveBeenCalledWith('https://example.com', 'media')
+      })
+
+      it('should set permission to allow when value is allow', async () => {
+        database.permissions.set = vi.fn()
+
+        await browserStore.setPermissionPreference('https://example.com', 'geolocation', 'allow')
+
+        expect(database.permissions.set).toHaveBeenCalledWith('https://example.com', 'geolocation', true)
+      })
+
+      it('should set permission to block when value is block', async () => {
+        database.permissions.set = vi.fn()
+
+        await browserStore.setPermissionPreference('https://example.com', 'notifications', 'block')
+
+        expect(database.permissions.set).toHaveBeenCalledWith('https://example.com', 'notifications', false)
+      })
+
+      it('should work with all permission types', async () => {
+        database.permissions.set = vi.fn()
+        database.permissions.delete = vi.fn()
+
+        await browserStore.setPermissionPreference('https://example.com', 'clipboard-read', 'allow')
+        expect(database.permissions.set).toHaveBeenCalledWith('https://example.com', 'clipboard-read', true)
+
+        await browserStore.setPermissionPreference('https://example.com', 'clipboard-sanitized-write', 'block')
+        expect(database.permissions.set).toHaveBeenCalledWith('https://example.com', 'clipboard-sanitized-write', false)
+
+        await browserStore.setPermissionPreference('https://example.com', 'media', 'ask')
+        expect(database.permissions.delete).toHaveBeenCalledWith('https://example.com', 'media')
+      })
+    })
+
+    describe('clearPermissionPreferences', () => {
+      it('should call permissions.delete with origin', async () => {
+        database.permissions.delete = vi.fn()
+
+        await browserStore.clearPermissionPreferences('https://example.com')
+
+        expect(database.permissions.delete).toHaveBeenCalledWith('https://example.com')
       })
     })
   })
