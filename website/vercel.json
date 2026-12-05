@@ -1,14 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm install",
-  "outputDirectory": ".",
-  "devCommand": "npm run dev",
-  "installCommand": "npm install",
-  "framework": null,
   "functions": {
     "server.js": {
       "maxDuration": 30,
-      "includeFiles": "index.html,app.js,styles.css,manifest.json,sw.js,locales/**"
+      "includeFiles": "{index.html,app.js,styles.css,manifest.json,sw.js,locales/**}"
     }
   },
   "headers": [
@@ -28,16 +23,6 @@
           "value": "strict-origin-when-cross-origin"
         }
       ]
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/server.js"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/server.js"
     }
   ]
 }
