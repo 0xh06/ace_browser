@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 
-// Mock better-sqlite3
-vi.mock('better-sqlite3', () => {
+const { mockStmt, mockDb, mockSafeStorage, mockUUID } = vi.hoisted(() => {
   const mockStmt = {
     run: vi.fn().mockReturnValue({ changes: 1, lastInsertRowid: 1 }),
     get: vi.fn().mockReturnValue(undefined),
@@ -17,7 +16,19 @@ vi.mock('better-sqlite3', () => {
     _mockStmt: mockStmt,
   }
 
-  // Return a class that can be used with new
+  const mockSafeStorage = {
+    isEncryptionAvailable: vi.fn().mockReturnValue(true),
+    encryptString: vi.fn().mockReturnValue(Buffer.from('encrypted')),
+    decryptString: vi.fn().mockReturnValue('decrypted'),
+  }
+
+  const mockUUID = vi.fn(() => 'mock-uuid-' + Math.random().toString(36).slice(2))
+
+  return { mockStmt, mockDb, mockSafeStorage, mockUUID }
+})
+
+// Mock better-sqlite3 with singleton pattern
+vi.mock('better-sqlite3', () => {
   class MockDatabase {
     constructor() {
       return mockDb
@@ -29,17 +40,15 @@ vi.mock('better-sqlite3', () => {
   }
 })
 
-// Mock electron modules
-vi.mock('electron', () => ({
-  app: {
-    getPath: vi.fn().mockReturnValue('/mock/userData'),
-  },
-  safeStorage: {
-    isEncryptionAvailable: vi.fn().mockReturnValue(true),
-    encryptString: vi.fn().mockReturnValue(Buffer.from('encrypted')),
-    decryptString: vi.fn().mockReturnValue('decrypted'),
-  } as unknown as typeof import('electron').safeStorage,
-}))
+// Mock electron modules - safeStorage mock is defined here because vi.mock is hoisted
+vi.mock('electron', () => {
+  return {
+    app: {
+      getPath: vi.fn().mockReturnValue('/mock/userData'),
+    },
+    safeStorage: mockSafeStorage as unknown as typeof import('electron').safeStorage,
+  }
+})
 
 // Mock fs
 vi.mock('fs', () => ({
@@ -52,247 +61,68 @@ vi.mock('path', () => ({
   join: vi.fn((...args) => args.join('/')),
 }))
 
-// Mock crypto
 vi.mock('node:crypto', () => ({
-  randomUUID: vi.fn(() => 'mock-uuid-' + Math.random().toString(36).slice(2)),
+  randomUUID: mockUUID,
 }))
 
-// Mock database module before importing store
-vi.mock('../database', () => ({
-  initializeDatabase: vi.fn(),
-  syncMetadata: {
-    get: vi.fn(),
-    getAll: vi.fn(),
-    set: vi.fn(),
-    delete: vi.fn(),
-  },
-  settings: {
-    get: vi.fn(() => ({})),
-    getAll: vi.fn(() => ({})),
-    set: vi.fn(),
-    setMultiple: vi.fn(),
-    delete: vi.fn(),
-  },
-  bookmarks: {
-    getAll: vi.fn(() => []),
-    getByFolder: vi.fn(() => []),
-    get: vi.fn(),
-    create: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-    reorder: vi.fn(),
-    moveToFolder: vi.fn(),
-  },
-  bookmarkFolders: {
-    getAll: vi.fn(() => []),
-    get: vi.fn(),
-    create: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-  },
-  history: {
-    getAll: vi.fn(() => []),
-    get: vi.fn(),
-    search: vi.fn(() => []),
-    addOrUpdate: vi.fn(),
-    remove: vi.fn(),
-    clear: vi.fn(),
-    getVisitCount: vi.fn(),
-  },
-  downloads: {
-    getAll: vi.fn(() => []),
-    get: vi.fn(),
-    create: vi.fn(),
-    updateProgress: vi.fn(),
-    updateState: vi.fn(),
-    remove: vi.fn(),
-    clearCompleted: vi.fn(),
-  },
-  extensions: {
-    getAll: vi.fn(() => []),
-    get: vi.fn(),
-    create: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-    toggleEnabled: vi.fn(),
-  },
-  shortcuts: {
-    getAll: vi.fn(() => []),
-    get: vi.fn(),
-    create: vi.fn(),
-    update: vi.fn(),
-    updateFull: vi.fn(),
-    delete: vi.fn(),
-    reorder: vi.fn(),
-  },
-  tabGroups: {
-    getAll: vi.fn(() => []),
-    get: vi.fn(),
-    create: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-    addTab: vi.fn(),
-    removeTab: vi.fn(),
-    reorderTabs: vi.fn(),
-    setCollapsed: vi.fn(),
-  },
-  recentlyClosedTabs: {
-    getAll: vi.fn(() => []),
-    add: vi.fn(),
-    remove: vi.fn(),
-    clear: vi.fn(),
-  },
-  passwords: {
-    getAll: vi.fn(() => []),
-    get: vi.fn(),
-    getByOrigin: vi.fn(() => []),
-    create: vi.fn(),
-    delete: vi.fn(),
-  },
-  oauthTokens: {
-    getByProvider: vi.fn(),
-    getAll: vi.fn(() => []),
-    create: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-    deleteAll: vi.fn(),
-  },
-  vacuum: vi.fn(),
-  close: vi.fn(),
-}))
+// Database mock object - will be populated via dynamic import
+let database: typeof import('../database')
+let BrowserStore: typeof import('../store-sqlite').BrowserStore
+let browserStore: typeof import('../store-sqlite').browserStore
 
-// Also mock './database' for dynamic require in vacuum() method (source has bug: uses './database' instead of '../database')
-vi.mock('./database', () => ({
-  initializeDatabase: vi.fn(),
-  syncMetadata: {
-    get: vi.fn(),
-    getAll: vi.fn(),
-    set: vi.fn(),
-    delete: vi.fn(),
-  },
-  settings: {
-    get: vi.fn(() => ({})),
-    getAll: vi.fn(() => ({})),
-    set: vi.fn(),
-    setMultiple: vi.fn(),
-    delete: vi.fn(),
-  },
-  bookmarks: {
-    getAll: vi.fn(() => []),
-    getByFolder: vi.fn(() => []),
-    get: vi.fn(),
-    create: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-    reorder: vi.fn(),
-    moveToFolder: vi.fn(),
-  },
-  bookmarkFolders: {
-    getAll: vi.fn(() => []),
-    get: vi.fn(),
-    create: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-  },
-  history: {
-    getAll: vi.fn(() => []),
-    get: vi.fn(),
-    search: vi.fn(() => []),
-    addOrUpdate: vi.fn(),
-    remove: vi.fn(),
-    clear: vi.fn(),
-    getVisitCount: vi.fn(),
-  },
-  downloads: {
-    getAll: vi.fn(() => []),
-    get: vi.fn(),
-    create: vi.fn(),
-    updateProgress: vi.fn(),
-    updateState: vi.fn(),
-    remove: vi.fn(),
-    clearCompleted: vi.fn(),
-  },
-  extensions: {
-    getAll: vi.fn(() => []),
-    get: vi.fn(),
-    create: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-    toggleEnabled: vi.fn(),
-  },
-  shortcuts: {
-    getAll: vi.fn(() => []),
-    get: vi.fn(),
-    create: vi.fn(),
-    update: vi.fn(),
-    updateFull: vi.fn(),
-    delete: vi.fn(),
-    reorder: vi.fn(),
-  },
-  tabGroups: {
-    getAll: vi.fn(() => []),
-    get: vi.fn(),
-    create: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-    addTab: vi.fn(),
-    removeTab: vi.fn(),
-    reorderTabs: vi.fn(),
-    setCollapsed: vi.fn(),
-  },
-  recentlyClosedTabs: {
-    getAll: vi.fn(() => []),
-    add: vi.fn(),
-    remove: vi.fn(),
-    clear: vi.fn(),
-  },
-  passwords: {
-    getAll: vi.fn(() => []),
-    get: vi.fn(),
-    getByOrigin: vi.fn(() => []),
-    create: vi.fn(),
-    delete: vi.fn(),
-  },
-  oauthTokens: {
-    getByProvider: vi.fn(),
-    getAll: vi.fn(() => []),
-    create: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-    deleteAll: vi.fn(),
-  },
-  vacuum: vi.fn(),
-  close: vi.fn(),
-}))
-
-// Import after mocks are set up
-import { BrowserStore, browserStore } from '../store-sqlite'
-import * as database from '../database'
-import { safeStorage } from 'electron'
+async function importDatabase() {
+  vi.resetModules()
+  database = await import('../database')
+  const storeModule = await import('../store-sqlite')
+  BrowserStore = storeModule.BrowserStore
+  browserStore = storeModule.browserStore
+}
 
 describe('BrowserStore', () => {
-  let store: BrowserStore
+  let store: InstanceType<typeof BrowserStore>
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    // Re-import database module to ensure clean state with mocks reset
+    await importDatabase()
+
+    // Reset all mock functions
     vi.clearAllMocks()
+
+    // Reset statement mocks with default return values
+    mockStmt.run.mockReturnValue({ changes: 1, lastInsertRowid: 1 })
+    mockStmt.get.mockReturnValue(undefined)
+    mockStmt.all.mockReturnValue([])
+
+    // Reset database-level mocks
+    mockDb.exec.mockReset()
+    mockDb.pragma.mockReset()
+    mockDb.transaction.mockReset()
+    mockDb.transaction.mockImplementation((fn) => fn)
+    mockDb.close.mockReset()
+    mockSafeStorage.isEncryptionAvailable.mockReturnValue(true)
+    mockSafeStorage.encryptString.mockReturnValue(Buffer.from('encrypted'))
+    mockSafeStorage.decryptString.mockReturnValue('decrypted')
+
     store = new BrowserStore()
   })
 
   afterEach(() => {
-    vi.clearAllMocks()
+    vi.resetModules()
   })
 
   describe('initialization', () => {
     it('should initialize database on first access', async () => {
+      const initSpy = vi.spyOn(database, 'initializeDatabase')
       await store.load()
-      expect(database.initializeDatabase).toHaveBeenCalled()
+      expect(initSpy).toHaveBeenCalled()
     })
 
     it('should not reinitialize database on subsequent calls', async () => {
+      const initSpy = vi.spyOn(database, 'initializeDatabase')
       await store.load()
       vi.clearAllMocks()
       await store.load()
-      expect(database.initializeDatabase).not.toHaveBeenCalled()
+      expect(initSpy).not.toHaveBeenCalled()
     })
 
     it('should call settings.getAll on load to prime cache', async () => {
@@ -595,7 +425,7 @@ describe('BrowserStore', () => {
 
   describe('setTheme', () => {
     it('should call updateSetting with theme key', async () => {
-      const updateSettingSpy = vi.spyOn(store, 'updateSetting').mockResolvedValue()
+      const updateSettingSpy = vi.spyOn(store, 'updateSetting').mockResolvedValue(undefined)
 
       await store.setTheme('dark')
 
@@ -605,7 +435,7 @@ describe('BrowserStore', () => {
 
   describe('setSearchEngine', () => {
     it('should call updateSetting with searchEngine key', async () => {
-      const updateSettingSpy = vi.spyOn(store, 'updateSetting').mockResolvedValue()
+      const updateSettingSpy = vi.spyOn(store, 'updateSetting').mockResolvedValue(undefined)
 
       await store.setSearchEngine('brave')
 
@@ -615,7 +445,7 @@ describe('BrowserStore', () => {
 
   describe('setHomePage', () => {
     it('should call updateSetting with homePage key', async () => {
-      const updateSettingSpy = vi.spyOn(store, 'updateSetting').mockResolvedValue()
+      const updateSettingSpy = vi.spyOn(store, 'updateSetting').mockResolvedValue(undefined)
 
       await store.setHomePage('https://example.com')
 
@@ -625,7 +455,7 @@ describe('BrowserStore', () => {
 
   describe('setSetting', () => {
     it('should stringify object values', async () => {
-      const updateSettingSpy = vi.spyOn(store, 'updateSetting').mockResolvedValue()
+      const updateSettingSpy = vi.spyOn(store, 'updateSetting').mockResolvedValue(undefined)
 
       await store.setSetting('ntpBackground', { type: 'solid', value: '#fff' } as any)
 
@@ -633,7 +463,7 @@ describe('BrowserStore', () => {
     })
 
     it('should convert boolean to string', async () => {
-      const updateSettingSpy = vi.spyOn(store, 'updateSetting').mockResolvedValue()
+      const updateSettingSpy = vi.spyOn(store, 'updateSetting').mockResolvedValue(undefined)
 
       await store.setSetting('showBookmarksBar', true as any)
 
@@ -641,7 +471,7 @@ describe('BrowserStore', () => {
     })
 
     it('should convert string values directly', async () => {
-      const updateSettingSpy = vi.spyOn(store, 'updateSetting').mockResolvedValue()
+      const updateSettingSpy = vi.spyOn(store, 'updateSetting').mockResolvedValue(undefined)
 
       await store.setSetting('theme', 'dark' as any)
 
@@ -1001,7 +831,7 @@ describe('BrowserStore', () => {
 
     describe('addPassword', () => {
       it('should throw if encryption is not available', async () => {
-        safeStorage.isEncryptionAvailable.mockReturnValueOnce(false)
+        mockSafeStorage.isEncryptionAvailable.mockReturnValueOnce(false)
 
         await expect(store.addPassword('https://example.com', 'user', 'pass'))
           .rejects.toThrow('Le chiffrement système est indisponible.')
@@ -1013,7 +843,7 @@ describe('BrowserStore', () => {
 
         await store.addPassword('https://example.com', 'user', 'pass')
 
-        expect(safeStorage.encryptString).toHaveBeenCalledWith('pass')
+        expect(mockSafeStorage.encryptString).toHaveBeenCalledWith('pass')
         expect(database.passwords.create).toHaveBeenCalledWith(
           expect.objectContaining({
             id: expect.any(String),
@@ -1040,7 +870,7 @@ describe('BrowserStore', () => {
 
     describe('revealPassword', () => {
       it('should throw if encryption is not available', () => {
-        safeStorage.isEncryptionAvailable.mockReturnValueOnce(false)
+        mockSafeStorage.isEncryptionAvailable.mockReturnValueOnce(false)
 
         expect(() => store.revealPassword('1')).toThrow('Le chiffrement système est indisponible.')
       })
@@ -1056,7 +886,7 @@ describe('BrowserStore', () => {
 
         const password = store.revealPassword('1')
 
-        expect(safeStorage.decryptString).toHaveBeenCalledWith(Buffer.from('encrypted', 'base64'))
+        expect(mockSafeStorage.decryptString).toHaveBeenCalledWith(Buffer.from('encrypted', 'base64'))
         expect(password).toBe('decrypted')
       })
     })
@@ -1414,14 +1244,14 @@ describe('BrowserStore', () => {
     describe('vacuum', () => {
       it('should call database vacuum', () => {
         store.vacuum()
-        expect(database.vacuum).toHaveBeenCalled()
+        expect(mockDb.exec).toHaveBeenCalledWith('VACUUM')
       })
     })
 
     describe('close', () => {
       it('should call database close', () => {
         store.close()
-        expect(database.close).toHaveBeenCalled()
+        expect(mockDb.close).toHaveBeenCalled()
       })
     })
   })

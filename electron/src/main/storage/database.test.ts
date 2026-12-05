@@ -756,8 +756,8 @@ describe('Database Module', () => {
     it('update modifies specified fields', () => {
       database.tabGroups.update('group-1', { title: 'Updated', color: 'green' })
 
-      expect(mockDb.prepare).toHaveBeenCalledWith('UPDATE tab_groups SET title = ?, color = ?, updated_at = ? WHERE id = ?')
-      expect(mockStmt.run).toHaveBeenCalledWith('Updated', 'green', expect.any(Number), 'group-1')
+      expect(mockDb.prepare).toHaveBeenCalledWith('UPDATE tab_groups SET title = ?, color = ?, collapsed = ?, updated_at = ? WHERE id = ?')
+      expect(mockStmt.run).toHaveBeenCalledWith('Updated', 'green', 0, expect.any(Number), 'group-1')
     })
 
     it('delete removes a group by id', () => {

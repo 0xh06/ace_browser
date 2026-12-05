@@ -499,10 +499,11 @@ export const tabGroups = {
   update: (id: string, updates: { title?: string; color?: string; collapsed?: boolean }): void => {
     if (updates.title !== undefined || updates.color !== undefined || updates.collapsed !== undefined) {
       const now = Date.now()
+      const collapsed = updates.collapsed !== undefined ? (updates.collapsed ? 1 : 0) : 0
       db.prepare('UPDATE tab_groups SET title = ?, color = ?, collapsed = ?, updated_at = ? WHERE id = ?').run(
         updates.title ?? '',
         updates.color ?? '',
-        updates.collapsed !== undefined ? (updates.collapsed ? 1 : 0) : 0,
+        collapsed,
         now,
         id
       )

@@ -1,8 +1,8 @@
 {
-  "name": "browser-electron",
+  "name": "ace-browser",
   "version": "1.0.0",
   "private": true,
-  "description": "A privacy-first desktop browser built with Electron and React",
+  "description": "ACE - A privacy-first desktop browser built with Electron and React",
   "author": "an06s",
   "main": "./out/main/index.js",
   "scripts": {
@@ -15,7 +15,7 @@
     "test:e2e:debug": "playwright test --debug",
     "test:e2e:headed": "playwright test --headed",
     "test:wreck-it": "node scripts/wreck-it-test.js",
-    "package:win": "cross-env NODE_ENV=production npm run build && electron-builder --dir --win --x64",
+    "package:win": "cross-env NODE_ENV=production npm run build && electron-builder --win --x64",
     "package:mac": "cross-env NODE_ENV=production npm run build && electron-builder --mac --x64",
     "package:linux": "cross-env NODE_ENV=production npm run build && electron-builder --linux --x64",
     "scripts:icons": "node scripts/generate-icons.js"
@@ -50,8 +50,8 @@
     "minimatch": "^11.0.9"
   },
   "build": {
-    "appId": "fr.browser.desktop",
-    "productName": "browser",
+    "appId": "fr.ace.desktop",
+    "productName": "ACE",
     "directories": {
       "output": "release"
     },
@@ -75,7 +75,7 @@
     "publish": {
       "provider": "github",
       "owner": "an06s",
-      "repo": "browser-electron"
+      "repo": "ace-browser"
     },
     "afterSign": "scripts/after-sign.js"
   }
