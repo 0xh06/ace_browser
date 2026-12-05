@@ -75,7 +75,7 @@
     "publish": {
       "provider": "github",
       "owner": "an06s",
-      "repo": "ace-browser"
+      "repo": "browser-electron"
     },
     "afterSign": "scripts/after-sign.js"
   }

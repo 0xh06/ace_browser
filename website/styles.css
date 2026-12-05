@@ -6,12 +6,13 @@
 :root {
     /* Colors — light (default): Deep blue professional theme */
     /* Background layers */
-    --bg-page: #FFFFFFF;            /* Main page background */
+    --bg-page: #FFFFFF;            /* Main page background */
     --bg-surface: #F0F4F8;         /* Secondary surfaces (cards, modals) */
     --bg-elevated: #FFFFFF;        /* Elevated surfaces (white cards) */
     --bg-hover: rgba(37, 99, 235, 0.12);  /* Hover states */
     --bg-accent: rgba(37, 99, 235, 0.15); /* Accent backgrounds */
     --bg-border: #E6EDF5;          /* Unified border color */
+    --bg-deep: #E8ECF3;            /* Deep background for nested UI (mockup tab bar, extension cards) */
 
     /* Text colors */
     --fg-primary: #0F172A;         /* Primary text (dark slate) */
@@ -100,6 +101,7 @@
     --bg-page: #0F172A;            /* Page background - deep slate */
     --bg-surface: #1E293B;        /* Secondary surfaces */
     --bg-elevated: #1E293B;        /* Elevated surfaces */
+    --bg-deep: #0F172A;           /* Deep background for nested UI */
     --bg-hover: rgba(59, 130, 246, 0.15);
     --bg-accent: rgba(59, 130, 246, 0.15);
 
@@ -593,6 +595,7 @@ p { color: var(--fg-secondary); line-height: 1.7; }
     .delay-6 { animation-delay: calc(var(--transition-stagger) * 6); }
     .delay-7 { animation-delay: calc(var(--transition-stagger) * 7); }
     .delay-8 { animation-delay: calc(var(--transition-stagger) * 8); }
+    .delay-9 { animation-delay: calc(var(--transition-stagger) * 9); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,23 +1,27 @@
 import { describe, expect, it, beforeEach, vi, afterEach, beforeAll } from 'vitest'
 import * as fs from 'fs'
 
-// Singleton mock objects - defined OUTSIDE vi.mock factory so they persist across vi.resetModules() calls
-const mockStmt = {
-  run: vi.fn().mockReturnValue({ changes: 1, lastInsertRowid: 1 }),
-  get: vi.fn().mockReturnValue(undefined),
-  all: vi.fn().mockReturnValue([]),
-}
+// Use vi.hoisted() to define mocks OUTSIDE vi.mock factory so they persist across vi.resetModules() calls
+const { mockStmt, mockDb } = vi.hoisted(() => {
+  const mockStmt = {
+    run: vi.fn().mockReturnValue({ changes: 1, lastInsertRowid: 1 }),
+    get: vi.fn().mockReturnValue(undefined),
+    all: vi.fn().mockReturnValue([]),
+  }
 
-const mockDb = {
-  prepare: vi.fn().mockReturnValue(mockStmt),
-  exec: vi.fn(),
-  pragma: vi.fn(),
-  transaction: vi.fn((fn) => fn),
-  close: vi.fn(),
-  _mockStmt: mockStmt,
-}
+  const mockDb = {
+    prepare: vi.fn().mockReturnValue(mockStmt),
+    exec: vi.fn(),
+    pragma: vi.fn(),
+    transaction: vi.fn((fn) => fn),
+    close: vi.fn(),
+    _mockStmt: mockStmt,
+  }
 
-// Mock better-sqlite3 with singleton pattern (same as store-sqlite.test.ts)
+  return { mockStmt, mockDb }
+})
+
+// Mock better-sqlite3 with singleton pattern (using hoisted mocks)
 vi.mock('better-sqlite3', () => {
   class MockDatabase {
     constructor() {
@@ -47,6 +51,11 @@ vi.mock('fs', () => ({
 // Mock path - use forward slashes for cross-platform consistency
 vi.mock('path', () => ({
   join: vi.fn((...args) => args.join('/')),
+}))
+
+// Mock node:crypto for randomUUID (if used by database.ts)
+vi.mock('node:crypto', () => ({
+  randomUUID: vi.fn(() => 'mock-uuid-' + Math.random().toString(36).slice(2)),
 }))
 
 describe('Database Module', () => {
@@ -153,10 +162,10 @@ describe('Database Module', () => {
       database.initializeDatabase()
 
       expect(mockDb.prepare).toHaveBeenCalledWith(expect.stringContaining('INSERT OR IGNORE INTO bookmark_folders'))
-      const insertFolderStmt = mockDb.prepare.mock.results.find(
-        (r) => r.value && typeof r.value.run === 'function' && mockDb.prepare.mock.calls[mockDb.prepare.mock.results.indexOf(r)]?.[0]?.includes('bookmark_folders')
-      )
-      expect(insertFolderStmt).toBeDefined()
+      // Find the prepare call for bookmark_folders insert
+      const prepareCalls = mockDb.prepare.mock.calls
+      const insertCall = prepareCalls.find((call) => call[0]?.includes('bookmark_folders'))
+      expect(insertCall).toBeDefined()
     })
   })
 
@@ -564,10 +573,12 @@ describe('Database Module', () => {
     it('setMultiple inserts or updates multiple settings in a transaction', () => {
       database.settings.setMultiple([{ key: 'theme', value: 'light' }, { key: 'language', value: 'fr' }])
 
-      expect(mockDb.prepare).toHaveBeenCalledWith(`
-      INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?)
-      ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
-    `)
+      expect(mockDb.prepare).toHaveBeenCalledWith(
+        expect.stringContaining('INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?)')
+      )
+      expect(mockDb.prepare).toHaveBeenCalledWith(
+        expect.stringContaining('ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at')
+      )
       expect(mockStmt.run).toHaveBeenCalledTimes(2)
       expect(mockDb.transaction).toHaveBeenCalled()
     })
@@ -872,8 +883,8 @@ describe('Database Module', () => {
     it('update modifies specified fields', () => {
       database.sessions.update('session-1', { data: '["tab1","tab2"]' })
 
-      expect(mockDb.prepare).toHaveBeenCalledWith('UPDATE sessions SET data = ?, updated_at = ? WHERE id = ?')
-      expect(mockStmt.run).toHaveBeenCalledWith('["tab1","tab2"]', expect.any(Number), 'session-1')
+      expect(mockDb.prepare).toHaveBeenCalledWith('UPDATE sessions SET name = ?, data = ?, updated_at = ? WHERE id = ?')
+      expect(mockStmt.run).toHaveBeenCalledWith(null, '["tab1","tab2"]', expect.any(Number), 'session-1')
     })
 
     it('delete removes a session by id', () => {

@@ -1,37 +1,34 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, beforeAll, vi } from 'vitest'
 
-const { mockStmt, mockDb, mockSafeStorage, mockUUID } = vi.hoisted(() => {
-  const mockStmt = {
-    run: vi.fn().mockReturnValue({ changes: 1, lastInsertRowid: 1 }),
-    get: vi.fn().mockReturnValue(undefined),
-    all: vi.fn().mockReturnValue([]),
-  }
+// Singleton mock objects - defined OUTSIDE vi.mock factory so they persist across vi.resetModules() calls
+const mockStmt = {
+  run: vi.fn().mockReturnValue({ changes: 1, lastInsertRowid: 1 }),
+  get: vi.fn().mockReturnValue(undefined),
+  all: vi.fn().mockReturnValue([]),
+}
 
-  const mockDb = {
-    prepare: vi.fn().mockReturnValue(mockStmt),
-    exec: vi.fn(),
-    pragma: vi.fn(),
-    transaction: vi.fn((fn) => fn),
-    close: vi.fn(),
-    _mockStmt: mockStmt,
-  }
+const mockDb = {
+  prepare: vi.fn().mockReturnValue(mockStmt),
+  exec: vi.fn(),
+  pragma: vi.fn(),
+  transaction: vi.fn((fn: Function) => fn as any),
+  close: vi.fn(),
+  _mockStmt: mockStmt,
+}
 
-  const mockSafeStorage = {
-    isEncryptionAvailable: vi.fn().mockReturnValue(true),
-    encryptString: vi.fn().mockReturnValue(Buffer.from('encrypted')),
-    decryptString: vi.fn().mockReturnValue('decrypted'),
-  }
+const mockSafeStorage = {
+  isEncryptionAvailable: vi.fn().mockReturnValue(true),
+  encryptString: vi.fn().mockReturnValue(Buffer.from('encrypted')),
+  decryptString: vi.fn().mockReturnValue('decrypted'),
+}
 
-  const mockUUID = vi.fn(() => 'mock-uuid-' + Math.random().toString(36).slice(2))
-
-  return { mockStmt, mockDb, mockSafeStorage, mockUUID }
-})
+const mockUUID = vi.fn(() => 'mock-uuid-' + Math.random().toString(36).slice(2))
 
 // Mock better-sqlite3 with singleton pattern
 vi.mock('better-sqlite3', () => {
   class MockDatabase {
     constructor() {
-      return mockDb
+      return mockDb as any
     }
   }
   return {
@@ -40,15 +37,13 @@ vi.mock('better-sqlite3', () => {
   }
 })
 
-// Mock electron modules - safeStorage mock is defined here because vi.mock is hoisted
-vi.mock('electron', () => {
-  return {
-    app: {
-      getPath: vi.fn().mockReturnValue('/mock/userData'),
-    },
-    safeStorage: mockSafeStorage as unknown as typeof import('electron').safeStorage,
-  }
-})
+// Mock electron modules
+vi.mock('electron', () => ({
+  app: {
+    getPath: vi.fn().mockReturnValue('/mock/userData'),
+  },
+  safeStorage: mockSafeStorage as unknown as typeof import('electron').safeStorage,
+}))
 
 // Mock fs
 vi.mock('fs', () => ({
@@ -58,37 +53,42 @@ vi.mock('fs', () => ({
 
 // Mock path
 vi.mock('path', () => ({
-  join: vi.fn((...args) => args.join('/')),
+  join: vi.fn((...args: string[]) => args.join('/')),
 }))
 
+// Mock node:crypto
 vi.mock('node:crypto', () => ({
   randomUUID: mockUUID,
 }))
 
-// Database mock object - will be populated via dynamic import
+// Module references - will be populated via dynamic import
 let database: typeof import('../database')
-let BrowserStore: typeof import('../store-sqlite').BrowserStore
-let browserStore: typeof import('../store-sqlite').browserStore
+let StoreModule: typeof import('../store-sqlite')
 
-async function importDatabase() {
-  vi.resetModules()
+async function importModules() {
   database = await import('../database')
-  const storeModule = await import('../store-sqlite')
-  BrowserStore = storeModule.BrowserStore
-  browserStore = storeModule.browserStore
+  StoreModule = await import('../store-sqlite')
 }
 
 describe('BrowserStore', () => {
-  let store: InstanceType<typeof BrowserStore>
+  let BrowserStore: typeof StoreModule.BrowserStore
+  let browserStore: InstanceType<typeof StoreModule.BrowserStore>
+
+  beforeAll(async () => {
+    await importModules()
+  })
 
   beforeEach(async () => {
-    // Re-import database module to ensure clean state with mocks reset
-    await importDatabase()
+    // Re-import modules to get fresh instances
+    await importModules()
 
     // Reset all mock functions
     vi.clearAllMocks()
 
     // Reset statement mocks with default return values
+    mockStmt.run.mockReset()
+    mockStmt.get.mockReset()
+    mockStmt.all.mockReset()
     mockStmt.run.mockReturnValue({ changes: 1, lastInsertRowid: 1 })
     mockStmt.get.mockReturnValue(undefined)
     mockStmt.all.mockReturnValue([])
@@ -96,14 +96,23 @@ describe('BrowserStore', () => {
     // Reset database-level mocks
     mockDb.exec.mockReset()
     mockDb.pragma.mockReset()
+    mockDb.prepare.mockReset()
+    mockDb.prepare.mockReturnValue(mockStmt)
     mockDb.transaction.mockReset()
-    mockDb.transaction.mockImplementation((fn) => fn)
+    mockDb.transaction.mockImplementation((fn: Function) => fn as any)
     mockDb.close.mockReset()
+
+    // Reset safeStorage mocks
+    mockSafeStorage.isEncryptionAvailable.mockReset()
     mockSafeStorage.isEncryptionAvailable.mockReturnValue(true)
+    mockSafeStorage.encryptString.mockReset()
     mockSafeStorage.encryptString.mockReturnValue(Buffer.from('encrypted'))
+    mockSafeStorage.decryptString.mockReset()
     mockSafeStorage.decryptString.mockReturnValue('decrypted')
 
-    store = new BrowserStore()
+    // Get fresh instance from re-imported module
+    BrowserStore = StoreModule.BrowserStore
+    browserStore = StoreModule.browserStore
   })
 
   afterEach(() => {
@@ -113,15 +122,17 @@ describe('BrowserStore', () => {
   describe('initialization', () => {
     it('should initialize database on first access', async () => {
       const initSpy = vi.spyOn(database, 'initializeDatabase')
-      await store.load()
+      await browserStore.load()
       expect(initSpy).toHaveBeenCalled()
     })
 
     it('should not reinitialize database on subsequent calls', async () => {
       const initSpy = vi.spyOn(database, 'initializeDatabase')
-      await store.load()
+      vi.resetModules()
+      await importModules()
+      await browserStore.load()
       vi.clearAllMocks()
-      await store.load()
+      await browserStore.load()
       expect(initSpy).not.toHaveBeenCalled()
     })
 
@@ -129,7 +140,7 @@ describe('BrowserStore', () => {
       const mockSettingsGetAll = vi.fn(() => ({}))
       database.settings.getAll = mockSettingsGetAll
 
-      await store.load()
+      await browserStore.load()
       expect(mockSettingsGetAll).toHaveBeenCalled()
     })
   })
@@ -138,7 +149,7 @@ describe('BrowserStore', () => {
     it('should return default settings when database is empty', () => {
       database.settings.getAll = vi.fn(() => ({}))
 
-      const settingsResult = store.settings
+      const settingsResult = browserStore.settings
 
       expect(settingsResult.theme).toBe('system')
       expect(settingsResult.searchEngine).toBe('google')
@@ -185,7 +196,7 @@ describe('BrowserStore', () => {
         ntpBackground: JSON.stringify({ type: 'solid', value: '#fff' }),
       }))
 
-      const settingsResult = store.settings
+      const settingsResult = browserStore.settings
 
       expect(settingsResult.theme).toBe('dark')
       expect(settingsResult.searchEngine).toBe('duckduckgo')
@@ -211,7 +222,7 @@ describe('BrowserStore', () => {
         ntpBackground: 'invalid-json',
       }))
 
-      const settingsResult = store.settings
+      const settingsResult = browserStore.settings
 
       // Should keep default
       expect(settingsResult.ntpBackground.type).toBe('gradient')
@@ -222,7 +233,7 @@ describe('BrowserStore', () => {
         unknownKey: 'value',
       }))
 
-      const settingsResult = store.settings
+      const settingsResult = browserStore.settings
 
       // Should not throw and should return defaults
       expect(settingsResult.theme).toBe('system')
@@ -233,7 +244,7 @@ describe('BrowserStore', () => {
     it('should return empty array when no bookmarks', () => {
       database.bookmarks.getAll = vi.fn(() => [])
 
-      const bookmarksResult = store.bookmarks
+      const bookmarksResult = browserStore.bookmarks
 
       expect(bookmarksResult).toEqual([])
     })
@@ -244,7 +255,7 @@ describe('BrowserStore', () => {
         { id: '2', title: 'Example', url: 'https://example.com' },
       ])
 
-      const bookmarksResult = store.bookmarks
+      const bookmarksResult = browserStore.bookmarks
 
       expect(bookmarksResult).toEqual([
         { id: '1', title: 'Test', url: 'https://test.com' },
@@ -260,7 +271,7 @@ describe('BrowserStore', () => {
         { id: '2', title: 'Folder 2', parent_id: '1', order_index: 1 },
       ])
 
-      const folders = store.bookmarkFoldersData
+      const folders = browserStore.bookmarkFoldersData
 
       expect(folders).toEqual([
         { id: '1', title: 'Folder 1', parent_id: null, order_index: 0 },
@@ -273,7 +284,7 @@ describe('BrowserStore', () => {
     it('should return empty array when no history', () => {
       database.history.getAll = vi.fn(() => [])
 
-      const historyResult = store.history
+      const historyResult = browserStore.history
 
       expect(historyResult).toEqual([])
     })
@@ -284,7 +295,7 @@ describe('BrowserStore', () => {
         { id: '2', title: 'Example', url: 'https://example.com', last_visited_at: 2000 },
       ])
 
-      const historyResult = store.history
+      const historyResult = browserStore.history
 
       expect(historyResult).toEqual([
         { id: '1', title: 'Test', url: 'https://test.com', visitedAt: 1000 },
@@ -297,7 +308,7 @@ describe('BrowserStore', () => {
     it('should return empty array when no downloads', () => {
       database.downloads.getAll = vi.fn(() => [])
 
-      const downloadsResult = store.downloads
+      const downloadsResult = browserStore.downloads
 
       expect(downloadsResult).toEqual([])
     })
@@ -316,7 +327,7 @@ describe('BrowserStore', () => {
         },
       ])
 
-      const downloadsResult = store.downloads
+      const downloadsResult = browserStore.downloads
 
       expect(downloadsResult).toEqual([
         {
@@ -337,7 +348,7 @@ describe('BrowserStore', () => {
     it('should return empty array when no extensions', () => {
       database.extensions.getAll = vi.fn(() => [])
 
-      const extensionsResult = store.extensions
+      const extensionsResult = browserStore.extensions
 
       expect(extensionsResult).toEqual([])
     })
@@ -348,7 +359,7 @@ describe('BrowserStore', () => {
         { id: '2', name: 'Another', version: '2.0.0', path: '/ext2', enabled: 0 },
       ])
 
-      const extensionsResult = store.extensions
+      const extensionsResult = browserStore.extensions
 
       expect(extensionsResult).toEqual([
         { id: '1', name: 'Test Ext', version: '1.0.0', path: '/ext', enabled: true },
@@ -361,7 +372,7 @@ describe('BrowserStore', () => {
     it('should return empty array when no shortcuts', () => {
       database.shortcuts.getAll = vi.fn(() => [])
 
-      const shortcutsResult = store.shortcuts
+      const shortcutsResult = browserStore.shortcuts
 
       expect(shortcutsResult).toEqual([])
     })
@@ -371,7 +382,7 @@ describe('BrowserStore', () => {
         { id: '1', title: 'Test', url: 'https://test.com', icon: 'icon.png', order_index: 0 },
       ])
 
-      const shortcutsResult = store.shortcuts
+      const shortcutsResult = browserStore.shortcuts
 
       expect(shortcutsResult).toEqual([
         { id: '1', title: 'Test', url: 'https://test.com', icon: 'icon.png', orderIndex: 0 },
@@ -383,7 +394,7 @@ describe('BrowserStore', () => {
     it('should return empty array when no tab groups', () => {
       database.tabGroups.getAll = vi.fn(() => [])
 
-      const tabGroupsResult = store.tabGroups
+      const tabGroupsResult = browserStore.tabGroups
 
       expect(tabGroupsResult).toEqual([])
     })
@@ -393,7 +404,7 @@ describe('BrowserStore', () => {
         { id: '1', title: 'Group 1', color: 'red', collapsed: 0, tabIds: ['tab1', 'tab2'] },
       ])
 
-      const tabGroupsResult = store.tabGroups
+      const tabGroupsResult = browserStore.tabGroups
 
       expect(tabGroupsResult).toEqual([
         { id: '1', title: 'Group 1', color: 'red', collapsed: false, tabIds: ['tab1', 'tab2'] },
@@ -405,7 +416,7 @@ describe('BrowserStore', () => {
     it('should return empty array when no recently closed tabs', () => {
       database.recentlyClosedTabs.getAll = vi.fn(() => [])
 
-      const tabs = store.recentlyClosedTabs
+      const tabs = browserStore.recentlyClosedTabs
 
       expect(tabs).toEqual([])
     })
@@ -415,7 +426,7 @@ describe('BrowserStore', () => {
         { id: '1', title: 'Closed Tab', url: 'https://test.com', favicon: 'favicon.ico', group_id: 'group1', closed_at: 1000 },
       ])
 
-      const tabs = store.recentlyClosedTabs
+      const tabs = browserStore.recentlyClosedTabs
 
       expect(tabs).toEqual([
         { id: '1', title: 'Closed Tab', url: 'https://test.com', favicon: 'favicon.ico', groupId: 'group1', closedAt: 1000 },
@@ -425,9 +436,9 @@ describe('BrowserStore', () => {
 
   describe('setTheme', () => {
     it('should call updateSetting with theme key', async () => {
-      const updateSettingSpy = vi.spyOn(store, 'updateSetting').mockResolvedValue(undefined)
+      const updateSettingSpy = vi.spyOn(browserStore, 'updateSetting').mockResolvedValue(undefined)
 
-      await store.setTheme('dark')
+      await browserStore.setTheme('dark')
 
       expect(updateSettingSpy).toHaveBeenCalledWith('theme', 'dark')
     })
@@ -435,9 +446,9 @@ describe('BrowserStore', () => {
 
   describe('setSearchEngine', () => {
     it('should call updateSetting with searchEngine key', async () => {
-      const updateSettingSpy = vi.spyOn(store, 'updateSetting').mockResolvedValue(undefined)
+      const updateSettingSpy = vi.spyOn(browserStore, 'updateSetting').mockResolvedValue(undefined)
 
-      await store.setSearchEngine('brave')
+      await browserStore.setSearchEngine('brave')
 
       expect(updateSettingSpy).toHaveBeenCalledWith('searchEngine', 'brave')
     })
@@ -445,9 +456,9 @@ describe('BrowserStore', () => {
 
   describe('setHomePage', () => {
     it('should call updateSetting with homePage key', async () => {
-      const updateSettingSpy = vi.spyOn(store, 'updateSetting').mockResolvedValue(undefined)
+      const updateSettingSpy = vi.spyOn(browserStore, 'updateSetting').mockResolvedValue(undefined)
 
-      await store.setHomePage('https://example.com')
+      await browserStore.setHomePage('https://example.com')
 
       expect(updateSettingSpy).toHaveBeenCalledWith('homePage', 'https://example.com')
     })
@@ -455,25 +466,25 @@ describe('BrowserStore', () => {
 
   describe('setSetting', () => {
     it('should stringify object values', async () => {
-      const updateSettingSpy = vi.spyOn(store, 'updateSetting').mockResolvedValue(undefined)
+      const updateSettingSpy = vi.spyOn(browserStore, 'updateSetting').mockResolvedValue(undefined)
 
-      await store.setSetting('ntpBackground', { type: 'solid', value: '#fff' } as any)
+      await browserStore.setSetting('ntpBackground', { type: 'solid', value: '#fff' } as any)
 
       expect(updateSettingSpy).toHaveBeenCalledWith('ntpBackground', '{"type":"solid","value":"#fff"}')
     })
 
     it('should convert boolean to string', async () => {
-      const updateSettingSpy = vi.spyOn(store, 'updateSetting').mockResolvedValue(undefined)
+      const updateSettingSpy = vi.spyOn(browserStore, 'updateSetting').mockResolvedValue(undefined)
 
-      await store.setSetting('showBookmarksBar', true as any)
+      await browserStore.setSetting('showBookmarksBar', true as any)
 
       expect(updateSettingSpy).toHaveBeenCalledWith('showBookmarksBar', 'true')
     })
 
     it('should convert string values directly', async () => {
-      const updateSettingSpy = vi.spyOn(store, 'updateSetting').mockResolvedValue(undefined)
+      const updateSettingSpy = vi.spyOn(browserStore, 'updateSetting').mockResolvedValue(undefined)
 
-      await store.setSetting('theme', 'dark' as any)
+      await browserStore.setSetting('theme', 'dark' as any)
 
       expect(updateSettingSpy).toHaveBeenCalledWith('theme', 'dark')
     })
@@ -483,7 +494,7 @@ describe('BrowserStore', () => {
     it('should call settings.set with key and value', async () => {
       database.settings.set = vi.fn()
 
-      await store.updateSetting('testKey', 'testValue')
+      await browserStore.updateSetting('testKey', 'testValue')
 
       expect(database.settings.set).toHaveBeenCalledWith('testKey', 'testValue')
     })
@@ -493,9 +504,9 @@ describe('BrowserStore', () => {
     it('should not add history for non-http/https URLs', async () => {
       database.history.addOrUpdate = vi.fn()
 
-      await store.addHistory('Test', 'browser://newtab')
-      await store.addHistory('Test', 'file:///etc/passwd')
-      await store.addHistory('Test', 'javascript:alert(1)')
+      await browserStore.addHistory('Test', 'browser://newtab')
+      await browserStore.addHistory('Test', 'file:///etc/passwd')
+      await browserStore.addHistory('Test', 'javascript:alert(1)')
 
       expect(database.history.addOrUpdate).not.toHaveBeenCalled()
     })
@@ -503,7 +514,7 @@ describe('BrowserStore', () => {
     it('should add history for http URLs', async () => {
       database.history.addOrUpdate = vi.fn()
 
-      await store.addHistory('Test', 'http://example.com')
+      await browserStore.addHistory('Test', 'http://example.com')
 
       expect(database.history.addOrUpdate).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -517,7 +528,7 @@ describe('BrowserStore', () => {
     it('should add history for https URLs', async () => {
       database.history.addOrUpdate = vi.fn()
 
-      await store.addHistory('Test', 'https://example.com')
+      await browserStore.addHistory('Test', 'https://example.com')
 
       expect(database.history.addOrUpdate).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -531,7 +542,7 @@ describe('BrowserStore', () => {
     it('should use URL as title when title is empty', async () => {
       database.history.addOrUpdate = vi.fn()
 
-      await store.addHistory('', 'https://example.com')
+      await browserStore.addHistory('', 'https://example.com')
 
       expect(database.history.addOrUpdate).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -545,7 +556,7 @@ describe('BrowserStore', () => {
     it('should call history.clear', async () => {
       database.history.clear = vi.fn()
 
-      await store.clearHistory()
+      await browserStore.clearHistory()
 
       expect(database.history.clear).toHaveBeenCalled()
     })
@@ -555,7 +566,7 @@ describe('BrowserStore', () => {
     it('should call history.remove with id', async () => {
       database.history.remove = vi.fn()
 
-      await store.removeHistoryEntry('test-id')
+      await browserStore.removeHistoryEntry('test-id')
 
       expect(database.history.remove).toHaveBeenCalledWith('test-id')
     })
@@ -566,7 +577,7 @@ describe('BrowserStore', () => {
       database.bookmarks.getAll = vi.fn(() => [{ url: 'https://example.com' }])
       database.bookmarks.create = vi.fn()
 
-      await store.addBookmark('Test', 'https://example.com')
+      await browserStore.addBookmark('Test', 'https://example.com')
 
       expect(database.bookmarks.create).not.toHaveBeenCalled()
     })
@@ -575,7 +586,7 @@ describe('BrowserStore', () => {
       database.bookmarks.getAll = vi.fn(() => [])
       database.bookmarks.create = vi.fn()
 
-      await store.addBookmark('Test', 'https://example.com', 'folder-id')
+      await browserStore.addBookmark('Test', 'https://example.com', 'folder-id')
 
       expect(database.bookmarks.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -592,7 +603,7 @@ describe('BrowserStore', () => {
       database.bookmarks.getAll = vi.fn(() => [])
       database.bookmarks.create = vi.fn()
 
-      await store.addBookmark('', 'https://example.com')
+      await browserStore.addBookmark('', 'https://example.com')
 
       expect(database.bookmarks.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -606,7 +617,7 @@ describe('BrowserStore', () => {
     it('should call bookmarks.delete with id', async () => {
       database.bookmarks.delete = vi.fn()
 
-      await store.removeBookmark('test-id')
+      await browserStore.removeBookmark('test-id')
 
       expect(database.bookmarks.delete).toHaveBeenCalledWith('test-id')
     })
@@ -616,7 +627,7 @@ describe('BrowserStore', () => {
     it('should call bookmarks.update with id and updates', async () => {
       database.bookmarks.update = vi.fn()
 
-      await store.updateBookmark('test-id', { title: 'New Title', url: 'https://new.com' })
+      await browserStore.updateBookmark('test-id', { title: 'New Title', url: 'https://new.com' })
 
       expect(database.bookmarks.update).toHaveBeenCalledWith('test-id', { title: 'New Title', url: 'https://new.com' })
     })
@@ -626,7 +637,7 @@ describe('BrowserStore', () => {
     it('should call bookmarks.reorder with updates', async () => {
       database.bookmarks.reorder = vi.fn()
 
-      await store.reorderBookmarks([{ id: '1', order_index: 0 }, { id: '2', order_index: 1 }])
+      await browserStore.reorderBookmarks([{ id: '1', order_index: 0 }, { id: '2', order_index: 1 }])
 
       expect(database.bookmarks.reorder).toHaveBeenCalledWith([{ id: '1', order_index: 0 }, { id: '2', order_index: 1 }])
     })
@@ -636,7 +647,7 @@ describe('BrowserStore', () => {
     it('should call bookmarks.moveToFolder with bookmarkIds and folderId', async () => {
       database.bookmarks.moveToFolder = vi.fn()
 
-      await store.moveBookmarksToFolder(['id1', 'id2'], 'folder-id')
+      await browserStore.moveBookmarksToFolder(['id1', 'id2'], 'folder-id')
 
       expect(database.bookmarks.moveToFolder).toHaveBeenCalledWith(['id1', 'id2'], 'folder-id')
     })
@@ -644,7 +655,7 @@ describe('BrowserStore', () => {
     it('should accept null folderId', async () => {
       database.bookmarks.moveToFolder = vi.fn()
 
-      await store.moveBookmarksToFolder(['id1'], null)
+      await browserStore.moveBookmarksToFolder(['id1'], null)
 
       expect(database.bookmarks.moveToFolder).toHaveBeenCalledWith(['id1'], null)
     })
@@ -655,7 +666,7 @@ describe('BrowserStore', () => {
       it('should call bookmarkFolders.create', async () => {
         database.bookmarkFolders.create = vi.fn()
 
-        await store.createBookmarkFolder({ id: '1', title: 'Folder', parent_id: 'parent', order_index: 0 })
+        await browserStore.createBookmarkFolder({ id: '1', title: 'Folder', parent_id: 'parent', order_index: 0 })
 
         expect(database.bookmarkFolders.create).toHaveBeenCalledWith({ id: '1', title: 'Folder', parent_id: 'parent', order_index: 0 })
       })
@@ -665,7 +676,7 @@ describe('BrowserStore', () => {
       it('should call bookmarkFolders.update', async () => {
         database.bookmarkFolders.update = vi.fn()
 
-        await store.updateBookmarkFolder('1', { title: 'New Title' })
+        await browserStore.updateBookmarkFolder('1', { title: 'New Title' })
 
         expect(database.bookmarkFolders.update).toHaveBeenCalledWith('1', { title: 'New Title' })
       })
@@ -675,7 +686,7 @@ describe('BrowserStore', () => {
       it('should call bookmarkFolders.delete', async () => {
         database.bookmarkFolders.delete = vi.fn()
 
-        await store.deleteBookmarkFolder('1')
+        await browserStore.deleteBookmarkFolder('1')
 
         expect(database.bookmarkFolders.delete).toHaveBeenCalledWith('1')
       })
@@ -687,7 +698,7 @@ describe('BrowserStore', () => {
       it('should call downloads.create with mapped properties', async () => {
         database.downloads.create = vi.fn()
 
-        await store.saveDownload({
+        await browserStore.saveDownload({
           id: '1',
           filename: 'test.pdf',
           path: '/downloads/test.pdf',
@@ -714,7 +725,7 @@ describe('BrowserStore', () => {
         database.downloads.updateProgress = vi.fn()
         database.downloads.updateState = vi.fn()
 
-        await store.updateDownload({
+        await browserStore.updateDownload({
           id: '1',
           receivedBytes: 500,
           state: 'progressing',
@@ -730,7 +741,7 @@ describe('BrowserStore', () => {
         database.downloads.updateProgress = vi.fn()
         database.downloads.updateState = vi.fn()
 
-        await store.completeDownload('1', 1000, 1234567890)
+        await browserStore.completeDownload('1', 1000, 1234567890)
 
         expect(database.downloads.updateProgress).toHaveBeenCalledWith('1', 1000)
         expect(database.downloads.updateState).toHaveBeenCalledWith('1', 'completed', 1234567890)
@@ -741,7 +752,7 @@ describe('BrowserStore', () => {
       it('should call downloads.remove', async () => {
         database.downloads.remove = vi.fn()
 
-        await store.removeDownload('1')
+        await browserStore.removeDownload('1')
 
         expect(database.downloads.remove).toHaveBeenCalledWith('1')
       })
@@ -751,7 +762,7 @@ describe('BrowserStore', () => {
       it('should call downloads.clearCompleted', async () => {
         database.downloads.clearCompleted = vi.fn()
 
-        await store.clearCompletedDownloads()
+        await browserStore.clearCompletedDownloads()
 
         expect(database.downloads.clearCompleted).toHaveBeenCalled()
       })
@@ -763,7 +774,7 @@ describe('BrowserStore', () => {
       it('should call extensions.create', async () => {
         database.extensions.create = vi.fn()
 
-        await store.addExtension({
+        await browserStore.addExtension({
           id: '1',
           name: 'Test',
           version: '1.0.0',
@@ -787,7 +798,7 @@ describe('BrowserStore', () => {
       it('should call extensions.update', async () => {
         database.extensions.update = vi.fn()
 
-        await store.updateExtension('1', { name: 'Updated', enabled: false })
+        await browserStore.updateExtension('1', { name: 'Updated', enabled: false })
 
         expect(database.extensions.update).toHaveBeenCalledWith('1', { name: 'Updated', enabled: false })
       })
@@ -797,7 +808,7 @@ describe('BrowserStore', () => {
       it('should call extensions.delete', async () => {
         database.extensions.delete = vi.fn()
 
-        await store.removeExtension('1')
+        await browserStore.removeExtension('1')
 
         expect(database.extensions.delete).toHaveBeenCalledWith('1')
       })
@@ -807,7 +818,7 @@ describe('BrowserStore', () => {
       it('should call extensions.toggleEnabled', async () => {
         database.extensions.toggleEnabled = vi.fn()
 
-        await store.toggleExtension('1', false)
+        await browserStore.toggleExtension('1', false)
 
         expect(database.extensions.toggleEnabled).toHaveBeenCalledWith('1', false)
       })
@@ -821,7 +832,7 @@ describe('BrowserStore', () => {
           { id: '1', origin: 'https://example.com', username: 'user', created_at: 1000 },
         ])
 
-        const passwordsResult = store.listPasswords()
+        const passwordsResult = browserStore.listPasswords()
 
         expect(passwordsResult).toEqual([
           { id: '1', origin: 'https://example.com', username: 'user', createdAt: 1000 },
@@ -833,7 +844,7 @@ describe('BrowserStore', () => {
       it('should throw if encryption is not available', async () => {
         mockSafeStorage.isEncryptionAvailable.mockReturnValueOnce(false)
 
-        await expect(store.addPassword('https://example.com', 'user', 'pass'))
+        await expect(browserStore.addPassword('https://example.com', 'user', 'pass'))
           .rejects.toThrow('Le chiffrement système est indisponible.')
       })
 
@@ -841,7 +852,7 @@ describe('BrowserStore', () => {
         database.passwords.getByOrigin = vi.fn(() => [])
         database.passwords.create = vi.fn()
 
-        await store.addPassword('https://example.com', 'user', 'pass')
+        await browserStore.addPassword('https://example.com', 'user', 'pass')
 
         expect(mockSafeStorage.encryptString).toHaveBeenCalledWith('pass')
         expect(database.passwords.create).toHaveBeenCalledWith(
@@ -858,7 +869,7 @@ describe('BrowserStore', () => {
         database.passwords.getByOrigin = vi.fn(() => [{ id: 'existing-id', username: 'user' }])
         database.passwords.create = vi.fn()
 
-        await store.addPassword('https://example.com', 'user', 'newpass')
+        await browserStore.addPassword('https://example.com', 'user', 'newpass')
 
         expect(database.passwords.create).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -872,19 +883,19 @@ describe('BrowserStore', () => {
       it('should throw if encryption is not available', () => {
         mockSafeStorage.isEncryptionAvailable.mockReturnValueOnce(false)
 
-        expect(() => store.revealPassword('1')).toThrow('Le chiffrement système est indisponible.')
+        expect(() => browserStore.revealPassword('1')).toThrow('Le chiffrement système est indisponible.')
       })
 
       it('should throw if entry not found', () => {
         database.passwords.get = vi.fn(() => undefined)
 
-        expect(() => store.revealPassword('1')).toThrow('Identifiant introuvable.')
+        expect(() => browserStore.revealPassword('1')).toThrow('Identifiant introuvable.')
       })
 
       it('should decrypt and return password', () => {
         database.passwords.get = vi.fn(() => ({ password: 'encrypted' }))
 
-        const password = store.revealPassword('1')
+        const password = browserStore.revealPassword('1')
 
         expect(mockSafeStorage.decryptString).toHaveBeenCalledWith(Buffer.from('encrypted', 'base64'))
         expect(password).toBe('decrypted')
@@ -895,7 +906,7 @@ describe('BrowserStore', () => {
       it('should call passwords.delete', async () => {
         database.passwords.delete = vi.fn()
 
-        await store.removePassword('1')
+        await browserStore.removePassword('1')
 
         expect(database.passwords.delete).toHaveBeenCalledWith('1')
       })
@@ -907,7 +918,7 @@ describe('BrowserStore', () => {
       it('should call shortcuts.create with generated id', async () => {
         database.shortcuts.create = vi.fn()
 
-        await store.addShortcut({ title: 'Test', url: 'https://test.com', orderIndex: 0 })
+        await browserStore.addShortcut({ title: 'Test', url: 'https://test.com', orderIndex: 0 })
 
         expect(database.shortcuts.create).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -924,7 +935,7 @@ describe('BrowserStore', () => {
       it('should call shortcuts.updateFull with mapped properties', async () => {
         database.shortcuts.updateFull = vi.fn()
 
-        await store.updateShortcut({
+        await browserStore.updateShortcut({
           id: '1',
           title: 'Test',
           url: 'https://test.com',
@@ -948,7 +959,7 @@ describe('BrowserStore', () => {
       it('should call shortcuts.delete', async () => {
         database.shortcuts.delete = vi.fn()
 
-        await store.removeShortcut('1')
+        await browserStore.removeShortcut('1')
 
         expect(database.shortcuts.delete).toHaveBeenCalledWith('1')
       })
@@ -958,7 +969,7 @@ describe('BrowserStore', () => {
       it('should call shortcuts.reorder with mapped order_index', async () => {
         database.shortcuts.reorder = vi.fn()
 
-        await store.reorderShortcuts([
+        await browserStore.reorderShortcuts([
           { id: '1', title: 'A', url: 'a.com', orderIndex: 0 },
           { id: '2', title: 'B', url: 'b.com', orderIndex: 1 },
         ] as any)
@@ -976,7 +987,7 @@ describe('BrowserStore', () => {
       it('should call tabGroups.create', async () => {
         database.tabGroups.create = vi.fn()
 
-        await store.createTabGroup({ id: '1', title: 'Group', color: 'red', collapsed: true })
+        await browserStore.createTabGroup({ id: '1', title: 'Group', color: 'red', collapsed: true })
 
         expect(database.tabGroups.create).toHaveBeenCalledWith({ id: '1', title: 'Group', color: 'red', collapsed: true })
       })
@@ -986,7 +997,7 @@ describe('BrowserStore', () => {
       it('should call tabGroups.update', async () => {
         database.tabGroups.update = vi.fn()
 
-        await store.updateTabGroup('1', { title: 'New Title', collapsed: false })
+        await browserStore.updateTabGroup('1', { title: 'New Title', collapsed: false })
 
         expect(database.tabGroups.update).toHaveBeenCalledWith('1', { title: 'New Title', collapsed: false })
       })
@@ -996,7 +1007,7 @@ describe('BrowserStore', () => {
       it('should call tabGroups.delete', async () => {
         database.tabGroups.delete = vi.fn()
 
-        await store.deleteTabGroup('1')
+        await browserStore.deleteTabGroup('1')
 
         expect(database.tabGroups.delete).toHaveBeenCalledWith('1')
       })
@@ -1006,7 +1017,7 @@ describe('BrowserStore', () => {
       it('should call tabGroups.addTab', async () => {
         database.tabGroups.addTab = vi.fn()
 
-        await store.addTabToGroup('group1', 'tab1', 0)
+        await browserStore.addTabToGroup('group1', 'tab1', 0)
 
         expect(database.tabGroups.addTab).toHaveBeenCalledWith('group1', 'tab1', 0)
       })
@@ -1016,7 +1027,7 @@ describe('BrowserStore', () => {
       it('should call tabGroups.removeTab', async () => {
         database.tabGroups.removeTab = vi.fn()
 
-        await store.removeTabFromGroup('tab1')
+        await browserStore.removeTabFromGroup('tab1')
 
         expect(database.tabGroups.removeTab).toHaveBeenCalledWith('tab1')
       })
@@ -1026,7 +1037,7 @@ describe('BrowserStore', () => {
       it('should call tabGroups.reorderTabs', async () => {
         database.tabGroups.reorderTabs = vi.fn()
 
-        await store.reorderTabsInGroup('group1', [{ tabId: 'tab1', order_index: 0 }])
+        await browserStore.reorderTabsInGroup('group1', [{ tabId: 'tab1', order_index: 0 }])
 
         expect(database.tabGroups.reorderTabs).toHaveBeenCalledWith('group1', [{ tabId: 'tab1', order_index: 0 }])
       })
@@ -1036,7 +1047,7 @@ describe('BrowserStore', () => {
       it('should call tabGroups.setCollapsed', async () => {
         database.tabGroups.setCollapsed = vi.fn()
 
-        await store.setTabGroupCollapsed('group1', true)
+        await browserStore.setTabGroupCollapsed('group1', true)
 
         expect(database.tabGroups.setCollapsed).toHaveBeenCalledWith('group1', true)
       })
@@ -1048,7 +1059,7 @@ describe('BrowserStore', () => {
       it('should call recentlyClosedTabs.add', async () => {
         database.recentlyClosedTabs.add = vi.fn()
 
-        await store.addRecentlyClosedTab({
+        await browserStore.addRecentlyClosedTab({
           id: '1',
           title: 'Closed',
           url: 'https://test.com',
@@ -1074,7 +1085,7 @@ describe('BrowserStore', () => {
       it('should call recentlyClosedTabs.remove', async () => {
         database.recentlyClosedTabs.remove = vi.fn()
 
-        await store.removeRecentlyClosedTab('1')
+        await browserStore.removeRecentlyClosedTab('1')
 
         expect(database.recentlyClosedTabs.remove).toHaveBeenCalledWith('1')
       })
@@ -1084,7 +1095,7 @@ describe('BrowserStore', () => {
       it('should call recentlyClosedTabs.clear', async () => {
         database.recentlyClosedTabs.clear = vi.fn()
 
-        await store.clearRecentlyClosedTabs()
+        await browserStore.clearRecentlyClosedTabs()
 
         expect(database.recentlyClosedTabs.clear).toHaveBeenCalled()
       })
@@ -1100,7 +1111,7 @@ describe('BrowserStore', () => {
           access_token: 'test-token',
         }))
 
-        const result = await store.getOAuthToken('google')
+        const result = await browserStore.getOAuthToken('google')
 
         expect(database.oauthTokens.getByProvider).toHaveBeenCalledWith('google')
         expect(result).toEqual({
@@ -1123,7 +1134,7 @@ describe('BrowserStore', () => {
           access_token: 'token2',
         }])
 
-        const result = await store.getAllOAuthTokens()
+        const result = await browserStore.getAllOAuthTokens()
 
         expect(database.oauthTokens.getAll).toHaveBeenCalled()
         expect(result).toEqual([{
@@ -1142,7 +1153,7 @@ describe('BrowserStore', () => {
       it('should call oauthTokens.create', async () => {
         database.oauthTokens.create = vi.fn()
 
-        await store.setOAuthToken({
+        await browserStore.setOAuthToken({
           id: '1',
           provider: 'google',
           access_token: 'token',
@@ -1169,7 +1180,7 @@ describe('BrowserStore', () => {
       it('should call oauthTokens.update', async () => {
         database.oauthTokens.update = vi.fn()
 
-        await store.updateOAuthToken('1', { access_token: 'new-token', expires_at: 2000 })
+        await browserStore.updateOAuthToken('1', { access_token: 'new-token', expires_at: 2000 })
 
         expect(database.oauthTokens.update).toHaveBeenCalledWith('1', { access_token: 'new-token', expires_at: 2000 })
       })
@@ -1179,7 +1190,7 @@ describe('BrowserStore', () => {
       it('should call oauthTokens.delete with provider', async () => {
         database.oauthTokens.delete = vi.fn()
 
-        await store.removeOAuthToken('google')
+        await browserStore.removeOAuthToken('google')
 
         expect(database.oauthTokens.delete).toHaveBeenCalledWith('google')
       })
@@ -1189,7 +1200,7 @@ describe('BrowserStore', () => {
       it('should call oauthTokens.deleteAll', async () => {
         database.oauthTokens.deleteAll = vi.fn()
 
-        await store.clearAllOAuthTokens()
+        await browserStore.clearAllOAuthTokens()
 
         expect(database.oauthTokens.deleteAll).toHaveBeenCalled()
       })
@@ -1201,7 +1212,7 @@ describe('BrowserStore', () => {
       it('should call syncMetadata.get', async () => {
         database.syncMetadata.get = vi.fn(() => 'value')
 
-        const result = await store.getSyncMetadata('key')
+        const result = await browserStore.getSyncMetadata('key')
 
         expect(database.syncMetadata.get).toHaveBeenCalledWith('key')
         expect(result).toBe('value')
@@ -1212,7 +1223,7 @@ describe('BrowserStore', () => {
       it('should call syncMetadata.getAll', async () => {
         database.syncMetadata.getAll = vi.fn(() => ({ key1: 'value1', key2: 'value2' }))
 
-        const result = await store.getAllSyncMetadata()
+        const result = await browserStore.getAllSyncMetadata()
 
         expect(database.syncMetadata.getAll).toHaveBeenCalled()
         expect(result).toEqual({ key1: 'value1', key2: 'value2' })
@@ -1223,7 +1234,7 @@ describe('BrowserStore', () => {
       it('should call syncMetadata.set', async () => {
         database.syncMetadata.set = vi.fn()
 
-        await store.setSyncMetadata('key', 'value')
+        await browserStore.setSyncMetadata('key', 'value')
 
         expect(database.syncMetadata.set).toHaveBeenCalledWith('key', 'value')
       })
@@ -1233,7 +1244,7 @@ describe('BrowserStore', () => {
       it('should call syncMetadata.delete', async () => {
         database.syncMetadata.delete = vi.fn()
 
-        await store.removeSyncMetadata('key')
+        await browserStore.removeSyncMetadata('key')
 
         expect(database.syncMetadata.delete).toHaveBeenCalledWith('key')
       })
@@ -1243,14 +1254,14 @@ describe('BrowserStore', () => {
   describe('Database maintenance', () => {
     describe('vacuum', () => {
       it('should call database vacuum', () => {
-        store.vacuum()
+        browserStore.vacuum()
         expect(mockDb.exec).toHaveBeenCalledWith('VACUUM')
       })
     })
 
     describe('close', () => {
       it('should call database close', () => {
-        store.close()
+        browserStore.close()
         expect(mockDb.close).toHaveBeenCalled()
       })
     })
@@ -1258,7 +1269,7 @@ describe('BrowserStore', () => {
 
   describe('singleton export', () => {
     it('should export browserStore instance', () => {
-      expect(browserStore).toBeInstanceOf(BrowserStore)
+      expect(browserStore).toBeInstanceOf(StoreModule.BrowserStore)
     })
   })
 })

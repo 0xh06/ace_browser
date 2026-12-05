@@ -7,6 +7,6 @@ export default defineConfig({
     environment: 'node',
     globals: true,
     setupFiles: [],
-    pool: 'threads'
+    pool: 'forks'
   },
 })
