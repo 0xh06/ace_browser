@@ -5,7 +5,7 @@
     "ogTitle": "browser - Moderne, Sécurisé, Rapide",
     "ogDescription": "Un navigateur de bureau moderne, sécurisé et rapide construit avec Electron. Respecte votre vie privée tout en accélérant votre flux de travail.",
     "ogType": "website",
-    "ogImage": "https://browser.dev/og-image.png",
+    "ogImage": "/og-image.svg",
     "ogLocale": "fr_FR",
     "twitterCard": "summary_large_image",
     "twitterTitle": "browser - Moderne, Sécurisé, Rapide",
@@ -258,6 +258,12 @@
     "email": "Email",
     "language": "Langue",
     "french": "Français",
-    "english": "English"
+    "english": "English",
+    "spanish": "Español"
+  },
+  "langNames": {
+    "fr": "Français",
+    "en": "English",
+    "es": "Español"
   }
 }

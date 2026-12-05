@@ -414,7 +414,7 @@ p { color: var(--fg-secondary); line-height: 1.7; }
 .mockup-feature:focus-visible { outline: 3px solid var(--accent-dim); outline-offset: 2px; border-radius: var(--radius-md); }
 .mockup-feature-icon { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--accent-dim); flex-shrink: 0; }
 .mockup-feature-icon svg { width: 18px; height: 18px; }
-.mockup-feature-text { display: flex; flex-direction: column; gap: 2px; }
+.mockup-feature-text { display: block; gap: 2px; }
 .mockup-feature-title { font-weight: 600; font-size: var(--text-small); color: var(--fg-primary); }
 .mockup-feature-desc { font-size: var(--text-micro); color: var(--fg-muted); }
 

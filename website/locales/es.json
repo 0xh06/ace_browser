@@ -1,0 +1,269 @@
+{
+  "meta": {
+    "title": "browser - Navegador moderno, seguro y rápido",
+    "description": "browser - Un navegador de escritorio moderno, seguro y rápido construido con Electron. Grupos de pestañas, modo lector, barra lateral, extensiones compatibles con Chrome, sincronización de Google.",
+    "ogTitle": "browser - Navegador moderno, seguro y rápido",
+    "ogDescription": "Un navegador de escritorio moderno, seguro y rápido construido con Electron. Respeta tu privacidad mientras aceleras tu flujo de trabajo.",
+    "ogType": "website",
+    "ogImage": "/og-image.svg",
+    "ogLocale": "es_ES",
+    "twitterCard": "summary_large_image",
+    "twitterTitle": "browser - Navegador moderno, seguro y rápido",
+    "twitterDescription": "Un navegador de escritorio moderno, seguro y rápido construido con Electron. Grupos de pestañas, modo lector, extensiones compatibles con Chrome, sincronización de Google."
+  },
+  "nav": {
+    "home": "Inicio",
+    "features": "Características",
+    "security": "Seguridad",
+    "extensions": "Extensiones",
+    "download": "Descargar",
+    "downloadBtn": "Descargar"
+  },
+  "hero": {
+    "badge": "v1.0.0 • Diciembre 2026",
+    "title": "Un navegador que <br>respetará tu privacidad<br>y acelerará tu trabajo",
+    "description": "browser es un navegador de escritorio moderno, seguro y rápido construido con Electron. Grupos de pestañas, modo lector, barra lateral, extensiones compatibles con Chrome, sincronización de Google — todo con aislamiento de seguridad estricto.",
+    "ctaPrimary": "Descargar para Windows",
+    "ctaSecondary": "Ver Características",
+    "stats": {
+      "downloads": "descargas",
+      "visitors": "visitantes",
+      "active": "activos"
+    }
+  },
+  "features": {
+    "title": "Todo lo que necesitas. Nada de más.",
+    "description": "browser combina potencia y simplicidad con características diseñadas para flujos de trabajo modernos.",
+    "items": [
+      {
+        "title": "Grupos de pestañas & Pestañas verticales",
+        "description": "Organiza tus pestañas en grupos colapsables con colores personalizados. Cambia a disposición vertical para una mejor vista general en pantallas grandes."
+      },
+      {
+        "title": "Modo lector",
+        "description": "Lectura sin distracciones con fuentes, temas y tamaños de texto personalizables. Detecta automáticamente artículos y ofrece activación en un clic."
+      },
+      {
+        "title": "Extensiones compatibles con Chrome",
+        "description": "Instala extensiones desde la Tienda Chrome Web o archivos .crx locales. Soporte total Manifest V3 con ejecución en sandbox segura."
+      },
+      {
+        "title": "Sincronización de cuenta Google",
+        "description": "Inicia sesión con tu cuenta de Google para sincronizar marcadores, historial, contraseñas, configuraciones y extensiones entre dispositivos de forma segura."
+      },
+      {
+        "title": "Barra lateral & Vista dividida",
+        "description": "Accede a marcadores, historial, descargas y asistente IA desde una barra lateral colapsable. Muestra dos pestañas lado a lado con vista dividida."
+      },
+      {
+        "title": "Monitoreo de rendimiento",
+        "description": "CPU, memoria y heap V8 en tiempo real por pestaña. Identifica pestañas pesadas de recursos de un vistazo con indicadores codificados por colores."
+      },
+      {
+        "title": "Modo enfoque",
+        "description": "Oculta la interfaz para una lectura o trabajo inmersivo. Oculta automáticamente la barra de direcciones y pestañas hasta que las necesites."
+      },
+      {
+        "title": "Herramienta de captura",
+        "description": "Captura el área visible, página completa o región personalizada. Anota y guarda directamente en descargas o portapapeles."
+      },
+      {
+        "title": "Nueva pestaña personalizable",
+        "description": "Fondos de degradado hermosos, imágenes personalizadas desde Unsplash, accesos rápidos y elección de motor de búsqueda."
+      }
+    ]
+  },
+  "highlights": {
+    "title": "Por Números",
+    "stats": {
+      "downloads": "descargas",
+      "visitors": "visitantes",
+      "active": "activos",
+      "private": "código fuente cerrado"
+    }
+  },
+  "security": {
+    "title": "Arquitectura de primera en seguridad",
+    "description": "Cada capa de browser está diseñada con la seguridad como preocupación principal, no como una reflexión posterior.",
+    "items": [
+      {
+        "title": "Aislamiento estricto de procesos",
+        "config": "contextIsolation: true · nodeIntegration: false · sandbox: true",
+        "description": "El proceso de renderizado no tiene acceso a Node.js. Todo el contenido web se ejecuta en WebContentsView en sandbox.",
+        "details": [
+          "Ninguna API Node.js en el proceso de renderizado",
+          "Puente de contexto para IPC controlado",
+          "Todo el contenido web en WebContentsView sandbox"
+        ]
+      },
+      {
+        "title": "Validación de URL defensa en profundidad",
+        "config": "3 capas de validación independientes",
+        "description": "Tres capas de validación independientes previenen ataques SSRF y de protocolo.",
+        "details": [
+          "Proceso principal: validateUrl() con bloqueo SSRF",
+          "Script preload: validateUrl() antes de IPC",
+          "Renderer: validateUrl() en entrada de usuario"
+        ]
+      },
+      {
+        "title": "Modo HTTPS únicamente",
+        "config": "Auto HTTP→HTTPS upgrade · localhost excepcionado",
+        "description": "Mejora automática HTTP a HTTPS con excepción localhost para desarrollo.",
+        "details": [
+          "HTTPS forzado para toda navegación",
+          "Contenido mixto bloqueado automáticamente",
+          "Configurable por sesión"
+        ]
+      },
+      {
+        "title": "Almacenamiento encriptado de contraseñas",
+        "config": "safeStorage API · Encriptación a nivel de OS",
+        "description": "Encriptación a nivel de OS vía API safeStorage de Electron.",
+        "details": [
+          "DPAPI en Windows, Keychain en macOS, libsecret en Linux",
+          "Contraseñas nunca almacenadas en texto plano",
+          "Revelar requiere autenticación de usuario"
+        ]
+      },
+      {
+        "title": "Content Security Policy estricto",
+        "config": "default-src 'self' data: blob: · frame-ancestors 'none'",
+        "description": "Encabezados CSP estrictos en todas las páginas internas.",
+        "details": [
+          "default-src 'self' data: blob:",
+          "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+          "frame-ancestors 'none'; base-uri 'self'"
+        ]
+      },
+      {
+        "title": "Bloqueo de permisos",
+        "config": "Todos denegados por defecto · Acción explícita requerida",
+        "description": "Todas las solicitudes de permiso (cámara, micrófono, notificaciones, etc.) denegadas por defecto.",
+        "details": [
+          "Ninguna notificación de permiso sorpresa",
+          "Acción de usuario explícita requerida",
+          "Control por origen en configuraciones"
+        ]
+      }
+    ]
+  },
+  "download": {
+    "title": "Obtener browser",
+    "description": "Elige tu plataforma. Todas las descargas están firmadas y verificadas.",
+    "platforms": [
+      {
+        "platform": "WIN x64",
+        "version": "v1.0.0",
+        "size": "~250 MB",
+        "btnText": "Descargar .exe",
+        "note": "Instalador NSIS • Portátil disponible"
+      },
+      {
+        "platform": "MAC ARM64",
+        "version": "v1.0.0",
+        "size": "~280 MB",
+        "btnText": "Descargar .dmg",
+        "note": "Universal (Apple Silicon + Intel)"
+      },
+      {
+        "platform": "LINUX AppImage",
+        "version": "v1.0.0",
+        "size": "~260 MB",
+        "btnText": "Descargar .AppImage",
+        "note": "También: .deb, .rpm, .snap, .flatpak"
+      }
+    ],
+    "footerLink": "Contactar para acceso"
+  },
+  "extensions": {
+    "title": "Extensiones compatibles con Chrome",
+    "description": "Instala extensiones desde la Chrome Web Store o carga archivos .crx locales. Soporte total Manifest V3 con ejecución en sandbox segura.",
+    "items": [
+      {
+        "title": "Chrome Web Store",
+        "meta": ["Manifest V3", "Auto-actualización"],
+        "description": "Navega e instala extensiones directamente desde la Chrome Web Store. Instalación en un clic con actualizaciones automáticas en segundo plano.",
+        "tags": ["Bloqueadores de anuncio", "Gestores de contraseñas", "Herramientas dev", "Productividad"]
+      },
+      {
+        "title": "Archivos .crx locales",
+        "meta": ["Arrastrar y soltar", "Instalación offline"],
+        "description": "Instala extensiones desde archivos .crx locales o carpetas de extensiones descomprimidas. Perfecto para extensiones privadas/empresa no en la tienda.",
+        "tags": ["Empresa", "Desarrollo", "Builds personalizados", "Pruebas beta"]
+      },
+      {
+        "title": "Sandbox seguro",
+        "meta": ["Proceso aislado", "Modelo de permisos"],
+        "description": "Todas las extensiones se ejecutan en procesos aislados con permisos declarativos. Sin acceso a APIs Node.js o internos del navegador.",
+        "tags": ["Acceso a sitios", "Permisos de host", "Permisos opcionales", "Conforme CSP"]
+      }
+    ]
+  },
+  "footer": {
+    "brand": "Un navegador de escritorio moderno, seguro y rápido construido con Electron. Respetando tu privacidad mientras aceleras tu flujo de trabajo.",
+    "columns": {
+      "product": {
+        "title": "Producto",
+        "links": [
+          { "text": "Características", "href": "#features" },
+          { "text": "Seguridad", "href": "#security" },
+          { "text": "Extensiones", "href": "#extensions" },
+          { "text": "Descargar", "href": "#download" },
+          { "text": "Changelog", "href": "#" }
+        ]
+      },
+      "resources": {
+        "title": "Recursos",
+        "links": [
+          { "text": "Documentación", "href": "#" },
+          { "text": "Soporte", "href": "#" },
+          { "text": "Changelog", "href": "#" },
+          { "text": "Licencia", "href": "#" }
+        ]
+      },
+      "legal": {
+        "title": "Legal",
+        "links": [
+          { "text": "Política de privacidad", "href": "#" },
+          { "text": "Términos de servicio", "href": "#" },
+          { "text": "Política de cookies", "href": "#" },
+          { "text": "Divulgación de seguridad", "href": "#" }
+        ]
+      }
+    },
+    "copyright": "© 2026 browser. Propietario y confidencial. Todos los derechos reservados."
+  },
+  "jsonLd": {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "browser",
+    "operatingSystem": "Windows, macOS, Linux",
+    "applicationCategory": "Browser",
+    "applicationSuite": "browser",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  },
+  "common": {
+    "loading": "Cargando...",
+    "error": "Error",
+    "retry": "Reintentar",
+    "close": "Cerrar",
+    "learnMore": "Aprender más",
+    "github": "GitHub",
+    "twitter": "Twitter",
+    "email": "Email",
+    "language": "Idioma",
+    "french": "Français",
+    "english": "English",
+    "spanish": "Español"
+  },
+  "langNames": {
+    "fr": "Français",
+    "en": "English",
+    "es": "Español"
+  }
+}

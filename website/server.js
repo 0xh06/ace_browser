@@ -9,8 +9,11 @@ const fs = require('node:fs');
 const db = require('./database');
 
 // Supported languages
-const SUPPORTED_LANGUAGES = ['fr', 'en'];
+const SUPPORTED_LANGUAGES = ['fr', 'en', 'es'];
 const DEFAULT_LANGUAGE = 'fr';
+
+// Countries where Spanish should be auto-detected
+const SPANISH_SPeaking_COUNTRIES = ['CL', 'ES', 'MX', 'AR', 'CO', 'PE', 'VE', 'EC', 'UY', 'PY', 'BO'];
 
 // Load locale files
 function loadLocales() {
@@ -38,6 +41,26 @@ if (process.env.VERCEL && (!process.env.IP_HASH_SALT || !/^[0-9a-fA-F]{32}$/.tes
 // Trust proxy for correct IP behind reverse proxy (nginx, Cloudflare, etc.)
 // Trust first proxy only - prevents X-Forwarded-For spoofing
 app.set('trust proxy', 1);
+
+// ========================================
+// HTTPS ENFORCEMENT
+// Force HTTPS on all requests
+// ========================================
+app.use((req, res, next) => {
+  const isSecure = req.secure || req.protocol === 'https' || process.env.NODE_ENV === 'development';
+  const isVercel = !!process.env.VERCEL;
+
+  // In development or on Vercel, allow HTTP
+  if (!isSecure && (!isVercel || process.env.FORCE_HTTPS !== 'true')) {
+    return next();
+  }
+
+  // Redirect HTTP to HTTPS
+  if (!isSecure) {
+    return res.redirect(301, `https://${req.headers.host}${req.url}`);
+  }
+  next();
+});
 
 
 // Generate CSRF token
@@ -94,7 +117,7 @@ app.use(helmet({
       baseUri: ["'self'"],
       formAction: ["'self'"],
       frameAncestors: ["'none'"],
-      upgradeInsecureRequests: process.env.NODE_ENV === 'production' ? [] : null,
+      upgradeInsecureRequests: [], // Force HTTPS always
     },
   },
   hsts: {
@@ -242,7 +265,7 @@ app.use(async (req, res, next) => {
       let htmlPath;
       if (req.path === '/' || req.path === '') {
         htmlPath = path.join(__dirname, 'index.html');
-      } else if (req.path.match(/^\/(en|fr)(\/|$)/)) {
+      } else if (req.path.match(/^\/(en|fr|es)(\/|$)/)) {
         htmlPath = path.join(__dirname, 'index.html');
       } else if (req.path.endsWith('.html')) {
         htmlPath = path.join(__dirname, req.path);
@@ -253,10 +276,20 @@ app.use(async (req, res, next) => {
       const html = await fs.promises.readFile(htmlPath, 'utf8');
 
       const nonce = res.locals.nonce || '';
-      const modifiedHtml = html.replace(
-        '<meta name="csp-nonce" id="csp-nonce" content="">',
-        `<meta name="csp-nonce" id="csp-nonce" content="${nonce}">`
-      );
+      // Detect language early for initial render (URL param > localStorage would require JS)
+      let initialLang = DEFAULT_LANGUAGE;
+      const urlParams = new URL(req.url, `http://${req.headers.host}`).searchParams;
+      const urlLang = urlParams.get('lang');
+      if (urlLang && SUPPORTED_LANGUAGES.includes(urlLang)) {
+        initialLang = urlLang;
+      } else if (SUPPORTED_LANGUAGES.includes(req.lang)) {
+        initialLang = req.lang;
+      }
+
+      const modifiedHtml = html
+        .replace('<meta name="csp-nonce" id="csp-nonce" content="">', `<meta name="csp-nonce" id="csp-nonce" content="${nonce}">`)
+        .replace(/<html[^>]*lang="[^"]*"[^>]*>/, `<html lang="${initialLang}" data-theme="light">`)
+        .replace('</head>', `<script>window.__INITIAL_LANG__ = '${initialLang}';</script></head>`);
 
       res.set('Content-Type', 'text/html; charset=utf-8');
       return res.send(modifiedHtml);
@@ -269,14 +302,33 @@ app.use(async (req, res, next) => {
 
 for (const file of ['app.js', 'styles.css', 'manifest.json', 'sw.js']) {
   app.get(`/${file}`, (req, res, next) => {
+    res.setHeader('Cache-Control', 'public, max-age=31536000'); // 1 year for immutable assets
     res.sendFile(path.join(__dirname, file), (error) => {
       if (error) next(error);
     });
   });
 }
+// Static file serving for images with long cache
+app.use('/icons', express.static(path.join(__dirname, 'icons'), {
+  maxAge: '1y',
+  dotfiles: 'deny'
+}));
+app.get('/screenshot-desktop.png', (req, res, next) => {
+  res.setHeader('Cache-Control', 'public, max-age=86400'); // 1 day
+  res.sendFile(path.join(__dirname, 'screenshot-desktop.png'), (error) => {
+    if (error) next(error);
+  });
+});
 app.use('/locales', express.static(path.join(__dirname, 'locales'), {
   dotfiles: 'deny',
-  index: false
+  index: false,
+  maxAge: '1h', // Locales cache for 1 hour (can be updated with content changes)
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.json')) {
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
+    }
+  }
 }));
 
 // Apply rate limiters to specific routes (order matters - specific routes first)
@@ -297,7 +349,7 @@ app.use('/api/analytics', csrfProtection);
 app.use((req, res, next) => {
   let lang = DEFAULT_LANGUAGE;
 
-  const pathMatch = req.path.match(/^\/(en|fr)(\/|$)/);
+  const pathMatch = req.path.match(/^\/(en|fr|es)(\/|$)/);
   if (pathMatch) {
     lang = pathMatch[1];
   } else {
@@ -306,6 +358,16 @@ app.use((req, res, next) => {
       const preferred = acceptLang.split(',')[0].split('-')[0].toLowerCase();
       if (SUPPORTED_LANGUAGES.includes(preferred)) {
         lang = preferred;
+      } else if (preferred === 'es') {
+        // Handle Spanish - check if it should be es
+        lang = 'es';
+      }
+    }
+    // Geolocation-based fallback for Spanish-speaking countries
+    if (lang === DEFAULT_LANGUAGE) {
+      const geoCountry = req.headers['x-vercel-ip-country'] || req.headers['cf-ipcountry'];
+      if (geoCountry && SPANISH_SPeaking_COUNTRIES.includes(geoCountry.toUpperCase())) {
+        lang = 'es';
       }
     }
     if (req.query.lang && SUPPORTED_LANGUAGES.includes(req.query.lang)) {
@@ -488,47 +550,61 @@ app.get('/api/analytics/stats', async (req, res) => {
 // ========================================
 // SITEMAP.XML ENDPOINT
 // ========================================
-app.get(['/sitemap.xml', '/:lang(en|fr)/sitemap.xml'], (req, res) => {
-  const baseUrl = process.env.BASE_URL || 'https://browser.dev';
-  const currentLang = req.lang || DEFAULT_LANGUAGE;
+// Static sitemap.xml (preferred for SEO - serves pre-built file)
+// Can be disabled by setting SITEMAP_STATIC=false env var
+const useStaticSitemap = process.env.SITEMAP_STATIC !== 'false';
 
-  const routes = [
-    { path: '', changefreq: 'weekly', priority: 1.0 },
-    { path: '#features', changefreq: 'monthly', priority: 0.8 },
-    { path: '#security', changefreq: 'monthly', priority: 0.8 },
-    { path: '#extensions', changefreq: 'monthly', priority: 0.8 },
-    { path: '#download', changefreq: 'weekly', priority: 0.9 }
-  ];
+if (useStaticSitemap) {
+  app.get(['/sitemap.xml', '/:lang(en|fr|es)/sitemap.xml'], (req, res) => {
+    res.set({
+      'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400' // 1 hour cache
+    });
+    res.sendFile(path.join(__dirname, 'sitemap.xml'));
+  });
+} else {
+  // Dynamic sitemap generation fallback
+  app.get(['/sitemap.xml', '/:lang(en|fr|es)/sitemap.xml'], (req, res) => {
+    const baseUrl = process.env.BASE_URL || 'https://browser.dev';
+    const currentLang = req.lang || DEFAULT_LANGUAGE;
 
-  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
-  xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n';
+    const routes = [
+      { path: '', changefreq: 'weekly', priority: 1.0 },
+      { path: 'features', changefreq: 'monthly', priority: 0.8 },
+      { path: 'security', changefreq: 'monthly', priority: 0.8 },
+      { path: 'extensions', changefreq: 'monthly', priority: 0.8 },
+      { path: 'download', changefreq: 'monthly', priority: 0.9 }
+    ];
 
-  for (const route of routes) {
-    const url = `${baseUrl}/${currentLang}${route.path}`;
-    xml += '  <url>\n';
-    xml += `    <loc>${url}</loc>\n`;
-    xml += `    <changefreq>${route.changefreq}</changefreq>\n`;
-    xml += `    <priority>${route.priority}</priority>\n`;
+    let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+    xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n';
 
-    for (const lang of SUPPORTED_LANGUAGES) {
-      const altUrl = `${baseUrl}/${lang}${route.path}`;
-      xml += `    <xhtml:link rel="alternate" hreflang="${lang === 'fr' ? 'fr-FR' : 'en-US'}" href="${altUrl}" />\n`;
+    for (const route of routes) {
+      const url = `${baseUrl}/${route.path}`;
+      xml += '  <url>\n';
+      xml += `    <loc>${url}</loc>\n`;
+      xml += `    <changefreq>${route.changefreq}</changefreq>\n`;
+      xml += `    <priority>${route.priority}</priority>\n`;
+
+      for (const lang of SUPPORTED_LANGUAGES) {
+        const altUrl = `${baseUrl}/${lang}/${route.path}`;
+        const hreflang = lang === 'fr' ? 'fr-FR' : lang === 'es' ? 'es-ES' : 'en-US';
+        xml += `    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${altUrl}" />\n`;
+      }
+      xml += '  </url>\n';
     }
-    xml += `    <xhtml:link rel="alternate" hreflang="x-default" href="${baseUrl}/${DEFAULT_LANGUAGE}${route.path}" />\n`;
 
-    xml += '  </url>\n';
-  }
+    xml += '</urlset>';
 
-  xml += '</urlset>';
-
-  res.set('Content-Type', 'application/xml; charset=utf-8');
-  res.send(xml);
-});
+    res.set('Content-Type', 'application/xml; charset=utf-8');
+    res.send(xml);
+  });
+}
 
 // ========================================
 // ROBOTS.TXT ENDPOINT
 // ========================================
-app.get(['/robots.txt', '/:lang(en|fr)/robots.txt'], (req, res) => {
+app.get(['/robots.txt', '/:lang(en|fr|es)/robots.txt'], (req, res) => {
   const baseUrl = process.env.BASE_URL || 'https://browser.dev';
 
   let txt = 'User-agent: *\n';
@@ -718,15 +794,15 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-app.get('/:lang(en|fr)', (req, res) => {
+app.get('/:lang(en|fr|es)', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-app.get('/:lang(en|fr)/', (req, res) => {
+app.get('/:lang(en|fr|es)/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-app.get('/:lang(en|fr)/*', (req, res) => {
+app.get('/:lang(en|fr|es)/*', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 

@@ -5,7 +5,7 @@
     "ogTitle": "browser - Modern, Secure, Fast",
     "ogDescription": "A modern, secure, and fast desktop browser built with Electron. Respects your privacy while accelerating your workflow.",
     "ogType": "website",
-    "ogImage": "https://browser.dev/og-image.png",
+    "ogImage": "/og-image.svg",
     "ogLocale": "en_US",
     "twitterCard": "summary_large_image",
     "twitterTitle": "browser - Modern, Secure, Fast",
@@ -258,6 +258,12 @@
     "email": "Email",
     "language": "Language",
     "french": "Français",
-    "english": "English"
+    "english": "English",
+    "spanish": "Español"
+  },
+  "langNames": {
+    "fr": "Français",
+    "en": "English",
+    "es": "Español"
   }
 }

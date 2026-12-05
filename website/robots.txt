@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Allow: /locales/
+Allow: /sw.js
+Allow: /manifest.json
+
+Sitemap: https://browser.dev/sitemap.xml
+
+# Crawl delay for polite crawling
+Crawl-delay: 1
+
+# Disallow admin and sensitive areas
+Disallow: /api/
+Disallow: /admin/
+Disallow: /download/

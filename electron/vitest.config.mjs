@@ -6,7 +6,5 @@ export default defineConfig({
     exclude: ['tests/**', 'node_modules/**'],
     environment: 'node',
     globals: true,
-    setupFiles: [],
-    pool: 'forks'
   },
 })

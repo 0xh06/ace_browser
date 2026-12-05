@@ -1,10 +1,56 @@
 // ========================================
 // I18N SYSTEM
 // ========================================
-const SUPPORTED_LANGUAGES = ['fr', 'en'];
+const SUPPORTED_LANGUAGES = ['fr', 'en', 'es'];
 const DEFAULT_LANGUAGE = 'fr';
+
+// Countries where Spanish should be auto-detected
+const SPANISH_SPeaking_COUNTRIES = ['CL', 'ES', 'MX', 'AR', 'CO', 'PE', 'VE', 'EC', 'UY', 'PY', 'BO'];
+
 let currentLang = DEFAULT_LANGUAGE;
 let locales = {};
+
+/**
+ * Detects the user's preferred language from browser settings
+ * Priority: Server-initialized > localStorage > browser language > geolocation > default
+ */
+function detectPreferredLanguage() {
+    // 1. Check server-initialized language (from Accept-Language header)
+    if (window.__INITIAL_LANG__ && SUPPORTED_LANGUAGES.includes(window.__INITIAL_LANG__)) {
+        return window.__INITIAL_LANG__;
+    }
+
+    // 2. Check localStorage (user's previous selection - takes precedence)
+    const savedLang = localStorage.getItem('preferred-language');
+    if (savedLang && SUPPORTED_LANGUAGES.includes(savedLang)) {
+        return savedLang;
+    }
+
+    // 3. Check browser's language preference (navigator.language)
+    const browserLang = navigator.language || navigator.userLanguage;
+    if (browserLang) {
+        const langCode = browserLang.split('-')[0].toLowerCase();
+        if (SUPPORTED_LANGUAGES.includes(langCode)) {
+            return langCode;
+        }
+        // Handle Spanish variants (es-CL, es-MX, etc.)
+        if (browserLang.toLowerCase().startsWith('es')) {
+            return 'es';
+        }
+    }
+
+    // 4. Geolocation fallback for Spanish-speaking countries
+    const geoCountry = localStorage.getItem('geo-country');
+    if (geoCountry) {
+        const countryUpper = geoCountry.toUpperCase();
+        if (SPANISH_SPeaking_COUNTRIES.includes(countryUpper)) {
+            return 'es';
+        }
+    }
+
+    // 5. Fallback to default language
+    return DEFAULT_LANGUAGE;
+}
 
 async function loadLocale(lang) {
     try {
@@ -12,6 +58,8 @@ async function loadLocale(lang) {
         if (!response.ok) throw new Error('Failed to load locale');
         locales = await response.json();
         currentLang = lang;
+        // Persist language preference to localStorage for future visits
+        localStorage.setItem('preferred-language', lang);
         applyTranslations();
         updateMetaTags();
         updateJsonLd();
@@ -149,7 +197,7 @@ function sanitizeAnalyticsEvent(event) {
 
     const allowedTypes = new Set(['page_view', 'download_click', 'language_change', 'theme_toggle']);
     const allowedPlatforms = new Set(['win', 'mac', 'linux']);
-    const allowedLanguages = new Set(['fr', 'en']);
+    const allowedLanguages = new Set(['fr', 'en', 'es']);
     const allowedThemes = new Set(['light', 'dark']);
 
     const sanitized = {
@@ -625,8 +673,9 @@ async function init() {
     await fetchCsrfToken();
     await trackVisit();
 
-    // Load default locale
-    await loadLocale(DEFAULT_LANGUAGE);
+    // Detect and load user's preferred language (auto-detection from browser settings)
+    const preferredLang = detectPreferredLanguage();
+    await loadLocale(preferredLang);
 
     // Initialize theme
     initTheme();

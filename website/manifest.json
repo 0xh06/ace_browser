@@ -1,6 +1,8 @@
 {
   "name": "browser",
   "short_name": "browser",
+  "default_locale": "fr",
+  "lang": "fr",
   "description": "Un navigateur de bureau moderne, sécurisé et rapide construit avec Electron. Respectant votre vie privée tout en accélérant votre flux de travail.",
   "start_url": "/",
   "display": "standalone",
@@ -8,7 +10,7 @@
   "theme_color": "#2563EB",
   "orientation": "portrait-primary",
   "scope": "/",
-  "lang": "fr",
+  "categories": ["utilities", "productivity", "developer-tools"],
   "icons": [
     {
       "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23FFFFFF'/%3E%3Ccircle cx='50' cy='50' r='40' fill='none' stroke='%232563EB' stroke-width='4'/%3E%3Cpath d='M20 50h60M50 20a30 30 0 0 1 8 20 30 30 0 0 1-8 20 30 30 0 0 1-8-20 30 30 0 0 1 8-20z' fill='none' stroke='%232563EB' stroke-width='4'/%3E%3C/svg%3E",
@@ -29,7 +31,6 @@
       "purpose": "any maskable"
     }
   ],
-  "categories": ["utilities", "productivity", "developer-tools"],
   "screenshots": [
     {
       "src": "screenshot-desktop.png",

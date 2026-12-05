@@ -1,8 +1,13 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="light">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- ========================================
+         HTTPS ENFORCEMENT
+         ======================================== -->
+    <meta http-equiv="upgrade-insecure-requests" content="">
 
     <!-- ========================================
          SEO META TAGS — Will be populated by i18n script
@@ -14,24 +19,31 @@
     <!-- Canonical URL -->
     <link rel="canonical" id="canonical-url" href="https://browser.dev/">
 
-    <!-- Open Graph -->
+    <!-- Open Graph - Optimized for SEO -->
     <meta property="og:title" id="og-title" content="">
     <meta property="og:description" id="og-description" content="">
     <meta property="og:type" id="og-type" content="website">
     <meta property="og:url" id="og-url" content="">
-    <meta property="og:image" id="og-image" content="https://browser.dev/og-image.png">
-    <meta property="og:locale" id="og-locale" content="fr_FR">
-    <meta property="og:locale:alternate" id="og-locale-alt" content="en_US">
+    <meta property="og:image" id="og-image" content="/og-image.svg">
+    <meta property="og:image:width" id="og-image-width" content="1200">
+    <meta property="og:image:height" id="og-image-height" content="630">
+    <meta property="og:image:alt" id="og-image-alt" content="browser - Modern Secure Fast Desktop Browser">
+    <meta property="og:locale" id="og-locale" content="fr-FR">
+    <meta property="og:locale:alternate" id="og-locale-alt" content="en_US es_ES">
+    <meta property="og:site_name" content="browser">
 
-    <!-- Twitter Cards -->
+    <!-- Twitter Cards - Optimized -->
     <meta name="twitter:card" id="twitter-card" content="summary_large_image">
+    <meta name="twitter:site" id="twitter-site" content="@browser">
     <meta name="twitter:title" id="twitter-title" content="">
     <meta name="twitter:description" id="twitter-description" content="">
-    <meta name="twitter:image" id="twitter-image" content="https://browser.dev/og-image.png">
+    <meta name="twitter:image" id="twitter-image" content="https://browser.dev/og-image.svg">
+    <meta name="twitter:image:alt" id="twitter-image-alt" content="browser - Modern Secure Fast Desktop Browser">
 
     <!-- hreflang alternates -->
     <link rel="alternate" hreflang="fr-FR" id="hreflang-fr" href="https://browser.dev/">
     <link rel="alternate" hreflang="en-US" id="hreflang-en" href="https://browser.dev/en/">
+    <link rel="alternate" hreflang="es-ES" id="hreflang-es" href="https://browser.dev/es/">
     <link rel="alternate" hreflang="x-default" id="hreflang-xdefault" href="https://browser.dev/">
 
     <!-- JSON-LD Structured Data -->
@@ -43,11 +55,16 @@
     <!-- PWA Manifest -->
     <link rel="manifest" href="/manifest.json">
 
-    <!-- Font Stylesheet -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Martian+Mono:wght@100..800&display=swap">
+    <!-- Preload critical resources -->
+    <link rel="preload" href="/styles.css" as="style">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <!-- Font preloading -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700&display=swap" as="style" media="print" onload="this.media='all'">
+
+    <!-- Font Stylesheet (with print-to-all fallback for FOCP) -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Martian+Mono:wght@100..800&display=swap" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -83,6 +100,7 @@
                     <div class="lang-dropdown" role="menu">
                         <button role="menuitem" data-lang="fr" aria-label="Français">Français</button>
                         <button role="menuitem" data-lang="en" aria-label="English">English</button>
+                        <button role="menuitem" data-lang="es" aria-label="Español">Español</button>
                     </div>
                 </div>
                 <button class="theme-toggle" aria-label="Toggle theme" aria-pressed="false">

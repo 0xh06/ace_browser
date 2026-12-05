@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <!-- Main pages -->
+  <url>
+    <loc>https://browser.dev/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://browser.dev/"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://browser.dev/en/"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://browser.dev/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://browser.dev/"/>
+  </url>
+  <url>
+    <loc>https://browser.dev/features</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://browser.dev/features"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://browser.dev/en/features"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://browser.dev/es/features"/>
+  </url>
+  <url>
+    <loc>https://browser.dev/security</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://browser.dev/security"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://browser.dev/en/security"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://browser.dev/es/security"/>
+  </url>
+  <url>
+    <loc>https://browser.dev/extensions</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://browser.dev/extensions"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://browser.dev/en/extensions"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://browser.dev/es/extensions"/>
+  </url>
+  <url>
+    <loc>https://browser.dev/download</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://browser.dev/download"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://browser.dev/en/download"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://browser.dev/es/download"/>
+  </url>
+  <url>
+    <loc>https://browser.dev/privacy</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://browser.dev/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://browser.dev/en/privacy"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://browser.dev/es/privacy"/>
+  </url>
+  <url>
+    <loc>https://browser.dev/terms</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://browser.dev/terms"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://browser.dev/en/terms"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://browser.dev/es/terms"/>
+  </url>
+</urlset>
