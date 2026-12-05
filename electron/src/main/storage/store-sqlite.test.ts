@@ -32,13 +32,13 @@ vi.mock('better-sqlite3', () => {
 // Mock electron modules
 vi.mock('electron', () => ({
   app: {
-    getPath: vi.fn(() => '/mock/userData'),
+    getPath: vi.fn().mockReturnValue('/mock/userData'),
   },
   safeStorage: {
-    isEncryptionAvailable: vi.fn(() => true),
-    encryptString: vi.fn(() => Buffer.from('encrypted')),
-    decryptString: vi.fn(() => 'decrypted'),
-  },
+    isEncryptionAvailable: vi.fn().mockReturnValue(true),
+    encryptString: vi.fn().mockReturnValue(Buffer.from('encrypted')),
+    decryptString: vi.fn().mockReturnValue('decrypted'),
+  } as unknown as typeof import('electron').safeStorage,
 }))
 
 // Mock fs
@@ -60,7 +60,6 @@ vi.mock('node:crypto', () => ({
 // Mock database module before importing store
 vi.mock('../database', () => ({
   initializeDatabase: vi.fn(),
-  close: vi.fn(),
   syncMetadata: {
     get: vi.fn(),
     getAll: vi.fn(),
@@ -165,7 +164,6 @@ vi.mock('../database', () => ({
 // Also mock './database' for dynamic require in vacuum() method (source has bug: uses './database' instead of '../database')
 vi.mock('./database', () => ({
   initializeDatabase: vi.fn(),
-  close: vi.fn(),
   syncMetadata: {
     get: vi.fn(),
     getAll: vi.fn(),
@@ -1266,23 +1264,47 @@ describe('BrowserStore', () => {
   describe('OAuth Tokens', () => {
     describe('getOAuthToken', () => {
       it('should call oauthTokens.getByProvider', async () => {
-        database.oauthTokens.getByProvider = vi.fn(() => ({ provider: 'google' }))
+        database.oauthTokens.getByProvider = vi.fn(() => ({
+          id: 'test-id',
+          provider: 'google',
+          access_token: 'test-token',
+        }))
 
         const result = await store.getOAuthToken('google')
 
         expect(database.oauthTokens.getByProvider).toHaveBeenCalledWith('google')
-        expect(result).toEqual({ provider: 'google' })
+        expect(result).toEqual({
+          id: 'test-id',
+          provider: 'google',
+          access_token: 'test-token',
+        })
       })
     })
 
     describe('getAllOAuthTokens', () => {
       it('should call oauthTokens.getAll', async () => {
-        database.oauthTokens.getAll = vi.fn(() => [{ provider: 'google' }, { provider: 'github' }])
+        database.oauthTokens.getAll = vi.fn(() => [{
+          id: 'test-id-1',
+          provider: 'google',
+          access_token: 'token1',
+        }, {
+          id: 'test-id-2',
+          provider: 'github',
+          access_token: 'token2',
+        }])
 
         const result = await store.getAllOAuthTokens()
 
         expect(database.oauthTokens.getAll).toHaveBeenCalled()
-        expect(result).toEqual([{ provider: 'google' }, { provider: 'github' }])
+        expect(result).toEqual([{
+          id: 'test-id-1',
+          provider: 'google',
+          access_token: 'token1',
+        }, {
+          id: 'test-id-2',
+          provider: 'github',
+          access_token: 'token2',
+        }])
       })
     })
 

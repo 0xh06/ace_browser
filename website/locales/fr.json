@@ -21,7 +21,7 @@
   },
   "hero": {
     "badge": "v1.0.0 • Novembre 2026",
-    "title": "Un navigateur qui <br>respecte votre vie privée<br>et <span class=\"accent\">accélère votre travail</span>",
+    "title": "Un navigateur qui <br>respecte votre vie privée<br>et accélère votre travail",
     "description": "browser est un navigateur de bureau moderne, sécurisé et rapide construit avec Electron. Groupes d'onglets, mode lecteur, barre latérale, extensions compatibles Chrome, synchronisation Google — le tout avec une isolation de sécurité stricte.",
     "ctaPrimary": "Télécharger pour Windows",
     "ctaSecondary": "Voir les fonctionnalités",
@@ -174,7 +174,7 @@
         "note": "Aussi : .deb, .rpm, .snap, .flatpak"
       }
     ],
-    "footerLink": "Contact pour accès →"
+    "footerLink": "Contact pour accès"
   },
   "extensions": {
     "title": "Extensions compatibles Chrome",

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="dark">
+<html lang="fr" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,7 +8,7 @@
          SEO META TAGS — Will be populated by i18n script
          ======================================== -->
     <meta name="description" id="meta-description" content="">
-    <meta name="theme-color" id="theme-color" content="#0a0f1a">
+    <meta name="theme-color" id="theme-color" content="#2563EB">
     <title id="page-title">browser</title>
 
     <!-- Canonical URL -->
@@ -46,10 +46,8 @@
     <!-- Socket.io Client (served by server) -->
     <script src="/socket.io/socket.io.js" defer></script>
 
-    <!-- Font Preloads -->
-    <link rel="preload" as="font" type="font/truetype" crossorigin href="https://fonts.gstatic.com/s/spacgrotesk/v27/VdGNAYCc4eRPkTFjLDa3ZQ.ttf">
-    <link rel="preload" as="font" type="font/truetype" crossorigin href="https://fonts.gstatic.com/s/ibmplexsans/v19/zYXgKvKsDn62-TTEWqkKVg.ttf">
-    <link rel="preload" as="font" type="font/truetype" crossorigin href="https://fonts.gstatic.com/s/jetbrainsmono/v23/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKk.ttf">
+    <!-- Font Stylesheet -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Martian+Mono:wght@100..800&display=swap">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -109,7 +107,7 @@
         <div class="hero-grid">
             <div class="hero-content">
                 <div class="hero-badge badge animate-in" data-i18n="hero.badge">v1.0.0 • November 2026</div>
-                <h1 class="hero-title animate-in delay-1" data-i18n-html="hero.title">A browser that <br>respects your privacy<br>and <span class="accent">accelerates your work</span></h1>
+                <h1 class="hero-title animate-in delay-1" data-i18n-html="hero.title">A browser that <br>respects your privacy<br>and accelerates your work</h1>
                 <p class="hero-description animate-in delay-2" data-i18n="hero.description">browser is a modern, secure, and fast desktop browser built with Electron. Tab groups, reader mode, sidebar, Chrome-compatible extensions, Google sync — all with strict security isolation.</p>
                 <div class="hero-cta animate-in delay-3">
                     <a href="#download" class="btn btn-primary btn-lg" data-i18n="hero.ctaPrimary">Download for Windows</a>
@@ -132,7 +130,6 @@
             </div>
             <div class="hero-visual animate-in delay-5">
                 <div class="browser-mockup">
-                    <div class="glow-ring"></div>
                     <div class="browser-chrome">
                         <div class="browser-dots" aria-hidden="true"><span></span><span></span><span></span></div>
                         <div class="browser-url" aria-label="Address bar">https://browser.dev</div>
@@ -192,48 +189,48 @@
                     <h2 id="features-title" data-i18n="features.title">Everything you need. Nothing you don't.</h2>
                     <p data-i18n="features.description">browser combines power and simplicity with features designed for modern workflows.</p>
                 </header>
-                <div class="features-grid grid">
-                    <article class="feature-card animate-in delay-1">
+                <div class="features-list">
+                    <article class="feature-row animate-in delay-1">
                         <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
                         <h3 data-i18n="features.items.0.title">Tab Groups & Vertical Tabs</h3>
                         <p data-i18n="features.items.0.description">Organize tabs into collapsible groups with custom colors. Switch to vertical layout for a better overview on large screens.</p>
                     </article>
-                    <article class="feature-card animate-in delay-2">
+                    <article class="feature-row animate-in delay-2">
                         <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
                         <h3 data-i18n="features.items.1.title">Reader Mode</h3>
                         <p data-i18n="features.items.1.description">Distraction-free reading with customizable fonts, themes, and text sizes. Automatically detects articles and offers one-click activation.</p>
                     </article>
-                    <article class="feature-card animate-in delay-3">
+                    <article class="feature-row animate-in delay-3">
                         <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
                         <h3 data-i18n="features.items.2.title">Chrome-Compatible Extensions</h3>
                         <p data-i18n="features.items.2.description">Install extensions from the Chrome Web Store or local .crx files. Full Manifest V3 support with secure sandboxed execution.</p>
                     </article>
-                    <article class="feature-card animate-in delay-4">
+                    <article class="feature-row animate-in delay-4">
                         <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></div>
                         <h3 data-i18n="features.items.3.title">Google Account Sync</h3>
                         <p data-i18n="features.items.3.description">Sign in with your Google account to sync bookmarks, history, passwords, settings, and extensions across devices securely.</p>
                     </article>
-                    <article class="feature-card animate-in delay-5">
+                    <article class="feature-row animate-in delay-5">
                         <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="8" height="18" rx="1"/><rect x="14" y="3" width="8" height="18" rx="1"/></svg></div>
                         <h3 data-i18n="features.items.4.title">Sidebar & Split View</h3>
                         <p data-i18n="features.items.4.description">Access bookmarks, history, downloads, and AI assistant from a collapsible sidebar. View two tabs side-by-side with split view.</p>
                     </article>
-                    <article class="feature-card animate-in delay-6">
+                    <article class="feature-row animate-in delay-6">
                         <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg></div>
                         <h3 data-i18n="features.items.5.title">Performance Monitoring</h3>
                         <p data-i18n="features.items.5.description">Real-time CPU, memory, and V8 heap per tab. Identify resource-heavy tabs at a glance with color-coded indicators.</p>
                     </article>
-                    <article class="feature-card animate-in delay-7">
+                    <article class="feature-row animate-in delay-7">
                         <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/></svg></div>
                         <h3 data-i18n="features.items.6.title">Focus Mode</h3>
                         <p data-i18n="features.items.6.description">Hide the UI for immersive reading or work. Automatically hides the address bar and tabs until you need them.</p>
                     </article>
-                    <article class="feature-card animate-in delay-8">
+                    <article class="feature-row animate-in delay-8">
                         <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
                         <h3 data-i18n="features.items.7.title">Capture Tool</h3>
                         <p data-i18n="features.items.7.description">Capture visible area, full page, or custom region. Annotate and save directly to downloads or clipboard.</p>
                     </article>
-                    <article class="feature-card animate-in" style="animation-delay: 900ms;">
+                    <article class="feature-row animate-in" style="animation-delay: 900ms;">
                         <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="3"/></svg></div>
                         <h3 data-i18n="features.items.8.title">Customizable New Tab</h3>
                         <p data-i18n="features.items.8.description">Beautiful gradient backgrounds, custom Unsplash images, quick-access shortcuts, and search engine choice.</p>
@@ -281,8 +278,8 @@
                     <h2 id="security-title" data-i18n="security.title">Security-First Architecture</h2>
                     <p data-i18n="security.description">Every layer of browser is designed with security as a primary concern, not an afterthought.</p>
                 </header>
-                <div class="security-grid grid">
-                    <article class="security-card animate-in delay-1">
+                <div class="security-matrix">
+                    <article class="security-row animate-in delay-1">
                         <header class="security-header">
                             <h3 data-i18n="security.items.0.title">Strict Process Isolation</h3>
                             <span class="security-config" data-i18n="security.items.0.config">contextIsolation: true · nodeIntegration: false · sandbox: true</span>
@@ -294,7 +291,7 @@
                             <li class="security-detail" data-i18n="security.items.0.details.2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>All web content in sandboxed WebContentsView</li>
                         </ul>
                     </article>
-                    <article class="security-card animate-in delay-2">
+                    <article class="security-row animate-in delay-2">
                         <header class="security-header">
                             <h3 data-i18n="security.items.1.title">Defense-in-Depth URL Validation</h3>
                             <span class="security-config" data-i18n="security.items.1.config">3 independent validation layers</span>
@@ -306,7 +303,7 @@
                             <li class="security-detail" data-i18n="security.items.1.details.2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Renderer: validateUrl() on user input</li>
                         </ul>
                     </article>
-                    <article class="security-card animate-in delay-3">
+                    <article class="security-row animate-in delay-3">
                         <header class="security-header">
                             <h3 data-i18n="security.items.2.title">HTTPS-Only Mode</h3>
                             <span class="security-config" data-i18n="security.items.2.config">Auto HTTP→HTTPS upgrade · localhost excepted</span>
@@ -318,7 +315,7 @@
                             <li class="security-detail" data-i18n="security.items.2.details.2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Configurable per session</li>
                         </ul>
                     </article>
-                    <article class="security-card animate-in delay-4">
+                    <article class="security-row animate-in delay-4">
                         <header class="security-header">
                             <h3 data-i18n="security.items.3.title">Encrypted Password Storage</h3>
                             <span class="security-config" data-i18n="security.items.3.config">safeStorage API · OS-level encryption</span>
@@ -330,7 +327,7 @@
                             <li class="security-detail" data-i18n="security.items.3.details.2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Reveal requires user authentication</li>
                         </ul>
                     </article>
-                    <article class="security-card animate-in delay-5">
+                    <article class="security-row animate-in delay-5">
                         <header class="security-header">
                             <h3 data-i18n="security.items.4.title">Strict Content Security Policy</h3>
                             <span class="security-config" data-i18n="security.items.4.config">default-src 'self' data: blob: · frame-ancestors 'none'</span>
@@ -342,7 +339,7 @@
                             <li class="security-detail" data-i18n="security.items.4.details.2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>frame-ancestors 'none'; base-uri 'self'</li>
                         </ul>
                     </article>
-                    <article class="security-card animate-in delay-6">
+                    <article class="security-row animate-in delay-6">
                         <header class="security-header">
                             <h3 data-i18n="security.items.5.title">Permission Blocking</h3>
                             <span class="security-config" data-i18n="security.items.5.config">All denied by default · Explicit action required</span>
@@ -406,7 +403,7 @@
                     </article>
                 </div>
                 <div class="download-footer animate-in delay-4">
-                    <a href="#" data-i18n="download.footerLink">Contact for access →</a>
+                    <a href="#" data-i18n="download.footerLink">Contact for access</a>
                 </div>
             </div>
         </section>

@@ -48,3 +48,15 @@ coverage/
 
 # Lock files (package-lock.json should be committed for reproducibility)
 # But we keep it here since the project uses it
+
+# Website specific
+website/node_modules/
+website/.env
+website/*.db
+website/*.sqlite*
+website/cookies.txt
+website/*screenshot*.png
+
+# Electron test outputs
+electron/playwright-report/
+electron/test-results/

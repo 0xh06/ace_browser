@@ -35,9 +35,9 @@ export function isPrivateIp(hostname: string): boolean {
 
   // Block IPv6 private ranges
   // ULA (fc00::/7) - fc00::/8 and fd00::/8
-  if (hostname.match(/^f[cd][0-9a-f]{2}:/i)) return true
+  if (/^f[cd][0-9a-f]{2}:/i.test(hostname)) return true
   // Link-local (fe80::/10) - fe80:: to febf::
-  if (hostname.match(/^fe[89ab][0-9a-f]:/i)) return true
+  if (/^fe[89ab][0-9a-f]:/i.test(hostname)) return true
   // Loopback (::1) and unspecified (::)
   if (hostname === '::1' || hostname === '::') return true
 
@@ -66,6 +66,12 @@ export function validateUrl(url: string, allowBrowserProtocol = false): { valid:
     // Prevent SSRF: block localhost, loopback, private IPs
     if (isPrivateIp(hostname)) {
       return { valid: false, reason: 'Private and loopback addresses are blocked' }
+    }
+
+    // Additional public IP validation for edge cases
+    // Block hostnames with underscores (invalid in DNS)
+    if (hostname.includes('_')) {
+      return { valid: false, reason: 'Invalid hostname format' }
     }
 
     return { valid: true }

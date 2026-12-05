@@ -44,7 +44,7 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.0.0",
-    "vitest": "^5.1.2"
+    "vitest": "^1.6.0"
   },
   "overrides": {
     "minimatch": "^11.0.9"
@@ -62,30 +62,15 @@
     ],
     "asar": true,
     "win": {
-      "target": [
-        "nsis",
-        "portable",
-        "msi",
-        {
-          "target": "dir",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
+      "target": "nsis",
       "icon": "assets/icons/icon.ico"
     },
     "mac": {
+      "target": "dmg",
       "icon": "assets/icons/icon.png"
     },
     "linux": {
-      "target": [
-        "AppImage",
-        "deb",
-        "rpm",
-        "snap",
-        "flatpak"
-      ]
+      "target": "AppImage"
     },
     "publish": {
       "provider": "github",

@@ -4,49 +4,57 @@
   "description": "Un navigateur de bureau moderne, sécurisé et rapide construit avec Electron. Respectant votre vie privée tout en accélérant votre flux de travail.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0f1a",
-  "theme_color": "#0a0f1a",
+  "background_color": "#FFFFFF",
+  "theme_color": "#2563EB",
   "orientation": "portrait-primary",
   "scope": "/",
   "lang": "fr",
   "icons": [
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%230a0f1a'/><circle cx='50' cy='50' r='40' fill='none' stroke='%2322d3ee' stroke-width='4'/><path d='M20 50h60M50 20a30 30 0 0 1 8 20 30 30 0 0 1-8 20 30 30 0 0 1-8-20 30 30 0 0 1 8-20z' fill='none' stroke='%2322d3ee' stroke-width='4'/></svg>",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23FFFFFF'/%3E%3Ccircle cx='50' cy='50' r='40' fill='none' stroke='%232563EB' stroke-width='4'/%3E%3Cpath d='M20 50h60M50 20a30 30 0 0 1 8 20 30 30 0 0 1-8 20 30 30 0 0 1-8-20 30 30 0 0 1 8-20z' fill='none' stroke='%232563EB' stroke-width='4'/%3E%3C/svg%3E",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     },
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><circle cx='96' cy='96' r='86' fill='%230a0f1a'/><circle cx='96' cy='96' r='76' fill='none' stroke='%2322d3ee' stroke-width='8'/><path d='M38 96h116M96 38a58 58 0 0 1 16 38 58 58 0 0 1-16 38 58 58 0 0 1-16-38 58 58 0 0 1 16-38z' fill='none' stroke='%2322d3ee' stroke-width='8'/></svg>",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Ccircle cx='96' cy='96' r='86' fill='%23FFFFFF'/%3E%3Ccircle cx='96' cy='96' r='76' fill='none' stroke='%232563EB' stroke-width='8'/%3E%3Cpath d='M38 96h116M96 38a58 58 0 0 1 16 38 58 58 0 0 1-16 38 58 58 0 0 1-16-38 58 58 0 0 1 16-38z' fill='none' stroke='%232563EB' stroke-width='8'/%3E%3C/svg%3E",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     },
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><circle cx='256' cy='256' r='230' fill='%230a0f1a'/><circle cx='256' cy='256' r='200' fill='none' stroke='%2322d3ee' stroke-width='20'/><path d='M102 256h304M256 102a154 154 0 0 1 42 110 154 154 0 0 1-42 110 154 154 0 0 1-42-110 154 154 0 0 1 42-110z' fill='none' stroke='%2322d3ee' stroke-width='20'/></svg>",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Ccircle cx='256' cy='256' r='230' fill='%23FFFFFF'/%3E%3Ccircle cx='256' cy='256' r='200' fill='none' stroke='%232563EB' stroke-width='20'/%3E%3Cpath d='M102 256h304M256 102a154 154 0 0 1 42 110 154 154 0 0 1-42 110 154 154 0 0 1-42-110 154 154 0 0 1 42-110z' fill='none' stroke='%232563EB' stroke-width='20'/%3E%3C/svg%3E",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
   ],
   "categories": ["utilities", "productivity", "developer-tools"],
-  "screenshots": [],
+  "screenshots": [
+    {
+      "src": "screenshot-desktop.png",
+      "sizes": "1920x1080",
+      "form_factor": "wide",
+      "description": "Interface du navigateur browser sur ordinateur de bureau"
+    }
+  ],
   "shortcuts": [
     {
       "name": "Télécharger",
       "short_name": "Télécharger",
       "description": "Télécharger browser pour votre plateforme",
       "url": "/#download",
-      "icons": [{ "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322d3ee' stroke-width='2'><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/><polyline points='7 10 12 15 17 10'/><line x1='12' y1='15' x2='12' y2='3'/></svg>", "sizes": "96x96" }]
+      "icons": [{ "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563EB' stroke-width='2'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpolyline points='7 10 12 15 17 10'/%3E%3Cline x1='12' y1='15' x2='12' y2='3'/%3E%3C/svg%3E", "sizes": "96x96" }]
     },
     {
       "name": "Fonctionnalités",
       "short_name": "Fonctionnalités",
       "description": "Voir toutes les fonctionnalités de browser",
       "url": "/#features",
-      "icons": [{ "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322d3ee' stroke-width='2'><rect x='2' y='3' width='20' height='14' rx='2' ry='2'/><path d='M8 21h8'/><path d='M12 17v4'/></svg>", "sizes": "96x96" }]
+      "icons": [{ "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563EB' stroke-width='2'%3E%3Crect x='2' y='3' width='20' height='14' rx='2' ry='2'/%3E%3Cpath d='M8 21h8'/%3E%3Cpath d='M12 17v4'/%3E%3C/svg%3E", "sizes": "96x96" }]
     }
   ],
   "prefer_related_applications": false,
-  "related_applications": []
+  "related_applications": [],
+  "display_override": ["standalone", "fullscreen", "minimal-ui"]
 }

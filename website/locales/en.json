@@ -21,7 +21,7 @@
   },
   "hero": {
     "badge": "v1.0.0 • November 2026",
-    "title": "A browser that <br>respects your privacy<br>and <span class=\"accent\">accelerates your work</span>",
+    "title": "A browser that <br>respects your privacy<br>and accelerates your work",
     "description": "browser is a modern, secure, and fast desktop browser built with Electron. Tab groups, reader mode, sidebar, Chrome-compatible extensions, Google sync — all with strict security isolation.",
     "ctaPrimary": "Download for Windows",
     "ctaSecondary": "View Features",
@@ -174,7 +174,7 @@
         "note": "Also: .deb, .rpm, .snap, .flatpak"
       }
     ],
-    "footerLink": "Contact for access →"
+    "footerLink": "Contact for access"
   },
   "extensions": {
     "title": "Chrome-Compatible Extensions",
