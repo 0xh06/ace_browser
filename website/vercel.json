@@ -8,8 +8,7 @@
   "functions": {
     "server.js": {
       "maxDuration": 30,
-      "includeFiles": "index.html,app.js,styles.css,manifest.json,sw.js,locales/**",
-      "runtime": "nodejs20.x"
+      "includeFiles": "index.html,app.js,styles.css,manifest.json,sw.js,locales/**"
     }
   },
   "headers": [
