@@ -349,6 +349,17 @@ async function fetchCsrfToken() {
     }
 }
 
+async function trackVisit() {
+    try {
+        const response = await fetch('/api/visit', { method: 'POST' });
+        if (!response.ok) {
+            throw new Error(`Visit request failed with status ${response.status}`);
+        }
+    } catch (error) {
+        console.error('Failed to track visit:', error);
+    }
+}
+
 function getCsrfToken() {
     return csrfToken;
 }
@@ -530,108 +541,28 @@ async function handleDownload(e) {
 
 
 // ========================================
-// REAL-TIME STATS (WEBSOCKET WITH AUTHENTICATION)
+// SERVERLESS STATS POLLING
 // ========================================
-let socket = null;
-let statsReconnectAttempts = 0;
-const MAX_RECONNECT_ATTEMPTS = 5;
-let isAuthenticated = false;
+const STATS_REFRESH_INTERVAL = 15000;
 
-function initWebSocket() {
-    if (typeof io === 'undefined') {
-        console.warn('Socket.io not loaded');
-        return;
-    }
-
-    socket = io({
-        transports: ['websocket', 'polling'],
-        reconnection: true,
-        reconnectionAttempts: MAX_RECONNECT_ATTEMPTS,
-        reconnectionDelay: 1000,
-    });
-
-    socket.on('connect', () => {
-        console.log('WebSocket connected');
-        statsReconnectAttempts = 0;
+async function refreshStats() {
+    try {
+        const response = await fetch('/api/stats', { cache: 'no-store' });
+        if (!response.ok) {
+            throw new Error(`Stats request failed with status ${response.status}`);
+        }
+        updateStatsDisplay(await response.json());
         updateConnectionStatus(true);
-
-        // Authenticate immediately with CSRF token
-        const token = getCsrfToken();
-        if (token) {
-            socket.emit('authenticate', { csrfToken: token });
-        } else {
-            // Fetch token and retry
-            fetchCsrfToken().then(() => {
-                const newToken = getCsrfToken();
-                if (newToken) {
-                    socket.emit('authenticate', { csrfToken: newToken });
-                }
-            });
-        }
-    });
-
-    socket.on('disconnect', (reason) => {
-        console.log('WebSocket disconnected:', reason);
-        updateConnectionStatus(false);
-        isAuthenticated = false;
-
-        // Reset reconnection attempts on intentional disconnect
-        if (reason === 'io client disconnect') {
-            statsReconnectAttempts = 0;
-        }
-    });
-
-    socket.on('connect_error', (err) => {
-        console.error('WebSocket connection error:', err);
-        statsReconnectAttempts++;
-        if (statsReconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
-            updateConnectionStatus(false, true);
-        }
-    });
-
-    socket.on('reconnect', (attemptNumber) => {
-        console.log(`WebSocket reconnected after ${attemptNumber} attempts`);
-        statsReconnectAttempts = 0;
-        updateConnectionStatus(true);
-
-        // Re-authenticate on reconnect
-        const token = getCsrfToken();
-        if (token) {
-            socket.emit('authenticate', { csrfToken: token });
-        }
-    });
-
-    socket.on('reconnect_failed', () => {
-        console.error('WebSocket reconnection failed after max attempts');
+    } catch (error) {
+        console.error('Failed to refresh stats:', error);
         updateConnectionStatus(false, true);
-    });
+    } finally {
+        window.setTimeout(refreshStats, STATS_REFRESH_INTERVAL);
+    }
+}
 
-    socket.on('authenticated', (data) => {
-        if (data.success) {
-            isAuthenticated = true;
-            console.log('WebSocket authenticated successfully');
-        }
-    });
-
-    socket.on('auth_error', (data) => {
-        console.error('WebSocket authentication failed:', data.error);
-        isAuthenticated = false;
-        // Try to get a new token and re-authenticate
-        fetchCsrfToken().then(() => {
-            const newToken = getCsrfToken();
-            if (newToken && socket.connected) {
-                socket.emit('authenticate', { csrfToken: newToken });
-            }
-        });
-    });
-
-    socket.on('stats', (data) => {
-        updateStatsDisplay(data);
-    });
-
-    socket.on('download-count', (data) => {
-        updateDownloadCount(data.count);
-    });
+function initStatsPolling() {
+    void refreshStats();
 }
 
 function updateConnectionStatus(connected, failed = false) {
@@ -644,26 +575,20 @@ function updateConnectionStatus(connected, failed = false) {
 }
 
 function updateStatsDisplay(stats) {
-    Object.entries(stats).forEach(([key, value]) => {
-        // Use ID-based selectors to match HTML structure
-        const element = document.getElementById(key);
-        if (!element) {
-            // Fallback to data-stat attribute for backward compatibility
-            const fallback = document.querySelector(`[data-stat="${key}"]`);
-            if (fallback) {
-                fallback.textContent = formatNumber(value);
-            }
-        } else {
-            element.textContent = formatNumber(value);
-        }
-    });
-}
+    const targetIds = {
+        total_downloads: ['stat-downloads', 'stat-downloads-hero'],
+        total_visitors: ['stat-visitors', 'stat-visitors-hero'],
+        active_users: ['stat-active-hero']
+    };
 
-function updateDownloadCount(count) {
-    // Use ID-based selector to match HTML structure
-    const element = document.getElementById('stat-downloads');
-    if (element) {
-        element.textContent = formatNumber(count);
+    for (const [key, ids] of Object.entries(targetIds)) {
+        const value = stats[key];
+        if (value === undefined) continue;
+
+        for (const id of ids) {
+            const element = document.getElementById(id);
+            if (element) element.textContent = formatNumber(value);
+        }
     }
 }
 
@@ -696,8 +621,9 @@ function initAnimations() {
 // INITIALIZATION
 // ========================================
 async function init() {
-    // Fetch CSRF token first (needed for download tracking and WebSocket auth)
+    // Fetch CSRF token before tracking visits and downloads.
     await fetchCsrfToken();
+    await trackVisit();
 
     // Load default locale
     await loadLocale(DEFAULT_LANGUAGE);
@@ -711,7 +637,7 @@ async function init() {
     // Initialize components
     initMobileMenu();
     initSmoothScroll();
-    initWebSocket();
+    initStatsPolling();
     initAnimations();
 
     // Add download handlers

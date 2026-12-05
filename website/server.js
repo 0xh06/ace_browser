@@ -1,13 +1,12 @@
 const express = require('express');
 const path = require('path');
-const sqlite3 = require('sqlite3').verbose();
 const cors = require('cors');
-const http = require('node:http');
-const { Server } = require('socket.io');
+const cookieParser = require('cookie-parser');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
+const db = require('./database');
 
 // Supported languages
 const SUPPORTED_LANGUAGES = ['fr', 'en'];
@@ -31,104 +30,15 @@ function loadLocales() {
 const LOCALES = loadLocales();
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+
+if (process.env.VERCEL && (!process.env.IP_HASH_SALT || !/^[0-9a-fA-F]{32}$/.test(process.env.IP_HASH_SALT))) {
+  throw new Error('A 32-character hexadecimal IP_HASH_SALT is required on Vercel');
+}
 
 // Trust proxy for correct IP behind reverse proxy (nginx, Cloudflare, etc.)
 // Trust first proxy only - prevents X-Forwarded-For spoofing
 app.set('trust proxy', 1);
 
-// Create HTTP server for both Express and Socket.io
-const server = http.createServer(app);
-
-// Initialize Socket.io with authentication
-const io = new Server(server, {
-  cors: {
-    origin: process.env.NODE_ENV === 'production' ? false : '*',
-    methods: ['GET', 'POST']
-  },
-  pingInterval: 30000,
-  pingTimeout: 60000
-});
-
-// Initialize SQLite database
-const db = new sqlite3.Database('website-stats.db');
-
-// Initialize database tables and default stats
-function initDatabase() {
-  db.serialize(() => {
-    // Create tables if they don't exist
-    db.run(`CREATE TABLE IF NOT EXISTS stats (
-      key TEXT PRIMARY KEY,
-      value INTEGER NOT NULL DEFAULT 0,
-      updated_at TEXT DEFAULT CURRENT_TIMESTAMP
-    )`, (err) => {
-      if (err) console.error('Error creating stats table:', err);
-    });
-
-    db.run(`CREATE TABLE IF NOT EXISTS visitors (
-      ip_hash TEXT PRIMARY KEY,
-      visit_count INTEGER NOT NULL DEFAULT 1,
-      last_visit TEXT DEFAULT CURRENT_TIMESTAMP
-    )`, (err) => {
-      if (err) console.error('Error creating visitors table:', err);
-    });
-
-    db.run(`CREATE TABLE IF NOT EXISTS downloads (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      platform TEXT NOT NULL,
-      user_agent TEXT,
-      ip_hash TEXT,
-      timestamp TEXT DEFAULT CURRENT_TIMESTAMP
-    )`, (err) => {
-      if (err) console.error('Error creating downloads table:', err);
-    });
-
-    db.run(`CREATE TABLE IF NOT EXISTS analytics (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      type TEXT NOT NULL,
-      data TEXT,
-      timestamp INTEGER
-    )`, (err) => {
-      if (err) console.error('Error creating analytics table:', err);
-    });
-
-    db.run(`CREATE TABLE IF NOT EXISTS csrf_sessions (
-      session_id TEXT PRIMARY KEY,
-      csrf_token TEXT NOT NULL,
-      ip_hash TEXT NOT NULL,
-      expires INTEGER NOT NULL,
-      created_at INTEGER NOT NULL
-    )`, (err) => {
-      if (err) console.error('Error creating csrf_sessions table:', err);
-    });
-
-    // Initialize default stats if they don't exist
-    const defaultStats = [
-      ['total_downloads', 0],
-      ['total_visitors', 0],
-      ['active_users', 0]
-    ];
-
-    for (const [key, value] of defaultStats) {
-      db.run('INSERT OR IGNORE INTO stats (key, value) VALUES (?, ?)', [key, value], (err) => {
-        if (err) console.error(`Error initializing stat ${key}:`, err);
-      });
-    }
-  });
-}
-
-// Initialize database
-initDatabase();
-
-// Track connected WebSocket clients
-const connectedClients = new Map(); // socketId -> { lastHeartbeat, stats, authenticated }
-
-// Heartbeat interval for checking stale connections (every 30s)
-const HEARTBEAT_INTERVAL = 30000;
-const STALE_THRESHOLD = 60000; // 60 seconds without heartbeat
-
-// CSRF token storage with database persistence (in production, use Redis)
-const csrfTokens = new Map(); // token -> { expires, ipHash, sessionId }
 
 // Generate CSRF token
 function generateCsrfToken() {
@@ -140,59 +50,28 @@ function generateSessionId() {
   return crypto.randomBytes(16).toString('hex');
 }
 
-// Validate CSRF token (double-submit cookie pattern with session binding)
-function validateCsrfToken(token, ipHash) {
-  const stored = csrfTokens.get(token);
-  if (!stored) return false;
-  if (Date.now() > stored.expires) {
-    csrfTokens.delete(token);
-    return false;
-  }
-  // Verify token belongs to same IP (optional but recommended)
-  if (stored.ipHash !== ipHash) return false;
-  // Delete token after use (one-time use)
-  csrfTokens.delete(token);
-  return true;
-}
-
-// Store CSRF token in database for persistence across restarts
-function storeCsrfTokenInDb(sessionId, token, ipHash, expires) {
-  db.run(
-    'INSERT OR REPLACE INTO csrf_sessions (session_id, csrf_token, ip_hash, expires, created_at) VALUES (?, ?, ?, ?, ?)',
-    [sessionId, token, ipHash, expires, Date.now()],
-    (err) => {
-      if (err) console.error('Error storing CSRF token:', err);
-    }
+// Validate the token through shared storage so separate function instances agree.
+async function validateCsrfToken(token, ipHash, sessionId) {
+  if (!sessionId) return false;
+  const session = await db.get(
+    'SELECT session_id FROM csrf_sessions WHERE csrf_token = ? AND ip_hash = ? AND session_id = ? AND expires > ?',
+    [token, ipHash, sessionId, Date.now()]
   );
+  return Boolean(session);
 }
 
-// Load CSRF tokens from database on startup
-function loadCsrfTokensFromDb() {
-  db.all('SELECT * FROM csrf_sessions WHERE expires > ?', [Date.now()], (err, rows) => {
-    if (err) {
-      console.error('Error loading CSRF tokens:', err);
-      return;
+function storeCsrfTokenInDb(sessionId, token, ipHash, expires) {
+  return db.batch([
+    {
+      sql: 'DELETE FROM csrf_sessions WHERE expires <= ?',
+      args: [Date.now()]
+    },
+    {
+      sql: 'INSERT OR REPLACE INTO csrf_sessions (session_id, csrf_token, ip_hash, expires, created_at) VALUES (?, ?, ?, ?, ?)',
+      args: [sessionId, token, ipHash, expires, Date.now()]
     }
-    for (const row of rows) {
-      csrfTokens.set(row.csrf_token, {
-        expires: row.expires,
-        ipHash: row.ip_hash,
-        sessionId: row.session_id
-      });
-    }
-    console.log(`Loaded ${rows.length} valid CSRF tokens from database`);
-  });
+  ]);
 }
-
-// Cleanup expired CSRF tokens periodically
-setInterval(() => {
-  const now = Date.now();
-  for (const [token, data] of csrfTokens.entries()) {
-    if (now > data.expires) {
-      csrfTokens.delete(token);
-    }
-  }
-}, 60000); // Every minute
 
 // Generate nonce for inline scripts and CSP (must be BEFORE helmet)
 app.use((req, res, next) => {
@@ -209,7 +88,7 @@ app.use(helmet({
       styleSrc: ["'self'", (req, res) => `'nonce-${res.locals.nonce}'`, 'fonts.googleapis.com'],
       fontSrc: ["'self'", 'fonts.gstatic.com', 'fonts.googleapis.com'],
       imgSrc: ["'self'", 'data:', 'https:'],
-      connectSrc: ["'self'", 'ws:', 'wss:'],
+      connectSrc: ["'self'"],
       frameSrc: ["'none'"],
       objectSrc: ["'none'"],
       baseUri: ["'self'"],
@@ -320,23 +199,25 @@ const csrfLimiter = rateLimit({
 });
 
 // CSRF protection middleware for state-changing endpoints
-const csrfProtection = (req, res, next) => {
+const csrfProtection = async (req, res, next) => {
   // Skip CSRF for GET requests
   if (req.method === 'GET') return next();
 
-  // Skip CSRF for WebSocket upgrade requests
-  if (req.headers.upgrade === 'websocket') return next();
-
   // Get token from header, body, or cookie (HttpOnly cookie is primary)
-  const token = req.headers['x-csrf-token'] || req.body._csrf || req.cookies?.csrf_token;
+  const token = req.headers['x-csrf-token'] || req.body?._csrf || req.cookies?.csrf_token;
+  const sessionId = req.cookies?.csrf_session;
   const ip = req.ip || req.connection.remoteAddress || 'unknown';
   const ipHash = hashIP(ip);
 
-  if (!token || !validateCsrfToken(token, ipHash)) {
-    return res.status(403).json({ error: 'Invalid CSRF token' });
+  try {
+    if (!token || !(await validateCsrfToken(token, ipHash, sessionId))) {
+      return res.status(403).json({ error: 'Invalid CSRF token' });
+    }
+    next();
+  } catch (error) {
+    console.error('CSRF validation failed:', error);
+    next(error);
   }
-
-  next();
 };
 
 // Middleware
@@ -346,6 +227,7 @@ app.use(cors({
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
 // Inject CSP nonce into HTML responses BEFORE static file serving
 app.use(async (req, res, next) => {
@@ -385,7 +267,17 @@ app.use(async (req, res, next) => {
   next();
 });
 
-app.use(express.static(path.join(__dirname)));
+for (const file of ['app.js', 'styles.css', 'manifest.json', 'sw.js']) {
+  app.get(`/${file}`, (req, res, next) => {
+    res.sendFile(path.join(__dirname, file), (error) => {
+      if (error) next(error);
+    });
+  });
+}
+app.use('/locales', express.static(path.join(__dirname, 'locales'), {
+  dotfiles: 'deny',
+  index: false
+}));
 
 // Apply rate limiters to specific routes (order matters - specific routes first)
 app.use('/api/download', downloadLimiter);
@@ -464,10 +356,6 @@ app.get('/api/locales', (req, res) => {
 // ========================================
 // ANALYTICS ENDPOINT (Privacy-first)
 // ========================================
-const analyticsBuffer = [];
-const ANALYTICS_BATCH_SIZE = 50;
-const ANALYTICS_FLUSH_INTERVAL = 5000;
-
 const ALLOWED_EVENT_TYPES = new Set([
   'page_view',
   'download_click',
@@ -544,41 +432,8 @@ function sanitizeEvent(event) {
   return sanitized;
 }
 
-// Flush analytics buffer with mutex protection
-let flushAnalyticsInProgress = Promise.resolve();
-async function flushAnalytics() {
-  await flushAnalyticsInProgress;
-
-  flushAnalyticsInProgress = (async () => {
-    if (analyticsBuffer.length === 0) return;
-
-    const events = analyticsBuffer.splice(0, ANALYTICS_BATCH_SIZE);
-
-    console.log('[ANALYTICS]', JSON.stringify({
-      batch: events,
-      count: events.length,
-      timestamp: Date.now()
-    }));
-
-    try {
-      for (const event of events) {
-        db.run(
-          'INSERT INTO analytics (type, data, timestamp) VALUES (?, ?, ?)',
-          [event.type, JSON.stringify(event), event.timestamp]
-        );
-      }
-    } catch (err) {
-      console.error('Failed to persist analytics:', err);
-    }
-  })();
-
-  await flushAnalyticsInProgress;
-}
-
-setInterval(flushAnalytics, ANALYTICS_FLUSH_INTERVAL);
-
 // Analytics endpoint - accepts batch of events or single event
-app.post('/api/analytics', (req, res) => {
+app.post('/api/analytics', async (req, res) => {
   try {
     let events = [];
 
@@ -598,11 +453,10 @@ app.post('/api/analytics', (req, res) => {
       return res.status(400).json({ error: 'No valid events' });
     }
 
-    analyticsBuffer.push(...sanitizedEvents);
-
-    if (analyticsBuffer.length >= ANALYTICS_BATCH_SIZE) {
-      flushAnalytics();
-    }
+    await db.batch(sanitizedEvents.map((event) => ({
+      sql: 'INSERT INTO analytics (type, data, timestamp) VALUES (?, ?, ?)',
+      args: [event.type, JSON.stringify(event), event.timestamp]
+    })));
 
     res.json({
       success: true,
@@ -616,24 +470,15 @@ app.post('/api/analytics', (req, res) => {
 });
 
 // Get analytics stats (for admin/dashboard)
-app.get('/api/analytics/stats', (req, res) => {
+app.get('/api/analytics/stats', async (req, res) => {
   try {
-    db.all(
+    const rows = await db.all(
       `SELECT type, COUNT(*) as count, MIN(timestamp) as first, MAX(timestamp) as last
        FROM analytics
        GROUP BY type
-       ORDER BY count DESC`,
-      (err, rows) => {
-        if (err) {
-          console.error('Analytics stats error:', err);
-          return res.status(500).json({ error: 'Failed to fetch analytics stats' });
-        }
-        res.json({
-          events: rows,
-          bufferSize: analyticsBuffer.length
-        });
-      }
+       ORDER BY count DESC`
     );
+    res.json({ events: rows });
   } catch (err) {
     console.error('Analytics stats error:', err);
     res.status(500).json({ error: 'Failed to fetch analytics stats' });
@@ -711,222 +556,63 @@ function hashIP(ip) {
 }
 
 // CSRF token endpoint with session binding and rate limiting
-app.get('/api/csrf-token', (req, res) => {
-  const ip = req.ip || req.connection.remoteAddress || 'unknown';
-  const ipHash = hashIP(ip);
-  const sessionId = generateSessionId();
-  const token = generateCsrfToken();
-  const expires = Date.now() + 60 * 60 * 1000; // 1 hour
+app.get('/api/csrf-token', async (req, res) => {
+  try {
+    const ip = req.ip || req.connection.remoteAddress || 'unknown';
+    const ipHash = hashIP(ip);
+    const sessionId = generateSessionId();
+    const token = generateCsrfToken();
+    const expires = Date.now() + 60 * 60 * 1000;
 
-  // Store in memory
-  csrfTokens.set(token, {
-    expires,
-    ipHash,
-    sessionId
-  });
+    await storeCsrfTokenInDb(sessionId, token, ipHash, expires);
 
-  // Store in database for persistence
-  storeCsrfTokenInDb(sessionId, token, ipHash, expires);
+    const isProduction = process.env.NODE_ENV === 'production';
+    res.cookie('csrf_token', token, {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: 'strict',
+      maxAge: 60 * 60 * 1000,
+      path: '/'
+    });
+    res.cookie('csrf_session', sessionId, {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: 'strict',
+      maxAge: 60 * 60 * 1000,
+      path: '/'
+    });
 
-  // Set HttpOnly cookie for CSRF token (secure in production)
-  const isProduction = process.env.NODE_ENV === 'production';
-  res.cookie('csrf_token', token, {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: 'strict',
-    maxAge: 60 * 60 * 1000,
-    path: '/'
-  });
-
-  // Also set session cookie for binding
-  res.cookie('csrf_session', sessionId, {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: 'strict',
-    maxAge: 60 * 60 * 1000,
-    path: '/'
-  });
-
-  res.json({ csrfToken: token });
+    res.json({ csrfToken: token });
+  } catch (error) {
+    console.error('Error creating CSRF token:', error);
+    res.status(500).json({ error: 'Failed to create CSRF token' });
+  }
 });
 
 // Fetch current stats from database
-function fetchStats() {
-  return new Promise((resolve, reject) => {
-    db.all('SELECT key, value FROM stats WHERE key NOT IN (?, ?)', ['extensions_available', 'stars_count'], (err, rows) => {
-      if (err) {
-        console.error('Error fetching stats:', err);
-        return reject(err);
-      }
-      const stats = {};
-      for (const row of rows) {
-        stats[row.key] = row.value;
-      }
-      resolve(stats);
-    });
-  });
+async function fetchStats() {
+  const [rows, activeUsers] = await Promise.all([
+    db.all('SELECT key, value FROM stats WHERE key NOT IN (?, ?)', ['extensions_available', 'stars_count']),
+    db.get("SELECT COUNT(*) AS count FROM visitors WHERE last_visit >= datetime('now', '-5 minutes')")
+  ]);
+  const stats = Object.fromEntries(rows.map((row) => [row.key, row.value]));
+  stats.active_users = activeUsers.count;
+  return stats;
 }
 
-// Update a stat in database and broadcast to all clients (with robust mutex protection)
-const statUpdateMutex = new Map();
 async function updateStat(key, delta) {
-  // Simple mutex per stat key to prevent race conditions
-  if (statUpdateMutex.has(key)) {
-    await new Promise(resolve => {
-      const prevPromise = statUpdateMutex.get(key);
-      statUpdateMutex.set(key, prevPromise.then(resolve));
-    });
-  }
-
-  const mutexPromise = (async () => {
-    return new Promise((resolve, reject) => {
-      db.run('INSERT OR IGNORE INTO stats (key, value) VALUES (?, 0)', [key], (err) => {
-        if (err) {
-          console.error(`Error inserting stat ${key}:`, err);
-          return reject(err);
-        }
-
-        db.run('UPDATE stats SET value = value + ?, updated_at = CURRENT_TIMESTAMP WHERE key = ?', [delta, key], function(err) {
-          if (err) {
-            console.error(`Error updating stat ${key}:`, err);
-            return reject(err);
-          }
-
-          if (this.changes === 0) {
-            console.error(`Unexpected: stat ${key} update affected 0 rows`);
-          }
-
-          fetchStats().then(stats => {
-            stats.active_users = connectedClients.size;
-            io.emit('stats', stats);
-            resolve(stats);
-          }).catch(reject);
-        });
-      });
-    });
-  })();
-
-  statUpdateMutex.set(key, mutexPromise);
-
-  try {
-    const result = await mutexPromise;
-    return result;
-  } finally {
-    // Use a small delay to ensure proper cleanup
-    setTimeout(() => {
-      statUpdateMutex.delete(key);
-    }, 0);
-  }
+  await db.run(
+    `INSERT INTO stats (key, value) VALUES (?, ?)
+     ON CONFLICT(key) DO UPDATE SET value = stats.value + excluded.value, updated_at = CURRENT_TIMESTAMP`,
+    [key, delta]
+  );
+  return fetchStats();
 }
-
-// Broadcast stats to all connected clients
-async function broadcastStats() {
-  const stats = await fetchStats();
-  stats.active_users = connectedClients.size;
-  io.emit('stats', stats);
-}
-
-// Cleanup stale connections
-function cleanupStaleConnections() {
-  const now = Date.now();
-  for (const [socketId, client] of connectedClients.entries()) {
-    if (now - client.lastHeartbeat > STALE_THRESHOLD) {
-      console.log(`Removing stale connection: ${socketId}`);
-      connectedClients.delete(socketId);
-    }
-  }
-  broadcastStats().catch(err => console.error('Error broadcasting stats after cleanup:', err));
-}
-
-setInterval(cleanupStaleConnections, HEARTBEAT_INTERVAL);
-
-// Socket.io connection handling with authentication
-io.on('connection', (socket) => {
-  console.log(`Client connected: ${socket.id}`);
-
-  // Initialize client as unauthenticated
-  connectedClients.set(socket.id, {
-    lastHeartbeat: Date.now(),
-    stats: null,
-    authenticated: false
-  });
-
-  // Require authentication within 10 seconds
-  const authTimeout = setTimeout(() => {
-    const client = connectedClients.get(socket.id);
-    if (client && !client.authenticated) {
-      console.log(`Disconnecting unauthenticated client: ${socket.id}`);
-      socket.disconnect(true);
-    }
-  }, 10000);
-
-  // Send current stats immediately on connection
-  fetchStats().then(stats => {
-    stats.active_users = connectedClients.size;
-    socket.emit('stats', stats);
-  }).catch(err => {
-    console.error('Error sending initial stats:', err);
-  });
-
-  // Handle authentication - client must send valid CSRF token
-  socket.on('authenticate', (data) => {
-    if (!data || !data.csrfToken) {
-      socket.emit('auth_error', { error: 'CSRF token required' });
-      return;
-    }
-
-    const ip = socket.handshake.address || 'unknown';
-    const ipHash = hashIP(ip);
-
-    if (validateCsrfToken(data.csrfToken, ipHash)) {
-      const client = connectedClients.get(socket.id);
-      if (client) {
-        client.authenticated = true;
-        clearTimeout(authTimeout);
-        console.log(`Client authenticated: ${socket.id}`);
-        socket.emit('authenticated', { success: true });
-      }
-    } else {
-      socket.emit('auth_error', { error: 'Invalid CSRF token' });
-      socket.disconnect(true);
-    }
-  });
-
-  // Handle heartbeat from client
-  socket.on('heartbeat', () => {
-    const client = connectedClients.get(socket.id);
-    if (client) {
-      client.lastHeartbeat = Date.now();
-    }
-  });
-
-  // Handle client requesting stats update
-  socket.on('requestStats', async () => {
-    const client = connectedClients.get(socket.id);
-    if (client && client.authenticated) {
-      await broadcastStats();
-    }
-  });
-
-  // Handle disconnect
-  socket.on('disconnect', (reason) => {
-    console.log(`Client disconnected: ${socket.id} (${reason})`);
-    clearTimeout(authTimeout);
-    connectedClients.delete(socket.id);
-    broadcastStats().catch(err => console.error('Error broadcasting stats on disconnect:', err));
-  });
-
-  // Handle errors
-  socket.on('error', (err) => {
-    console.error(`Socket error for ${socket.id}:`, err);
-  });
-});
 
 // Get stats (REST endpoint for initial load / fallback)
 app.get('/api/stats', async (req, res) => {
   try {
     const stats = await fetchStats();
-    stats.active_users = connectedClients.size;
     res.json(stats);
   } catch (err) {
     console.error('Error fetching stats:', err);
@@ -935,26 +621,22 @@ app.get('/api/stats', async (req, res) => {
 });
 
 // Track visitor
-app.post('/api/visit', (req, res) => {
+app.post('/api/visit', async (req, res) => {
   try {
     const ip = req.ip || req.connection.remoteAddress || 'unknown';
     const ipHash = hashIP(ip);
 
-    db.get('SELECT * FROM visitors WHERE ip_hash = ?', [ipHash], (err, visitor) => {
-      if (err) {
-        console.error('Error tracking visit:', err);
-        return res.status(500).json({ error: 'Failed to track visit' });
-      }
+    const result = await db.run('INSERT OR IGNORE INTO visitors (ip_hash) VALUES (?)', [ipHash]);
+    if (result.rowsAffected === 1) {
+      await updateStat('total_visitors', 1);
+    } else {
+      await db.run(
+        'UPDATE visitors SET last_visit = CURRENT_TIMESTAMP, visit_count = visit_count + 1 WHERE ip_hash = ?',
+        [ipHash]
+      );
+    }
 
-      if (visitor) {
-        db.run('UPDATE visitors SET last_visit = CURRENT_TIMESTAMP, visit_count = visit_count + 1 WHERE ip_hash = ?', [ipHash]);
-      } else {
-        db.run('INSERT INTO visitors (ip_hash) VALUES (?)', [ipHash]);
-        updateStat('total_visitors', 1).catch(err => console.error('Error updating total_visitors:', err));
-      }
-
-      res.json({ success: true });
-    });
+    res.json({ success: true });
   } catch (err) {
     console.error('Error tracking visit:', err);
     res.status(500).json({ error: 'Failed to track visit' });
@@ -962,47 +644,51 @@ app.post('/api/visit', (req, res) => {
 });
 
 // Serve download file (GET) - serves actual browser installer
-app.get('/api/download', (req, res) => {
-  const platform = req.query.platform;
+app.get('/api/download', async (req, res) => {
+  try {
+    const platform = req.query.platform;
+    if (!platform || !ALLOWED_DOWNLOAD_PLATFORMS.has(platform)) {
+      return res.status(400).json({ error: 'Invalid platform parameter' });
+    }
 
-  if (!platform || !ALLOWED_DOWNLOAD_PLATFORMS.has(platform)) {
-    return res.status(400).json({ error: 'Invalid platform parameter' });
+    const ip = req.ip || req.connection.remoteAddress || 'unknown';
+    const userAgent = req.get('User-Agent') || 'unknown';
+    const ipHash = hashIP(ip);
+
+    await db.run(
+      'INSERT INTO downloads (platform, user_agent, ip_hash) VALUES (?, ?, ?)',
+      [platform, userAgent, ipHash]
+    );
+    await updateStat('total_downloads', 1);
+
+    const fileMap = {
+      win: { name: 'ACE-win-x64.exe', type: 'application/octet-stream' },
+      mac: { name: 'ACE-mac-arm64.dmg', type: 'application/x-apple-diskimage' },
+      linux: { name: 'ACE-linux.AppImage', type: 'application/octet-stream' }
+    };
+    const downloadInfo = fileMap[platform];
+    res.set({
+      'Content-Type': downloadInfo.type,
+      'Content-Disposition': `attachment; filename="${downloadInfo.name}"`,
+      'Cache-Control': 'private, no-cache, no-store, must-revalidate',
+      'Pragma': 'no-cache',
+      'Expires': '0'
+    });
+
+    res.json({
+      success: true,
+      message: 'Download tracked. In production, file would be served here.',
+      platform,
+      filename: downloadInfo.name
+    });
+  } catch (err) {
+    console.error('Error tracking download:', err);
+    res.status(500).json({ error: 'Failed to track download' });
   }
-
-  const ip = req.ip || req.connection.remoteAddress || 'unknown';
-  const userAgent = req.get('User-Agent') || 'unknown';
-  const ipHash = hashIP(ip);
-
-  // Track download
-  db.run('INSERT INTO downloads (platform, user_agent, ip_hash) VALUES (?, ?, ?)', [platform, userAgent, ipHash]);
-  updateStat('total_downloads', 1).catch(err => console.error('Error updating total_downloads:', err));
-
-  const fileMap = {
-    win: { file: 'browser-win-x64.exe', name: 'browser-win-x64.exe', type: 'application/octet-stream' },
-    mac: { file: 'browser-mac-arm64.dmg', name: 'browser-mac-arm64.dmg', type: 'application/x-apple-diskimage' },
-    linux: { file: 'browser-linux.AppImage', name: 'browser-linux.AppImage', type: 'application/octet-stream' }
-  };
-
-  const downloadInfo = fileMap[platform];
-
-  res.set({
-    'Content-Type': downloadInfo.type,
-    'Content-Disposition': `attachment; filename="${downloadInfo.name}"`,
-    'Cache-Control': 'private, no-cache, no-store, must-revalidate',
-    'Pragma': 'no-cache',
-    'Expires': '0'
-  });
-
-  res.json({
-    success: true,
-    message: 'Download tracked. In production, file would be served here.',
-    platform,
-    filename: downloadInfo.name
-  });
 });
 
 // Track download (POST) - alternative tracking endpoint
-app.post('/api/download', (req, res) => {
+app.post('/api/download', async (req, res) => {
   try {
     const { platform } = req.body;
 
@@ -1014,8 +700,11 @@ app.post('/api/download', (req, res) => {
     const userAgent = req.get('User-Agent') || 'unknown';
     const ipHash = hashIP(ip);
 
-    db.run('INSERT INTO downloads (platform, user_agent, ip_hash) VALUES (?, ?, ?)', [platform, userAgent, ipHash]);
-    updateStat('total_downloads', 1).catch(err => console.error('Error updating total_downloads:', err));
+    await db.run(
+      'INSERT INTO downloads (platform, user_agent, ip_hash) VALUES (?, ?, ?)',
+      [platform, userAgent, ipHash]
+    );
+    await updateStat('total_downloads', 1);
 
     res.json({ success: true });
   } catch (err) {
@@ -1041,11 +730,16 @@ app.get('/:lang(en|fr)/*', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-// Load CSRF tokens from database on startup
-loadCsrfTokensFromDb();
+module.exports = app;
 
-// Start server
-server.listen(PORT, () => {
-  console.log(`Website server running at http://localhost:${PORT}`);
-  console.log(`WebSocket server ready for real-time stats`);
-});
+if (require.main === module) {
+  const port = process.env.PORT || 3000;
+  db.ready.then(() => {
+    app.listen(port, () => {
+      console.log(`Website server running at http://localhost:${port}`);
+    });
+  }).catch((error) => {
+    console.error('Website startup failed:', error);
+    process.exitCode = 1;
+  });
+}

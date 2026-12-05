@@ -1,19 +1,19 @@
 {
   "name": "browser-website",
   "version": "1.0.0",
-  "description": "Browser website with real-time stats",
+  "description": "Browser website with persistent statistics",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "express": "^4.18.2",
     "express-rate-limit": "^8.7.5",
     "helmet": "^8.3.0",
-    "socket.io": "^4.8.4",
     "sqlite3": "^5.1.7"
   }
 }

@@ -68,12 +68,11 @@ npm run package:linux # Package for Linux
 The marketing/landing website for the browser with real-time statistics.
 
 ### Features
-- Real-time download/visitor/active user statistics
+- Download/visitor/active user statistics refreshed through HTTP polling
 - Multi-language support (English/French)
-- Tiered rate limiting (API, downloads, visits, analytics, CSRF)
+- Endpoint-specific rate limiting (use Vercel Firewall for shared production limits)
 - Custom CSRF protection with session binding
 - Privacy-first analytics with event whitelisting
-- WebSocket real-time updates via Socket.io
 - Service Worker with cache strategies (PWA)
 - Strict CSP with nonce injection
 - HTTPS enforcement with HSTS
@@ -81,25 +80,32 @@ The marketing/landing website for the browser with real-time statistics.
 ### Tech Stack
 - **Runtime:** Node.js + Express
 - **Security:** helmet, express-rate-limit, custom CSRF
-- **Real-time:** Socket.io
-- **Database:** sqlite3
+- **Stats:** HTTP polling (15-second refresh)
+- **Database:** libSQL/Turso in production, local SQLite-compatible file in development
 - **Frontend:** Vanilla JS + CSS custom properties
 - **i18n:** JSON locale files (en.json, fr.json)
 
 ### Quick Start
-```bash
+```powershell
 cd website
 npm install
-# Required: IP_HASH_SALT environment variable (32-char hex)
-IP_HASH_SALT=e07524e2aaed3212e7d926af590d5b2c PORT=3002 npm start
+$env:IP_HASH_SALT = (node -e "console.log(require('crypto').randomBytes(16).toString('hex'))")
+npm start
 ```
 
 ### Environment Variables
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `IP_HASH_SALT` | Yes | 32-char hex string for IP hashing in rate limiting |
-| `PORT` | No | Server port (default: 3002) |
+| `TURSO_DATABASE_URL` | On Vercel | URL of the persistent Turso/libSQL database |
+| `TURSO_AUTH_TOKEN` | On Vercel | Authentication token for the Turso database |
+| `DB_PATH` | No | Local database file path (default: `website/website-stats.db`) |
+| `PORT` | No | Server port (default: 3000) |
 | `NODE_ENV` | No | `production` enables HTTPS-only and additional security |
+
+### Deploy to Vercel
+
+Create a Vercel project connected to this repository and set its **Root Directory** to `website`. Before deploying, create a Turso/libSQL database and configure `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, and a generated 32-character hexadecimal `IP_HASH_SALT` in the Vercel project’s environment variables. The app creates its tables on startup; local SQLite data is not copied automatically. The Express app exports its handler for Vercel; local development continues to use a SQLite-compatible file. Stats refresh every 15 seconds instead of relying on process-local WebSocket state. Configure shared production rate limits in Vercel Firewall because in-process limits are per function instance.
 
 ---
 
