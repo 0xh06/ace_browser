@@ -14,7 +14,7 @@ const SUPPORTED_LANGUAGES = ['fr', 'en', 'es'];
 const DEFAULT_LANGUAGE = 'fr';
 
 // Countries where Spanish should be auto-detected
-const SPANISH_SPeaking_COUNTRIES = ['CL', 'ES', 'MX', 'AR', 'CO', 'PE', 'VE', 'EC', 'UY', 'PY', 'BO'];
+const SPANISH_SPEAKING_COUNTRIES = ['CL', 'ES', 'MX', 'AR', 'CO', 'PE', 'VE', 'EC', 'UY', 'PY', 'BO'];
 
 // Load locale files
 function loadLocales() {
@@ -283,54 +283,6 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-// Inject CSP nonce into HTML responses BEFORE static file serving
-app.use(async (req, res, next) => {
-  const accept = req.headers.accept || '';
-  const isHtmlRequest = accept.includes('text/html') ||
-                        req.path === '/' ||
-                        req.path.endsWith('.html') ||
-                        req.path.match(/^\/(en|fr)(\/|$)/);
-
-  if (isHtmlRequest) {
-    try {
-      let htmlPath;
-      if (req.path === '/' || req.path === '') {
-        htmlPath = path.join(__dirname, 'index.html');
-      } else if (req.path.match(/^\/(en|fr|es)(\/|$)/)) {
-        htmlPath = path.join(__dirname, 'index.html');
-      } else if (req.path.endsWith('.html')) {
-        htmlPath = path.join(__dirname, req.path);
-      } else {
-        return next();
-      }
-
-      const html = await fs.promises.readFile(htmlPath, 'utf8');
-
-      const nonce = res.locals.nonce || '';
-      // Detect language early for initial render (URL param > localStorage would require JS)
-      let initialLang = DEFAULT_LANGUAGE;
-      const urlParams = new URL(req.url, `http://${req.headers.host}`).searchParams;
-      const urlLang = urlParams.get('lang');
-      if (urlLang && SUPPORTED_LANGUAGES.includes(urlLang)) {
-        initialLang = urlLang;
-      } else if (SUPPORTED_LANGUAGES.includes(req.lang)) {
-        initialLang = req.lang;
-      }
-
-      const modifiedHtml = html
-        .replace('<meta name="csp-nonce" id="csp-nonce" content="">', `<meta name="csp-nonce" id="csp-nonce" content="${nonce}">`)
-        .replace(/<html[^>]*lang="[^"]*"[^>]*>/, `<html lang="${initialLang}" data-theme="light">`)
-        .replace('</head>', `<script>window.__INITIAL_LANG__ = '${initialLang}';</script></head>`);
-
-      res.set('Content-Type', 'text/html; charset=utf-8');
-      return res.send(modifiedHtml);
-    } catch (err) {
-      return next();
-    }
-  }
-  next();
-});
-
 for (const file of ['app.js', 'styles.css', 'manifest.json', 'sw.js']) {
   app.get(`/${file}`, (req, res, next) => {
     res.setHeader('Cache-Control', 'public, max-age=31536000'); // 1 year for immutable assets
@@ -404,7 +356,8 @@ app.use('/api/analytics', csrfProtection);
 app.use((req, res, next) => {
   let lang = DEFAULT_LANGUAGE;
 
-  const pathMatch = req.path.match(/^\/(en|fr|es)(\/|$)/);
+  // Match language code at start of path: /en, /en/, /en/anything
+  const pathMatch = req.path.match(/^\/(en|fr|es)/);
   if (pathMatch) {
     lang = pathMatch[1];
   } else {
@@ -421,7 +374,7 @@ app.use((req, res, next) => {
     // Geolocation-based fallback for Spanish-speaking countries
     if (lang === DEFAULT_LANGUAGE) {
       const geoCountry = req.headers['x-vercel-ip-country'] || req.headers['cf-ipcountry'];
-      if (geoCountry && SPANISH_SPeaking_COUNTRIES.includes(geoCountry.toUpperCase())) {
+      if (geoCountry && SPANISH_SPEAKING_COUNTRIES.includes(geoCountry.toUpperCase())) {
         lang = 'es';
       }
     }
@@ -448,6 +401,85 @@ app.use((req, res, next) => {
   res.locals.locales = LOCALES[lang];
   res.locals.t = req.t;
 
+  next();
+});
+
+// Download page - serve index.html with language injection
+app.get('/download', (req, res, next) => {
+  next();
+});
+
+// Root redirect to default language
+app.get('/', (req, res) => {
+  res.redirect('/fr');
+});
+
+// Language routes - pass to HTML injection middleware for proper lang attribute injection
+app.get('/:lang(en|fr|es)', (req, res, next) => {
+  next();
+});
+
+app.get('/:lang(en|fr|es)/', (req, res, next) => {
+  next();
+});
+
+app.get('/:lang(en|fr|es)/*', (req, res, next) => {
+  next();
+});
+
+// ========================================
+// HTML INJECTION MIDDLEWARE (must run AFTER i18n middleware)
+// Inject CSP nonce into HTML responses BEFORE static file serving
+app.use(async (req, res, next) => {
+  const accept = req.headers.accept || '';
+  // Check if path starts with a supported language code
+  const langMatch = req.path.match(/^\/(en|fr|es)/);
+  const isLangRoute = Boolean(langMatch);
+  const isHtmlRequest = accept.includes('text/html') ||
+                        req.path === '/' ||
+                        req.path === '/download' ||
+                        req.path.endsWith('.html') ||
+                        isLangRoute;
+
+  if (isHtmlRequest) {
+    try {
+      let htmlPath;
+      if (req.path === '/' || req.path === '') {
+        htmlPath = path.join(__dirname, 'index.html');
+      } else if (req.path === '/download') {
+        htmlPath = path.join(__dirname, 'index.html');
+      } else if (isLangRoute) {
+        htmlPath = path.join(__dirname, 'index.html');
+      } else if (req.path.endsWith('.html')) {
+        htmlPath = path.join(__dirname, req.path);
+      } else {
+        return next();
+      }
+
+      const html = await fs.promises.readFile(htmlPath, 'utf8');
+
+      const nonce = res.locals.nonce || '';
+      // Detect language early for initial render (URL param > localStorage would require JS)
+      let initialLang = DEFAULT_LANGUAGE;
+      const urlParams = new URL(req.url, `http://${req.headers.host}`).searchParams;
+      const urlLang = urlParams.get('lang');
+      if (urlLang && SUPPORTED_LANGUAGES.includes(urlLang)) {
+        initialLang = urlLang;
+      } else if (SUPPORTED_LANGUAGES.includes(req.lang)) {
+        initialLang = req.lang;
+      }
+
+      const modifiedHtml = html
+        .replace('<meta name="csp-nonce" id="csp-nonce" content="">', `<meta name="csp-nonce" id="csp-nonce" content="${nonce}">`)
+        .replace(/<html[^>]*lang="[^"]*"[^>]*>/, `<html lang="${initialLang}" data-theme="light">`)
+        .replace('</head>', `<script>window.__INITIAL_LANG__ = '${initialLang}';</script></head>`);
+
+      res.set('Content-Type', 'text/html; charset=utf-8');
+      return res.send(modifiedHtml);
+    } catch (err) {
+      return next();
+    }
+  }
   next();
 });
 
@@ -842,23 +874,6 @@ app.post('/api/download', async (req, res) => {
     console.error('Error tracking download:', err);
     res.status(500).json({ error: 'Failed to track download' });
   }
-});
-
-// Serve the main page with language support
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
-});
-
-app.get('/:lang(en|fr|es)', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
-});
-
-app.get('/:lang(en|fr|es)/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
-});
-
-app.get('/:lang(en|fr|es)/*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 module.exports = app;

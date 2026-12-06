@@ -6,7 +6,7 @@
     "ogDescription": "Un navegador de escritorio moderno, seguro y rápido construido con Electron. Respeta tu privacidad mientras aceleras tu flujo de trabajo.",
     "ogType": "website",
     "ogImage": "/logo-flame.svg",
-    "ogLocale": "es_ES",
+    "ogLocale": "es-ES",
     "twitterCard": "summary_large_image",
     "twitterTitle": "browser - Navegador moderno, seguro y rápido",
     "twitterDescription": "Un navegador de escritorio moderno, seguro y rápido construido con Electron. Grupos de pestañas, modo lector, extensiones compatibles con Chrome, sincronización de Google."

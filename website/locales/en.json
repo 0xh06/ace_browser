@@ -6,7 +6,7 @@
     "ogDescription": "A modern, secure, and fast desktop browser built with Electron. Respects your privacy while accelerating your workflow.",
     "ogType": "website",
     "ogImage": "/og-image.svg",
-    "ogLocale": "en_US",
+    "ogLocale": "en-US",
     "twitterCard": "summary_large_image",
     "twitterTitle": "browser - Modern, Secure, Fast",
     "twitterDescription": "A modern, secure, and fast desktop browser. Tab groups, reader mode, Chrome extensions, Google sync."
@@ -20,7 +20,7 @@
     "downloadBtn": "Download"
   },
   "hero": {
-    "badge": "v1.0.0 • November 2026",
+    "badge": "v1.0.0 • December 2026",
     "title": "A browser that <br>respects your privacy<br>and accelerates your work",
     "description": "browser is a modern, secure, and fast desktop browser built with Electron. Tab groups, reader mode, sidebar, Chrome-compatible extensions, Google sync — all with strict security isolation.",
     "ctaPrimary": "Download for Windows",
@@ -232,7 +232,11 @@
         ]
       }
     },
-    "copyright": "© 2026 browser. Proprietary and confidential. All rights reserved."
+    "copyright": "© 2026 browser. Proprietary and confidential. All rights reserved.",
+    "cookiePolicy": "Cookie Policy",
+    "securityDisclosure": "Security Disclosure",
+    "documentation": "Documentation",
+    "support": "Support"
   },
   "jsonLd": {
     "@context": "https://schema.org",

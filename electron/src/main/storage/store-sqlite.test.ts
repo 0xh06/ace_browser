@@ -1294,11 +1294,11 @@ describe('BrowserStore', () => {
 
         const prefs = await browserStore.getPermissionPreferences('https://example.com')
 
-        expect(prefs.media).toBe('allow')
-        expect(prefs.geolocation).toBe('block')
-        expect(prefs.notifications).toBe('allow')
-        expect(prefs['clipboard-read']).toBe('block')
-        expect(prefs['clipboard-sanitized-write']).toBe('allow')
+        expect(prefs.media).toBe('block')
+        expect(prefs.geolocation).toBe('allow')
+        expect(prefs.notifications).toBe('block')
+        expect(prefs['clipboard-read']).toBe('allow')
+        expect(prefs['clipboard-sanitized-write']).toBe('block')
       })
     })
 

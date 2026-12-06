@@ -6,7 +6,7 @@
     "ogDescription": "Un navigateur de bureau moderne, sécurisé et rapide construit avec Electron. Respecte votre vie privée tout en accélérant votre flux de travail.",
     "ogType": "website",
     "ogImage": "/og-image.svg",
-    "ogLocale": "fr_FR",
+    "ogLocale": "fr-FR",
     "twitterCard": "summary_large_image",
     "twitterTitle": "browser - Moderne, Sécurisé, Rapide",
     "twitterDescription": "Un navigateur de bureau moderne, sécurisé et rapide. Groupes d'onglets, mode lecteur, extensions Chrome, sync Google."
@@ -174,7 +174,11 @@
         "note": "Aussi : .deb, .rpm, .snap, .flatpak"
       }
     ],
-    "footerLink": "Contact pour accès"
+    "footerLink": "Contact pour accès",
+    "cookiePolicy": "Politique de cookies",
+    "securityDisclosure": "Divulgation de sécurité",
+    "documentation": "Documentation",
+    "support": "Support"
   },
   "extensions": {
     "title": "Extensions compatibles Chrome",
