@@ -13,7 +13,7 @@
          SEO META TAGS — Will be populated by i18n script
          ======================================== -->
     <meta name="description" id="meta-description" content="">
-    <meta name="theme-color" id="theme-color" content="#2563EB">
+    <meta name="theme-color" id="theme-color" content="#F2F0E3">
     <title id="page-title">ACE</title>
 
     <!-- Canonical URL -->
@@ -47,7 +47,6 @@
     <link rel="alternate" hreflang="x-default" id="hreflang-xdefault" href="https://browser.dev/">
 
     <!-- Canonical URLs -->
-    <link rel="canonical" id="canonical-url" href="https://browser.dev/">
     <link rel="canonical" hreflang="x-default" href="https://browser.dev/">
     <link rel="canonical" hreflang="fr-FR" href="https://browser.dev/">
     <link rel="canonical" hreflang="en-US" href="https://browser.dev/en/">
@@ -72,10 +71,11 @@
     <!-- Font preloading -->
     <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700&display=swap" as="style" media="print" onload="this.media='all'">
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600..800&family=Junicode:wght@400;700&display=swap" as="style" media="print" onload="this.media='all'">
 
     <!-- Font Stylesheet (with print-to-all fallback for FOCP) -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Martian+Mono:wght@100..800&display=swap" media="print" onload="this.media='all'">
+    <!-- Ace Design System: Bricolage Grotesque for headings, Junicode for body -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600..800&family=Junicode:wght@400;700&display=swap" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="/styles.css">
 
     <!-- PWA Mobile Web App Configuration -->
@@ -84,9 +84,10 @@
     <meta name="mobile-web-app-capable" content="yes">
 
     <!-- Theme color for mobile browsers -->
-    <meta name="theme-color" content="#2563EB" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#1e293b" media="(prefers-color-scheme: dark)">
-    <meta name="msapplication-TileColor" content="#2563EB">
+    <!-- Ace: Warm cream background -->
+    <meta name="theme-color" content="#F2F0E3" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#2E2E2E" media="(prefers-color-scheme: dark)">
+    <meta name="msapplication-TileColor" content="#F2F0E3">
     <meta name="msapplication-TileImage" content="/logo-flame.svg">
 
     <!-- Accessibility: Reduced motion preference -->
@@ -102,7 +103,7 @@
 
     <!-- Accessibility: High contrast mode support -->
     <style>
-        @media (prefers-contrast: high) {
+        @media (prefers-contrast: more) {
             .hero-title,
             .feature-title,
             .security-title,
@@ -130,29 +131,25 @@
                 </svg>
                 <span aria-hidden="true">browser</span>
             </a>
-            <ul class="nav-links" role="menubar">
-                <li role="none"><a href="#features" role="menuitem" data-i18n="nav.features">Features</a></li>
-                <li role="none"><a href="#security" role="menuitem" data-i18n="nav.security">Security</a></li>
-                <li role="none"><a href="#extensions" role="menuitem" data-i18n="nav.extensions">Extensions</a></li>
-                <li role="none"><a href="#download" role="menuitem" data-i18n="nav.download">Download</a></li>
+            <ul class="nav-links" role="list">
+                <li><a href="#features" data-i18n="nav.features">Features</a></li>
+                <li><a href="#security" data-i18n="nav.security">Security</a></li>
+                <li><a href="#extensions" data-i18n="nav.extensions">Extensions</a></li>
+                <li><a href="#download" data-i18n="nav.download">Download</a></li>
             </ul>
             <div class="nav-actions">
-                <div class="lang-switcher" role="group" aria-label="Language selection">
-                    <button class="lang-btn" aria-haspopup="true" aria-expanded="false" aria-label="Select language: French" data-lang="fr" data-lang-name="fr">
+                <div class="lang-switcher" aria-label="Language selection">
+                    <button class="lang-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Select language: French" data-lang="fr" data-lang-name="fr">
                         <span class="lang-code">FR</span>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
                     </button>
-                    <div class="lang-dropdown" role="menu" aria-label="Language options">
-                        <button role="menuitem" data-lang="fr" aria-label="Français">Français</button>
-                        <button role="menuitem" data-lang="en" aria-label="English">English</button>
-                        <button role="menuitem" data-lang="es" aria-label="Español">Español</button>
+                    <div class="lang-dropdown" role="listbox" aria-label="Language options">
+                        <button role="option" data-lang="fr" aria-label="Français">Français</button>
+                        <button role="option" data-lang="en" aria-label="English">English</button>
+                        <button role="option" data-lang="es" aria-label="Español">Español</button>
                     </div>
                 </div>
                 <button class="theme-toggle" aria-label="Toggle theme" aria-pressed="false" title="Toggle between light and dark mode">
-                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-                </button>
-                <button class="theme-toggle" aria-label="Toggle theme" aria-pressed="false">
                     <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                     <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
                 </button>
