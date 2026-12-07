@@ -615,7 +615,7 @@ p { color: var(--fg-secondary); line-height: 1.75; }
 }
 .feature-icon svg { width: 24px; height: 24px; }
 .feature-row h3 { font-size: 1.125rem; font-weight: 600; line-height: 1.4; padding-top: 2px; }
-.feature-row p { font-size: var(--text-small); line-height: 1.7; }
+.feature-row p { font-size: var(--text-small); line-height: 1.7; font-family: system-ui, sans-serif; max-width: 400px; overflow-wrap: anywhere; }
 
 /* ========================================
    HIGHLIGHTS (METRICS)
@@ -763,13 +763,13 @@ p { color: var(--fg-secondary); line-height: 1.75; }
   .mobile-menu-btn { display: flex; }
   .nav-download-btn { display: inline-flex; }
   .highlights-grid { grid-template-columns: repeat(2, 1fr); }
-  .feature-row { grid-template-columns: 44px 1fr; }
+  .feature-row { grid-template-columns: 56px 1fr; }
   .feature-icon { grid-row: 1 / 3; }
   .feature-row h3 { grid-column: 2; }
-  .feature-row p { grid-column: 2; }
   .footer-grid { grid-template-columns: 1fr; }
   .footer-brand { grid-column: 1 / -1; }
   .footer-bottom { flex-direction: column; text-align: center; }
+  .feature-row p { max-width: none; }
 }
 @media (max-width: 480px) {
   .highlights-grid { grid-template-columns: 1fr; }
