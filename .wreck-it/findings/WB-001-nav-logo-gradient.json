@@ -1,0 +1,19 @@
+{
+  "id": "WB-001",
+  "title": "Logo SVG gradient overridden by CSS fill",
+  "severity": "medium",
+  "status": "reproduced",
+  "reproduced": true,
+  "source": "visual-inspection",
+  "file": "website/styles.css:404",
+  "description": "The inline SVG navigation logo uses three path elements but CSS rule `.nav-logo { fill: var(--accent); }` forces a single color fill, overriding the gradient defined in logo-flame.svg",
+  "steps": [
+    "Navigate to the website",
+    "Inspect the navigation logo SVG element",
+    "Observe that fill: var(--accent) is applied to all paths, overriding gradient colors"
+  ],
+  "expected": "The flame logo should display with its gradient colors (#F76F53 → #FF9F8A → #FAB8A8)",
+  "actual": "The logo appears as a flat color based on theme accent",
+  "resolution": "Removed the fill override to preserve the gradient. The flame logo now displays with its proper colors (#F76F53 → #FF9F8A → #FAB8A8).",
+  "auth": "none"
+}

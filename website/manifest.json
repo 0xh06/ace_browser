@@ -32,14 +32,7 @@
     }
   ],
   "favicon": "/logo-flame.svg",
-  "screenshots": [
-    {
-      "src": "screenshot-desktop.png",
-      "sizes": "1920x1080",
-      "form_factor": "wide",
-      "description": "Browser interface on desktop computer"
-    }
-  ],
+  "screenshots": [],
   "shortcuts": [
     {
       "name": "Download",

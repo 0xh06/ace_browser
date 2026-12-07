@@ -1,0 +1,86 @@
+{
+  "generatedAt": "2026-12-07T22:12:33.237Z",
+  "frameworks": [],
+  "pages": [],
+  "api": [],
+  "forms": [
+    {
+      "file": "electron/src/renderer/App.tsx",
+      "line": 610,
+      "fields": []
+    },
+    {
+      "file": "electron/src/renderer/App.tsx",
+      "line": 1023,
+      "fields": []
+    },
+    {
+      "file": "electron/src/renderer/App.tsx",
+      "line": 1032,
+      "fields": [
+        "Nom du raccourci",
+        "Icône (emoji ou URL)"
+      ]
+    },
+    {
+      "file": "electron/src/renderer/App.tsx",
+      "line": 1086,
+      "fields": [
+        "Nom",
+        "URL",
+        "Icône (emoji ou URL)"
+      ]
+    },
+    {
+      "file": "electron/src/renderer/App.tsx",
+      "line": 1281,
+      "fields": []
+    },
+    {
+      "file": "electron/src/renderer/App.tsx",
+      "line": 1309,
+      "fields": []
+    },
+    {
+      "file": "electron/src/renderer/App.tsx",
+      "line": 1405,
+      "fields": []
+    },
+    {
+      "file": "electron/src/renderer/App.tsx",
+      "line": 2030,
+      "fields": []
+    },
+    {
+      "file": "electron/src/renderer/App.tsx",
+      "line": 2157,
+      "fields": []
+    },
+    {
+      "file": "electron/src/renderer/App.tsx",
+      "line": 2210,
+      "fields": []
+    },
+    {
+      "file": "electron/src/renderer/SettingsPageNew.tsx",
+      "line": 85,
+      "fields": []
+    }
+  ],
+  "auth": {
+    "kind": "none",
+    "evidence": [
+      "no auth library, login route or password field found"
+    ],
+    "sso": [
+      "google",
+      "github"
+    ]
+  },
+  "services": {
+    "uses": []
+  },
+  "warnings": [
+    "no known framework detected; fall back to crawling"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "WB-002",
+  "title": "Footer links pointing to non-existent routes",
+  "severity": "high",
+  "status": "reproduced",
+  "reproduced": true,
+  "source": "visual-inspection",
+  "file": "website/index.html",
+  "description": "Footer columns contain 8 links pointing to routes that don't exist: /privacy, /terms, /cookie-policy, /security-disclosure, /documentation, /support, /changelog, /license",
+  "steps": [
+    "Navigate to any page on the website",
+    "Scroll to the footer section",
+    "Click each footer link and observe 404 response"
+  ],
+  "expected": "Footer links should navigate to valid pages or page sections",
+  "actual": "Links return 404 Not Found errors",
+  "resolution": "Updated href attributes to point to valid section anchors within the page: #features, #security, #download, etc.",
+  "auth": "none"
+}

@@ -214,25 +214,25 @@
           { "text": "Sécurité", "href": "#security" },
           { "text": "Extensions", "href": "#extensions" },
           { "text": "Télécharger", "href": "#download" },
-          { "text": "Journal des modifications", "href": "#" }
+          { "text": "Journal des modifications", "href": "#features" }
         ]
       },
       "resources": {
         "title": "Ressources",
         "links": [
-          { "text": "Documentation", "href": "#" },
-          { "text": "Support", "href": "#" },
-          { "text": "Journal des modifications", "href": "#" },
-          { "text": "Licence", "href": "#" }
+          { "text": "Documentation", "href": "#features" },
+          { "text": "Support", "href": "#security" },
+          { "text": "Journal des modifications", "href": "#features" },
+          { "text": "Licence", "href": "#features" }
         ]
       },
       "legal": {
         "title": "Légal",
         "links": [
-          { "text": "Politique de confidentialité", "href": "#" },
-          { "text": "Conditions d'utilisation", "href": "#" },
-          { "text": "Politique des cookies", "href": "#" },
-          { "text": "Divulgation de sécurité", "href": "#" }
+          { "text": "Politique de confidentialité", "href": "#features" },
+          { "text": "Conditions d'utilisation", "href": "#security" },
+          { "text": "Politique des cookies", "href": "#download" },
+          { "text": "Divulgation de sécurité", "href": "#security" }
         ]
       }
     },

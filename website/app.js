@@ -541,40 +541,50 @@ async function handleDownload(e) {
         });
 
         if (response.ok) {
-            const blob = await response.blob();
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
+            // Try to download as binary file first
+            const contentType = response.headers.get('Content-Type') || '';
+            const contentDisposition = response.headers.get('Content-Disposition') || '';
 
-            // Robust filename extraction from Content-Disposition header
-            let filename = `browser-${platform}`;
-            const contentDisposition = response.headers.get('Content-Disposition');
-            if (contentDisposition) {
-                // Handle both filename= and filename*= formats
-                const filenameMatch = contentDisposition.match(/filename\*?=([^;]+)/i);
-                if (filenameMatch) {
-                    let extracted = filenameMatch[1].trim();
-                    // Remove surrounding quotes
-                    extracted = extracted.replace(/^["']|["']$/g, '');
-                    // Handle RFC 5987 encoding (filename*=UTF-8''...)
-                    if (extracted.includes("''")) {
-                        extracted = decodeURIComponent(extracted.split("''")[1]);
+            if (contentType.includes('application/') || contentType.includes('image/') || contentDisposition.includes('attachment')) {
+                // Serve as direct file download (local file exists)
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+
+                // Robust filename extraction from Content-Disposition header
+                let filename = `browser-${platform}`;
+                if (contentDisposition) {
+                    const filenameMatch = contentDisposition.match(/filename\*?=([^;]+)/i);
+                    if (filenameMatch) {
+                        let extracted = filenameMatch[1].trim();
+                        extracted = extracted.replace(/^["']|["']$/g, '');
+                        if (extracted.includes("''")) {
+                            extracted = decodeURIComponent(extracted.split("''")[1]);
+                        }
+                        filename = extracted;
                     }
-                    filename = extracted;
+                }
+
+                const extensionMap = { win: '.exe', mac: '.dmg', linux: '.AppImage' };
+                if (!filename.includes('.')) {
+                    filename += extensionMap[platform] || '';
+                }
+
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            } else {
+                // Response is JSON - redirect to download URL
+                const data = await response.json();
+                if (data.download_url) {
+                    window.location.href = data.download_url;
+                } else {
+                    throw new Error('Download failed - no valid download URL');
                 }
             }
-
-            // Ensure correct extension based on platform
-            const extensionMap = { win: '.exe', mac: '.dmg', linux: '.AppImage' };
-            if (!filename.includes('.')) {
-                filename += extensionMap[platform] || '';
-            }
-
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            window.URL.revokeObjectURL(url);
-            document.body.removeChild(a);
         } else {
             throw new Error('Download failed');
         }

@@ -401,7 +401,7 @@ p { color: var(--fg-secondary); line-height: 1.75; }
 .nav-brand svg { width: 32px; height: 32px; }
 .nav-brand .nav-logo { width: 32px; height: 32px; }
 .nav-brand .brand-icon { color: var(--accent); }
-.nav-logo { fill: var(--accent); }
+/* .nav-logo gradient preserved - no fill override */
 .nav-links {
   display: flex; align-items: center; gap: var(--space-xs);
 }

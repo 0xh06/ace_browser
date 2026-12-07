@@ -830,20 +830,27 @@ app.get('/api/download', async (req, res) => {
       linux: { name: 'ACE-linux.AppImage', type: 'application/octet-stream' }
     };
     const downloadInfo = fileMap[platform];
-    res.set({
-      'Content-Type': downloadInfo.type,
-      'Content-Disposition': `attachment; filename="${downloadInfo.name}"`,
-      'Cache-Control': 'private, no-cache, no-store, must-revalidate',
-      'Pragma': 'no-cache',
-      'Expires': '0'
-    });
 
-    res.json({
-      success: true,
-      message: 'Download tracked. In production, file would be served here.',
-      platform,
-      filename: downloadInfo.name
-    });
+    // Check if local download file exists, otherwise redirect to releases
+    const localPath = path.join(__dirname, 'downloads', downloadInfo.name);
+    if (fs.existsSync(localPath)) {
+      res.set({
+        'Content-Type': downloadInfo.type,
+        'Content-Disposition': `attachment; filename="${downloadInfo.name}"`,
+        'Cache-Control': 'private, no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0'
+      });
+      res.sendFile(localPath);
+    } else {
+      // Redirect to GitHub releases for actual download
+      res.json({
+        success: true,
+        platform,
+        filename: downloadInfo.name,
+        download_url: `https://github.com/an06s/browser/releases/latest/download/${downloadInfo.name}`
+      });
+    }
   } catch (err) {
     console.error('Error tracking download:', err);
     res.status(500).json({ error: 'Failed to track download' });
