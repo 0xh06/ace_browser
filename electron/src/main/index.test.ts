@@ -2,6 +2,12 @@ import { describe, it, expect, beforeEach, vi, afterEach, type Mock } from 'vite
 import type { Session, WebContents } from 'electron'
 import { PermissionType } from '../shared/contracts'
 
+function getTestHandler(handlers: ReadonlyMap<string, Function>, channel: string): Function {
+  const handler = handlers.get(channel)
+  if (!handler) throw new Error(`Missing IPC handler: ${channel}`)
+  return handler
+}
+
 // 1. Mock electron modules and globals before import
 // Use vi.hoisted() for mocks needed at module load time (like protocol.registerSchemesAsPrivileged, path, etc.)
 
@@ -310,6 +316,10 @@ vi.mock('../shared/logger', () => ({
   oauthLogger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
   syncLogger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
   mainLogger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+  indexLogger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+  logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+  navigationLogger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+  rendererLogger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }))
 
 vi.mock('better-sqlite3', () => {
@@ -492,8 +502,7 @@ describe('Session Permission Handlers', () => {
 
   describe('Permission Request Handler', () => {
     const requestHandler = async (options: { permission: string; origin: string }) => {
-      const handler = permissionCallbacks.get('permissionRequest')
-      if (!handler) throw new Error('No permission request handler installed')
+      const handler = getTestHandler(permissionCallbacks, 'permissionRequest')
       return handler(options as any)
     }
 
@@ -633,8 +642,7 @@ describe('Session Permission Handlers', () => {
 
   describe('Permission Check Handler', () => {
     const checkHandler = async (options: { permission: string; origin: string; requestingOrigin: string; details?: any }) => {
-      const handler = permissionCallbacks.get('permissionCheck')
-      if (!handler) throw new Error('No permission check handler installed')
+      const handler = getTestHandler(permissionCallbacks, 'permissionCheck')
       return handler(options as any)
     }
 
@@ -673,6 +681,13 @@ describe('Session Permission Handlers', () => {
       expect(result).toBe(false)
     })
 
+    it('returns false for unknown permission types', async () => {
+      mockValidateUrl.mockReturnValue({ valid: true })
+
+      const result = await checkHandler({ permission: 'unknown' as PermissionType, origin: 'https://example.com', requestingOrigin: 'https://example.com' })
+      expect(result).toBe(false)
+    })
+
     it('handles all permission types', async () => {
       const permissions: PermissionType[] = ['media', 'geolocation', 'notifications', 'clipboard-read', 'clipboard-sanitized-write']
 
@@ -696,7 +711,7 @@ describe('Session Permission Handlers', () => {
 
   describe('Permission IPC Handlers', () => {
     it('permission:set stores preference', async () => {
-      const handler = ipcHandlers.get('permission:set')
+      const handler = getTestHandler(ipcHandlers, 'permission:set')
       expect(handler).toBeDefined()
 
       await handler(null, { permission: 'media', origin: 'https://example.com', setting: 'allow' })
@@ -704,7 +719,7 @@ describe('Session Permission Handlers', () => {
     })
 
     it('permission:get retrieves preference', async () => {
-      const handler = ipcHandlers.get('permission:get')
+      const handler = getTestHandler(ipcHandlers, 'permission:get')
       expect(handler).toBeDefined()
 
       mockStore.getPermissionPreferences.mockResolvedValue({
@@ -720,15 +735,15 @@ describe('Session Permission Handlers', () => {
     })
 
     it('permission:clear clears preferences for origin', async () => {
-      const handler = ipcHandlers.get('permission:clear')
+      const handler = getTestHandler(ipcHandlers, 'permission:clear')
       expect(handler).toBeDefined()
 
       await handler(null, { origin: 'https://example.com' })
       expect(mockStore.clearPermissionPreferences).toHaveBeenCalledWith('https://example.com')
     })
 
-    it('permission:request calls request handler', async () => {
-      const handler = ipcHandlers.get('permission:request')
+    it('permission:request grants permission for allowed origins', async () => {
+      const handler = getTestHandler(ipcHandlers, 'permission:request')
       expect(handler).toBeDefined()
 
       mockValidateUrl.mockReturnValue({ valid: true })
@@ -744,8 +759,42 @@ describe('Session Permission Handlers', () => {
       expect(result).toBe(true)
     })
 
-    it('permission:check calls check handler', async () => {
-      const handler = ipcHandlers.get('permission:check')
+    it('permission:request denies permission for blocked origins', async () => {
+      const handler = getTestHandler(ipcHandlers, 'permission:request')
+      expect(handler).toBeDefined()
+
+      mockValidateUrl.mockReturnValue({ valid: true })
+      mockStore.getPermissionPreferences.mockResolvedValue({
+        media: 'block',
+        geolocation: 'ask',
+        notifications: 'ask',
+        'clipboard-read': 'ask',
+        'clipboard-sanitized-write': 'ask',
+      })
+
+      const result = await handler(null, { permission: 'media', origin: 'https://example.com' })
+      expect(result).toBe(false)
+    })
+
+    it('permission:request returns false for unknown permission types', async () => {
+      const handler = getTestHandler(ipcHandlers, 'permission:request')
+      expect(handler).toBeDefined()
+
+      mockValidateUrl.mockReturnValue({ valid: true })
+      mockStore.getPermissionPreferences.mockResolvedValue({
+        media: 'ask',
+        geolocation: 'ask',
+        notifications: 'ask',
+        'clipboard-read': 'ask',
+        'clipboard-sanitized-write': 'ask',
+      })
+
+      const result = await handler(null, { permission: 'unknown' as PermissionType, origin: 'https://example.com' })
+      expect(result).toBe(false)
+    })
+
+    it('permission:check grants permission for allowed origins', async () => {
+      const handler = getTestHandler(ipcHandlers, 'permission:check')
       expect(handler).toBeDefined()
 
       mockValidateUrl.mockReturnValue({ valid: true })
@@ -759,6 +808,60 @@ describe('Session Permission Handlers', () => {
 
       const result = await handler(null, { permission: 'media', origin: 'https://example.com', requestingOrigin: 'https://example.com' })
       expect(result).toBe(true)
+    })
+
+    it('permission:check denies permission for blocked origins', async () => {
+      const handler = getTestHandler(ipcHandlers, 'permission:check')
+      expect(handler).toBeDefined()
+
+      mockValidateUrl.mockReturnValue({ valid: true })
+      mockStore.getPermissionPreferences.mockResolvedValue({
+        media: 'block',
+        geolocation: 'ask',
+        notifications: 'ask',
+        'clipboard-read': 'ask',
+        'clipboard-sanitized-write': 'ask',
+      })
+
+      const result = await handler(null, { permission: 'media', origin: 'https://example.com', requestingOrigin: 'https://example.com' })
+      expect(result).toBe(false)
+    })
+
+    it('permission:check returns false for unknown permission types', async () => {
+      const handler = getTestHandler(ipcHandlers, 'permission:check')
+      expect(handler).toBeDefined()
+
+      mockValidateUrl.mockReturnValue({ valid: true })
+      mockStore.getPermissionPreferences.mockResolvedValue({
+        media: 'allow',
+        geolocation: 'ask',
+        notifications: 'ask',
+        'clipboard-read': 'ask',
+        'clipboard-sanitized-write': 'ask',
+      })
+
+      const result = await handler(null, { permission: 'unknown' as PermissionType, origin: 'https://example.com', requestingOrigin: 'https://example.com' })
+      expect(result).toBe(false)
+    })
+
+    it('permission:request denies for invalid URLs', async () => {
+      const handler = getTestHandler(ipcHandlers, 'permission:request')
+      expect(handler).toBeDefined()
+
+      mockValidateUrl.mockReturnValue({ valid: false, reason: 'Invalid URL' })
+
+      const result = await handler(null, { permission: 'media', origin: 'invalid' })
+      expect(result).toBe(false)
+    })
+
+    it('permission:check denies for invalid URLs', async () => {
+      const handler = getTestHandler(ipcHandlers, 'permission:check')
+      expect(handler).toBeDefined()
+
+      mockValidateUrl.mockReturnValue({ valid: false, reason: 'Invalid URL' })
+
+      const result = await handler(null, { permission: 'media', origin: 'invalid', requestingOrigin: 'https://example.com' })
+      expect(result).toBe(false)
     })
   })
 })

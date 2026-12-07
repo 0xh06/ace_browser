@@ -207,6 +207,13 @@ async function permissionRequestHandler(options: { permission: string; origin: s
     return false
   }
 
+  // Deny unknown permission types (safe default)
+  const validPermissions: PermissionType[] = ['media', 'geolocation', 'notifications', 'clipboard-read', 'clipboard-sanitized-write']
+  if (!validPermissions.includes(permission as PermissionType)) {
+    indexLogger.info('Permission request denied: unknown permission type', { origin, permission })
+    return false
+  }
+
   try {
     const url = new URL(origin)
     const permissionOrigin = url.origin
@@ -230,13 +237,20 @@ async function permissionRequestHandler(options: { permission: string; origin: s
  * Takes { permission, origin, requestingOrigin } and returns true/false
  * This is exported for testing purposes
  */
-async function permissionCheckHandler(options: { permission: string; origin: string; requestingOrigin: string }): Promise<boolean> {
+async function permissionCheckHandler(options: { permission: string; origin: string; requestingOrigin?: string }): Promise<boolean> {
   const { permission, origin } = options
 
   // Validate URL using SSRF prevention
   const urlValidation = validateUrl(origin)
   if (!urlValidation.valid) {
     indexLogger.info('Permission check denied: invalid URL', { origin, reason: urlValidation.reason })
+    return false
+  }
+
+  // Deny unknown permission types (safe default)
+  const validPermissions: PermissionType[] = ['media', 'geolocation', 'notifications', 'clipboard-read', 'clipboard-sanitized-write']
+  if (!validPermissions.includes(permission as PermissionType)) {
+    indexLogger.info('Permission check denied: unknown permission type', { origin, permission })
     return false
   }
 
@@ -258,7 +272,10 @@ async function permissionCheckHandler(options: { permission: string; origin: str
 
 // Exported permission callbacks for testing - these are the session-level handlers
 // Test expects a Map with 'permissionRequest' and 'permissionCheck' keys
-export const permissionCallbacks: Map<string, any> = new Map([
+type PermissionCallbackOptions = { permission: string; origin: string; requestingOrigin?: string }
+type PermissionCallback = (options: PermissionCallbackOptions) => Promise<boolean | 'ask'>
+
+export const permissionCallbacks = new Map<string, PermissionCallback>([
   ['permissionRequest', permissionRequestHandler],
   ['permissionCheck', permissionCheckHandler],
 ])
@@ -272,6 +289,11 @@ function createElectronPermissionRequestHandler(
   permission: string,
   callback: (granted: boolean) => void
 ): void {
+  if (!contents) {
+    callback(false)
+    return
+  }
+
   const origin = contents.getURL()
 
   permissionRequestHandler({ permission, origin })
@@ -307,11 +329,31 @@ function createElectronPermissionRequestHandler(
  * Takes (contents, permission, requestingOrigin, details) - returns boolean
  */
 function createElectronPermissionCheckHandler(
-  contents: Electron.WebContents,
+  contents: Electron.WebContents | null,
   permission: string,
   requestingOrigin: string
-): Promise<boolean> {
-  return permissionCheckHandler({ permission, origin: requestingOrigin, requestingOrigin })
+): boolean {
+  if (!contents) return false
+
+  const urlValidation = validateUrl(requestingOrigin)
+  if (!urlValidation.valid) {
+    indexLogger.info('Permission check denied: invalid URL', { origin: requestingOrigin, reason: urlValidation.reason })
+    return false
+  }
+
+  const validPermissions: PermissionType[] = ['media', 'geolocation', 'notifications', 'clipboard-read', 'clipboard-sanitized-write']
+  if (!validPermissions.includes(permission as PermissionType)) {
+    indexLogger.info('Permission check denied: unknown permission type', { origin: requestingOrigin, permission })
+    return false
+  }
+
+  try {
+    const origin = new URL(requestingOrigin).origin
+    return store.getPermissionPreference(origin, permission as PermissionType) === 'allow'
+  } catch (error) {
+    indexLogger.error('Error checking permission', undefined, error as Error)
+    return false
+  }
 }
 
 async function loadExtensions(host: BrowserHost): Promise<void> {
@@ -388,12 +430,13 @@ function getShellHost(event: IpcMainInvokeEvent | IpcMainEvent): BrowserHost {
   return host
 }
 
-function register(
+function register<Args extends unknown[]>(
   channel: string,
-  handler: (host: BrowserHost, ...args: unknown[]) => unknown,
+  handler: (host: BrowserHost, ...args: Args) => unknown,
   shellOnly = false,
 ): void {
-  ipcMain.handle(channel, (event, ...args) => handler(shellOnly ? getShellHost(event) : getHost(event), ...args))
+  ipcMain.handle(channel, (event, ...args) =>
+    handler(shellOnly ? getShellHost(event) : getHost(event), ...(args as Args)))
 }
 
 function validTheme(value: unknown): Theme {
@@ -641,6 +684,14 @@ register('browser:get-update-status', (host) => host.getUpdateStatus())
       indexLogger.info('Permission request denied: invalid URL', { origin: args.origin, reason: urlValidation.reason })
       return false
     }
+
+    // Deny unknown permission types (safe default)
+    const validPermissions: PermissionType[] = ['media', 'geolocation', 'notifications', 'clipboard-read', 'clipboard-sanitized-write']
+    if (!validPermissions.includes(args.permission)) {
+      indexLogger.info('Permission request denied: unknown permission type', { origin: args.origin, permission: args.permission })
+      return false
+    }
+
     return store.getPermissionPreferences(args.origin).then(prefs => {
       const pref = prefs[args.permission] ?? 'ask'
       return pref === 'allow'
@@ -653,6 +704,14 @@ register('browser:get-update-status', (host) => host.getUpdateStatus())
       indexLogger.info('Permission check denied: invalid URL', { origin: args.origin, reason: urlValidation.reason })
       return false
     }
+
+    // Deny unknown permission types (safe default)
+    const validPermissions: PermissionType[] = ['media', 'geolocation', 'notifications', 'clipboard-read', 'clipboard-sanitized-write']
+    if (!validPermissions.includes(args.permission)) {
+      indexLogger.info('Permission check denied: unknown permission type', { origin: args.origin, permission: args.permission })
+      return false
+    }
+
     return store.getPermissionPreferences(args.origin).then(prefs => {
       const pref = prefs[args.permission] ?? 'ask'
       return pref === 'allow'
@@ -794,5 +853,3 @@ app.on('before-quit', (event) => {
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()
 })
-
-export { registerIpc, permissionCallbacks }

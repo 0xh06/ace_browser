@@ -503,9 +503,6 @@ svg {
   background: var(--bg-base);
   border-bottom: 1px solid var(--border-subtle);
 }
-  -webkit-app-region: no-drag;
-  transition: height var(--animation-duration) ease-out;
-}
 
 .nav-actions {
   display: flex;
@@ -3001,7 +2998,7 @@ input:hover, select:hover { border-color: var(--border-strong); }
 .shine-effect {
   position: relative;
   overflow: hidden;
-  -webkit-linear-gradient: 45deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.2), transparent);
 }
 
 .shine-effect::before {

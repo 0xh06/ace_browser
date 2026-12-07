@@ -8,7 +8,7 @@ const applyZenDefaults = () => {
   const root = document.documentElement
 
   // Enable zen UI mode by default (matches data-zen-ui CSS attribute selector)
-  root.dataset['zen-ui'] = 'true'
+  root.setAttribute('data-zen-ui', 'true')
 
   // Enable vertical tabs by default
   root.dataset.verticalTabs = 'true'
@@ -17,7 +17,7 @@ const applyZenDefaults = () => {
   root.dataset.density = 'compact'
 
   // Enable compact navigation (auto-hiding bars)
-  root.dataset['compact-navigation'] = 'true'
+  root.setAttribute('data-compact-navigation', 'true')
 }
 
 // Apply defaults before render

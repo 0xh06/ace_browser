@@ -1,40 +1,12 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
   <defs>
-    <linearGradient id="flameGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FF6B35"/>
-      <stop offset="50%" stop-color="#D32F2F"/>
-      <stop offset="100%" stop-color="#7B1FA2"/>
-    </linearGradient>
-    <filter id="glow">
-      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
-      <feMerge>
-        <feMergeNode in="coloredBlur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-    <clipPath id="flameClip">
-      <path d="M128 30 L145 80 L165 80 L150 120 L128 145 L105 120 L90 80 L110 80 Z"/>
-    </clipPath>
-  </defs>
-
-  <!-- Background gradient circle -->
-  <circle cx="128" cy="128" r="120" fill="url(#grad-bg)">
-    <animate attributeName="r" values="110;130;110" dur="2s" repeatCount="indefinite"/>
-  </circle>
-
-  <defs>
-    <linearGradient id="grad-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#2563EB"/>
-      <stop offset="100%" stop-color="#1D4ED8"/>
+    <linearGradient id="flameGradient" x1="50%" y1="100%" x2="50%" y2="0%">
+      <stop offset="0%" stop-color="#F76F53"/>
+      <stop offset="50%" stop-color="#FF9F8A"/>
+      <stop offset="100%" stop-color="#FAB8A8"/>
     </linearGradient>
   </defs>
-
-  <!-- Flame -->
-  <g filter="url(#glow)">
-    <path d="M128 70 L145 100 L128 145 L110 100 Z" fill="url(#flameGrad)" clip-path="url(#flameClip)"/>
-  </g>
-
-  <!-- Flame inner glow -->
-  <circle cx="128" cy="100" r="18" fill="white" fill-opacity="0.8"/>
+  <path d="M50 90 Q30 55 20 30 Q35 25 50 5 Q65 25 80 30 Q70 55 50 90 Z" fill="url(#flameGradient)"/>
+  <path d="M50 75 Q38 48 32 28 Q42 25 50 12 Q58 25 68 28 Q62 48 50 75 Z" fill="#FF9F8A" opacity="0.7"/>
+  <path d="M50 65 Q42 42 38 26 Q46 24 50 16 Q54 24 62 26 Q58 42 50 65 Z" fill="#FAB8A8" opacity="0.5"/>
 </svg>

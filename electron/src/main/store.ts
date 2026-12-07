@@ -58,6 +58,7 @@ export class BrowserStore {
       highContrast: false,
       sidebarOpen: false,
       sidebarView: 'bookmarks',
+      permissions: {},
       ntpBackground: {
         type: 'gradient',
         value: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',

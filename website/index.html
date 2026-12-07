@@ -16,9 +16,6 @@
     <meta name="theme-color" id="theme-color" content="#F2F0E3">
     <title id="page-title">ACE</title>
 
-    <!-- Canonical URL -->
-    <link rel="canonical" id="canonical-url" href="https://browser.dev/">
-
     <!-- Open Graph - Optimized for SEO -->
     <meta property="og:title" id="og-title" content="">
     <meta property="og:description" id="og-description" content="">
@@ -125,10 +122,11 @@
     <nav class="nav" role="navigation" aria-label="Main navigation">
         <div class="nav-inner">
             <a href="/" class="nav-brand" aria-label="browser home">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10"/>
-                    <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-                </svg>
+                <svg class="nav-logo" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                        <path d="M50 90 Q30 55 20 30 Q35 25 50 5 Q65 25 80 30 Q70 55 50 90 Z" fill="currentColor"/>
+                        <path d="M50 75 Q38 48 32 28 Q42 25 50 12 Q58 25 68 28 Q62 48 50 75 Z" fill="currentColor" opacity="0.7"/>
+                        <path d="M50 65 Q42 42 38 26 Q46 24 50 16 Q54 24 62 26 Q58 42 50 65 Z" fill="currentColor" opacity="0.5"/>
+                    </svg>
                 <span aria-hidden="true">browser</span>
             </a>
             <ul class="nav-links" role="list">
@@ -540,12 +538,13 @@
         <div class="container">
             <div class="footer-grid grid">
                 <div class="footer-brand">
-                    <a href="/" class="nav-brand" aria-label="ACE home">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="10"/>
-                            <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-                        </svg>
-                        <span>ACE</span>
+                    <a href="/" class="nav-brand" aria-label="browser home">
+                        <svg class="nav-logo" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                                <path d="M50 90 Q30 55 20 30 Q35 25 50 5 Q65 25 80 30 Q70 55 50 90 Z" fill="currentColor"/>
+                                <path d="M50 75 Q38 48 32 28 Q42 25 50 12 Q58 25 68 28 Q62 48 50 75 Z" fill="currentColor" opacity="0.7"/>
+                                <path d="M50 65 Q42 42 38 26 Q46 24 50 16 Q54 24 62 26 Q58 42 50 65 Z" fill="currentColor" opacity="0.5"/>
+                            </svg>
+                        <span>browser</span>
                     </a>
                     <p data-i18n="footer.brand">A modern, secure, and fast desktop browser built with Electron. Respecting your privacy while accelerating your workflow.</p>
                 </div>

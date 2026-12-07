@@ -12,5 +12,11 @@ export default defineConfig({
   renderer: {
     base: './',
     plugins: [react(), tailwindcss()],
+    optimizeDeps: {
+      exclude: ['react', 'react-dom', 'react-dom/client', 'lucide-react'],
+    },
+    resolve: {
+      dedupe: ['react', 'react-dom'],
+    },
   },
 })

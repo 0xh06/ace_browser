@@ -1302,6 +1302,19 @@ describe('BrowserStore', () => {
       })
     })
 
+    describe('getPermissionPreference', () => {
+      it('returns ask when unset and maps stored decisions', () => {
+        database.permissions.get = vi.fn(() => undefined)
+        expect(browserStore.getPermissionPreference('https://example.com', 'media')).toBe('ask')
+
+        database.permissions.get = vi.fn(() => ({ granted: 1 }))
+        expect(browserStore.getPermissionPreference('https://example.com', 'media')).toBe('allow')
+
+        database.permissions.get = vi.fn(() => ({ granted: 0 }))
+        expect(browserStore.getPermissionPreference('https://example.com', 'media')).toBe('block')
+      })
+    })
+
     describe('setPermissionPreference', () => {
       it('should delete permission when value is ask', async () => {
         database.permissions.delete = vi.fn()

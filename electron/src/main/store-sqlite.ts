@@ -82,6 +82,7 @@ export class BrowserStore {
       highContrast: false,
       sidebarOpen: false,
       sidebarView: 'bookmarks',
+      permissions: {},
       ntpBackground: {
         type: 'gradient',
         value: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
@@ -537,6 +538,13 @@ export class BrowserStore {
       }
     }
     return prefs
+  }
+
+  getPermissionPreference(origin: string, permission: PermissionType): 'ask' | 'allow' | 'block' {
+    ensureDbInitialized()
+    const row = permissions.get(origin, permission) as { granted: number } | undefined
+    if (!row) return 'ask'
+    return row.granted ? 'allow' : 'block'
   }
 
   async setPermissionPreference(origin: string, permission: PermissionType, value: 'ask' | 'allow' | 'block'): Promise<void> {

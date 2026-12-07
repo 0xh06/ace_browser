@@ -42,6 +42,7 @@
     "electron-vite": "^6.0.0",
     "png-to-ico": "^3.0.2",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.0.0",
     "vitest": "^1.6.0"

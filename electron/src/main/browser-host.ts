@@ -486,7 +486,10 @@ export class BrowserHost {
   }
 
   async checkPermission(origin: string, permission: PermissionType): Promise<'granted' | 'denied' | 'ask'> {
-    return this.store.getPermissionPreferences(origin).then(prefs => prefs[permission])
+    const preference = (await this.store.getPermissionPreferences(origin))[permission]
+    if (preference === 'allow') return 'granted'
+    if (preference === 'block') return 'denied'
+    return 'ask'
   }
 
   async setPermissionPreference(origin: string, permission: PermissionType, value: 'ask' | 'allow' | 'block'): Promise<void> {
