@@ -1,0 +1,20 @@
+{
+  "id": "WB-003",
+  "title": "Feature cards description layout and font inconsistencies",
+  "severity": "medium",
+  "status": "reproduced",
+  "reproduced": true,
+  "source": "visual-inspection",
+  "file": "website/styles.css:618",
+  "description": "Feature row paragraph descriptions lacked consistent font-family, max-width constraints, and overflow-wrap handling, causing potential word-breaking issues and inconsistent typography across viewports.",
+  "steps": [
+    "Navigate to the features section",
+    "Inspect the feature-row paragraph elements",
+    "Verify that descriptions use consistent typography",
+    "Check that text wraps properly on mobile devices"
+  ],
+  "expected": "Descriptions should use system-ui font, have proper max-width (400px on desktop, none on mobile), and overflow-wrap: anywhere for smooth word breaking.",
+  "actual": "Descriptions used default browser font, no max-width, and could break mid-word at every space on narrow viewports.",
+  "resolution": "Added font-family: system-ui, sans-serif; max-width: 400px; overflow-wrap: anywhere to .feature-row p. Added mobile override max-width: none in @media (max-width: 768px). Fixed inconsistent grid-template-columns from 44px to 56px on mobile.",
+  "auth": "none"
+}

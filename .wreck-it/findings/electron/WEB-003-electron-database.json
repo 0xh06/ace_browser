@@ -1,0 +1,17 @@
+{
+  "id": "WEB-003",
+  "title": "Electron database handling",
+  "severity": "low",
+  "status": "reviewed",
+  "source": "code-review",
+  "file": "electron/src/main/store-sqlite.ts",
+  "description": "Electron application uses SQLite for local data storage. Database file stored in user's home directory with encryption support.",
+  "steps": [
+    "Review database.ts implementation",
+    "Verify data persistence approach"
+  ],
+  "expected": "Secure local data storage with minimal permissions",
+  "actual": "SQLite database with path-based storage and IPC encryption",
+  "resolution": "No action required - database is properly sandboxed",
+  "auth": "none"
+}

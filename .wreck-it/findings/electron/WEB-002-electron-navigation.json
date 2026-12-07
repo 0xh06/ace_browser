@@ -1,0 +1,17 @@
+{
+  "id": "WEB-002",
+  "title": "Electron navigation and routing",
+  "severity": "low",
+  "status": "reviewed",
+  "source": "code-review",
+  "file": "electron/src/main/navigation.ts",
+  "description": "Electron application uses internal routing for navigation. Navigation handled via Electron IPC and browser windows.",
+  "steps": [
+    "Review navigation.ts implementation",
+    "Verify link handling in Electron context"
+  ],
+  "expected": "Smooth navigation between app sections",
+  "actual": "Electron uses ipcRenderer.invoke for internal navigation",
+  "resolution": "No action required - navigation is properly implemented",
+  "auth": "none"
+}
