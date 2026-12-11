@@ -263,7 +263,8 @@
     "language": "Language",
     "french": "Français",
     "english": "English",
-    "spanish": "Español"
+    "spanish": "Español",
+    "updateAvailable": "A new version is available!"
   },
   "langNames": {
     "fr": "Français",

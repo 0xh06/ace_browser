@@ -483,29 +483,12 @@ async function registerServiceWorker() {
 
 function showUpdateAvailable() {
     const banner = document.createElement('div');
-    banner.style.cssText = `
-        position: fixed;
-        bottom: var(--space-lg);
-        left: var(--space-lg);
-        right: var(--space-lg);
-        max-width: 400px;
-        margin: 0 auto;
-        padding: var(--space-md) var(--space-lg);
-        background: var(--bg-elevated);
-        border: 1px solid var(--accent);
-        border-radius: var(--radius-lg);
-        box-shadow: var(--shadow-lg);
-        z-index: var(--z-toast);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: var(--space-md);
-        animation: fadeUp var(--transition-slow) ease-out;
-    `;
+    banner.className = 'update-banner';
     banner.setAttribute('role', 'status');
     banner.setAttribute('aria-live', 'polite');
+    const updateText = getNestedTranslationWasm(locales, 'common.updateAvailable') || 'A new version is available!';
     banner.innerHTML = `
-        <span style="font-size: var(--text-small); color: var(--fg-primary);">A new version is available!</span>
+        <span class="update-banner-text">${updateText}</span>
         <button class="btn btn-primary btn-sm" type="button" data-action="reload">Refresh</button>
     `;
     banner.querySelector('[data-action="reload"]').addEventListener('click', () => {
@@ -772,7 +755,7 @@ function updateStatsDisplay(stats) {
     const targetIds = {
         total_downloads: ['stat-downloads', 'stat-downloads-hero'],
         total_visitors: ['stat-visitors', 'stat-visitors-hero'],
-        active_users: ['stat-active-hero']
+        active_users: ['stat-active', 'stat-active-hero']
     };
 
     for (const [key, ids] of Object.entries(targetIds)) {

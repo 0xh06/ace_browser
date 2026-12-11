@@ -495,3 +495,9 @@ pub struct CreatePermissionParams {
     pub permission: PermissionType,
     pub granted: bool,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreateSessionParams {
+    pub id: String,
+    pub data: String,
+}
