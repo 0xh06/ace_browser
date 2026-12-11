@@ -390,7 +390,7 @@ app.get('/og-image.svg', (req, res, next) => {
 });
 
 // Serve logo with proper headers (legacy logo.svg for backward compatibility)
-app.get('/logo.svg', (req, res, next) => {
+app.get(['/logo.svg', '/favicon.ico'], (req, res, next) => {
   res.setHeader('Content-Type', 'image/svg+xml');
   res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
   res.setHeader('Vary', 'Accept-Encoding');
