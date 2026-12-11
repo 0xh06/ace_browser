@@ -1,4 +1,144 @@
 // ========================================
+// WASM MODULE LOADER
+// ========================================
+let wasmReady = false;
+let wasmModule = null;
+
+/**
+ * Initialize the WASM module
+ * Will fallback to pure JS implementations if WASM fails to load
+ */
+async function initWasm() {
+    try {
+        // Load the WASM module - path will be /pkg/browser_wasm.js after wasm-pack build
+        const module = await import('/pkg/browser_wasm.js');
+        await module.default();
+        wasmModule = module;
+        wasmReady = true;
+        console.log('[WASM] Module loaded successfully');
+    } catch (error) {
+        console.warn('[WASM] Failed to load WASM module, falling back to JS:', error);
+        wasmReady = false;
+    }
+}
+
+/**
+ * WASM-optimized number formatting with JS fallback
+ */
+function formatNumberWasm(num) {
+    if (wasmReady && wasmModule && typeof wasmModule.format_number === 'function') {
+        return wasmModule.format_number(num);
+    }
+    if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+    if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+    return num.toString();
+}
+
+/**
+ * WASM-optimized analytics sanitization with JS fallback
+ */
+function sanitizeAnalyticsEventWasm(event, sessionId, currentPathname, currentReferrer) {
+    if (wasmReady && wasmModule && typeof wasmModule.sanitize_analytics_event === 'function') {
+        try {
+            const eventJson = JSON.stringify(event);
+            const resultJson = wasmModule.sanitize_analytics_event(
+                eventJson,
+                sessionId,
+                currentPathname,
+                currentReferrer
+            );
+            return JSON.parse(resultJson);
+        } catch (error) {
+            console.warn('[WASM] sanitize_analytics_event failed, falling back to JS:', error);
+        }
+    }
+    // JS fallback - inline implementation
+    if (!event || typeof event !== 'object' || Array.isArray(event)) {
+        return null;
+    }
+
+    const allowedTypes = new Set(['page_view', 'download_click', 'language_change', 'theme_toggle']);
+    const allowedPlatforms = new Set(['win', 'mac', 'linux']);
+    const allowedLanguages = new Set(['fr', 'en', 'es']);
+    const allowedThemes = new Set(['light', 'dark']);
+
+    const sanitized = {
+        type: event.type,
+        sessionId: sessionId,
+        timestamp: event.timestamp || Date.now(),
+        url: currentPathname,
+        referrer: currentReferrer || null,
+    };
+
+    if (!allowedTypes.has(sanitized.type)) return null;
+
+    if (event.platform && typeof event.platform === 'string' && allowedPlatforms.has(event.platform)) {
+        sanitized.platform = event.platform;
+    }
+    if (event.language && typeof event.language === 'string' && allowedLanguages.has(event.language)) {
+        sanitized.language = event.language;
+    }
+    if (event.theme && typeof event.theme === 'string' && allowedThemes.has(event.theme)) {
+        sanitized.theme = event.theme;
+    }
+
+    return sanitized;
+}
+
+/**
+ * WASM-optimized nested translation with JS fallback
+ */
+function getNestedTranslationWasm(locales, path) {
+    if (wasmReady && wasmModule && typeof wasmModule.get_nested_translation === 'function') {
+        try {
+            const localesJson = JSON.stringify(locales);
+            return wasmModule.get_nested_translation(localesJson, path);
+        } catch (error) {
+            console.warn('[WASM] get_nested_translation failed, falling back to JS:', error);
+        }
+    }
+    // JS fallback
+    return path.split('.').reduce((current, key) => current?.[key], locales) || path;
+}
+
+/**
+ * WASM-optimized stats formatting with JS fallback
+ */
+function formatStatsWasm(stats) {
+    if (wasmReady && wasmModule && typeof wasmModule.format_stats === 'function') {
+        try {
+            const statsJson = JSON.stringify(stats);
+            const resultJson = wasmModule.format_stats(statsJson);
+            return JSON.parse(resultJson);
+        } catch (error) {
+            console.warn('[WASM] format_stats failed, falling back to JS:', error);
+        }
+    }
+    // JS fallback
+    return {
+        total_downloads: formatNumberWasm(stats.total_downloads || 0),
+        total_visitors: formatNumberWasm(stats.total_visitors || 0),
+        active_users: formatNumberWasm(stats.active_users || 0),
+    };
+}
+
+/**
+ * WASM-optimized platform mapping with JS fallback
+ */
+function mapDisplayPlatformToCodeWasm(displayPlatform) {
+    if (wasmReady && wasmModule && typeof wasmModule.map_display_platform_to_code === 'function') {
+        return wasmModule.map_display_platform_to_code(displayPlatform);
+    }
+    // JS fallback
+    const platformMap = {
+        'WIN x64': 'win',
+        'MAC ARM64': 'mac',
+        'LINUX AppImage': 'linux'
+    };
+    return platformMap[displayPlatform] || 'linux';
+}
+
+// ========================================
 // I18N SYSTEM
 // ========================================
 const SUPPORTED_LANGUAGES = ['fr', 'en', 'es'];
@@ -76,6 +216,33 @@ function applyTranslations() {
     // Elements with data-i18n-html attribute (for HTML content) - check first to avoid override
     document.querySelectorAll('[data-i18n-html]').forEach(el => {
         const key = el.dataset.i18nHtml;
+        const translation = getNestedTranslationWasm(locales, key);
+        if (translation) {
+            el.innerHTML = translation;
+        }
+    });
+
+    // Elements with data-i18n attribute
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        // Skip if already handled by data-i18n-html
+        if (el.hasAttribute('data-i18n-html')) return;
+
+        const key = el.dataset.i18n;
+        const translation = getNestedTranslationWasm(locales, key);
+        if (translation) {
+            if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                el.placeholder = translation;
+            } else {
+                el.textContent = translation;
+            }
+        }
+    });
+}
+
+function applyTranslations() {
+    // Elements with data-i18n-html attribute (for HTML content) - check first to avoid override
+    document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const key = el.dataset.i18nHtml;
         const translation = getNestedTranslation(locales, key);
         if (translation) {
             el.innerHTML = translation;
@@ -97,10 +264,6 @@ function applyTranslations() {
             }
         }
     });
-}
-
-function getNestedTranslation(obj, path) {
-    return path.split('.').reduce((current, key) => current?.[key], obj);
 }
 
 function updateMetaTags() {
@@ -250,11 +413,13 @@ async function sendAnalytics(eventName, data = {}) {
     if (document.documentElement.hasAttribute('data-analytics-disabled')) return;
 
     try {
-        // Sanitize the event data
-        const eventData = sanitizeAnalyticsEvent({
-            type: eventName,
-            ...data,
-        });
+        // Sanitize the event data using WASM-optimized function
+        const eventData = sanitizeAnalyticsEventWasm(
+            { type: eventName, ...data },
+            SESSION_ID,
+            window.location.pathname,
+            document.referrer || ''
+        );
 
         if (!eventData) {
             console.debug('Analytics event rejected by client-side validation:', eventName);
@@ -290,14 +455,9 @@ function trackPageView() {
     sendAnalytics('page_view');
 }
 
-// Platform mapping from display names to server-acceptable values
+// Platform mapping from display names to server-acceptable values (WASM-optimized)
 function mapDisplayPlatformToCode(displayPlatform) {
-    const platformMap = {
-        'WIN x64': 'win',
-        'MAC ARM64': 'mac',
-        'LINUX AppImage': 'linux'
-    };
-    return platformMap[displayPlatform] || 'linux'; // default to linux
+    return mapDisplayPlatformToCodeWasm(displayPlatform);
 }
 
 function trackDownload(platform, version) {
@@ -633,6 +793,7 @@ function updateConnectionStatus(connected, failed = false) {
 }
 
 function updateStatsDisplay(stats) {
+    const formatted = formatStatsWasm(stats);
     const targetIds = {
         total_downloads: ['stat-downloads', 'stat-downloads-hero'],
         total_visitors: ['stat-visitors', 'stat-visitors-hero'],
@@ -640,20 +801,14 @@ function updateStatsDisplay(stats) {
     };
 
     for (const [key, ids] of Object.entries(targetIds)) {
-        const value = stats[key];
+        const value = formatted[key];
         if (value === undefined) continue;
 
         for (const id of ids) {
             const element = document.getElementById(id);
-            if (element) element.textContent = formatNumber(value);
+            if (element) element.textContent = value;
         }
     }
-}
-
-function formatNumber(num) {
-    if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
-    if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
-    return num.toString();
 }
 
 

@@ -56,6 +56,7 @@ website/*.db
 website/*.sqlite*
 website/cookies.txt
 website/*screenshot*.png
+website/target/
 
 # Electron test outputs
 electron/playwright-report/

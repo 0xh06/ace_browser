@@ -588,5 +588,11 @@
     </footer>
 
     <script src="/app.js" type="module" defer></script>
+    <script>
+        // Initialize WASM module on page load
+        if (typeof initWasm === 'function') {
+            initWasm();
+        }
+    </script>
 </body>
 </html>

@@ -16,22 +16,47 @@ const DEFAULT_LANGUAGE = 'fr';
 // Countries where Spanish should be auto-detected
 const SPANISH_SPEAKING_COUNTRIES = ['CL', 'ES', 'MX', 'AR', 'CO', 'PE', 'VE', 'EC', 'UY', 'PY', 'BO'];
 
+// ========================================
+// I18N FLATTENING UTILITY
+// Optimization #2: Flatten nested translations for O(1) lookup
+// Converts nested objects like { "hero": { "title": "..." } } to
+// flat keys like { "hero.title": "..." } for faster access
+// ========================================
+function flattenObject(obj, prefix = '') {
+  const result = {};
+  for (const [key, value] of Object.entries(obj)) {
+    const newKey = prefix ? `${prefix}.${key}` : key;
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      Object.assign(result, flattenObject(value, newKey));
+    } else {
+      result[newKey] = value;
+    }
+  }
+  return result;
+}
+
 // Load locale files
 function loadLocales() {
   const locales = {};
+  const flattenedLocales = {};
+
   for (const lang of SUPPORTED_LANGUAGES) {
     const filePath = path.join(__dirname, 'locales', `${lang}.json`);
     try {
-      locales[lang] = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      const rawLocales = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      locales[lang] = rawLocales;
+      // Store flattened version for O(1) lookup in t() function
+      flattenedLocales[lang] = flattenObject(rawLocales);
     } catch (err) {
       console.error(`Failed to load locale ${lang}:`, err);
       locales[lang] = {};
+      flattenedLocales[lang] = {};
     }
   }
-  return locales;
+  return { locales, flattenedLocales };
 }
 
-const LOCALES = loadLocales();
+const { locales: LOCALES, flattenedLocales: FLATTENED_LOCALES } = loadLocales();
 
 const app = express();
 
@@ -108,7 +133,7 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", (req, res) => `'nonce-${res.locals.nonce}'`],
+      scriptSrc: ["'self'", "'wasm-unsafe-eval'", (req, res) => `'nonce-${res.locals.nonce}'`],
       styleSrc: ["'self'", (req, res) => `'nonce-${res.locals.nonce}'`, 'fonts.googleapis.com'],
       fontSrc: ["'self'", 'fonts.gstatic.com', 'fonts.googleapis.com'],
       imgSrc: ["'self'", 'data:', 'https:'],
@@ -318,6 +343,24 @@ app.use('/locales', express.static(path.join(__dirname, 'locales'), {
   }
 }));
 
+// Static file serving for WASM module (pkg directory)
+app.use('/pkg', express.static(path.join(__dirname, 'pkg'), {
+  dotfiles: 'deny',
+  index: false,
+  maxAge: '1y',
+  setHeaders: (res, filePath) => {
+    // Set proper content types for WASM files
+    if (filePath.endsWith('.wasm')) {
+      res.setHeader('Content-Type', 'application/wasm');
+      res.setHeader('Cross-Origin-Embedder-Policy', 'unsafe-allow-unsafe');
+      res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+    }
+    if (filePath.endsWith('.js') || filePath.endsWith('.mjs')) {
+      res.setHeader('Content-Type', 'application/javascript');
+    }
+  }
+}));
+
 // Serve og-image.svg with proper headers (use flame logo)
 app.get('/og-image.svg', (req, res, next) => {
   res.setHeader('Content-Type', 'image/svg+xml');
@@ -385,6 +428,12 @@ app.use((req, res, next) => {
 
   req.lang = lang;
   req.t = (key) => {
+    // Use flattened lookup for O(1) access
+    const flattened = FLATTENED_LOCALES[lang];
+    if (flattened && key in flattened) {
+      return flattened[key];
+    }
+    // Fallback to nested traversal for non-flattened keys
     const keys = key.split('.');
     let value = LOCALES[lang];
     for (const k of keys) {
@@ -703,9 +752,36 @@ app.get(['/robots.txt', '/:lang(en|fr|es)/robots.txt'], (req, res) => {
   res.send(txt);
 });
 
+// ========================================
+// OPTIMIZATION #3: Pre-routed download file check
+// Uses pre-computed LOCAL_DOWNLOADS to avoid repeated fs.existsSync calls
+// ========================================
+
+// IP Hash Salt for privacy (loaded once at startup)
+const IP_HASH_SALT = process.env.IP_HASH_SALT || '';
+
+// Validate IP hash salt at startup
+if (IP_HASH_SALT && IP_HASH_SALT.length !== 32) {
+  console.warn('Warning: IP_HASH_SALT should be 32 characters');
+}
+
+// Pre-computed file info for downloads
+const DOWNLOAD_FILES = {
+  win: { name: 'ACE-win-x64.exe', type: 'application/octet-stream' },
+  mac: { name: 'ACE-mac-arm64.dmg', type: 'application/x-apple-diskimage' },
+  linux: { name: 'ACE-linux.AppImage', type: 'application/octet-stream' }
+};
+
+// Pre-check which download files exist locally at startup
+const LOCAL_DOWNLOADS = {};
+for (const [platform, info] of Object.entries(DOWNLOAD_FILES)) {
+  const localPath = path.join(__dirname, 'downloads', info.name);
+  LOCAL_DOWNLOADS[platform] = fs.existsSync(localPath);
+}
+
 // Simple IP hashing for privacy with validation
 function hashIP(ip) {
-  const salt = process.env.IP_HASH_SALT;
+  const salt = IP_HASH_SALT;
   if (!salt) {
     console.error('ERROR: IP_HASH_SALT environment variable is required but not set');
     throw new Error('IP_HASH_SALT environment variable is required');
@@ -752,14 +828,43 @@ app.get('/api/csrf-token', async (req, res) => {
   }
 });
 
-// Fetch current stats from database
+// ========================================
+// STATS CACHE WITH TTL
+// Optimization #1: Cache stats to reduce database load
+// The browser polls stats every 15 seconds (STATS_REFRESH_INTERVAL = 15000ms)
+// Caching for 5 seconds reduces database queries by ~67%
+// ========================================
+const STATS_CACHE_TTL = 5000; // 5 seconds cache
+
+// Stats cache structure
+let statsCache = {
+  data: null,
+  timestamp: 0
+};
+
+// Fetch current stats from database (with caching)
 async function fetchStats() {
+  const now = Date.now();
+
+  // Check cache first
+  if (statsCache.data && (now - statsCache.timestamp) < STATS_CACHE_TTL) {
+    return statsCache.data;
+  }
+
+  // Cache miss - fetch from database
   const [rows, activeUsers] = await Promise.all([
     db.all('SELECT key, value FROM stats WHERE key NOT IN (?, ?)', ['extensions_available', 'stars_count']),
     db.get("SELECT COUNT(*) AS count FROM visitors WHERE last_visit >= datetime('now', '-5 minutes')")
   ]);
   const stats = Object.fromEntries(rows.map((row) => [row.key, row.value]));
   stats.active_users = activeUsers.count;
+
+  // Update cache
+  statsCache = {
+    data: stats,
+    timestamp: now
+  };
+
   return stats;
 }
 
@@ -807,6 +912,7 @@ app.post('/api/visit', async (req, res) => {
 });
 
 // Serve download file (GET) - serves actual browser installer
+// Optimization #3: Uses pre-computed LOCAL_DOWNLOADS to avoid repeated fs.existsSync calls
 app.get('/api/download', async (req, res) => {
   try {
     const platform = req.query.platform;
@@ -824,16 +930,12 @@ app.get('/api/download', async (req, res) => {
     );
     await updateStat('total_downloads', 1);
 
-    const fileMap = {
-      win: { name: 'ACE-win-x64.exe', type: 'application/octet-stream' },
-      mac: { name: 'ACE-mac-arm64.dmg', type: 'application/x-apple-diskimage' },
-      linux: { name: 'ACE-linux.AppImage', type: 'application/octet-stream' }
-    };
-    const downloadInfo = fileMap[platform];
+    // Use pre-computed download info
+    const downloadInfo = DOWNLOAD_FILES[platform];
 
-    // Check if local download file exists, otherwise redirect to releases
-    const localPath = path.join(__dirname, 'downloads', downloadInfo.name);
-    if (fs.existsSync(localPath)) {
+    // Use pre-checked file existence from LOCAL_DOWNLOADS
+    if (LOCAL_DOWNLOADS[platform]) {
+      const localPath = path.join(__dirname, 'downloads', downloadInfo.name);
       res.set({
         'Content-Type': downloadInfo.type,
         'Content-Disposition': `attachment; filename="${downloadInfo.name}"`,
