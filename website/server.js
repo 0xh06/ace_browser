@@ -63,9 +63,18 @@ function loadLocales() {
 const { locales: LOCALES, flattenedLocales: FLATTENED_LOCALES } = loadLocales();
 
 const app = express();
+const IP_HASH_SALT = process.env.IP_HASH_SALT || '';
+const hasValidIpHashSalt = /^[0-9a-fA-F]{32}$/.test(IP_HASH_SALT);
 
-if (process.env.VERCEL && (!process.env.IP_HASH_SALT || !/^[0-9a-fA-F]{32}$/.test(process.env.IP_HASH_SALT))) {
-  throw new Error('A 32-character hexadecimal IP_HASH_SALT is required on Vercel');
+if (!hasValidIpHashSalt) {
+  console.warn('IP_HASH_SALT is not configured; IP-based tracking endpoints will return HTTP 503');
+}
+
+function requireIpHashSalt(req, res, next) {
+  if (!hasValidIpHashSalt) {
+    return res.status(503).json({ error: 'IP-based tracking is unavailable until IP_HASH_SALT is configured' });
+  }
+  next();
 }
 
 // Trust proxy for correct IP behind reverse proxy (nginx, Cloudflare, etc.)
@@ -286,6 +295,10 @@ const csrfLimiter = rateLimit({
 const csrfProtection = async (req, res, next) => {
   // Skip CSRF for GET requests
   if (req.method === 'GET') return next();
+
+  if (!hasValidIpHashSalt) {
+    return res.status(503).json({ error: 'IP-based tracking is unavailable until IP_HASH_SALT is configured' });
+  }
 
   // Get token from header, body, or cookie (HttpOnly cookie is primary)
   const token = req.headers['x-csrf-token'] || req.body?._csrf || req.cookies?.csrf_token;
@@ -807,14 +820,6 @@ app.get(['/robots.txt', '/:lang(en|fr|es)/robots.txt'], (req, res) => {
 // Uses pre-computed LOCAL_DOWNLOADS to avoid repeated fs.existsSync calls
 // ========================================
 
-// IP Hash Salt for privacy (loaded once at startup)
-const IP_HASH_SALT = process.env.IP_HASH_SALT || '';
-
-// Validate IP hash salt at startup
-if (IP_HASH_SALT && IP_HASH_SALT.length !== 32) {
-  console.warn('Warning: IP_HASH_SALT should be 32 characters');
-}
-
 // Pre-computed file info for downloads
 const DOWNLOAD_FILES = {
   win: { name: 'ACE-win-x64.exe', type: 'application/octet-stream' },
@@ -845,7 +850,7 @@ function hashIP(ip) {
 }
 
 // CSRF token endpoint with session binding and rate limiting
-app.get('/api/csrf-token', async (req, res) => {
+app.get('/api/csrf-token', requireIpHashSalt, async (req, res) => {
   try {
     const ip = req.ip || req.connection.remoteAddress || 'unknown';
     const ipHash = hashIP(ip);
@@ -963,7 +968,7 @@ app.post('/api/visit', async (req, res) => {
 
 // Serve download file (GET) - serves actual browser installer
 // Optimization #3: Uses pre-computed LOCAL_DOWNLOADS to avoid repeated fs.existsSync calls
-app.get('/api/download', async (req, res) => {
+app.get('/api/download', requireIpHashSalt, async (req, res) => {
   try {
     const platform = req.query.platform;
     if (!platform || !ALLOWED_DOWNLOAD_PLATFORMS.has(platform)) {
