@@ -9,12 +9,16 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const db = require('./database');
 
-// Supported languages
-const SUPPORTED_LANGUAGES = ['fr', 'en', 'es'];
-const DEFAULT_LANGUAGE = 'fr';
-
-// Countries where Spanish should be auto-detected
-const SPANISH_SPEAKING_COUNTRIES = ['CL', 'ES', 'MX', 'AR', 'CO', 'PE', 'VE', 'EC', 'UY', 'PY', 'BO'];
+// Import shared international constants
+const {
+    SUPPORTED_LANGUAGES,
+    DEFAULT_LANGUAGE,
+    SPANISH_SPEAKING_COUNTRIES,
+    ALLOWED_EVENT_TYPES,
+    ALLOWED_DOWNLOAD_PLATFORMS,
+    ALLOWED_LANGUAGES,
+    ALLOWED_THEMES
+} = require('./constants.cjs');
 
 // ========================================
 // I18N FLATTENING UTILITY
@@ -554,15 +558,6 @@ app.get('/api/locales', (req, res) => {
 // ========================================
 // ANALYTICS ENDPOINT (Privacy-first)
 // ========================================
-const ALLOWED_EVENT_TYPES = new Set([
-  'page_view',
-  'download_click',
-  'language_change',
-  'theme_toggle'
-]);
-
-// Allowed download platforms for validation
-const ALLOWED_DOWNLOAD_PLATFORMS = new Set(['win', 'mac', 'linux']);
 
 // Sanitize event data - prevent prototype pollution and XSS
 function sanitizeEvent(event) {
@@ -620,10 +615,10 @@ function sanitizeEvent(event) {
   if (safeEvent.platform && typeof safeEvent.platform === 'string' && ALLOWED_DOWNLOAD_PLATFORMS.has(safeEvent.platform)) {
     sanitized.platform = escapeHtml(safeEvent.platform);
   }
-  if (safeEvent.language && typeof safeEvent.language === 'string' && SUPPORTED_LANGUAGES.includes(safeEvent.language)) {
+  if (safeEvent.language && typeof safeEvent.language === 'string' && ALLOWED_LANGUAGES.has(safeEvent.language)) {
     sanitized.language = escapeHtml(safeEvent.language);
   }
-  if (safeEvent.theme && typeof safeEvent.theme === 'string' && ['light', 'dark'].includes(safeEvent.theme)) {
+  if (safeEvent.theme && typeof safeEvent.theme === 'string' && ALLOWED_THEMES.has(safeEvent.theme)) {
     sanitized.theme = escapeHtml(safeEvent.theme);
   }
 

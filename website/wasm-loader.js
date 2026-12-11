@@ -10,6 +10,14 @@
  *   const formatted = formatNumber(1500); // "1.5K"
  */
 
+// Import shared constants to avoid creating Sets on every call
+import {
+    ALLOWED_EVENT_TYPES,
+    ALLOWED_DOWNLOAD_PLATFORMS as ALLOWED_PLATFORMS,
+    ALLOWED_LANGUAGES,
+    ALLOWED_THEMES
+} from './constants.js';
+
 let wasmModule = null;
 let wasmReady = false;
 
@@ -262,10 +270,11 @@ function sanitizeAnalyticsEventJs(event, sessionId, currentPathname, currentRefe
         return null;
     }
 
-    const allowedTypes = new Set(['page_view', 'download_click', 'language_change', 'theme_toggle']);
-    const allowedPlatforms = new Set(['win', 'mac', 'linux']);
-    const allowedLanguages = new Set(['fr', 'en', 'es']);
-    const allowedThemes = new Set(['light', 'dark']);
+    // Use imported Sets (pre-defined, no allocation on each call)
+    const allowedTypes = ALLOWED_EVENT_TYPES;
+    const allowedPlatforms = ALLOWED_PLATFORMS;
+    const allowedLanguages = ALLOWED_LANGUAGES;
+    const allowedThemes = ALLOWED_THEMES;
 
     const sanitized = {
         type: event.type,

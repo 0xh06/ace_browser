@@ -27,6 +27,7 @@ dist/
 build/
 *.min.js
 *.min.css
+tauri/src-tauri/target/
 
 # IDE
 .vscode/

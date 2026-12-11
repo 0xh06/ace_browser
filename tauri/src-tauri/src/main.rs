@@ -118,7 +118,7 @@ fn main() {
                 Ok(())
             })
         })
-        .protocol(tauri::generate_handler![protocol::handle_browser_protocol])
+        .protocol("browser", protocol::handle_browser_protocol)
         .invoke_handler(tauri::generate_handler![
             ping,
             get_app_version,

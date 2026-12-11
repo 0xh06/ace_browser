@@ -4,6 +4,9 @@ version = "0.1.1"
 edition = "2021"
 description = "Rust/WASM performance modules for browser website - optimized for WASM"
 
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false
+
 [lib]
 crate-type = ["cdylib", "rlib"]
 

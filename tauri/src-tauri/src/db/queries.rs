@@ -796,21 +796,24 @@ pub async fn clear_recently_closed_tabs(pool: &SqlitePool, window_type: Option<W
 // SESSIONS
 // ============================================================================
 
-pub async fn get_sessions(pool: &SqlitePool) -> Result<Vec<Session>, sqlx::Error> {
+/// Get all sessions from the database (internal query function)
+pub async fn fetch_sessions(pool: &SqlitePool) -> Result<Vec<Session>, sqlx::Error> {
     let rows = query_as!(SessionRow, "SELECT id, data, created_at, updated_at FROM sessions ORDER BY updated_at DESC")
         .fetch_all(pool)
         .await?;
     Ok(rows.into_iter().map(Into::into).collect())
 }
 
-pub async fn get_session_by_id(pool: &SqlitePool, id: &str) -> Result<Option<Session>, sqlx::Error> {
+/// Get a session by ID from the database (internal query function)
+pub async fn fetch_session_by_id(pool: &SqlitePool, id: &str) -> Result<Option<Session>, sqlx::Error> {
     query_as!(SessionRow, "SELECT id, data, created_at, updated_at FROM sessions WHERE id = ?", id)
         .fetch_optional(pool)
         .await
         .map(|r| r.map(Into::into))
 }
 
-pub async fn create_session(pool: &SqlitePool, params: CreateSessionParams) -> Result<Session, sqlx::Error> {
+/// Create a new session in the database (internal query function)
+pub async fn create_session_record(pool: &SqlitePool, params: CreateSessionParams) -> Result<Session, sqlx::Error> {
     let now = chrono::Utc::now().timestamp_millis();
     query!(
         "INSERT INTO sessions (id, data, created_at, updated_at) VALUES (?, ?, ?, ?)",
@@ -821,22 +824,24 @@ pub async fn create_session(pool: &SqlitePool, params: CreateSessionParams) -> R
     )
     .execute(pool)
     .await?;
-    get_session_by_id(pool, &params.id).await.map(|r| r.unwrap())
+    fetch_session_by_id(pool, &params.id).await.map(|r| r.unwrap())
 }
 
-pub async fn update_session(pool: &SqlitePool, id: &str, data: &str) -> Result<Option<Session>, sqlx::Error> {
+/// Update a session in the database (internal query function)
+pub async fn update_session_record(pool: &SqlitePool, id: &str, data: &str) -> Result<Option<Session>, sqlx::Error> {
     let now = chrono::Utc::now().timestamp_millis();
     let result = query!("UPDATE sessions SET data = ?, updated_at = ? WHERE id = ?", data, now, id)
         .execute(pool)
         .await?;
     if result.rows_affected() > 0 {
-        get_session_by_id(pool, id).await
+        fetch_session_by_id(pool, id).await
     } else {
         Ok(None)
     }
 }
 
-pub async fn delete_session(pool: &SqlitePool, id: &str) -> Result<bool, sqlx::Error> {
+/// Delete a session from the database (internal query function)
+pub async fn delete_session_record(pool: &SqlitePool, id: &str) -> Result<bool, sqlx::Error> {
     let result = query!("DELETE FROM sessions WHERE id = ?", id)
         .execute(pool)
         .await?;

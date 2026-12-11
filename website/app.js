@@ -36,6 +36,7 @@ function formatNumberWasm(num) {
 
 /**
  * WASM-optimized analytics sanitization with JS fallback
+ * Uses pre-defined Sets from shared-config.js to avoid allocation on each call
  */
 function sanitizeAnalyticsEventWasm(event, sessionId, currentPathname, currentReferrer) {
     if (wasmReady && wasmModule && typeof wasmModule.sanitize_analytics_event === 'function') {
@@ -52,15 +53,10 @@ function sanitizeAnalyticsEventWasm(event, sessionId, currentPathname, currentRe
             console.warn('[WASM] sanitize_analytics_event failed, falling back to JS:', error);
         }
     }
-    // JS fallback - inline implementation
+    // JS fallback - uses imported Sets (no allocation on each call)
     if (!event || typeof event !== 'object' || Array.isArray(event)) {
         return null;
     }
-
-    const allowedTypes = new Set(['page_view', 'download_click', 'language_change', 'theme_toggle']);
-    const allowedPlatforms = new Set(['win', 'mac', 'linux']);
-    const allowedLanguages = new Set(['fr', 'en', 'es']);
-    const allowedThemes = new Set(['light', 'dark']);
 
     const sanitized = {
         type: event.type,
@@ -70,15 +66,15 @@ function sanitizeAnalyticsEventWasm(event, sessionId, currentPathname, currentRe
         referrer: currentReferrer || null,
     };
 
-    if (!allowedTypes.has(sanitized.type)) return null;
+    if (!ALLOWED_EVENT_TYPES.has(sanitized.type)) return null;
 
-    if (event.platform && typeof event.platform === 'string' && allowedPlatforms.has(event.platform)) {
+    if (event.platform && typeof event.platform === 'string' && ALLOWED_PLATFORMS.has(event.platform)) {
         sanitized.platform = event.platform;
     }
-    if (event.language && typeof event.language === 'string' && allowedLanguages.has(event.language)) {
+    if (event.language && typeof event.language === 'string' && ALLOWED_LANGUAGES.has(event.language)) {
         sanitized.language = event.language;
     }
-    if (event.theme && typeof event.theme === 'string' && allowedThemes.has(event.theme)) {
+    if (event.theme && typeof event.theme === 'string' && ALLOWED_THEMES.has(event.theme)) {
         sanitized.theme = event.theme;
     }
 
@@ -139,13 +135,18 @@ function mapDisplayPlatformToCodeWasm(displayPlatform) {
 }
 
 // ========================================
-// I18N SYSTEM
+// IMPORT SHARED CONFIGURATION
+// Unified constants for server and client
 // ========================================
-const SUPPORTED_LANGUAGES = ['fr', 'en', 'es'];
-const DEFAULT_LANGUAGE = 'fr';
-
-// Countries where Spanish should be auto-detected
-const SPANISH_SPeaking_COUNTRIES = ['CL', 'ES', 'MX', 'AR', 'CO', 'PE', 'VE', 'EC', 'UY', 'PY', 'BO'];
+import {
+    SUPPORTED_LANGUAGES,
+    DEFAULT_LANGUAGE,
+    SPANISH_SPEAKING_COUNTRIES,
+    ALLOWED_EVENT_TYPES,
+    ALLOWED_DOWNLOAD_PLATFORMS as ALLOWED_PLATFORMS,
+    ALLOWED_LANGUAGES,
+    ALLOWED_THEMES
+} from './constants.js';
 
 let currentLang = DEFAULT_LANGUAGE;
 let locales = {};
@@ -183,7 +184,7 @@ function detectPreferredLanguage() {
     const geoCountry = localStorage.getItem('geo-country');
     if (geoCountry) {
         const countryUpper = geoCountry.toUpperCase();
-        if (SPANISH_SPeaking_COUNTRIES.includes(countryUpper)) {
+        if (SPANISH_SPEAKING_COUNTRIES.includes(countryUpper)) {
             return 'es';
         }
     }
@@ -229,33 +230,6 @@ function applyTranslations() {
 
         const key = el.dataset.i18n;
         const translation = getNestedTranslationWasm(locales, key);
-        if (translation) {
-            if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
-                el.placeholder = translation;
-            } else {
-                el.textContent = translation;
-            }
-        }
-    });
-}
-
-function applyTranslations() {
-    // Elements with data-i18n-html attribute (for HTML content) - check first to avoid override
-    document.querySelectorAll('[data-i18n-html]').forEach(el => {
-        const key = el.dataset.i18nHtml;
-        const translation = getNestedTranslation(locales, key);
-        if (translation) {
-            el.innerHTML = translation;
-        }
-    });
-
-    // Elements with data-i18n attribute
-    document.querySelectorAll('[data-i18n]').forEach(el => {
-        // Skip if already handled by data-i18n-html
-        if (el.hasAttribute('data-i18n-html')) return;
-
-        const key = el.dataset.i18n;
-        const translation = getNestedTranslation(locales, key);
         if (translation) {
             if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
                 el.placeholder = translation;
@@ -358,10 +332,11 @@ function sanitizeAnalyticsEvent(event) {
         return null;
     }
 
-    const allowedTypes = new Set(['page_view', 'download_click', 'language_change', 'theme_toggle']);
-    const allowedPlatforms = new Set(['win', 'mac', 'linux']);
-    const allowedLanguages = new Set(['fr', 'en', 'es']);
-    const allowedThemes = new Set(['light', 'dark']);
+    // Use pre-defined Sets from shared-config to avoid creation on every call
+    const allowedTypes = ALLOWED_EVENT_TYPES;
+    const allowedPlatforms = ALLOWED_PLATFORMS;
+    const allowedLanguages = ALLOWED_LANGUAGES;
+    const allowedThemes = ALLOWED_THEMES;
 
     const sanitized = {
         type: event.type,
