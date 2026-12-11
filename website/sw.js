@@ -10,7 +10,7 @@ const URLs_TO_CACHE = [
   '/app.js'
 ];
 
-// Install event - cache essential assets
+// Pre-cache assets during installation
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -28,7 +28,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((cacheName) => {
-          // Delete old caches
+          // Delete old caches except the current one
           if (cacheName !== CACHE_NAME) {
             return caches.delete(cacheName);
           }
@@ -46,11 +46,64 @@ async function cacheResponse(request, response) {
     const cache = await caches.open(CACHE_NAME);
     await cache.put(request, response.clone());
   } catch (e) {
-    // Cache operation failed, ignore
+    // Cache operation failed, ignore silently
   }
 }
 
-// Fetch event - serve from cache, fall back to network
+// Security: Check if response has appropriate security headers
+function isValidCacheResponse(response) {
+  if (!response || response.status !== 200) {
+    return false;
+  }
+
+  // Only cache basic responses (from same origin)
+  // This prevents caching of error pages or redirects
+  if (response.type !== 'basic' && response.type !== 'cors') {
+    return false;
+  }
+
+  // Security headers to validate
+  const cspHeader = response.headers.get('content-security-policy');
+  // Block responses without CSP (potential security issue)
+  if (!cspHeader) {
+    console.warn('[SW] Response missing CSP header, not caching');
+    return false;
+  }
+
+  return true;
+}
+
+// Handle WASM module requests (dynamic imports)
+async function handleWasmRequest(event) {
+  const url = new URL(event.request.url);
+
+  // Handle WASM pkg directory requests
+  if (url.pathname.startsWith('/pkg/')) {
+    try {
+      const response = await fetch(event.request);
+
+      // Validate response before caching
+      if (isValidCacheResponse(response)) {
+        await cacheResponse(event.request, response);
+      }
+
+      return response;
+    } catch (e) {
+      // Network failed, try cache
+      const cached = await caches.match(event.request);
+      if (cached) return cached;
+
+      // No cached version, return error
+      return new Response('WASM module unavailable offline', {
+        status: 503,
+        statusText: 'WASM module unavailable',
+        headers: { 'Content-Type': 'text/plain' }
+      });
+    }
+  }
+}
+
+// Fetch event - serve from cache, fall back to network with security checks
 self.addEventListener('fetch', (event) => {
   // Only handle GET requests
   if (event.request.method !== 'GET') {
@@ -59,13 +112,19 @@ self.addEventListener('fetch', (event) => {
 
   const requestUrl = event.request.url;
 
+  // Handle WASM module requests
+  if (requestUrl.includes('/pkg/') || requestUrl.includes('.wasm')) {
+    event.respondWith(handleWasmRequest(event));
+    return;
+  }
+
   // Handle locale API requests with network-first strategy
   if (requestUrl.includes('/api/locales/')) {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
           // Cache successful responses
-          if (response.ok) {
+          if (isValidCacheResponse(response)) {
             void cacheResponse(event.request, response);
           }
           return response;
@@ -84,17 +143,21 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first strategy for other requests
+  // Handle analytics requests - network only (privacy)
+  if (requestUrl.includes('/api/analytics')) {
+    // Don't cache analytics requests for privacy
+    event.respondWith(fetch(event.request));
+    return;
+  }
+
+  // Network-first strategy for other requests with security validation
   event.respondWith(
     fetch(event.request)
       .then((response) => {
-        // Don't cache bad responses
-        if (!response || response.status !== 200 || response.type !== 'basic') {
-          return response;
+        // Validate response before caching
+        if (isValidCacheResponse(response)) {
+          void cacheResponse(event.request, response);
         }
-
-        // Cache successful responses
-        void cacheResponse(event.request, response);
 
         return response;
       })
@@ -107,7 +170,21 @@ self.addEventListener('fetch', (event) => {
 
 // Handle messages from the client
 self.addEventListener('message', (event) => {
-  if (event.data?.type === 'SKIP_WAITING') {
-    self.skipWaiting();
+  switch (event.data?.type) {
+    case 'SKIP_WAITING':
+      self.skipWaiting();
+      break;
+    case 'CACHE_URLS':
+      // Allow clients to dynamically cache URLs
+      if (event.data?.urls && Array.isArray(event.data.urls)) {
+        caches.open(CACHE_NAME).then(cache => cache.addAll(event.data.urls));
+      }
+      break;
+    case 'CLEAR_CACHE':
+      // Allow clients to clear the cache (for updates)
+      caches.keys().then(cacheNames => {
+        return Promise.all(cacheNames.map(cacheName => caches.delete(cacheName)));
+      });
+      break;
   }
 });

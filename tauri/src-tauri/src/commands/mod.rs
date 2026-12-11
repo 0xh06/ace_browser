@@ -15,6 +15,7 @@ pub mod oauth;
 pub mod sync;
 pub mod permissions;
 pub mod sessions;
+pub mod window;
 
 // Re-export all commands for easy importing
 pub use settings::*;
@@ -29,3 +30,4 @@ pub use oauth::*;
 pub use sync::*;
 pub use permissions::*;
 pub use sessions::*;
+pub use window::*;

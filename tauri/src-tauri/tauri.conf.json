@@ -4,10 +4,8 @@
   "version": "1.0.0",
   "identifier": "fr.ace.desktop",
   "build": {
-    "beforeDevCommand": "npm run dev",
-    "beforeBuildCommand": "npm run build",
     "devUrl": "http://localhost:1420",
-    "frontendDist": "../dist"
+    "frontendDist": "../../dist"
   },
   "app": {
     "windows": [
@@ -27,7 +25,7 @@
     ],
     "macOSPrivateApi": true,
     "security": {
-      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob:"
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob:"
     }
   },
   "bundle": {
@@ -47,8 +45,7 @@
       "nsis": {
         "installerIcon": "icons/icon.ico",
         "uninstallerIcon": "icons/icon.ico",
-        "headerImage": "icons/header.png",
-        "licenseFile": "LICENSE"
+        "headerImage": "icons/header.png"
       }
     },
     "macOS": {
@@ -69,16 +66,6 @@
     "updater": {
       "endpoints": ["https://github.com/an06s/browser-tauri/releases/latest/download/latest.json"],
       "dialog": true
-    },
-    "global-shortcut": {
-      "shortcuts": {
-        "Ctrl+N": "new-window",
-        "Ctrl+T": "new-tab",
-        "Ctrl+W": "close-tab",
-        "Ctrl+Shift+T": "reopen-closed-tab",
-        "Ctrl+L": "focus-address-bar",
-        "Ctrl+Shift+N": "new-private-window"
-      }
     }
   }
 }

@@ -3,130 +3,68 @@
 // Handles browser:// URLs (newtab, app, bookmarks, etc.)
 // ============================================================================
 
-use tauri::{AppHandle, Manager, Url};
-use tauri::http::response::Body;
+use tauri::http::{Request, Response, StatusCode};
+
+fn response(status: StatusCode, content_type: &str, body: String) -> Response<Vec<u8>> {
+    Response::builder()
+        .status(status)
+        .header("Content-Type", content_type)
+        .body(body.into_bytes())
+        .expect("static protocol response headers are valid")
+}
 
 /// Handler for browser:// protocol URLs
-pub async fn handle_browser_protocol(
-    app: AppHandle,
-    request: tauri::http::Request,
-) -> Result<tauri::http::Response<Body<String>>, tauri::http::ErrorResponse> {
-    let uri = request.uri().clone();
-    let url = uri.to_string();
+pub fn handle_browser_protocol(request: Request<Vec<u8>>) -> Response<Vec<u8>> {
+    let uri = request.uri();
 
-    // Validate this is a browser:// URL
-    if !url.starts_with("browser://") {
-        return Err(tauri::http::ErrorResponse::new(400, "Invalid protocol"));
+    if uri.scheme_str() != Some("browser") {
+        return response(
+            StatusCode::BAD_REQUEST,
+            "text/plain; charset=utf-8",
+            "Invalid protocol".to_string(),
+        );
     }
 
-    // Parse the URL to determine what content to serve
-    let parsed = url.parse::<Url>().map_err(|e| {
-        tauri::http::ErrorResponse::new(400, format!("Invalid URL: {}", e))
-    })?;
-
-    let host = parsed.host_str().unwrap_or("");
-    let path = parsed.path();
+    let host = uri.host().unwrap_or("");
 
     match host {
-        "newtab" => {
-            // Return the New Tab Page HTML
-            let html = get_newtab_html();
-            Ok(tauri::http::Response::builder()
-                .status(200)
-                .header("Content-Type", "text/html; charset=utf-8")
-                .body(Body::from(html))
-                .map_err(|e| tauri::http::ErrorResponse::new(500, e.to_string()))?)
-        }
-        "app" => {
-            // Root app URL - serves the main HTML
-            let html = get_app_html();
-            Ok(tauri::http::Response::builder()
-                .status(200)
-                .header("Content-Type", "text/html; charset=utf-8")
-                .body(Body::from(html))
-                .map_err(|e| tauri::http::ErrorResponse::new(500, e.to_string()))?)
-        }
+        "newtab" => response(StatusCode::OK, "text/html; charset=utf-8", get_newtab_html()),
+        "app" => response(StatusCode::OK, "text/html; charset=utf-8", get_app_html()),
         "bookmarks" | "bookmarks.html" => {
-            // Serve bookmarks page
-            let html = get_bookmarks_html();
-            Ok(tauri::http::Response::builder()
-                .status(200)
-                .header("Content-Type", "text/html; charset=utf-8")
-                .body(Body::from(html))
-                .map_err(|e| tauri::http::ErrorResponse::new(500, e.to_string()))?)
+            response(StatusCode::OK, "text/html; charset=utf-8", get_bookmarks_html())
         }
         "history" | "history.html" => {
-            // Serve history page
-            let html = get_history_html();
-            Ok(tauri::http::Response::builder()
-                .status(200)
-                .header("Content-Type", "text/html; charset=utf-8")
-                .body(Body::from(html))
-                .map_err(|e| tauri::http::ErrorResponse::new(500, e.to_string()))?)
+            response(StatusCode::OK, "text/html; charset=utf-8", get_history_html())
         }
         "downloads" | "downloads.html" => {
-            // Serve downloads page
-            let html = get_downloads_html();
-            Ok(tauri::http::Response::builder()
-                .status(200)
-                .header("Content-Type", "text/html; charset=utf-8")
-                .body(Body::from(html))
-                .map_err(|e| tauri::http::ErrorResponse::new(500, e.to_string()))?)
+            response(StatusCode::OK, "text/html; charset=utf-8", get_downloads_html())
         }
         "settings" | "settings.html" => {
-            // Serve settings page
-            let html = get_settings_html();
-            Ok(tauri::http::Response::builder()
-                .status(200)
-                .header("Content-Type", "text/html; charset=utf-8")
-                .body(Body::from(html))
-                .map_err(|e| tauri::http::ErrorResponse::new(500, e.to_string()))?)
+            response(StatusCode::OK, "text/html; charset=utf-8", get_settings_html())
         }
-        "" | "/" => {
-            // Default to newtab for root browser://
-            let html = get_newtab_html();
-            Ok(tauri::http::Response::builder()
-                .status(200)
-                .header("Content-Type", "text/html; charset=utf-8")
-                .body(Body::from(html))
-                .map_err(|e| tauri::http::ErrorResponse::new(500, e.to_string()))?)
-        }
-        _ => {
-            // Unknown host
-            Err(tauri::http::ErrorResponse::new(404, format!("Unknown browser protocol host: {}", host)))
-        }
+        "" => response(StatusCode::OK, "text/html; charset=utf-8", get_newtab_html()),
+        _ => response(
+            StatusCode::NOT_FOUND,
+            "text/plain; charset=utf-8",
+            format!("Unknown browser protocol host: {}", host),
+        ),
     }
 }
 
 /// Get the New Tab Page HTML
 fn get_newtab_html() -> String {
+    // New tab page embeds the main React app but focuses on newtab content
     r#"<!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>New Tab - ACE Browser</title>
-    <style>
-        body {
-            margin: 0;
-            padding: 20px;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-            color: white;
-            min-height: 100vh;
-        }
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-        h1 { color: #ffffff; margin-bottom: 20px; }
-    </style>
+    <title>Nouvelle Onglet - ACE Browser</title>
+    <link rel="stylesheet" href="/styles/main.css">
 </head>
 <body>
-    <div class="container">
-        <h1>ACE Browser</h1>
-        <p>New Tab Page</p>
-    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>"#.to_string()
 }

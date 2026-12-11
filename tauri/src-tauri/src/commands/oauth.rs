@@ -3,21 +3,23 @@
 // ============================================================================
 
 use crate::contracts::*;
+use crate::db::models::CreateOAuthTokenParams;
 use crate::db::queries::*;
 use crate::db::pool::get_pool;
-use tauri::{AppHandle, State};
+use crate::AppHandle;
+use tauri::State;
 use uuid::Uuid;
 
 #[tauri::command]
 pub async fn get_oauth_token(app: AppHandle, provider: String) -> Result<Option<OAuthToken>, String> {
     let pool = get_pool("normal").await.ok_or("Database not initialized")?;
-    get_oauth_token(&pool, &provider).await.map_err(|e| e.to_string())
+    crate::db::queries::get_oauth_token(&pool, &provider).await.map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 pub async fn get_all_oauth_tokens(app: AppHandle) -> Result<Vec<OAuthToken>, String> {
     let pool = get_pool("normal").await.ok_or("Database not initialized")?;
-    get_all_oauth_tokens(&pool).await.map_err(|e| e.to_string())
+    crate::db::queries::get_all_oauth_tokens(&pool).await.map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -37,11 +39,11 @@ pub async fn set_oauth_token(app: AppHandle, provider: String, access_token: Str
         user_picture,
     };
 
-    set_oauth_token(&pool, params).await.map_err(|e| e.to_string())
+    crate::db::queries::set_oauth_token(&pool, params).await.map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 pub async fn delete_oauth_token(app: AppHandle, provider: String) -> Result<bool, String> {
     let pool = get_pool("normal").await.ok_or("Database not initialized")?;
-    delete_oauth_token(&pool, &provider).await.map_err(|e| e.to_string())
+    crate::db::queries::delete_oauth_token(&pool, &provider).await.map_err(|e| e.to_string())
 }

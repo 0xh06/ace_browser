@@ -18,10 +18,12 @@ use commands::*;
 use db::{init_db, init_profile_db, set_main_pool, set_private_pool};
 use state::AppState;
 use crate::contracts::WindowType;
-use tauri::{Manager, AppHandle, WebviewWindow, WebviewWindowBuilder, State};
+use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 
 use std::sync::{Arc, RwLock};
-use std::collections::HashMap;
+use std::process::Command;
+
+pub type AppHandle = tauri::AppHandle<tauri::Wry>;
 
 #[tauri::command]
 fn ping() -> String {
@@ -35,23 +37,23 @@ async fn get_app_version() -> Result<String, String> {
 
 #[tauri::command]
 async fn open_external_url(app: AppHandle, url: String) -> Result<(), String> {
-    // Validate URL using the security rules from contracts
-    if url.starts_with("http://") || url.starts_with("https://") {
-        app.shell_open(url, None).await.map_err(|e| e.to_string())
-    } else {
-        Err("Invalid URL: only http:// and https:// URLs are allowed".to_string())
+    let parsed = url::Url::parse(&url).map_err(|_| "Invalid URL".to_string())?;
+    if !matches!(parsed.scheme(), "http" | "https") {
+        return Err("Invalid URL: only http:// and https:// URLs are allowed".to_string());
     }
-}
 
-#[tauri::command]
-pub async fn create_browser_window(
-    app: AppHandle,
-    title: String,
-    url: Option<String>,
-    window_type: Option<WindowType>,
-) -> Result<String, String> {
-    // Use the window module's create_tab function
-    window::create_tab(&app, title, url, window_type).await
+    let result = if cfg!(target_os = "windows") {
+        Command::new("rundll32.exe")
+            .arg("url.dll,FileProtocolHandler")
+            .arg(parsed.as_str())
+            .spawn()
+    } else if cfg!(target_os = "macos") {
+        Command::new("open").arg(parsed.as_str()).spawn()
+    } else {
+        Command::new("xdg-open").arg(parsed.as_str()).spawn()
+    };
+
+    result.map(|_| ()).map_err(|error| error.to_string())
 }
 
 async fn setup_event_handlers(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
@@ -92,7 +94,7 @@ async fn create_main_window(app: &AppHandle) -> Result<(), tauri::Error> {
         return Ok(());
     }
 
-    let window = WebviewWindowBuilder::new(app, window_label)
+    WebviewWindowBuilder::new(app, window_label, WebviewUrl::App("index.html".into()))
         .title("ACE Browser")
         .inner_size(1200.0, 800.0)
         .min_inner_size(800.0, 600.0)
@@ -102,9 +104,6 @@ async fn create_main_window(app: &AppHandle) -> Result<(), tauri::Error> {
         .build()?;
 
     // Load the browser protocol URL for the new tab page
-    window.eval("window.location.href = 'browser://newtab';").await
-        .map_err(|e| tauri::Error::from(e))?;
-
     Ok(())
 }
 
@@ -113,17 +112,30 @@ fn main() {
         .manage(Arc::new(RwLock::new(AppState::new())))
         .setup(|app| {
             tauri::async_runtime::block_on(async {
-                setup_event_handlers(app).await?;
-                create_main_window(app).await?;
+                let app_handle = app.handle().clone();
+                setup_event_handlers(&app_handle).await?;
+                create_main_window(&app_handle).await?;
                 Ok(())
             })
         })
-        .protocol("browser", protocol::handle_browser_protocol)
+        .register_uri_scheme_protocol("browser", |_context, request| {
+            protocol::handle_browser_protocol(request)
+        })
         .invoke_handler(tauri::generate_handler![
             ping,
             get_app_version,
             open_external_url,
-            create_browser_window,
+            // Window/Tab management
+            create_tab,
+            close_tab,
+            navigate_tab,
+            reload_tab,
+            go_back,
+            go_forward,
+            get_tab_url,
+            get_all_tabs,
+            tab_exists,
+            capture_screenshot,
             // Settings
             get_settings,
             get_setting,
@@ -183,6 +195,8 @@ fn main() {
             reorder_shortcuts,
             // Tab Groups
             get_tab_groups,
+            get_tab_groups_for_window,
+            get_all_tab_groups,
             get_tab_group,
             create_tab_group,
             update_tab_group,

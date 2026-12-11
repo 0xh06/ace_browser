@@ -3,9 +3,10 @@
 // ============================================================================
 
 use crate::contracts::*;
+use crate::db::models::CreateSessionParams;
 use crate::db::queries::{fetch_sessions, fetch_session_by_id, create_session_record, update_session_record, delete_session_record};
 use crate::db::pool::get_pool;
-use tauri::AppHandle;
+use crate::AppHandle;
 
 #[tauri::command]
 pub async fn get_sessions(app: AppHandle) -> Result<Vec<Session>, String> {

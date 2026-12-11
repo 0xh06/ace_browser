@@ -39,7 +39,7 @@ pub enum Density {
     Comfortable,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum PermissionType {
     Media,
@@ -256,7 +256,7 @@ pub struct Bookmark {
     pub url: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub folder_id: Option<String>,
-    pub order_index: i32,
+    pub order_index: i64,
     pub created_at: i64,
 }
 
@@ -266,7 +266,7 @@ pub struct BookmarkFolder {
     pub title: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parent_id: Option<String>,
-    pub order_index: i32,
+    pub order_index: i64,
     pub created_at: i64,
 }
 
@@ -276,7 +276,7 @@ pub struct HistoryEntry {
     pub title: String,
     pub url: String,
     pub visited_at: i64,
-    pub visit_count: i32,
+    pub visit_count: i64,
     pub window_type: WindowType,
 }
 
@@ -398,7 +398,7 @@ pub struct ShortcutEntry {
     pub url: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub icon: Option<String>,
-    pub order_index: i32,
+    pub order_index: i64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub created_at: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]

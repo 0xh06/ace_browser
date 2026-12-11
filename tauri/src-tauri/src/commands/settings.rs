@@ -5,7 +5,8 @@
 use crate::contracts::*;
 use crate::db::queries::*;
 use crate::db::pool::get_pool;
-use tauri::{AppHandle, State};
+use crate::AppHandle;
+use tauri::State;
 
 #[tauri::command]
 pub async fn get_settings(app: AppHandle) -> Result<Vec<SettingsEntry>, String> {
@@ -17,11 +18,11 @@ pub async fn get_settings(app: AppHandle) -> Result<Vec<SettingsEntry>, String> 
 #[tauri::command]
 pub async fn get_setting(app: AppHandle, key: String) -> Result<Option<String>, String> {
     let pool = get_pool("normal").await.ok_or("Database not initialized")?;
-    get_setting(&pool, &key).await.map_err(|e| e.to_string())
+    crate::db::queries::get_setting(&pool, &key).await.map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 pub async fn set_setting(app: AppHandle, key: String, value: String) -> Result<(), String> {
     let pool = get_pool("normal").await.ok_or("Database not initialized")?;
-    set_setting(&pool, &key, &value).await.map_err(|e| e.to_string())
+    crate::db::queries::set_setting(&pool, &key, &value).await.map_err(|e| e.to_string())
 }

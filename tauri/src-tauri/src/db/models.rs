@@ -4,6 +4,7 @@
 // ============================================================================
 
 use crate::contracts::*;
+use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 
 // --- Settings ---
@@ -22,7 +23,7 @@ pub struct BookmarkRow {
     pub title: String,
     pub url: String,
     pub folder_id: Option<String>,
-    pub order_index: i32,
+    pub order_index: i64,
     pub created_at: i64,
 }
 
@@ -31,7 +32,7 @@ pub struct BookmarkFolderRow {
     pub id: String,
     pub title: String,
     pub parent_id: Option<String>,
-    pub order_index: i32,
+    pub order_index: i64,
     pub created_at: i64,
 }
 
@@ -43,7 +44,7 @@ pub struct HistoryRow {
     pub title: String,
     pub url: String,
     pub last_visited_at: i64,
-    pub visit_count: i32,
+    pub visit_count: i64,
     pub window_type: String,
 }
 
@@ -86,7 +87,7 @@ pub struct ExtensionRow {
     pub name: String,
     pub version: String,
     pub path: String,
-    pub enabled: i32,
+    pub enabled: i64,
     pub manifest: Option<String>, // JSON
     pub permissions: Option<String>, // JSON array
     pub created_at: i64,
@@ -101,7 +102,7 @@ pub struct ShortcutRow {
     pub title: String,
     pub url: String,
     pub icon: Option<String>,
-    pub order_index: i32,
+    pub order_index: i64,
     pub created_at: i64,
     pub updated_at: i64,
 }
@@ -113,7 +114,7 @@ pub struct TabGroupRow {
     pub id: String,
     pub title: String,
     pub color: String,
-    pub collapsed: i32,
+    pub collapsed: i64,
     pub tab_ids: String, // JSON array
     pub window_id: String,
     pub created_at: i64,
@@ -177,7 +178,7 @@ pub struct PermissionRow {
     pub id: String,
     pub origin: String,
     pub permission: String,
-    pub granted: i32,
+    pub granted: i64,
     pub created_at: i64,
     pub updated_at: i64,
 }
@@ -341,6 +342,8 @@ impl From<OAuthTokenRow> for OAuthToken {
             user_email: row.user_email,
             user_name: row.user_name,
             user_picture: row.user_picture,
+            created_at: Some(row.created_at),
+            updated_at: Some(row.updated_at),
         }
     }
 }
@@ -393,7 +396,7 @@ pub struct CreateBookmarkParams {
     pub title: String,
     pub url: String,
     pub folder_id: Option<String>,
-    pub order_index: i32,
+    pub order_index: i64,
 }
 
 #[derive(Debug, Clone)]
@@ -401,7 +404,7 @@ pub struct CreateBookmarkFolderParams {
     pub id: String,
     pub title: String,
     pub parent_id: Option<String>,
-    pub order_index: i32,
+    pub order_index: i64,
 }
 
 #[derive(Debug, Clone)]
@@ -450,7 +453,7 @@ pub struct CreateShortcutParams {
     pub title: String,
     pub url: String,
     pub icon: Option<String>,
-    pub order_index: i32,
+    pub order_index: i64,
 }
 
 #[derive(Debug, Clone)]

@@ -63,6 +63,7 @@ pub async fn get_bookmark(pool: &SqlitePool, id: &str) -> Result<Option<Bookmark
 }
 
 pub async fn create_bookmark(pool: &SqlitePool, params: CreateBookmarkParams) -> Result<Bookmark, sqlx::Error> {
+    let created_at = chrono::Utc::now().timestamp_millis();
     query!(
         "INSERT INTO bookmarks (id, title, url, folder_id, order_index, created_at) VALUES (?, ?, ?, ?, ?, ?)",
         params.id,
@@ -70,14 +71,14 @@ pub async fn create_bookmark(pool: &SqlitePool, params: CreateBookmarkParams) ->
         params.url,
         params.folder_id,
         params.order_index,
-        chrono::Utc::now().timestamp_millis()
+        created_at
     )
     .execute(pool)
     .await?;
     get_bookmark(pool, &params.id).await.map(|r| r.unwrap())
 }
 
-pub async fn update_bookmark(pool: &SqlitePool, id: &str, title: Option<&str>, url: Option<&str>, folder_id: Option<Option<&str>>, order_index: Option<i32>) -> Result<Option<Bookmark>, sqlx::Error> {
+pub async fn update_bookmark(pool: &SqlitePool, id: &str, title: Option<&str>, url: Option<&str>, folder_id: Option<Option<&str>>, order_index: Option<i64>) -> Result<Option<Bookmark>, sqlx::Error> {
     let current = get_bookmark(pool, id).await?;
     if current.is_none() {
         return Ok(None);
@@ -113,7 +114,8 @@ pub async fn delete_bookmark(pool: &SqlitePool, id: &str) -> Result<bool, sqlx::
 pub async fn reorder_bookmarks(pool: &SqlitePool, bookmark_ids: &[String]) -> Result<(), sqlx::Error> {
     let mut tx = pool.begin().await?;
     for (index, id) in bookmark_ids.iter().enumerate() {
-        query!("UPDATE bookmarks SET order_index = ? WHERE id = ?", index as i32, id)
+        let order_index = index as i64;
+        query!("UPDATE bookmarks SET order_index = ? WHERE id = ?", order_index, id)
             .execute(&mut *tx)
             .await?;
     }
@@ -151,20 +153,21 @@ pub async fn get_bookmark_folder(pool: &SqlitePool, id: &str) -> Result<Option<B
 }
 
 pub async fn create_bookmark_folder(pool: &SqlitePool, params: CreateBookmarkFolderParams) -> Result<BookmarkFolder, sqlx::Error> {
+    let created_at = chrono::Utc::now().timestamp_millis();
     query!(
         "INSERT INTO bookmark_folders (id, title, parent_id, order_index, created_at) VALUES (?, ?, ?, ?, ?)",
         params.id,
         params.title,
         params.parent_id,
         params.order_index,
-        chrono::Utc::now().timestamp_millis()
+        created_at
     )
     .execute(pool)
     .await?;
     get_bookmark_folder(pool, &params.id).await.map(|r| r.unwrap())
 }
 
-pub async fn update_bookmark_folder(pool: &SqlitePool, id: &str, title: Option<&str>, parent_id: Option<Option<&str>>, order_index: Option<i32>) -> Result<Option<BookmarkFolder>, sqlx::Error> {
+pub async fn update_bookmark_folder(pool: &SqlitePool, id: &str, title: Option<&str>, parent_id: Option<Option<&str>>, order_index: Option<i64>) -> Result<Option<BookmarkFolder>, sqlx::Error> {
     let current = get_bookmark_folder(pool, id).await?;
     if current.is_none() {
         return Ok(None);
@@ -215,10 +218,11 @@ pub async fn get_history(pool: &SqlitePool, limit: i64, offset: i64, window_type
 }
 
 pub async fn add_history_entry(pool: &SqlitePool, params: CreateHistoryParams) -> Result<HistoryEntry, sqlx::Error> {
+    let window_type = match params.window_type { WindowType::Private => "private", _ => "normal" };
     // Try to update existing entry first
     let existing = query_as!(HistoryRow, "SELECT id, title, url, last_visited_at, visit_count, window_type FROM history WHERE url = ? AND window_type = ?",
         params.url,
-        match params.window_type { WindowType::Private => "private", _ => "normal" }
+        window_type
     )
     .fetch_optional(pool)
     .await?;
@@ -242,7 +246,7 @@ pub async fn add_history_entry(pool: &SqlitePool, params: CreateHistoryParams) -
             params.title,
             params.url,
             params.visited_at,
-            match params.window_type { WindowType::Private => "private", _ => "normal" }
+            window_type
         )
         .execute(pool)
         .await?;
@@ -320,6 +324,8 @@ pub async fn get_download(pool: &SqlitePool, id: &str) -> Result<Option<Download
 }
 
 pub async fn create_download(pool: &SqlitePool, params: CreateDownloadParams) -> Result<DownloadEntry, sqlx::Error> {
+    let start_time = chrono::Utc::now().timestamp_millis();
+    let window_type = match params.window_type { WindowType::Private => "private", _ => "normal" };
     query!(
         "INSERT INTO downloads (id, filename, path, url, referrer, mime_type, received_bytes, total_bytes, state, start_time, window_type) VALUES (?, ?, ?, ?, ?, ?, 0, ?, 'progressing', ?, ?)",
         params.id,
@@ -329,8 +335,8 @@ pub async fn create_download(pool: &SqlitePool, params: CreateDownloadParams) ->
         params.referrer,
         params.mime_type,
         params.total_bytes,
-        chrono::Utc::now().timestamp_millis(),
-        match params.window_type { WindowType::Private => "private", _ => "normal" }
+        start_time,
+        window_type
     )
     .execute(pool)
     .await?;
@@ -508,13 +514,14 @@ pub async fn get_extension(pool: &SqlitePool, id: &str) -> Result<Option<Extensi
 
 pub async fn create_extension(pool: &SqlitePool, params: CreateExtensionParams) -> Result<ExtensionEntry, sqlx::Error> {
     let now = chrono::Utc::now().timestamp_millis();
+    let enabled = params.enabled as i64;
     query!(
         "INSERT INTO extensions (id, name, version, path, enabled, manifest, permissions, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
         params.id,
         params.name,
         params.version,
         params.path,
-        params.enabled as i32,
+        enabled,
         params.manifest,
         params.permissions,
         now,
@@ -552,12 +559,13 @@ pub async fn update_extension(pool: &SqlitePool, id: &str, enabled: Option<bool>
 
     // This is a bit tricky with dynamic queries - use a simpler approach
     let enabled_val = enabled.map(|e| e as i32);
+    let updated_at = chrono::Utc::now().timestamp_millis();
     query!(
         "UPDATE extensions SET enabled = COALESCE(?, enabled), manifest = COALESCE(?, manifest), permissions = COALESCE(?, permissions), updated_at = ? WHERE id = ?",
         enabled_val,
         manifest,
         permissions,
-        chrono::Utc::now().timestamp_millis(),
+        updated_at,
         id
     )
     .execute(pool)
@@ -608,7 +616,7 @@ pub async fn create_shortcut(pool: &SqlitePool, params: CreateShortcutParams) ->
     get_shortcut(pool, &params.id).await.map(|r| r.unwrap())
 }
 
-pub async fn update_shortcut(pool: &SqlitePool, id: &str, title: Option<&str>, url: Option<&str>, icon: Option<Option<&str>>, order_index: Option<i32>) -> Result<Option<ShortcutEntry>, sqlx::Error> {
+pub async fn update_shortcut(pool: &SqlitePool, id: &str, title: Option<&str>, url: Option<&str>, icon: Option<Option<&str>>, order_index: Option<i64>) -> Result<Option<ShortcutEntry>, sqlx::Error> {
     let current = get_shortcut(pool, id).await?;
     if current.is_none() {
         return Ok(None);
@@ -619,6 +627,7 @@ pub async fn update_shortcut(pool: &SqlitePool, id: &str, title: Option<&str>, u
     let new_url = url.unwrap_or(&current.url);
     let new_icon = icon.unwrap_or(current.icon.as_deref());
     let new_order = order_index.unwrap_or(current.order_index);
+    let updated_at = chrono::Utc::now().timestamp_millis();
 
     query!(
         "UPDATE shortcuts SET title = ?, url = ?, icon = ?, order_index = ?, updated_at = ? WHERE id = ?",
@@ -626,7 +635,7 @@ pub async fn update_shortcut(pool: &SqlitePool, id: &str, title: Option<&str>, u
         new_url,
         new_icon,
         new_order,
-        chrono::Utc::now().timestamp_millis(),
+        updated_at,
         id
     )
     .execute(pool)
@@ -645,7 +654,9 @@ pub async fn delete_shortcut(pool: &SqlitePool, id: &str) -> Result<bool, sqlx::
 pub async fn reorder_shortcuts(pool: &SqlitePool, shortcut_ids: &[String]) -> Result<(), sqlx::Error> {
     let mut tx = pool.begin().await?;
     for (index, id) in shortcut_ids.iter().enumerate() {
-        query!("UPDATE shortcuts SET order_index = ?, updated_at = ? WHERE id = ?", index as i32, chrono::Utc::now().timestamp_millis(), id)
+        let order_index = index as i64;
+        let updated_at = chrono::Utc::now().timestamp_millis();
+        query!("UPDATE shortcuts SET order_index = ?, updated_at = ? WHERE id = ?", order_index, updated_at, id)
             .execute(&mut *tx)
             .await?;
     }
@@ -664,6 +675,13 @@ pub async fn get_tab_groups(pool: &SqlitePool, window_id: &str) -> Result<Vec<Ta
     Ok(rows.into_iter().map(Into::into).collect())
 }
 
+pub async fn get_all_tab_groups_db(pool: &SqlitePool) -> Result<Vec<TabGroup>, sqlx::Error> {
+    let rows = query_as!(TabGroupRow, "SELECT id, title, color, collapsed, tab_ids, window_id, created_at, updated_at FROM tab_groups ORDER BY created_at")
+        .fetch_all(pool)
+        .await?;
+    Ok(rows.into_iter().map(Into::into).collect())
+}
+
 pub async fn get_tab_group(pool: &SqlitePool, id: &str) -> Result<Option<TabGroup>, sqlx::Error> {
     query_as!(TabGroupRow, "SELECT id, title, color, collapsed, tab_ids, window_id, created_at, updated_at FROM tab_groups WHERE id = ?", id)
         .fetch_optional(pool)
@@ -673,12 +691,13 @@ pub async fn get_tab_group(pool: &SqlitePool, id: &str) -> Result<Option<TabGrou
 
 pub async fn create_tab_group(pool: &SqlitePool, params: CreateTabGroupParams) -> Result<TabGroup, sqlx::Error> {
     let now = chrono::Utc::now().timestamp_millis();
+    let collapsed = params.collapsed as i64;
     query!(
         "INSERT INTO tab_groups (id, title, color, collapsed, tab_ids, window_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
         params.id,
         params.title,
         params.color,
-        params.collapsed as i32,
+        collapsed,
         params.tab_ids,
         params.window_id,
         now,
@@ -699,15 +718,19 @@ pub async fn update_tab_group(pool: &SqlitePool, id: &str, title: Option<&str>, 
     let new_title = title.unwrap_or(&current.title);
     let new_color = color.unwrap_or(&current.color);
     let new_collapsed = collapsed.unwrap_or(current.collapsed);
-    let new_tab_ids = tab_ids.unwrap_or_else(|| serde_json::to_string(&current.tab_ids).unwrap_or_default());
+    let new_tab_ids = tab_ids
+        .map(str::to_owned)
+        .unwrap_or_else(|| serde_json::to_string(&current.tab_ids).unwrap_or_default());
+    let collapsed = new_collapsed as i64;
+    let updated_at = chrono::Utc::now().timestamp_millis();
 
     query!(
         "UPDATE tab_groups SET title = ?, color = ?, collapsed = ?, tab_ids = ?, updated_at = ? WHERE id = ?",
         new_title,
         new_color,
-        new_collapsed as i32,
+        collapsed,
         new_tab_ids,
-        chrono::Utc::now().timestamp_millis(),
+        updated_at,
         id
     )
     .execute(pool)
@@ -742,6 +765,7 @@ pub async fn get_recently_closed_tabs(pool: &SqlitePool, limit: i64, window_type
 }
 
 pub async fn add_recently_closed_tab(pool: &SqlitePool, params: CreateRecentlyClosedTabParams) -> Result<RecentlyClosedTab, sqlx::Error> {
+    let window_type = match params.window_type { WindowType::Private => "private", _ => "normal" };
     query!(
         "INSERT INTO recently_closed_tabs (id, title, url, favicon, group_id, closed_at, window_type) VALUES (?, ?, ?, ?, ?, ?, ?)",
         params.id,
@@ -750,7 +774,7 @@ pub async fn add_recently_closed_tab(pool: &SqlitePool, params: CreateRecentlyCl
         params.favicon,
         params.group_id,
         params.closed_at,
-        match params.window_type { WindowType::Private => "private", _ => "normal" }
+        window_type
     )
     .execute(pool)
     .await?;
@@ -758,8 +782,8 @@ pub async fn add_recently_closed_tab(pool: &SqlitePool, params: CreateRecentlyCl
     // Enforce limit (keep only last 50)
     query!(
         "DELETE FROM recently_closed_tabs WHERE window_type = ? AND id NOT IN (SELECT id FROM recently_closed_tabs WHERE window_type = ? ORDER BY closed_at DESC LIMIT 50)",
-        match params.window_type { WindowType::Private => "private", _ => "normal" },
-        match params.window_type { WindowType::Private => "private", _ => "normal" }
+        window_type,
+        window_type
     )
     .execute(pool)
     .await?;
@@ -813,7 +837,7 @@ pub async fn fetch_session_by_id(pool: &SqlitePool, id: &str) -> Result<Option<S
 }
 
 /// Create a new session in the database (internal query function)
-pub async fn create_session_record(pool: &SqlitePool, params: CreateSessionParams) -> Result<Session, sqlx::Error> {
+pub async fn create_session_record(pool: &SqlitePool, params: crate::db::models::CreateSessionParams) -> Result<Session, sqlx::Error> {
     let now = chrono::Utc::now().timestamp_millis();
     query!(
         "INSERT INTO sessions (id, data, created_at, updated_at) VALUES (?, ?, ?, ?)",
@@ -977,15 +1001,16 @@ pub async fn set_permission(pool: &SqlitePool, params: CreatePermissionParams) -
         PermissionType::ClipboardRead => "clipboard-read",
         PermissionType::ClipboardSanitizedWrite => "clipboard-sanitized-write",
     };
+    let granted = params.granted as i64;
     query!(
         "INSERT INTO permissions (id, origin, permission, granted, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(origin, permission) DO UPDATE SET granted = ?, updated_at = ?",
         params.id,
         params.origin,
         perm_str,
-        params.granted as i32,
+        granted,
         now,
         now,
-        params.granted as i32,
+        granted,
         now
     )
     .execute(pool)

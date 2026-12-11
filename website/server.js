@@ -137,8 +137,9 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'wasm-unsafe-eval'", (req, res) => `'nonce-${res.locals.nonce}'`],
-      styleSrc: ["'self'", (req, res) => `'nonce-${res.locals.nonce}'`, 'fonts.googleapis.com'],
+      scriptSrc: ["'self'", (req, res) => `'nonce-${res.locals.nonce}'`],
+      scriptSrcAttr: ["'unsafe-inline'"], // Required for inline event handlers (font preloading)
+      styleSrc: ["'self'", (req, res) => `'nonce-${res.locals.nonce}'`, "'unsafe-inline'", "'sha256-751xxxIO+9Iy8hROZiM+84XeUw5uDx+yv15zDdENm44='", "'sha256-5CVRQCVFME4pD0QBE3klGCnLwAHHLo7rl1vVs9FNFFs='", 'fonts.googleapis.com'], // unsafe-inline for inline accessibility styles
       fontSrc: ["'self'", 'fonts.gstatic.com', 'fonts.googleapis.com'],
       imgSrc: ["'self'", 'data:', 'https:'],
       connectSrc: ["'self'"],
@@ -481,6 +482,60 @@ app.get('/:lang(en|fr|es)/*', (req, res, next) => {
 });
 
 // ========================================
+// FOOTER PAGE ROUTES
+// These pages serve the same index.html but with language context
+// They are handled by the HTML injection middleware which serves index.html for all language routes
+// ========================================
+app.get('/:lang(en|fr|es)/changelog', (req, res, next) => {
+  next(); // Will be handled by HTML injection middleware
+});
+
+app.get('/:lang(en|fr|es)/privacy', (req, res, next) => {
+  next(); // Will be handled by HTML injection middleware
+});
+
+app.get('/:lang(en|fr|es)/terms', (req, res, next) => {
+  next(); // Will be handled by HTML injection middleware
+});
+
+app.get('/:lang(en|fr|es)/cookies', (req, res, next) => {
+  next(); // Will be handled by HTML injection middleware
+});
+
+app.get('/:lang(en|fr|es)/security-disclosure', (req, res, next) => {
+  next(); // Will be handled by HTML injection middleware
+});
+
+app.get('/:lang(en|fr|es)/contact', (req, res, next) => {
+  next(); // Will be handled by HTML injection middleware
+});
+
+// Also handle non-prefixed routes (redirect to default language)
+app.get('/changelog', (req, res) => {
+  res.redirect(`/fr/changelog`);
+});
+
+app.get('/privacy', (req, res) => {
+  res.redirect(`/fr/privacy`);
+});
+
+app.get('/terms', (req, res) => {
+  res.redirect(`/fr/terms`);
+});
+
+app.get('/cookies', (req, res) => {
+  res.redirect(`/fr/cookies`);
+});
+
+app.get('/security-disclosure', (req, res) => {
+  res.redirect(`/fr/security-disclosure`);
+});
+
+app.get('/contact', (req, res) => {
+  res.redirect(`/fr/contact`);
+});
+
+// ========================================
 // HTML INJECTION MIDDLEWARE (must run AFTER i18n middleware)
 // Inject CSP nonce into HTML responses BEFORE static file serving
 app.use(async (req, res, next) => {
@@ -525,7 +580,7 @@ app.use(async (req, res, next) => {
       const modifiedHtml = html
         .replace('<meta name="csp-nonce" id="csp-nonce" content="">', `<meta name="csp-nonce" id="csp-nonce" content="${nonce}">`)
         .replace(/<html[^>]*lang="[^"]*"[^>]*>/, `<html lang="${initialLang}" data-theme="light">`)
-        .replace('</head>', `<script>window.__INITIAL_LANG__ = '${initialLang}';</script></head>`);
+        .replace('</head>', `<script nonce="${nonce}">window.__INITIAL_LANG__ = '${initialLang}';</script></head>`);
 
       res.set('Content-Type', 'text/html; charset=utf-8');
       return res.send(modifiedHtml);

@@ -4,14 +4,6 @@
 -- Run via sqlx migrate or tauri-plugin-sql
 -- ============================================================================
 
-PRAGMA foreign_keys = ON;
-PRAGMA journal_mode = WAL;
-PRAGMA synchronous = NORMAL;
-PRAGMA cache_size = -32768; -- 32MB
-PRAGMA temp_store = MEMORY;
-PRAGMA mmap_size = 268435456; -- 256MB
-PRAGMA page_size = 4096;
-
 -- ============================================================================
 -- SETTINGS
 -- ============================================================================
@@ -32,7 +24,8 @@ CREATE TABLE IF NOT EXISTS bookmark_folders (
     title TEXT NOT NULL,
     parent_id TEXT REFERENCES bookmark_folders(id) ON DELETE CASCADE,
     order_index INTEGER NOT NULL DEFAULT 0,
-    created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now') * 1000)
+    created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now') * 1000),
+    updated_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now') * 1000)
 );
 
 CREATE INDEX IF NOT EXISTS idx_bookmark_folders_parent ON bookmark_folders(parent_id);
@@ -44,7 +37,8 @@ CREATE TABLE IF NOT EXISTS bookmarks (
     url TEXT NOT NULL,
     folder_id TEXT REFERENCES bookmark_folders(id) ON DELETE SET NULL,
     order_index INTEGER NOT NULL DEFAULT 0,
-    created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now') * 1000)
+    created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now') * 1000),
+    updated_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now') * 1000)
 );
 
 CREATE INDEX IF NOT EXISTS idx_bookmarks_folder ON bookmarks(folder_id);

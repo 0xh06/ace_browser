@@ -430,11 +430,6 @@ function trackPageView() {
     sendAnalytics('page_view');
 }
 
-// Platform mapping from display names to server-acceptable values (WASM-optimized)
-function mapDisplayPlatformToCode(displayPlatform) {
-    return mapDisplayPlatformToCodeWasm(displayPlatform);
-}
-
 function trackDownload(platform, version) {
     sendAnalytics('download_click', { platform, version });
 }
@@ -596,6 +591,19 @@ function initMobileMenu() {
                 document.body.style.overflow = '';
             }
         });
+
+        // Close menu on click outside (outside the nav)
+        document.addEventListener('click', (e) => {
+            if (navLinks.classList.contains('open') &&
+                !navLinks.contains(e.target) &&
+                !menuBtn.contains(e.target)) {
+                navLinks.classList.remove('open');
+                menuBtn.classList.remove('open');
+                menuBtn.setAttribute('aria-expanded', 'false');
+                navLinks.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+            }
+        });
     }
 }
 
@@ -630,9 +638,9 @@ async function handleDownload(e) {
 
     const card = btn.closest('.download-card');
 
-    // Get platform from data-platform attribute first (relying on server validation)
+    // Get platform from data-platform attribute on the button (relying on server validation)
     // Falls back to parsing text content with robust matching
-    let platform = card?.dataset.platform?.toLowerCase().replace(' ', '_') || '';
+    let platform = btn.dataset.platform?.toLowerCase().replace(' ', '_') || card?.dataset.platform?.toLowerCase().replace(' ', '_') || '';
 
     // Map platform identifiers to server-accepted values
     const platformMap = {
@@ -771,6 +779,131 @@ function updateStatsDisplay(stats) {
 
 
 // ========================================
+// MOCKUP TABS (Hero Browser Mockup)
+// ========================================
+function initMockupTabs() {
+    const tabBar = document.querySelector('.mockup-tab-bar');
+    if (!tabBar) return;
+
+    const tabs = tabBar.querySelectorAll('.mockup-tab');
+    const panels = document.querySelectorAll('.mockup-panel');
+
+    if (!tabs.length || !panels.length) return;
+
+    tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => {
+            // Update active tab
+            tabs.forEach(t => {
+                t.classList.remove('active');
+                t.setAttribute('aria-selected', 'false');
+            });
+            tab.classList.add('active');
+            tab.setAttribute('aria-selected', 'true');
+
+            // Update panel content based on tab
+            const panel = panels[0];
+            if (panel && index < mockupContents.length) {
+                panel.innerHTML = mockupContents[index];
+            }
+        });
+    });
+}
+
+// Mockup tab contents for the hero browser mockup
+const mockupContents = [
+    // Tab 1: browser.dev (default)
+    `<div class="mockup-feature">
+        <div class="mockup-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <div class="mockup-feature-text">
+            <span class="mockup-feature-title">Tab Groups &amp; Vertical Tabs</span>
+            <span class="mockup-feature-desc">Organize with collapsible colored groups</span>
+        </div>
+    </div>
+    <div class="mockup-feature">
+        <div class="mockup-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+        <div class="mockup-feature-text">
+            <span class="mockup-feature-title">Reader Mode</span>
+            <span class="mockup-feature-desc">Distraction-free reading with custom themes</span>
+        </div>
+    </div>
+    <div class="mockup-feature">
+        <div class="mockup-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <div class="mockup-feature-text">
+            <span class="mockup-feature-title">Chrome Extensions</span>
+            <span class="mockup-feature-desc">Manifest V3 support, secure sandbox</span>
+        </div>
+    </div>
+    <div class="mockup-feature">
+        <div class="mockup-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></div>
+        <div class="mockup-feature-text">
+            <span class="mockup-feature-title">Performance Monitoring</span>
+            <span class="mockup-feature-desc">Real-time CPU, memory, V8 heap per tab</span>
+        </div>
+    </div>`,
+
+    // Tab 2: New Tab
+    `<div class="mockup-feature">
+        <div class="mockup-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg></div>
+        <div class="mockup-feature-text">
+            <span class="mockup-feature-title">New Tab Page</span>
+            <span class="mockup-feature-desc">Customizable start page with shortcuts</span>
+        </div>
+    </div>
+    <div class="mockup-feature">
+        <div class="mockup-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></div>
+        <div class="mockup-feature-text">
+            <span class="mockup-feature-title">Quick Search</span>
+            <span class="mockup-feature-desc">Instant search from address bar</span>
+        </div>
+    </div>
+    <div class="mockup-feature">
+        <div class="mockup-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+        <div class="mockup-feature-text">
+            <span class="mockup-feature-title">Top Sites</span>
+            <span class="mockup-feature-desc">Auto-generated from your history</span>
+        </div>
+    </div>
+    <div class="mockup-feature">
+        <div class="mockup-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+        <div class="mockup-feature-text">
+            <span class="mockup-feature-title">Customizable Widgets</span>
+            <span class="mockup-feature-desc">Weather, clock, notes, and more</span>
+        </div>
+    </div>`,
+
+    // Tab 3: Extensions
+    `<div class="mockup-feature">
+        <div class="mockup-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <div class="mockup-feature-text">
+            <span class="mockup-feature-title">Extension Manager</span>
+            <span class="mockup-feature-desc">Install, disable, remove extensions</span>
+        </div>
+    </div>
+    <div class="mockup-feature">
+        <div class="mockup-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div class="mockup-feature-text">
+            <span class="mockup-feature-title">Secure Sandbox</span>
+            <span class="mockup-feature-desc">Each extension isolated, no data leaks</span>
+        </div>
+    </div>
+    <div class="mockup-feature">
+        <div class="mockup-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+        <div class="mockup-feature-text">
+            <span class="mockup-feature-title">Chrome Web Store</span>
+            <span class="mockup-feature-desc">Full Manifest V3 compatibility</span>
+        </div>
+    </div>
+    <div class="mockup-feature">
+        <div class="mockup-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+        <div class="mockup-feature-text">
+            <span class="mockup-feature-title">Developer Tools</span>
+            <span class="mockup-feature-desc">Built-in inspector, console, network</span>
+        </div>
+    </div>`
+];
+
+
+// ========================================
 // INTERSECTION OBSERVER FOR ANIMATIONS
 // ========================================
 function initAnimations() {
@@ -792,6 +925,9 @@ function initAnimations() {
 // INITIALIZATION
 // ========================================
 async function init() {
+    // Initialize WASM module for performance-critical operations
+    initWasm().catch(e => console.warn('[WASM] Failed to initialize:', e));
+
     // Fetch CSRF token before tracking visits and downloads.
     await fetchCsrfToken();
     await trackVisit();
@@ -811,6 +947,7 @@ async function init() {
     initSmoothScroll();
     initStatsPolling();
     initAnimations();
+    initMockupTabs();
 
     // Add download handlers
     document.addEventListener('click', handleDownload);
@@ -825,6 +962,38 @@ async function init() {
                 // Track language change
                 sendAnalytics('language_change', { language: lang });
             }
+            // Close language dropdown after selection by removing focus and updating accessibility state
+            if (document.activeElement) {
+                document.activeElement.blur();
+            }
+            const langBtnTrigger = document.querySelector('.lang-btn');
+            if (langBtnTrigger) {
+                langBtnTrigger.setAttribute('aria-expanded', 'false');
+            }
+        }
+    });
+
+    // Close language dropdown on Escape key or click outside
+    function closeLangDropdown() {
+        const dropdown = document.querySelector('.lang-dropdown');
+        const langBtn = document.querySelector('.lang-btn');
+        if (dropdown || langBtn) {
+            document.activeElement?.blur();
+            langBtn?.setAttribute('aria-expanded', 'false');
+        }
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeLangDropdown();
+        }
+    });
+
+    document.addEventListener('click', (e) => {
+        const langSwitcher = document.querySelector('.lang-switcher');
+        if (langSwitcher && langSwitcher.classList.contains('open') &&
+            !langSwitcher.contains(e.target)) {
+            closeLangDropdown();
         }
     });
 

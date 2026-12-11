@@ -1,5 +1,8 @@
 {
   "dependencies": {
     "@miyanishar/wreck-it": "^0.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
   }
 }
