@@ -1,0 +1,163 @@
+{
+  "id": "ev_23142aa1cb69fca06b4705a718c7134cd25516bda3408cec3670e1cd2232c745",
+  "subject": {
+    "kind": "pe",
+    "sha256": "f9fab54ea2db94c057213329abefb94a64a9b12a455faa35d4f38f09287b55fb",
+    "name": "zen.exe"
+  },
+  "operation": "core_feature_find",
+  "params": {
+    "case_sensitive": false,
+    "query": "Zen"
+  },
+  "result": {
+    "case_sensitive": false,
+    "function_names": [],
+    "functions": [
+      {
+        "address": "0x14002b970",
+        "name": "sub_14002b970",
+        "why": [
+          "uses string \"SOFTWARE\\Policies\\Mozilla\\Zen\"",
+          "uses string \"SOFTWARE\\Policies\\Mozilla\\Zen\"",
+          "uses string \"SOFTWARE\\Policies\\Mozilla\\Zen\"",
+          "uses string \"SOFTWARE\\Policies\\Mozilla\\Zen\""
+        ]
+      },
+      {
+        "address": "0x14002c740",
+        "name": "sub_14002c740",
+        "why": [
+          "uses string \"\\Mozilla\\Zen\\blocklist-\""
+        ]
+      },
+      {
+        "address": "0x1400429e0",
+        "name": "sub_1400429e0",
+        "why": [
+          "uses string \"Zen Launcher\""
+        ]
+      }
+    ],
+    "imports": [],
+    "query": "Zen",
+    "strings": [
+      {
+        "address": "0x140066bd2",
+        "references": [],
+        "text": "OFTWARE\\Mozilla\\Zen\\Launcher"
+      },
+      {
+        "address": "0x140066cc0",
+        "references": [
+          {
+            "from": "0x140042a20",
+            "function": "sub_1400429e0",
+            "kind": "string"
+          }
+        ],
+        "text": "Zen Launcher"
+      },
+      {
+        "address": "0x14006a080",
+        "references": [
+          {
+            "from": "0x140066948",
+            "function": null,
+            "kind": "string"
+          }
+        ],
+        "text": "https://updates.zen-browser.app/updates/browser/%BUILD_TARGET%/%CHANNEL%/update.xml"
+      },
+      {
+        "address": "0x14006b7b4",
+        "references": [
+          {
+            "from": "0x140066938",
+            "function": null,
+            "kind": "string"
+          }
+        ],
+        "text": "https://github.com/zen-browser/desktop/commit/e5d2b101785807439474e49e9b8c96e96d6179b7"
+      },
+      {
+        "address": "0x14006c2f6",
+        "references": [
+          {
+            "from": "0x14002b9ac",
+            "function": "sub_14002b970",
+            "kind": "string"
+          },
+          {
+            "from": "0x14002b9f4",
+            "function": "sub_14002b970",
+            "kind": "string"
+          },
+          {
+            "from": "0x14002ba3f",
+            "function": "sub_14002b970",
+            "kind": "string"
+          },
+          {
+            "from": "0x14002ba85",
+            "function": "sub_14002b970",
+            "kind": "string"
+          }
+        ],
+        "text": "SOFTWARE\\Policies\\Mozilla\\Zen"
+      },
+      {
+        "address": "0x14006dc8a",
+        "references": [
+          {
+            "from": "0x14002c89f",
+            "function": "sub_14002c740",
+            "kind": "string"
+          }
+        ],
+        "text": "\\Mozilla\\Zen\\blocklist-"
+      },
+      {
+        "address": "0x14006ed31",
+        "references": [],
+        "text": "zen.exe"
+      },
+      {
+        "address": "0x140137810",
+        "references": [],
+        "text": "zen.exe"
+      }
+    ],
+    "truncated": false
+  },
+  "summary": "\"Zen\": 8 matching strings, 0 matching function names, 0 matching imports; 3 functions involved.",
+  "confidence": "derived",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.7.0",
+    "host": "windows-x86_64"
+  },
+  "limitations": [],
+  "coverage": {
+    "status": "complete",
+    "examined": 1,
+    "total": 1
+  },
+  "locations": [
+    {
+      "kind": "address",
+      "value": "0x14002b970"
+    },
+    {
+      "kind": "address",
+      "value": "0x14002c740"
+    },
+    {
+      "kind": "address",
+      "value": "0x1400429e0"
+    }
+  ],
+  "links": []
+}

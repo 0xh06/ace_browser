@@ -1,0 +1,257 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SocialIcons from '../components/SocialIcons.astro';
+import { siteConfig } from '../data/siteContent';
+
+const { hero, productivity, sponsors, values } = siteConfig.home;
+const featureImageMap: Record<string, string> = {
+  workspaces: '/images/feature-workspaces.svg',
+  'compact-mode': '/images/feature-compact.svg',
+  glance: '/images/feature-glance.svg',
+  'split-view': '/images/feature-split.svg',
+};
+---
+
+<BaseLayout title={siteConfig.brand.name} description={siteConfig.brand.tagline}>
+  <main class="mx-auto max-w-[768px] lg:max-w-[1280px] px-4 md:px-6 lg:px-8">
+    <!-- Hero Header -->
+    <header class="py-16 lg:py-32 flex flex-col items-center text-center gap-6 lg:gap-12">
+      <div class="flex flex-col items-center gap-4">
+        <h1 class="font-serif-display m-0 max-w-[920px] text-[48px] md:text-[72px] lg:text-[128px] font-normal leading-none tracking-[-0.02em] text-[var(--text-main)]">
+          <span class="block">{hero.line1}</span>
+          <span class="block">
+            {hero.line2Prefix}<span class="font-serif-accent text-[#f76f53]">{hero.line2Accent}</span>{hero.line2Suffix}
+          </span>
+        </h1>
+        <p class="m-0 max-w-[576px] text-[16px] font-medium leading-relaxed text-[var(--text-main)]/85">
+          {hero.description}
+        </p>
+      </div>
+
+      <!-- Hero CTAs -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 lg:gap-6 w-full sm:w-auto">
+        <a href={hero.primaryCta.href} class="btn-primary w-full sm:w-auto">
+          <span>{hero.primaryCta.label}</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </a>
+        <a href={hero.secondaryCta.href} class="btn-secondary w-full sm:w-auto">
+          <span>{hero.secondaryCta.label}</span>
+        </a>
+      </div>
+
+      <!-- Social Links -->
+      <SocialIcons />
+
+      <!-- Hero Showcase Visual -->
+      <div class="w-full mt-2">
+        <img
+          src="/images/hero-showcase.svg"
+          alt="Product showcase preview"
+          width="1216"
+          height="817"
+          class="w-full h-auto rounded-[24px] shadow-xl border border-[var(--border-subtle)] block"
+        />
+      </div>
+    </header>
+
+    <!-- Productivity at its best Section -->
+    <section class="py-12 lg:py-36 flex flex-col gap-6 lg:gap-8">
+      <div class="flex flex-col gap-3">
+        <p class="m-0 text-[36px] md:text-[60px] font-bold leading-none tracking-tight text-[var(--text-main)]">
+          {productivity.heading}
+        </p>
+        <p class="m-0 max-w-[608px] text-[16px] font-medium leading-relaxed text-[var(--text-main)]/85">
+          {productivity.description}
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-[373px_1fr] gap-6 lg:gap-12 items-start lg:items-center mt-2">
+        <!-- Mobile & Tablet horizontal tabs -->
+        <div class="flex lg:hidden flex-col gap-3 w-full">
+          <div class="flex flex-row items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="Productivity features">
+            {productivity.tabs.map((tab, idx) => (
+              <button
+                type="button"
+                role="tab"
+                data-feature-tab={tab.id}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                class={`feature-tab-pill shrink-0 px-4 py-2 rounded-[12px] text-[16px] font-bold transition-colors cursor-pointer border-0 ${
+                  idx === 0
+                    ? 'bg-[var(--bg-muted)] text-[var(--text-main)]'
+                    : 'bg-transparent text-[var(--text-main)]/75 hover:bg-[var(--bg-muted)]/60'
+                }`}
+              >
+                {tab.title}
+              </button>
+            ))}
+          </div>
+          <p id="mobile-feature-desc" class="m-0 text-[16px] font-medium text-[var(--text-main)]/85 leading-relaxed">
+            {productivity.tabs[0].description}
+          </p>
+        </div>
+
+        <!-- Desktop vertical feature list -->
+        <div class="hidden lg:flex flex-col gap-3" role="tablist" aria-label="Productivity features desktop">
+          {productivity.tabs.map((tab, idx) => (
+            <button
+              type="button"
+              role="tab"
+              data-feature-tab={tab.id}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              class={`feature-tab-card text-left w-full p-4 rounded-[12px] transition-colors cursor-pointer border-0 ${
+                idx === 0
+                  ? 'bg-[var(--bg-muted)]'
+                  : 'bg-transparent hover:bg-[var(--bg-muted)]/50'
+              }`}
+            >
+              <p class="m-0 text-[24px] font-bold leading-[32px] text-[var(--text-main)]">{tab.title}</p>
+              <p class="m-0 mt-1 text-[16px] font-medium leading-[24px] text-[var(--text-main)]/80">
+                {tab.description}
+              </p>
+            </button>
+          ))}
+        </div>
+
+        <!-- Interactive Feature Preview Image -->
+        <div class="w-full">
+          {productivity.tabs.map((tab, idx) => (
+            <img
+              data-feature-panel={tab.id}
+              src={featureImageMap[tab.id]}
+              alt={tab.title}
+              width="730"
+              height="491"
+              class={`feature-panel w-full h-auto rounded-[24px] shadow-lg border border-[var(--border-subtle)] ${
+                idx === 0 ? 'block' : 'hidden'
+              }`}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Our Sponsors Section -->
+    <section class="py-12 flex flex-col items-center text-center gap-4">
+      <h3 class="m-0 text-[36px] md:text-[60px] font-bold leading-none tracking-tight text-[var(--text-main)]">
+        {sponsors.heading}
+      </h3>
+      <p class="m-0 max-w-[680px] text-[16px] font-medium leading-relaxed text-[var(--text-main)]/85">
+        {sponsors.descriptionPrefix}
+        <a href="/donate" class="text-[#f76f53] underline underline-offset-2 font-medium">
+          {sponsors.descriptionLink}
+        </a>
+        {sponsors.descriptionSuffix}
+      </p>
+
+      <div class="mt-6 flex flex-col md:flex-row flex-wrap items-center justify-center gap-12">
+        <a href="/donate" aria-label="Northwind" class="inline-flex items-center opacity-85 hover:opacity-100 transition-opacity">
+          <img src="/images/sponsor-northwind.svg" alt="Northwind" width="272" height="64" class="h-16 w-auto" />
+        </a>
+        <a href="/donate" aria-label="Lumina" class="inline-flex items-center opacity-85 hover:opacity-100 transition-opacity">
+          <img src="/images/sponsor-lumina.svg" alt="Lumina" width="309" height="64" class="h-16 w-auto" />
+        </a>
+        <a href="/donate" aria-label="Veridian" class="inline-flex items-center opacity-85 hover:opacity-100 transition-opacity">
+          <img src="/images/sponsor-veridian.svg" alt="Veridian" width="180" height="64" class="h-16 w-auto" />
+        </a>
+      </div>
+    </section>
+
+    <!-- Our Core Values Section -->
+    <section class="py-12 lg:py-36 flex flex-col items-center text-center gap-6">
+      <h2 class="m-0 text-[36px] md:text-[60px] font-bold leading-none tracking-tight text-[var(--text-main)]">
+        {values.heading}
+      </h2>
+      <p class="m-0 max-w-[608px] text-[16px] font-medium leading-relaxed text-[var(--text-main)]/85">
+        {values.description}
+      </p>
+
+      <div class="flex flex-col lg:flex-row items-center justify-center gap-4 lg:gap-8 mt-2">
+        {values.pills.map((pill) =>
+          pill.highlight ? (
+            <a
+              href={pill.href || '/about'}
+              class="inline-flex items-center justify-center gap-2.5 h-[54px] px-6 rounded-[12px] bg-[var(--bg-muted)] text-[var(--text-main)] text-[14.4px] font-medium no-underline hover:opacity-85 transition-opacity"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
+              </svg>
+              <span>{pill.label}</span>
+            </a>
+          ) : (
+            <span class="inline-flex items-center gap-2 text-[16px] font-medium text-[var(--text-main)]">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+              <span>{pill.label}</span>
+            </span>
+          )
+        )}
+      </div>
+
+      <!-- Community illustration -->
+      <div class="mt-4 w-full">
+        <img
+          src="/images/community.svg"
+          alt="Community"
+          width="1216"
+          height="835"
+          class="w-full h-auto rounded-[24px] border border-[var(--border-subtle)] shadow-md block"
+        />
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  const tabButtons = Array.from(document.querySelectorAll('[data-feature-tab]'));
+  const panels = Array.from(document.querySelectorAll('[data-feature-panel]'));
+  const mobileDesc = document.getElementById('mobile-feature-desc');
+
+  const descriptions: Record<string, string> = {
+    workspaces:
+      'Organize your tabs into Workspaces to keep your projects separate and organized, and switch between them with ease.',
+    'compact-mode':
+      "Aura's Compact Mode gives you more screen real estate by hiding the tab bar when you don't need it, and showing it when you do.",
+    glance:
+      'Glance allows you to quickly switch between your most used tabs, without having to scroll through your history.',
+    'split-view':
+      'Split View allows you to view two tabs side by side, making it easier to compare and switch between them.',
+  };
+
+  function activateFeature(id: string) {
+    tabButtons.forEach((btn) => {
+      const isMatch = btn.getAttribute('data-feature-tab') === id;
+      btn.setAttribute('aria-selected', String(isMatch));
+      if (btn.classList.contains('feature-tab-pill')) {
+        btn.classList.toggle('bg-[var(--bg-muted)]', isMatch);
+        btn.classList.toggle('text-[var(--text-main)]', isMatch);
+        btn.classList.toggle('bg-transparent', !isMatch);
+        btn.classList.toggle('text-[var(--text-main)]/75', !isMatch);
+      }
+      if (btn.classList.contains('feature-tab-card')) {
+        btn.classList.toggle('bg-[var(--bg-muted)]', isMatch);
+        btn.classList.toggle('bg-transparent', !isMatch);
+      }
+    });
+
+    panels.forEach((panel) => {
+      const isMatch = panel.getAttribute('data-feature-panel') === id;
+      panel.classList.toggle('hidden', !isMatch);
+      panel.classList.toggle('block', isMatch);
+    });
+
+    if (mobileDesc && descriptions[id]) {
+      mobileDesc.textContent = descriptions[id];
+    }
+  }
+
+  tabButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-feature-tab');
+      if (id) activateFeature(id);
+    });
+  });
+</script>

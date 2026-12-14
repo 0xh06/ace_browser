@@ -1,0 +1,157 @@
+{
+  "checks": [
+    {
+      "actual": 300,
+      "expected": 300,
+      "name": "history keeps 300 entries, newest first",
+      "pass": true,
+      "source": "modules/HistoryController.sys.mjs (searchResultsLimit default 300)"
+    },
+    {
+      "actual": "https://example.com/page-0",
+      "expected": "https://example.com/page-0",
+      "name": "history duplicate moves to the top",
+      "pass": true,
+      "source": "modules/HistoryController.sys.mjs (history dedupe / move-to-top)"
+    },
+    {
+      "actual": 300,
+      "expected": 300,
+      "name": "about: and empty URLs are not stored",
+      "pass": true,
+      "source": "app/src/store.rs remember() skip rule"
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "history view shows the last 60 days",
+      "pass": true,
+      "source": "modules/HistoryController.sys.mjs (#fetchHistory daysOld 60)"
+    },
+    {
+      "actual": 700,
+      "expected": 700,
+      "name": "page keeps at most 700 text blocks",
+      "pass": true,
+      "source": "app/src/page.rs walk_blocks/truncate (rebuild limit)"
+    },
+    {
+      "actual": 60,
+      "expected": 60,
+      "name": "search page keeps at most 60 results",
+      "pass": true,
+      "source": "app/src/page.rs parse_search_results (rebuild limit)"
+    },
+    {
+      "actual": 2.5,
+      "expected": 2.5,
+      "name": "zoom uses 1.1 steps and clamps at 2.5",
+      "pass": true,
+      "source": "app/src/mechanics.rs zoom_apply (rebuild constants)"
+    },
+    {
+      "actual": 0.5,
+      "expected": 0.5,
+      "name": "zoom clamps at 0.5 going down",
+      "pass": true,
+      "source": "app/src/mechanics.rs zoom_apply (rebuild constants)"
+    },
+    {
+      "actual": 1.0,
+      "expected": 1.0,
+      "name": "zoom default is 1.0",
+      "pass": true,
+      "source": "modules/ZoomUI.sys.mjs (browser.content.full-zoom default 1.0)"
+    },
+    {
+      "actual": 6,
+      "expected": 6,
+      "name": "new tab has six quick links",
+      "pass": true,
+      "source": "app/src/app.rs QUICK_LINKS (rebuild layout; original uses top-sites rows)"
+    },
+    {
+      "actual": 50,
+      "expected": 50,
+      "name": "session history per tab keeps 50 entries",
+      "pass": true,
+      "source": "browser.sessionhistory.max_entries = 50 (defaults/preferences/firefox.js)"
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "dark theme is the default",
+      "pass": true,
+      "source": "app/src/store.rs Store::default (rebuild default)"
+    },
+    {
+      "actual": 12000000,
+      "expected": 12000000,
+      "name": "page byte limit is 12,000,000",
+      "pass": true,
+      "source": "app/src/page.rs MAX_BYTES (rebuild limit)"
+    },
+    {
+      "actual": 8,
+      "expected": 8,
+      "name": "import banner age cutoff is 8 days",
+      "pass": true,
+      "source": "modules/HistoryController.sys.mjs (profile age cutoff 8 days)"
+    },
+    {
+      "actual": 4,
+      "expected": 4,
+      "name": "new navigation pushes and moves to the end",
+      "pass": true,
+      "source": "app/src/app.rs push_history (rebuild session stack)"
+    },
+    {
+      "actual": 3,
+      "expected": 3,
+      "name": "navigating after back cuts the forward branch",
+      "pass": true,
+      "source": "app/src/app.rs push_history (rebuild session stack)"
+    },
+    {
+      "actual": 3,
+      "expected": 3,
+      "name": "reload replaces the current entry without adding a duplicate",
+      "pass": true,
+      "source": "app/src/app.rs push_history (rebuild session stack)"
+    },
+    {
+      "actual": 3,
+      "expected": 3,
+      "name": "reload with a new address replaces the current entry",
+      "pass": true,
+      "source": "app/src/app.rs push_history (rebuild session stack)"
+    },
+    {
+      "actual": 50,
+      "expected": 50,
+      "name": "session stack keeps the newest 50 entries",
+      "pass": true,
+      "source": "browser.sessionhistory.max_entries = 50; app/src/app.rs push_history"
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "history day grouping uses whole calendar days",
+      "pass": true,
+      "source": "app/src/store.rs day_index (rebuild grouping)"
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "history day grouping moves to the next day after 24h",
+      "pass": true,
+      "source": "app/src/store.rs day_index (rebuild grouping)"
+    }
+  ],
+  "failed": 0,
+  "generated": "2026-12-13 16:41",
+  "ok": true,
+  "passed": 21,
+  "tool": "ace self-test",
+  "version": 1
+}

@@ -1,0 +1,3094 @@
+{
+  "a11y": {
+    "images_without_alt": 0,
+    "landmarks": {
+      "banner": 1,
+      "contentinfo": 1,
+      "main": 1,
+      "navigation": 4
+    },
+    "lang": "en",
+    "unnamed_controls": 0,
+    "unnamed_examples": []
+  },
+  "assets": {
+    "images": [
+      {
+        "h": 150,
+        "w": 294
+      },
+      {
+        "h": 150,
+        "w": 294
+      },
+      {
+        "h": 150,
+        "w": 294
+      },
+      {
+        "h": 150,
+        "w": 294
+      },
+      {
+        "h": 150,
+        "w": 294
+      },
+      {
+        "h": 150,
+        "w": 294
+      },
+      {
+        "h": 150,
+        "w": 294
+      },
+      {
+        "h": 150,
+        "w": 294
+      },
+      {
+        "h": 150,
+        "w": 294
+      },
+      {
+        "h": 150,
+        "w": 294
+      },
+      {
+        "h": 150,
+        "w": 294
+      },
+      {
+        "h": 150,
+        "w": 294
+      }
+    ]
+  },
+  "design": {
+    "backgrounds": [
+      {
+        "count": 6,
+        "value": "#f2f0e3"
+      },
+      {
+        "count": 2,
+        "value": "#2e2e2e"
+      },
+      {
+        "count": 2,
+        "value": "#0000000d"
+      }
+    ],
+    "font_sizes": [
+      {
+        "count": 26,
+        "value": "14px"
+      },
+      {
+        "count": 25,
+        "value": "16px"
+      },
+      {
+        "count": 13,
+        "value": "18px"
+      },
+      {
+        "count": 2,
+        "value": "14.4px"
+      },
+      {
+        "count": 2,
+        "value": "60px"
+      }
+    ],
+    "font_weights": [
+      {
+        "count": 34,
+        "value": "400"
+      },
+      {
+        "count": 16,
+        "value": "700"
+      },
+      {
+        "count": 12,
+        "value": "500"
+      },
+      {
+        "count": 6,
+        "value": "600"
+      }
+    ],
+    "fonts": [
+      {
+        "count": 68,
+        "value": "\"Bricolage Grotesque\", sans-serif"
+      }
+    ],
+    "max_widths": [
+      {
+        "count": 3,
+        "value": "1280px"
+      },
+      {
+        "count": 1,
+        "value": "768px"
+      },
+      {
+        "count": 1,
+        "value": "576px"
+      },
+      {
+        "count": 1,
+        "value": "1024px"
+      }
+    ],
+    "radii": [
+      {
+        "count": 14,
+        "value": "6px"
+      },
+      {
+        "count": 3,
+        "value": "12px"
+      },
+      {
+        "count": 3,
+        "value": "9999px"
+      }
+    ],
+    "shadows": [
+      {
+        "count": 12,
+        "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+      },
+      {
+        "count": 1,
+        "value": "rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+      },
+      {
+        "count": 1,
+        "value": "rgba(0, 0, 0, 0.15) 0px 4px 6px -1px"
+      }
+    ],
+    "spacing": [
+      {
+        "count": 31,
+        "value": "8px"
+      },
+      {
+        "count": 26,
+        "value": "16px"
+      },
+      {
+        "count": 13,
+        "value": "4px"
+      },
+      {
+        "count": 8,
+        "value": "32px"
+      },
+      {
+        "count": 8,
+        "value": "6px"
+      },
+      {
+        "count": 6,
+        "value": "24px"
+      },
+      {
+        "count": 5,
+        "value": "40px"
+      },
+      {
+        "count": 5,
+        "value": "64px"
+      },
+      {
+        "count": 4,
+        "value": "10px"
+      },
+      {
+        "count": 4,
+        "value": "20px"
+      },
+      {
+        "count": 4,
+        "value": "12px"
+      },
+      {
+        "count": 4,
+        "value": "96px"
+      },
+      {
+        "count": 3,
+        "value": "48px"
+      },
+      {
+        "count": 1,
+        "value": "128px"
+      }
+    ],
+    "text_colors": [
+      {
+        "count": 23,
+        "value": "#2e2e2e"
+      },
+      {
+        "count": 13,
+        "value": "#2e2e2ecc"
+      },
+      {
+        "count": 12,
+        "value": "#99a1af"
+      },
+      {
+        "count": 10,
+        "value": "#f2f0e3d9"
+      },
+      {
+        "count": 8,
+        "value": "#f2f0e3"
+      },
+      {
+        "count": 1,
+        "value": "#2e2e2ed9"
+      },
+      {
+        "count": 1,
+        "value": "#f76f53"
+      }
+    ]
+  },
+  "forms": [
+    {
+      "action": "",
+      "fields": [
+        {
+          "label": "Page number",
+          "name": "",
+          "placeholder": "",
+          "required": false,
+          "tag": "input",
+          "type": "text"
+        }
+      ],
+      "method": "get"
+    }
+  ],
+  "headings": [
+    {
+      "level": 2,
+      "text": "Sleek Border"
+    },
+    {
+      "level": 2,
+      "text": "Floating Find Bar"
+    },
+    {
+      "level": 2,
+      "text": "Minimal Menu Button"
+    },
+    {
+      "level": 2,
+      "text": "Custom Cursor Pack"
+    },
+    {
+      "level": 2,
+      "text": "Clean Pinned Tabs"
+    },
+    {
+      "level": 2,
+      "text": "Soft Unloaded Tabs"
+    },
+    {
+      "level": 2,
+      "text": "Hover Reset Controls"
+    },
+    {
+      "level": 2,
+      "text": "Clear Audio Indicator"
+    },
+    {
+      "level": 2,
+      "text": "Clickable Scroll Track"
+    },
+    {
+      "level": 2,
+      "text": "Refined Switcher Panel"
+    },
+    {
+      "level": 2,
+      "text": "Tab Typography Scale"
+    },
+    {
+      "level": 2,
+      "text": "Compact Audio Badge"
+    },
+    {
+      "level": 2,
+      "text": "No results found"
+    },
+    {
+      "level": 2,
+      "text": "Follow Us"
+    },
+    {
+      "level": 2,
+      "text": "About Us"
+    },
+    {
+      "level": 2,
+      "text": "Get Started"
+    },
+    {
+      "level": 2,
+      "text": "Get Help"
+    }
+  ],
+  "lang": "en",
+  "layouts": [
+    {
+      "blocks": [
+        {
+          "background": "#f2f0e3",
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              32,
+              32
+            ],
+            "w": 1280,
+            "x": 73
+          },
+          "gap": 8,
+          "h": 102,
+          "pad": [
+            24,
+            32,
+            24,
+            32
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 1280,
+          "y": 0
+        },
+        {
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              32,
+              32
+            ],
+            "w": 1280,
+            "x": 73
+          },
+          "gap": 40,
+          "h": 1667,
+          "heading": "Sleek Border",
+          "pad": [
+            0,
+            32,
+            0,
+            32
+          ],
+          "per_row": 3,
+          "tag": "main",
+          "w": 1280,
+          "y": 230
+        },
+        {
+          "column": {
+            "max_w": 768,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 768,
+            "x": 105
+          },
+          "gap": 32,
+          "h": 170,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "header",
+          "w": 768,
+          "y": 230
+        },
+        {
+          "gap": 16,
+          "h": 100,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 1216,
+          "y": 440
+        },
+        {
+          "h": 1229,
+          "heading": "Sleek Border",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 1216,
+          "y": 580
+        },
+        {
+          "background": "#2e2e2e",
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 1233,
+            "x": 96
+          },
+          "gap": 64,
+          "h": 770,
+          "heading": "Follow Us",
+          "pad": [
+            96,
+            96,
+            96,
+            96
+          ],
+          "per_row": 3,
+          "tag": "footer",
+          "w": 1425,
+          "y": 1961
+        },
+        {
+          "column": {
+            "max_w": 576,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 576,
+            "x": 96
+          },
+          "gap": 16,
+          "h": 128,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 576,
+          "y": 2057
+        },
+        {
+          "gap": 40,
+          "h": 54,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 1233,
+          "y": 2249
+        },
+        {
+          "column": {
+            "max_w": 1024,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 1024,
+            "x": 96
+          },
+          "gap": 48,
+          "h": 180,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 1024,
+          "y": 2367
+        },
+        {
+          "gap": 8,
+          "h": 60,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 309,
+          "y": 2367
+        },
+        {
+          "gap": 8,
+          "h": 88,
+          "heading": "About Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 309,
+          "y": 2459
+        },
+        {
+          "h": 56,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 309,
+          "y": 2491
+        },
+        {
+          "gap": 8,
+          "h": 180,
+          "heading": "Get Started",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 309,
+          "y": 2367
+        },
+        {
+          "gap": 8,
+          "h": 180,
+          "heading": "Get Help",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 309,
+          "y": 2367
+        },
+        {
+          "gap": 8,
+          "h": 24,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 1233,
+          "y": 2611
+        }
+      ],
+      "page_h": 2731,
+      "page_w": 1425,
+      "type": {
+        "body": 60,
+        "h1": 0,
+        "h2": 18,
+        "h3": 0
+      },
+      "width": 1440
+    },
+    {
+      "blocks": [
+        {
+          "background": "#f2f0e3",
+          "column": {
+            "max_w": 768,
+            "pad": [
+              24,
+              24
+            ],
+            "w": 753,
+            "x": 0
+          },
+          "gap": 8,
+          "h": 64,
+          "pad": [
+            12,
+            24,
+            12,
+            24
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 753,
+          "y": 0
+        },
+        {
+          "column": {
+            "max_w": 768,
+            "pad": [
+              24,
+              24
+            ],
+            "w": 753,
+            "x": 0
+          },
+          "gap": 40,
+          "h": 2164,
+          "heading": "Sleek Border",
+          "pad": [
+            0,
+            24,
+            0,
+            24
+          ],
+          "per_row": 2,
+          "tag": "main",
+          "w": 753,
+          "y": 192
+        },
+        {
+          "column": {
+            "max_w": 768,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 705,
+            "x": 24
+          },
+          "gap": 32,
+          "h": 170,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "header",
+          "w": 705,
+          "y": 192
+        },
+        {
+          "gap": 16,
+          "h": 100,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 705,
+          "y": 402
+        },
+        {
+          "h": 1726,
+          "heading": "Sleek Border",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 705,
+          "y": 542
+        },
+        {
+          "background": "#2e2e2e",
+          "column": {
+            "max_w": 768,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 721,
+            "x": 16
+          },
+          "gap": 64,
+          "h": 674,
+          "heading": "Follow Us",
+          "pad": [
+            48,
+            16,
+            48,
+            16
+          ],
+          "per_row": 3,
+          "tag": "footer",
+          "w": 753,
+          "y": 2420
+        },
+        {
+          "column": {
+            "max_w": 576,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 576,
+            "x": 16
+          },
+          "gap": 16,
+          "h": 128,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 576,
+          "y": 2468
+        },
+        {
+          "gap": 40,
+          "h": 54,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 721,
+          "y": 2660
+        },
+        {
+          "column": {
+            "max_w": 1024,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 721,
+            "x": 16
+          },
+          "gap": 48,
+          "h": 180,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 721,
+          "y": 2778
+        },
+        {
+          "gap": 8,
+          "h": 60,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 208,
+          "y": 2778
+        },
+        {
+          "gap": 8,
+          "h": 88,
+          "heading": "About Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 208,
+          "y": 2870
+        },
+        {
+          "h": 56,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 208,
+          "y": 2902
+        },
+        {
+          "gap": 8,
+          "h": 180,
+          "heading": "Get Started",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 208,
+          "y": 2778
+        },
+        {
+          "gap": 8,
+          "h": 180,
+          "heading": "Get Help",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 208,
+          "y": 2778
+        },
+        {
+          "gap": 8,
+          "h": 24,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 721,
+          "y": 3022
+        }
+      ],
+      "page_h": 3094,
+      "page_w": 753,
+      "type": {
+        "body": 60,
+        "h1": 0,
+        "h2": 18,
+        "h3": 0
+      },
+      "width": 768
+    },
+    {
+      "blocks": [
+        {
+          "background": "#f2f0e3",
+          "column": {
+            "max_w": 768,
+            "pad": [
+              16,
+              16
+            ],
+            "w": 390,
+            "x": 0
+          },
+          "gap": 8,
+          "h": 64,
+          "pad": [
+            12,
+            16,
+            12,
+            16
+          ],
+          "per_row": 2,
+          "tag": "nav",
+          "w": 390,
+          "y": 0
+        },
+        {
+          "column": {
+            "max_w": 768,
+            "pad": [
+              16,
+              16
+            ],
+            "w": 390,
+            "x": 0
+          },
+          "gap": 40,
+          "h": 4266,
+          "heading": "Sleek Border",
+          "pad": [
+            0,
+            16,
+            0,
+            16
+          ],
+          "per_row": 2,
+          "tag": "main",
+          "w": 390,
+          "y": 192
+        },
+        {
+          "column": {
+            "max_w": 768,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 358,
+            "x": 16
+          },
+          "gap": 32,
+          "h": 282,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "header",
+          "w": 358,
+          "y": 192
+        },
+        {
+          "gap": 16,
+          "h": 144,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 358,
+          "y": 514
+        },
+        {
+          "h": 3673,
+          "heading": "Sleek Border",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 698
+        },
+        {
+          "background": "#2e2e2e",
+          "column": {
+            "max_w": 576,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 358,
+            "x": 16
+          },
+          "gap": 64,
+          "h": 1088,
+          "heading": "Follow Us",
+          "pad": [
+            48,
+            16,
+            48,
+            16
+          ],
+          "per_row": 1,
+          "tag": "footer",
+          "w": 390,
+          "y": 4522
+        },
+        {
+          "column": {
+            "max_w": 576,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 358,
+            "x": 16
+          },
+          "gap": 16,
+          "h": 142,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 4570
+        },
+        {
+          "gap": 40,
+          "h": 54,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 4776
+        },
+        {
+          "column": {
+            "max_w": 1024,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 358,
+            "x": 16
+          },
+          "gap": 48,
+          "h": 580,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 4894
+        },
+        {
+          "gap": 8,
+          "h": 60,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 4894
+        },
+        {
+          "gap": 8,
+          "h": 88,
+          "heading": "About Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 4986
+        },
+        {
+          "h": 56,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 358,
+          "y": 5018
+        },
+        {
+          "gap": 8,
+          "h": 152,
+          "heading": "Get Started",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 358,
+          "y": 5122
+        },
+        {
+          "gap": 8,
+          "h": 152,
+          "heading": "Get Help",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 358,
+          "y": 5322
+        },
+        {
+          "gap": 8,
+          "h": 24,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 5538
+        }
+      ],
+      "page_h": 5610,
+      "page_w": 390,
+      "type": {
+        "body": 60,
+        "h1": 0,
+        "h2": 18,
+        "h3": 0
+      },
+      "width": 390
+    }
+  ],
+  "links": [
+    {
+      "href": "http://127.0.0.1:56035/",
+      "text": "Aura Browser"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Explore Mods Customize your browsing experience with community mods."
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Notes Stay up to date with the latest features and improvements."
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Community Join our community channel to chat with other users!"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "About Us 🌟 Learn more about the team behind the project."
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Documentation Learn how to configure and customize with our guides."
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "GitHub Contribute to development and explore the open repository."
+    },
+    {
+      "href": "http://127.0.0.1:56035/donate",
+      "text": "Donate"
+    },
+    {
+      "href": "http://127.0.0.1:56035/download",
+      "text": "Download"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Explore Mods"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Notes"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Community"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "About Us 🌟"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Documentation"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "GitHub"
+    },
+    {
+      "href": "http://127.0.0.1:56035/donate",
+      "text": "Donate"
+    },
+    {
+      "href": "http://127.0.0.1:56035/download",
+      "text": "Download"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Sleek Border by @studio_m Clean browser borders with subtle opacity for a refined, modern look."
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Floating Find Bar by @r_dev Improves the find bar, making it floating with theme match and customiza"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Minimal Menu Button by @l_design Compact toolbar menu button with custom spacing and icon alignment."
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Custom Cursor Pack by @g_craft Choose your custom pointer style for tabs, links, and canvas surfaces"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Clean Pinned Tabs by @s_ui Hides the reset button that appears when hovering over pinned tabs."
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Soft Unloaded Tabs by @f_theme Makes unloaded tabs easier to notice by making them grayscale and tra"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Hover Reset Controls by @c_labs Show pinned tab reset control only on hover, even on the active tab."
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Clear Audio Indicator by @j_audio Enlarges mute control, hides extra labels, and keeps compact sideb"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Clickable Scroll Track by @t_motion Makes the sidebar scroll track directly clickable for faster nav"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Refined Switcher Panel by @p_panel Re-style and add customization options for the keyboard tab switc"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Tab Typography Scale by @a_type Adjust tab, folder, and workspace label sizes for comfortable readin"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Compact Audio Badge by @d_icon Enhance audio and mute badges across compact and expanded sidebar mod"
+    },
+    {
+      "href": "http://127.0.0.1:56035/",
+      "text": "Aura Browser"
+    },
+    {
+      "href": "http://127.0.0.1:56035/download",
+      "text": "Download"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Visit on GitHub"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Visit on X"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Visit on Mastodon"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Visit on Bluesky"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Visit on Reddit"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Visit on Discord"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Team & Contributors"
+    },
+    {
+      "href": "http://127.0.0.1:56035/privacy-policy",
+      "text": "Privacy Policy"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Documentation"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Explore Mods"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Notes"
+    },
+    {
+      "href": "http://127.0.0.1:56035/download",
+      "text": "Preview Build"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Community"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Uptime Status"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Report an Issue"
+    },
+    {
+      "href": "http://127.0.0.1:56035/privacy-policy",
+      "text": "Security"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Aura Team"
+    }
+  ],
+  "outline": [
+    {
+      "background": "#f2f0e3",
+      "box": {
+        "h": 102,
+        "w": 1280,
+        "x": 73,
+        "y": 0
+      },
+      "color": "#2e2e2e",
+      "depth": 3,
+      "display": "grid",
+      "font": "16px 500",
+      "grid": "157.031px 853.969px 189px",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 157,
+        "x": 105,
+        "y": 35
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "font": "18px 700",
+      "href": "http://127.0.0.1:56035/",
+      "tag": "a",
+      "text": "Aura Browser"
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 32,
+        "x": 105,
+        "y": 35
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "18px 700",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 140,
+        "x": 518,
+        "y": 39
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "button",
+      "text": "Getting Started"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 642,
+        "y": 43
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 114,
+        "x": 682,
+        "y": 39
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "button",
+      "text": "Useful Links"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 780,
+        "y": 43
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 55,
+        "x": 820,
+        "y": 39
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/donate",
+      "tag": "a",
+      "text": "Donate"
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 32,
+        "x": 1132,
+        "y": 35
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "button"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 20,
+        "x": 1138,
+        "y": 41
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "svg"
+    },
+    {
+      "background": "#2e2e2e",
+      "box": {
+        "h": 54,
+        "w": 141,
+        "x": 1180,
+        "y": 24
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "font": "14.4px 500",
+      "href": "http://127.0.0.1:56035/download",
+      "tag": "a",
+      "text": "Download"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 1280,
+        "y": 43
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "14.4px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 1667,
+        "w": 1280,
+        "x": 73,
+        "y": 230
+      },
+      "color": "#2e2e2e",
+      "depth": 3,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "main"
+    },
+    {
+      "box": {
+        "h": 170,
+        "w": 768,
+        "x": 105,
+        "y": 230
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "header"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 768,
+        "x": 105,
+        "y": 230
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "60px 700",
+      "tag": "p",
+      "text": "Explore Mods"
+    },
+    {
+      "box": {
+        "h": 78,
+        "w": 768,
+        "x": 105,
+        "y": 322
+      },
+      "color": "#2e2e2ed9",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Browse our diverse collection of community-made plugins and themes. Discover a theme to match every mood, and a plugin to fulfill every requirement. Start customizing your browsing experience today!"
+    },
+    {
+      "box": {
+        "h": 100,
+        "w": 1216,
+        "x": 105,
+        "y": 440
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 48,
+        "w": 1216,
+        "x": 105,
+        "y": 440
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "18px 500",
+      "name": "",
+      "placeholder": "Type to search...",
+      "tag": "input",
+      "type": "text"
+    },
+    {
+      "background": "#0000000d",
+      "box": {
+        "h": 36,
+        "w": 150,
+        "x": 105,
+        "y": 504
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 600",
+      "tag": "button",
+      "text": "Last created"
+    },
+    {
+      "box": {
+        "h": 14,
+        "w": 14,
+        "x": 224,
+        "y": 515
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "16px 600",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "background": "#0000000d",
+      "box": {
+        "h": 36,
+        "w": 155,
+        "x": 266,
+        "y": 504
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 600",
+      "tag": "button",
+      "text": "Last updated"
+    },
+    {
+      "box": {
+        "h": 14,
+        "w": 14,
+        "x": 391,
+        "y": 515
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "16px 600",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "background": "#f2f0e3",
+      "box": {
+        "h": 29,
+        "w": 57,
+        "x": 1264,
+        "y": 508
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "14px 500",
+      "name": "",
+      "placeholder": "",
+      "tag": "select",
+      "text": "12 24 48 96",
+      "type": "select-one"
+    },
+    {
+      "box": {
+        "h": 1229,
+        "w": 1216,
+        "x": 105,
+        "y": 580
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "block",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 277,
+        "w": 373,
+        "x": 105,
+        "y": 580
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/mods",
+      "tag": "a",
+      "text": "Sleek Border by @studio_m Clean browser borders with subtle opacity for a refined, modern look."
+    },
+    {
+      "alt": "Sleek Border",
+      "box": {
+        "h": 190,
+        "w": 373,
+        "x": 105,
+        "y": 580
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "http://127.0.0.1:56035/images/mods/mod-1.svg",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 22,
+        "w": 113,
+        "x": 105,
+        "y": 788
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "Sleek Border"
+    },
+    {
+      "box": {
+        "h": 40,
+        "w": 373,
+        "x": 105,
+        "y": 817
+      },
+      "color": "#2e2e2ecc",
+      "depth": 8,
+      "font": "14px 400",
+      "tag": "p",
+      "text": "Clean browser borders with subtle opacity for a refined, modern look."
+    },
+    {
+      "box": {
+        "h": 277,
+        "w": 373,
+        "x": 526,
+        "y": 580
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/mods",
+      "tag": "a",
+      "text": "Floating Find Bar by @r_dev Improves the find bar, making it floating with theme match and customization."
+    },
+    {
+      "alt": "Floating Find Bar",
+      "box": {
+        "h": 190,
+        "w": 373,
+        "x": 526,
+        "y": 580
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "http://127.0.0.1:56035/images/mods/mod-2.svg",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 22,
+        "w": 149,
+        "x": 526,
+        "y": 788
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "Floating Find Bar"
+    },
+    {
+      "box": {
+        "h": 40,
+        "w": 373,
+        "x": 526,
+        "y": 817
+      },
+      "color": "#2e2e2ecc",
+      "depth": 8,
+      "font": "14px 400",
+      "tag": "p",
+      "text": "Improves the find bar, making it floating with theme match and customization."
+    },
+    {
+      "box": {
+        "h": 277,
+        "w": 373,
+        "x": 947,
+        "y": 580
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/mods",
+      "tag": "a",
+      "text": "Minimal Menu Button by @l_design Compact toolbar menu button with custom spacing and icon alignment."
+    },
+    {
+      "alt": "Minimal Menu Button",
+      "box": {
+        "h": 190,
+        "w": 373,
+        "x": 947,
+        "y": 580
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "http://127.0.0.1:56035/images/mods/mod-3.svg",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 22,
+        "w": 189,
+        "x": 947,
+        "y": 788
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "Minimal Menu Button"
+    },
+    {
+      "box": {
+        "h": 40,
+        "w": 373,
+        "x": 947,
+        "y": 817
+      },
+      "color": "#2e2e2ecc",
+      "depth": 8,
+      "font": "14px 400",
+      "tag": "p",
+      "text": "Compact toolbar menu button with custom spacing and icon alignment."
+    },
+    {
+      "box": {
+        "h": 277,
+        "w": 373,
+        "x": 105,
+        "y": 897
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/mods",
+      "tag": "a",
+      "text": "Custom Cursor Pack by @g_craft Choose your custom pointer style for tabs, links, and canvas surfaces."
+    },
+    {
+      "alt": "Custom Cursor Pack",
+      "box": {
+        "h": 190,
+        "w": 373,
+        "x": 105,
+        "y": 897
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "http://127.0.0.1:56035/images/mods/mod-4.svg",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 22,
+        "w": 179,
+        "x": 105,
+        "y": 1105
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "Custom Cursor Pack"
+    },
+    {
+      "box": {
+        "h": 40,
+        "w": 373,
+        "x": 105,
+        "y": 1134
+      },
+      "color": "#2e2e2ecc",
+      "depth": 8,
+      "font": "14px 400",
+      "tag": "p",
+      "text": "Choose your custom pointer style for tabs, links, and canvas surfaces."
+    },
+    {
+      "box": {
+        "h": 277,
+        "w": 373,
+        "x": 526,
+        "y": 897
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/mods",
+      "tag": "a",
+      "text": "Clean Pinned Tabs by @s_ui Hides the reset button that appears when hovering over pinned tabs."
+    },
+    {
+      "alt": "Clean Pinned Tabs",
+      "box": {
+        "h": 190,
+        "w": 373,
+        "x": 526,
+        "y": 897
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "http://127.0.0.1:56035/images/mods/mod-5.svg",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 22,
+        "w": 160,
+        "x": 526,
+        "y": 1105
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "Clean Pinned Tabs"
+    },
+    {
+      "box": {
+        "h": 40,
+        "w": 373,
+        "x": 526,
+        "y": 1134
+      },
+      "color": "#2e2e2ecc",
+      "depth": 8,
+      "font": "14px 400",
+      "tag": "p",
+      "text": "Hides the reset button that appears when hovering over pinned tabs."
+    },
+    {
+      "box": {
+        "h": 277,
+        "w": 373,
+        "x": 947,
+        "y": 897
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/mods",
+      "tag": "a",
+      "text": "Soft Unloaded Tabs by @f_theme Makes unloaded tabs easier to notice by making them grayscale and translucent."
+    },
+    {
+      "alt": "Soft Unloaded Tabs",
+      "box": {
+        "h": 190,
+        "w": 373,
+        "x": 947,
+        "y": 897
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "http://127.0.0.1:56035/images/mods/mod-6.svg",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 22,
+        "w": 171,
+        "x": 947,
+        "y": 1105
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "Soft Unloaded Tabs"
+    },
+    {
+      "box": {
+        "h": 40,
+        "w": 373,
+        "x": 947,
+        "y": 1134
+      },
+      "color": "#2e2e2ecc",
+      "depth": 8,
+      "font": "14px 400",
+      "tag": "p",
+      "text": "Makes unloaded tabs easier to notice by making them grayscale and translucent."
+    },
+    {
+      "box": {
+        "h": 277,
+        "w": 373,
+        "x": 105,
+        "y": 1214
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/mods",
+      "tag": "a",
+      "text": "Hover Reset Controls by @c_labs Show pinned tab reset control only on hover, even on the active tab."
+    },
+    {
+      "alt": "Hover Reset Controls",
+      "box": {
+        "h": 190,
+        "w": 373,
+        "x": 105,
+        "y": 1214
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "http://127.0.0.1:56035/images/mods/mod-7.svg",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 22,
+        "w": 186,
+        "x": 105,
+        "y": 1423
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "Hover Reset Controls"
+    },
+    {
+      "box": {
+        "h": 40,
+        "w": 373,
+        "x": 105,
+        "y": 1452
+      },
+      "color": "#2e2e2ecc",
+      "depth": 8,
+      "font": "14px 400",
+      "tag": "p",
+      "text": "Show pinned tab reset control only on hover, even on the active tab."
+    },
+    {
+      "box": {
+        "h": 277,
+        "w": 373,
+        "x": 526,
+        "y": 1214
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/mods",
+      "tag": "a",
+      "text": "Clear Audio Indicator by @j_audio Enlarges mute control, hides extra labels, and keeps compact sidebar readable."
+    },
+    {
+      "alt": "Clear Audio Indicator",
+      "box": {
+        "h": 190,
+        "w": 373,
+        "x": 526,
+        "y": 1214
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "http://127.0.0.1:56035/images/mods/mod-8.svg",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 22,
+        "w": 185,
+        "x": 526,
+        "y": 1423
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "Clear Audio Indicator"
+    },
+    {
+      "box": {
+        "h": 40,
+        "w": 373,
+        "x": 526,
+        "y": 1452
+      },
+      "color": "#2e2e2ecc",
+      "depth": 8,
+      "font": "14px 400",
+      "tag": "p",
+      "text": "Enlarges mute control, hides extra labels, and keeps compact sidebar readable."
+    },
+    {
+      "box": {
+        "h": 277,
+        "w": 373,
+        "x": 947,
+        "y": 1214
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/mods",
+      "tag": "a",
+      "text": "Clickable Scroll Track by @t_motion Makes the sidebar scroll track directly clickable for faster navigation."
+    },
+    {
+      "alt": "Clickable Scroll Track",
+      "box": {
+        "h": 190,
+        "w": 373,
+        "x": 947,
+        "y": 1214
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "http://127.0.0.1:56035/images/mods/mod-9.svg",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 22,
+        "w": 188,
+        "x": 947,
+        "y": 1423
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "Clickable Scroll Track"
+    },
+    {
+      "box": {
+        "h": 40,
+        "w": 373,
+        "x": 947,
+        "y": 1452
+      },
+      "color": "#2e2e2ecc",
+      "depth": 8,
+      "font": "14px 400",
+      "tag": "p",
+      "text": "Makes the sidebar scroll track directly clickable for faster navigation."
+    },
+    {
+      "box": {
+        "h": 277,
+        "w": 373,
+        "x": 105,
+        "y": 1532
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/mods",
+      "tag": "a",
+      "text": "Refined Switcher Panel by @p_panel Re-style and add customization options for the keyboard tab switcher panel."
+    },
+    {
+      "alt": "Refined Switcher Panel",
+      "box": {
+        "h": 190,
+        "w": 373,
+        "x": 105,
+        "y": 1532
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "http://127.0.0.1:56035/images/mods/mod-10.svg",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 22,
+        "w": 204,
+        "x": 105,
+        "y": 1740
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "Refined Switcher Panel"
+    },
+    {
+      "box": {
+        "h": 40,
+        "w": 373,
+        "x": 105,
+        "y": 1769
+      },
+      "color": "#2e2e2ecc",
+      "depth": 8,
+      "font": "14px 400",
+      "tag": "p",
+      "text": "Re-style and add customization options for the keyboard tab switcher panel."
+    },
+    {
+      "box": {
+        "h": 277,
+        "w": 373,
+        "x": 526,
+        "y": 1532
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/mods",
+      "tag": "a",
+      "text": "Tab Typography Scale by @a_type Adjust tab, folder, and workspace label sizes for comfortable reading."
+    },
+    {
+      "alt": "Tab Typography Scale",
+      "box": {
+        "h": 190,
+        "w": 373,
+        "x": 526,
+        "y": 1532
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "http://127.0.0.1:56035/images/mods/mod-11.svg",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 22,
+        "w": 193,
+        "x": 526,
+        "y": 1740
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "Tab Typography Scale"
+    },
+    {
+      "box": {
+        "h": 40,
+        "w": 373,
+        "x": 526,
+        "y": 1769
+      },
+      "color": "#2e2e2ecc",
+      "depth": 8,
+      "font": "14px 400",
+      "tag": "p",
+      "text": "Adjust tab, folder, and workspace label sizes for comfortable reading."
+    },
+    {
+      "box": {
+        "h": 277,
+        "w": 373,
+        "x": 947,
+        "y": 1532
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/mods",
+      "tag": "a",
+      "text": "Compact Audio Badge by @d_icon Enhance audio and mute badges across compact and expanded sidebar modes."
+    },
+    {
+      "alt": "Compact Audio Badge",
+      "box": {
+        "h": 190,
+        "w": 373,
+        "x": 947,
+        "y": 1532
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "http://127.0.0.1:56035/images/mods/mod-12.svg",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 22,
+        "w": 194,
+        "x": 947,
+        "y": 1740
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "Compact Audio Badge"
+    },
+    {
+      "box": {
+        "h": 40,
+        "w": 373,
+        "x": 947,
+        "y": 1769
+      },
+      "color": "#2e2e2ecc",
+      "depth": 8,
+      "font": "14px 400",
+      "tag": "p",
+      "text": "Enhance audio and mute badges across compact and expanded sidebar modes."
+    },
+    {
+      "box": {
+        "h": 40,
+        "w": 32,
+        "x": 586,
+        "y": 1857
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "button",
+      "text": "<"
+    },
+    {
+      "box": {
+        "h": 30,
+        "w": 165,
+        "x": 630,
+        "y": 1862
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "form"
+    },
+    {
+      "box": {
+        "h": 30,
+        "w": 64,
+        "x": 630,
+        "y": 1862
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "14px 500",
+      "name": "",
+      "placeholder": "",
+      "tag": "input",
+      "type": "text"
+    },
+    {
+      "box": {
+        "h": 40,
+        "w": 32,
+        "x": 807,
+        "y": 1857
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "button",
+      "text": ">"
+    },
+    {
+      "background": "#2e2e2e",
+      "box": {
+        "h": 770,
+        "w": 1425,
+        "x": 0,
+        "y": 1961
+      },
+      "color": "#f2f0e3",
+      "depth": 2,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "role": "contentinfo",
+      "tag": "footer"
+    },
+    {
+      "box": {
+        "h": 128,
+        "w": 576,
+        "x": 96,
+        "y": 2057
+      },
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 576,
+        "x": 96,
+        "y": 2057
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/",
+      "tag": "a",
+      "text": "Aura Browser"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 576,
+        "x": 96,
+        "y": 2057
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "60px 700",
+      "tag": "p",
+      "text": "Aura Browser"
+    },
+    {
+      "box": {
+        "h": 52,
+        "w": 576,
+        "x": 96,
+        "y": 2133
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Beautifully designed, privacy-focused, and packed with features. We care about your experience, not your data."
+    },
+    {
+      "box": {
+        "h": 54,
+        "w": 1233,
+        "x": 96,
+        "y": 2249
+      },
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "background": "#f2f0e3",
+      "box": {
+        "h": 54,
+        "w": 141,
+        "x": 96,
+        "y": 2249
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "14.4px 500",
+      "href": "http://127.0.0.1:56035/download",
+      "tag": "a",
+      "text": "Download"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 197,
+        "y": 2268
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "14.4px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 180,
+        "w": 1024,
+        "x": 96,
+        "y": 2367
+      },
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "grid",
+      "font": "16px 500",
+      "grid": "309.328px 309.328px 309.344px",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 309,
+        "x": 96,
+        "y": 2367
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 309,
+        "x": 96,
+        "y": 2367
+      },
+      "color": "#f2f0e3",
+      "depth": 7,
+      "font": "16px 600",
+      "tag": "h2",
+      "text": "Follow Us"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 309,
+        "x": 96,
+        "y": 2403
+      },
+      "color": "#f2f0e3",
+      "depth": 7,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 96,
+        "y": 2404
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/mods",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 96,
+        "y": 2404
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 128,
+        "y": 2404
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/mods",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 128,
+        "y": 2404
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 158,
+        "y": 2404
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/mods",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 158,
+        "y": 2404
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 188,
+        "y": 2404
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/mods",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 188,
+        "y": 2404
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 222,
+        "y": 2404
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/mods",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 222,
+        "y": 2404
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 254,
+        "y": 2404
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/mods",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 254,
+        "y": 2404
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 88,
+        "w": 309,
+        "x": 96,
+        "y": 2459
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 309,
+        "x": 96,
+        "y": 2459
+      },
+      "color": "#f2f0e3",
+      "depth": 7,
+      "font": "16px 600",
+      "tag": "h2",
+      "text": "About Us"
+    },
+    {
+      "box": {
+        "h": 56,
+        "w": 309,
+        "x": 96,
+        "y": 2491
+      },
+      "color": "#f2f0e3",
+      "depth": 7,
+      "display": "block",
+      "font": "16px 500",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 56,
+        "w": 309,
+        "x": 96,
+        "y": 2491
+      },
+      "color": "#f2f0e3",
+      "depth": 8,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 156,
+        "x": 96,
+        "y": 2493
+      },
+      "color": "#f2f0e3d9",
+      "depth": 10,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Team & Contributors"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 105,
+        "x": 96,
+        "y": 2525
+      },
+      "color": "#f2f0e3d9",
+      "depth": 10,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/privacy-policy",
+      "tag": "a",
+      "text": "Privacy Policy"
+    },
+    {
+      "box": {
+        "h": 180,
+        "w": 309,
+        "x": 453,
+        "y": 2367
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 309,
+        "x": 453,
+        "y": 2367
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "16px 600",
+      "tag": "h2",
+      "text": "Get Started"
+    },
+    {
+      "box": {
+        "h": 120,
+        "w": 309,
+        "x": 453,
+        "y": 2399
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 116,
+        "x": 453,
+        "y": 2401
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Documentation"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 102,
+        "x": 453,
+        "y": 2433
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/mods",
+      "tag": "a",
+      "text": "Explore Mods"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 108,
+        "x": 453,
+        "y": 2465
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a",
+      "text": "Release Notes"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 101,
+        "x": 453,
+        "y": 2497
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/download",
+      "tag": "a",
+      "text": "Preview Build"
+    },
+    {
+      "box": {
+        "h": 180,
+        "w": 309,
+        "x": 811,
+        "y": 2367
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 309,
+        "x": 811,
+        "y": 2367
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "16px 600",
+      "tag": "h2",
+      "text": "Get Help"
+    },
+    {
+      "box": {
+        "h": 120,
+        "w": 309,
+        "x": 811,
+        "y": 2399
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 87,
+        "x": 811,
+        "y": 2401
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Community"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 107,
+        "x": 811,
+        "y": 2433
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a",
+      "text": "Uptime Status"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 118,
+        "x": 811,
+        "y": 2465
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Report an Issue"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 63,
+        "x": 811,
+        "y": 2497
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/privacy-policy",
+      "tag": "a",
+      "text": "Security"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 1233,
+        "x": 96,
+        "y": 2611
+      },
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 244,
+        "x": 96,
+        "y": 2611
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Made with ❤️ by the Aura Team"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 83,
+        "x": 258,
+        "y": 2613
+      },
+      "color": "#f76f53",
+      "depth": 6,
+      "font": "16px 700",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Aura Team"
+    },
+    {
+      "box": {
+        "h": 380,
+        "w": 380,
+        "x": 1141,
+        "y": 2447
+      },
+      "color": "#f2f0e3",
+      "depth": 3,
+      "font": "16px 500",
+      "tag": "svg"
+    }
+  ],
+  "own_browser": false,
+  "page": {
+    "h": 2731,
+    "w": 1425
+  },
+  "sign_in_page": false,
+  "signed_in": false,
+  "signed_in_site": null,
+  "text": "Aura Browser Getting Started Useful Links Donate Download Explore Mods Browse our diverse collection of community-made plugins and themes. Discover a theme to match every mood, and a plugin to fulfill every requirement. Start customizing your browsing experience today! Last created Last updated Per page 12 24 48 96 Sleek Border by @studio_m Clean browser borders with subtle opacity for a refined, modern look. Floating Find Bar by @r_dev Improves the find bar, making it floating with theme match and customization. Minimal Menu Button by @l_design Compact toolbar menu button with custom spacing and icon alignment. Custom Cursor Pack by @g_craft Choose your custom pointer style for tabs, links, and canvas surfaces. Clean Pinned Tabs by @s_ui Hides the reset button that appears when hovering over pinned tabs. Soft Unloaded Tabs by @f_theme Makes unloaded tabs easier to notice by making them grayscale and translucent. Hover Reset Controls by @c_labs Show pinned tab reset control only on hover, even on the active tab. Clear Audio Indicator by @j_audio Enlarges mute control, hides extra labels, and keeps compact sidebar readable. Clickable Scroll Track by @t_motion Makes the sidebar scroll track directly clickable for faster navigation. Refined Switcher Panel by @p_panel Re-style and add customization options for the keyboard tab switcher panel. Tab Typography Scale by @a_type Adjust tab, folder, and workspace label sizes for comfortable reading. Compact Audio Badge by @d_icon Enhance audio and mute badges across compact and expanded sidebar modes. < of 7 (77 items) > Aura Browser Beautifully designed, privacy-focused, and packed with features. We care about your experience, not your data. Download Follow Us About Us Team & Contributors Privacy Policy Get Started Documentation Explore Mods Release Notes Preview Build Get Help Community Uptime Status Report an Issue Security Made with ❤️ by the Aura Team",
+  "title": "Mods - Aura",
+  "url": "http://127.0.0.1:56035/mods",
+  "viewport": {
+    "h": 900,
+    "w": 1440
+  }
+}

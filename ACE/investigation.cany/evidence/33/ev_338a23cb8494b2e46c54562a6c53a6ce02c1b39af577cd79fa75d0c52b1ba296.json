@@ -1,0 +1,114 @@
+{
+  "id": "ev_338a23cb8494b2e46c54562a6c53a6ce02c1b39af577cd79fa75d0c52b1ba296",
+  "subject": {
+    "kind": "pe",
+    "sha256": "f9fab54ea2db94c057213329abefb94a64a9b12a455faa35d4f38f09287b55fb",
+    "name": "zen.exe"
+  },
+  "operation": "core_feature_find",
+  "params": {
+    "case_sensitive": false,
+    "query": "tab"
+  },
+  "result": {
+    "case_sensitive": false,
+    "function_names": [
+      {
+        "address": "0x140062fd0",
+        "name": "_initialize_onexit_table@thunk"
+      }
+    ],
+    "functions": [
+      {
+        "address": "0x14001e650",
+        "name": "sub_14001e650",
+        "why": [
+          "calls RtlAddFunctionTable"
+        ]
+      },
+      {
+        "address": "0x140062fd0",
+        "name": "_initialize_onexit_table@thunk",
+        "why": [
+          "name matches",
+          "calls _initialize_onexit_table"
+        ]
+      }
+    ],
+    "imports": [
+      {
+        "library": "ntdll.dll",
+        "name": "RtlAddFunctionTable",
+        "slot": "0x1400704b0",
+        "used_by": [
+          {
+            "address": "0x14001e650",
+            "function": "sub_14001e650"
+          }
+        ]
+      },
+      {
+        "library": "api-ms-win-crt-runtime-l1-1-0.dll",
+        "name": "_initialize_onexit_table",
+        "slot": "0x140070cc8",
+        "used_by": [
+          {
+            "address": "0x140062fd0",
+            "function": "_initialize_onexit_table@thunk"
+          }
+        ]
+      }
+    ],
+    "query": "tab",
+    "strings": [
+      {
+        "address": "0x14006cb22",
+        "references": [
+          {
+            "from": "0x140067118",
+            "function": null,
+            "kind": "string"
+          }
+        ],
+        "text": "database.dll"
+      },
+      {
+        "address": "0x1400718a4",
+        "references": [],
+        "text": "RtlAddFunctionTable"
+      },
+      {
+        "address": "0x140072f8a",
+        "references": [],
+        "text": "_initialize_onexit_table"
+      }
+    ],
+    "truncated": false
+  },
+  "summary": "\"tab\": 3 matching strings, 1 matching function names, 2 matching imports; 2 functions involved.",
+  "confidence": "derived",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.7.0",
+    "host": "windows-x86_64"
+  },
+  "limitations": [],
+  "coverage": {
+    "status": "complete",
+    "examined": 1,
+    "total": 1
+  },
+  "locations": [
+    {
+      "kind": "address",
+      "value": "0x14001e650"
+    },
+    {
+      "kind": "address",
+      "value": "0x140062fd0"
+    }
+  ],
+  "links": []
+}

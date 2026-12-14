@@ -1,0 +1,158 @@
+{
+  "id": "ev_6179364cdcf47585ab4ca885d46ac0e855d8a7395df481ec216d94a8e1b5ac79",
+  "subject": {
+    "kind": "pe",
+    "sha256": "f9fab54ea2db94c057213329abefb94a64a9b12a455faa35d4f38f09287b55fb",
+    "name": "zen.exe"
+  },
+  "operation": "native_strings_find",
+  "params": {
+    "case_sensitive": false,
+    "limit": 8,
+    "mode": "literal",
+    "offset": 0,
+    "pattern": "version"
+  },
+  "result": {
+    "matches": [
+      {
+        "address": "0x140066ce0",
+        "reference_count": 2,
+        "references": [
+          {
+            "from": "0x14002bb22",
+            "function": "sub_14002bae0"
+          },
+          {
+            "from": "0x14002bbd6",
+            "function": "sub_14002bae0"
+          }
+        ],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers"
+      },
+      {
+        "address": "0x140066d90",
+        "reference_count": 1,
+        "references": [
+          {
+            "from": "0x14001d140",
+            "function": "GetNtLoaderAPI"
+          }
+        ],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "ModuleLoadInfoLayoutVersion"
+      },
+      {
+        "address": "0x140068390",
+        "reference_count": 4,
+        "references": [
+          {
+            "from": "0x14002b0c4",
+            "function": "sub_14002af50"
+          },
+          {
+            "from": "0x14002b0d7",
+            "function": "sub_14002af50"
+          },
+          {
+            "from": "0x140030a41",
+            "function": "sub_140030a10"
+          },
+          {
+            "from": "0x140030a51",
+            "function": "sub_140030a10"
+          }
+        ],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "VS_VERSION_INFO"
+      },
+      {
+        "address": "0x140069f82",
+        "reference_count": 1,
+        "references": [
+          {
+            "from": "0x14002425e",
+            "function": "sub_1400239c0"
+          }
+        ],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "MajorMinorBuildToVersion"
+      },
+      {
+        "address": "0x14006b05c",
+        "reference_count": 2,
+        "references": [
+          {
+            "from": "0x14002406b",
+            "function": "sub_1400239c0"
+          },
+          {
+            "from": "0x140024265",
+            "function": "sub_1400239c0"
+          }
+        ],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "\\home\\runner\\_work\\desktop\\desktop\\engine\\security\\sandbox\\chromium\\base\\win\\windows_version.cc"
+      },
+      {
+        "address": "0x14006bfaf",
+        "reference_count": 1,
+        "references": [
+          {
+            "from": "0x140024093",
+            "function": "sub_1400239c0"
+          }
+        ],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "Unsupported version: "
+      },
+      {
+        "address": "0x14006f029",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "ModuleLoadInfoLayoutVersion"
+      },
+      {
+        "address": "0x1400726ee",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "GetVersionExW"
+      }
+    ],
+    "total": 12
+  },
+  "summary": "12 strings match \"version\".",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.7.0",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "data_sections_only",
+      "message": "only strings stored in the file are searched (absence is not proof)"
+    }
+  ],
+  "coverage": {
+    "status": "partial",
+    "examined": 8,
+    "total": 12,
+    "next_offset": 8
+  },
+  "locations": [],
+  "links": []
+}

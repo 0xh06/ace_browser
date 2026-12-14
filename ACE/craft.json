@@ -1,0 +1,55 @@
+{
+  "version": 7,
+  "name": "zen",
+  "request": "fait moi la meme chose",
+  "target": {
+    "kind": "local",
+    "path": "C:\\Program Files\\Zen Browser\\zen.exe"
+  },
+  "stack": "Rust + egui (eframe)",
+  "status": "needs_you",
+  "note": "SIMO: SIMO answered 403: Invalid authorization token. The API key was rejected. Check it in Settings → AI.",
+  "created_ms": 1797121159993,
+  "updated_ms": 1797242387914,
+  "checks": [
+    {
+      "round": 1,
+      "check": "build",
+      "passed": true,
+      "similarity": null,
+      "note": "Build succeeded.",
+      "artifacts": [],
+      "at_ms": 1797128448407
+    },
+    {
+      "round": 1,
+      "check": "app-screenshot",
+      "passed": true,
+      "similarity": null,
+      "note": "The program starts and draws (1920×1230).",
+      "artifacts": [
+        "checks\\round-1\\screenshot.png"
+      ],
+      "at_ms": 1797128451992
+    },
+    {
+      "round": 1,
+      "check": "mechanics",
+      "passed": true,
+      "similarity": null,
+      "note": "app/mechanics.json has 15 values (15 with a source, 4 estimated). The sheet is readable; its behavior is unverified. No runtime measurement was compared with these values. A source literal or a core-loop self-test alone cannot establish that the build uses them.",
+      "artifacts": [],
+      "at_ms": 1797128451998,
+      "unknowns": [
+        "Mechanics behavior has not been measured against app/mechanics.json."
+      ]
+    }
+  ],
+  "agent_session": null,
+  "agent_session_by": "opencode",
+  "capture_deep": true,
+  "allowed_actions": [],
+  "last_reply": "Renamed the rebuilt browser from Zen to ace throughout the app: the new-tab logo and title, the About screen and its menu entry, the window title, and the CLI banner/help, plus the self-test report label and user agent. Rebuilt the release binary, and it passes all 21 internal checks with a fresh 1920×1230 screenshot showing the new \"ace\" header and A logo (checks/round-3/screenshot.png).",
+  "asset_budget_usd": 5.0,
+  "generate_assets": false
+}

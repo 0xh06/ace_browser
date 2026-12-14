@@ -1,0 +1,295 @@
+{
+  "id": "ev_13d9ac8e17aa8f1f6c7807d77cf8d23e1247f97c1317d1b883fae976a936d513",
+  "subject": {
+    "kind": "website",
+    "name": "https://zen-browser.app/"
+  },
+  "operation": "web_site_capture",
+  "params": {
+    "include_html": false,
+    "max_height": 12000,
+    "noise_pass": true,
+    "visitor_view": true,
+    "widths": [
+      1440,
+      768,
+      390
+    ]
+  },
+  "result": {
+    "counts": {
+      "forms": 0,
+      "headings": 7,
+      "images": 4,
+      "links": 49,
+      "outline": 113
+    },
+    "design": {
+      "backgrounds": [
+        {
+          "count": 3,
+          "value": "#f2f0e3"
+        },
+        {
+          "count": 3,
+          "value": "#2e2e2e"
+        },
+        {
+          "count": 3,
+          "value": "#0000000d"
+        }
+      ],
+      "font_sizes": [
+        {
+          "count": 33,
+          "value": "16px"
+        },
+        {
+          "count": 8,
+          "value": "60px"
+        },
+        {
+          "count": 5,
+          "value": "14.4px"
+        },
+        {
+          "count": 5,
+          "value": "128px"
+        },
+        {
+          "count": 4,
+          "value": "24px"
+        },
+        {
+          "count": 1,
+          "value": "18px"
+        }
+      ],
+      "font_weights": [
+        {
+          "count": 23,
+          "value": "500"
+        },
+        {
+          "count": 15,
+          "value": "400"
+        },
+        {
+          "count": 14,
+          "value": "700"
+        },
+        {
+          "count": 4,
+          "value": "600"
+        }
+      ],
+      "fonts": [
+        {
+          "count": 51,
+          "value": "\"Bricolage Grotesque\", sans-serif"
+        },
+        {
+          "count": 4,
+          "value": "Junicode, serif"
+        },
+        {
+          "count": 1,
+          "value": "Junicode-Italic, serif"
+        }
+      ],
+      "max_widths": [
+        {
+          "count": 4,
+          "value": "800px"
+        },
+        {
+          "count": 3,
+          "value": "1280px"
+        },
+        {
+          "count": 1,
+          "value": "576px"
+        },
+        {
+          "count": 1,
+          "value": "1024px"
+        }
+      ],
+      "radii": [
+        {
+          "count": 6,
+          "value": "12px"
+        },
+        {
+          "count": 5,
+          "value": "24px"
+        },
+        {
+          "count": 4,
+          "value": "8px"
+        },
+        {
+          "count": 4,
+          "value": "9999px"
+        }
+      ],
+      "shadows": [
+        {
+          "count": 5,
+          "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "count": 3,
+          "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 10px 15px -3px, rgba(0, 0, 0, 0.1) 0px 4px 6px -4px"
+        }
+      ],
+      "spacing": [
+        {
+          "count": 40,
+          "value": "8px"
+        },
+        {
+          "count": 38,
+          "value": "16px"
+        },
+        {
+          "count": 19,
+          "value": "24px"
+        },
+        {
+          "count": 16,
+          "value": "32px"
+        },
+        {
+          "count": 10,
+          "value": "48px"
+        },
+        {
+          "count": 4,
+          "value": "144px"
+        },
+        {
+          "count": 4,
+          "value": "40px"
+        },
+        {
+          "count": 4,
+          "value": "96px"
+        },
+        {
+          "count": 2,
+          "value": "128px"
+        },
+        {
+          "count": 2,
+          "value": "12px"
+        },
+        {
+          "count": 2,
+          "value": "64px"
+        },
+        {
+          "count": 1,
+          "value": "6.4px"
+        }
+      ],
+      "text_colors": [
+        {
+          "count": 33,
+          "value": "#2e2e2e"
+        },
+        {
+          "count": 20,
+          "value": "#f2f0e3"
+        },
+        {
+          "count": 3,
+          "value": "#f76f53"
+        }
+      ]
+    },
+    "files": [
+      "README.md",
+      "capture.json"
+    ],
+    "html_bytes": 0,
+    "output_directory": "C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\capture",
+    "own_browser": false,
+    "screenshots": [
+      {
+        "css_width": 1440,
+        "cut": false,
+        "file": "screenshot-1440.png",
+        "height": 5094,
+        "noise_file": "noise-1440.png",
+        "noise_tiles": 3861,
+        "sha256": "9e5bc232a210db321ec75612300a3497439d35b245cf31388404afa192b0cca1",
+        "width": 1440
+      },
+      {
+        "css_width": 768,
+        "cut": false,
+        "file": "screenshot-768.png",
+        "height": 3710,
+        "noise_file": "noise-768.png",
+        "noise_tiles": 2165,
+        "sha256": "cd4815f3c51d7a2b0c82c338b7ac287f07f684a6cbaeaf12cf8f9c454658d978",
+        "width": 768
+      },
+      {
+        "css_width": 390,
+        "cut": false,
+        "file": "screenshot-390.png",
+        "height": 3818,
+        "noise_file": "noise-390.png",
+        "noise_tiles": 288,
+        "sha256": "88be9da8398b705b7298d6d52656046d0ea59150b8c185db3724cfba942ae961",
+        "width": 390
+      }
+    ],
+    "sign_in_page": false,
+    "signed_in": true,
+    "signed_in_site": "site-zen-browser.app_443",
+    "title": "Zen Browser",
+    "url": "https://zen-browser.app/"
+  },
+  "summary": "Captured https://zen-browser.app/: 3 screenshot(s), 113 outline items, 7 headings, 4 images, 49 links, 0 forms → C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\capture.",
+  "confidence": "observed",
+  "authority": "our-run",
+  "environment": {
+    "clean_room": true,
+    "engine": "cdp",
+    "engine_version": "1.3",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "one_state",
+      "message": "One state of the page: menus, dialogs and content behind interactions are not opened."
+    },
+    {
+      "code": "visitor_view",
+      "message": "Clean room: only what a visitor sees was kept (screenshots, visible text, measured layout and styles); not the page's HTML, CSS rules, scripts, requests or errors."
+    },
+    {
+      "code": "signed_in",
+      "message": "Opened signed in with your saved sign-in for site-zen-browser.app_443: screenshots and page text may show your own account's data. If the site has ended that sign-in since, pages show their signed-out state."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 3,
+    "total": 3
+  },
+  "locations": [
+    {
+      "kind": "url",
+      "value": "https://zen-browser.app/"
+    },
+    {
+      "kind": "path",
+      "value": "C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\capture"
+    }
+  ],
+  "links": []
+}

@@ -1,0 +1,124 @@
+{
+  "id": "ev_a993c5c546c1748295bc059116b051e288b595f476617a83104b4dceb11f4ecf",
+  "subject": {
+    "kind": "pe",
+    "sha256": "ed63f600b4b547601225496212f7046108955a04bc9988bc496991a53275ce2b",
+    "name": "xul.dll"
+  },
+  "operation": "native_strings_find",
+  "params": {
+    "case_sensitive": false,
+    "limit": 10,
+    "mode": "literal",
+    "offset": 0,
+    "pattern": "settings"
+  },
+  "result": {
+    "matches": [
+      {
+        "address": "0x187de0020",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "settings"
+      },
+      {
+        "address": "0x187edc44b",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "EssentialDomainsRemoteSettings"
+      },
+      {
+        "address": "0x187edc46a",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "@mozilla.org/EssentialDomainsRemoteSettings;1"
+      },
+      {
+        "address": "0x187edd351",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "moz-src:///toolkit/components/content-classifier/ContentClassifierRemoteSettingsClient.sys.mjs"
+      },
+      {
+        "address": "0x187edd7ac",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "resource://gre/modules/EssentialDomainsRemoteSettings.sys.mjs"
+      },
+      {
+        "address": "0x187eddf31",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "resource://gre/modules/UrlClassifierRemoteSettingsService.sys.mjs"
+      },
+      {
+        "address": "0x187ede1e0",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "resource://services-settings/RemoteSettingsComponents.sys.mjs"
+      },
+      {
+        "address": "0x187ede365",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "@mozilla.org/sandbox/sandbox-settings;1"
+      },
+      {
+        "address": "0x187edf692",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "@mozilla.org/cookieJarSettings;1"
+      },
+      {
+        "address": "0x187edff2c",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "@mozilla.org/services/settings;1"
+      }
+    ],
+    "total": 267
+  },
+  "summary": "267 strings match \"settings\".",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.7.0",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "data_sections_only",
+      "message": "only strings stored in the file are searched (absence is not proof)"
+    }
+  ],
+  "coverage": {
+    "status": "partial",
+    "examined": 10,
+    "total": 267,
+    "next_offset": 10
+  },
+  "locations": [],
+  "links": []
+}

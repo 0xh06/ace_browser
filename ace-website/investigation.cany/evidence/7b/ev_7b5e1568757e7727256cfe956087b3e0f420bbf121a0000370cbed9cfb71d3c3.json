@@ -1,0 +1,453 @@
+{
+  "id": "ev_7b5e1568757e7727256cfe956087b3e0f420bbf121a0000370cbed9cfb71d3c3",
+  "subject": {
+    "kind": "website",
+    "name": "http://127.0.0.1:56674/"
+  },
+  "operation": "web_site_capture",
+  "params": {
+    "include_html": false,
+    "max_height": 12000,
+    "noise_pass": false,
+    "visitor_view": true,
+    "widths": [
+      1440,
+      768,
+      390
+    ]
+  },
+  "result": {
+    "counts": {
+      "forms": 0,
+      "headings": 8,
+      "images": 0,
+      "links": 49,
+      "outline": 115
+    },
+    "design": {
+      "backgrounds": [
+        {
+          "count": 9,
+          "value": "#0000000d"
+        },
+        {
+          "count": 8,
+          "value": "#f2f0e3"
+        },
+        {
+          "count": 7,
+          "value": "#f76f53"
+        },
+        {
+          "count": 6,
+          "value": "#2e2e2e"
+        },
+        {
+          "count": 3,
+          "value": "#6b8e78"
+        },
+        {
+          "count": 3,
+          "value": "#ffffffcc"
+        },
+        {
+          "count": 2,
+          "value": "#ffffff1a"
+        },
+        {
+          "count": 2,
+          "value": "#ffffff26"
+        },
+        {
+          "count": 2,
+          "value": "#f76f5333"
+        },
+        {
+          "count": 2,
+          "value": "#ffffff99"
+        },
+        {
+          "count": 2,
+          "value": "#6c7ba8"
+        },
+        {
+          "count": 2,
+          "value": "#b87d52"
+        },
+        {
+          "count": 1,
+          "value": "#f9f6ee"
+        },
+        {
+          "count": 1,
+          "value": "#2c2523"
+        },
+        {
+          "count": 1,
+          "value": "#f7a74b"
+        },
+        {
+          "count": 1,
+          "value": "#f76f534d"
+        }
+      ],
+      "font_sizes": [
+        {
+          "count": 32,
+          "value": "16px"
+        },
+        {
+          "count": 15,
+          "value": "12px"
+        },
+        {
+          "count": 5,
+          "value": "14.4px"
+        },
+        {
+          "count": 5,
+          "value": "11px"
+        },
+        {
+          "count": 5,
+          "value": "24px"
+        },
+        {
+          "count": 5,
+          "value": "28px"
+        },
+        {
+          "count": 4,
+          "value": "60px"
+        },
+        {
+          "count": 4,
+          "value": "13px"
+        },
+        {
+          "count": 3,
+          "value": "128px"
+        },
+        {
+          "count": 3,
+          "value": "10px"
+        },
+        {
+          "count": 3,
+          "value": "54px"
+        },
+        {
+          "count": 2,
+          "value": "14px"
+        },
+        {
+          "count": 1,
+          "value": "18px"
+        },
+        {
+          "count": 1,
+          "value": "30px"
+        }
+      ],
+      "font_weights": [
+        {
+          "count": 44,
+          "value": "500"
+        },
+        {
+          "count": 25,
+          "value": "700"
+        },
+        {
+          "count": 13,
+          "value": "400"
+        },
+        {
+          "count": 6,
+          "value": "600"
+        }
+      ],
+      "fonts": [
+        {
+          "count": 85,
+          "value": "\"Bricolage Grotesque\", sans-serif"
+        },
+        {
+          "count": 2,
+          "value": "Junicode, \"EB Garamond\", Georgia, serif"
+        },
+        {
+          "count": 1,
+          "value": "Junicode-Italic, Junicode, \"EB Garamond\", Georgia, serif"
+        }
+      ],
+      "max_widths": [
+        {
+          "count": 3,
+          "value": "1280px"
+        },
+        {
+          "count": 2,
+          "value": "576px"
+        },
+        {
+          "count": 2,
+          "value": "608px"
+        },
+        {
+          "count": 1,
+          "value": "920px"
+        },
+        {
+          "count": 1,
+          "value": "420px"
+        },
+        {
+          "count": 1,
+          "value": "680px"
+        },
+        {
+          "count": 1,
+          "value": "1024px"
+        }
+      ],
+      "radii": [
+        {
+          "count": 24,
+          "value": "12px"
+        },
+        {
+          "count": 20,
+          "value": "9999px"
+        },
+        {
+          "count": 7,
+          "value": "24px"
+        },
+        {
+          "count": 6,
+          "value": "8px"
+        },
+        {
+          "count": 2,
+          "value": "16px"
+        },
+        {
+          "count": 2,
+          "value": "4px"
+        },
+        {
+          "count": 1,
+          "value": "20px"
+        }
+      ],
+      "shadows": [
+        {
+          "count": 2,
+          "value": "rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "count": 2,
+          "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 20px 25px -5px, rgba(0, 0, 0, 0.1) 0px 8px 10px -6px"
+        },
+        {
+          "count": 2,
+          "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.25) 0px 25px 50px -12px"
+        },
+        {
+          "count": 1,
+          "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 10px 15px -3px, rgba(0, 0, 0, 0.1) 0px 4px 6px -4px"
+        },
+        {
+          "count": 1,
+          "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "count": 1,
+          "value": "rgba(0, 0, 0, 0.15) 0px 4px 6px -1px"
+        }
+      ],
+      "spacing": [
+        {
+          "count": 66,
+          "value": "16px"
+        },
+        {
+          "count": 53,
+          "value": "8px"
+        },
+        {
+          "count": 43,
+          "value": "12px"
+        },
+        {
+          "count": 24,
+          "value": "6px"
+        },
+        {
+          "count": 23,
+          "value": "24px"
+        },
+        {
+          "count": 20,
+          "value": "4px"
+        },
+        {
+          "count": 18,
+          "value": "10px"
+        },
+        {
+          "count": 18,
+          "value": "48px"
+        },
+        {
+          "count": 10,
+          "value": "32px"
+        },
+        {
+          "count": 6,
+          "value": "20px"
+        },
+        {
+          "count": 6,
+          "value": "64px"
+        },
+        {
+          "count": 4,
+          "value": "144px"
+        },
+        {
+          "count": 4,
+          "value": "40px"
+        },
+        {
+          "count": 4,
+          "value": "96px"
+        },
+        {
+          "count": 2,
+          "value": "128px"
+        },
+        {
+          "count": 2,
+          "value": "163.938px"
+        },
+        {
+          "count": 2,
+          "value": "2px"
+        },
+        {
+          "count": 2,
+          "value": "186px"
+        }
+      ],
+      "text_colors": [
+        {
+          "count": 44,
+          "value": "#2e2e2e"
+        },
+        {
+          "count": 20,
+          "value": "#f2f0e3"
+        },
+        {
+          "count": 10,
+          "value": "#f2f0e3d9"
+        },
+        {
+          "count": 4,
+          "value": "#f76f53"
+        },
+        {
+          "count": 4,
+          "value": "#2e2e2ed9"
+        },
+        {
+          "count": 4,
+          "value": "#2e2e2ecc"
+        },
+        {
+          "count": 1,
+          "value": "#2e2e2eb3"
+        },
+        {
+          "count": 1,
+          "value": "#6b8e78"
+        }
+      ]
+    },
+    "files": [
+      "README.md",
+      "capture.json"
+    ],
+    "html_bytes": 0,
+    "output_directory": "C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\checks\\round-1",
+    "own_browser": false,
+    "screenshots": [
+      {
+        "css_width": 1440,
+        "cut": false,
+        "file": "screenshot-1440.png",
+        "height": 5310,
+        "sha256": "60828c016edc2ee5fd0e2251a89428c81730d78c3f800ca9ac2b30f5f1c9decb",
+        "width": 1440
+      },
+      {
+        "css_width": 768,
+        "cut": false,
+        "file": "screenshot-768.png",
+        "height": 3896,
+        "sha256": "7872f81650f2409f19b6f388dd90af3510712185b53bdc380f0c5c6ed9ac6d1d",
+        "width": 768
+      },
+      {
+        "css_width": 390,
+        "cut": false,
+        "file": "screenshot-390.png",
+        "height": 4169,
+        "sha256": "6e85d102422063d1820c12125804e768e5d08801d3d5d30f5f0cb2cb423e46cc",
+        "width": 390
+      }
+    ],
+    "sign_in_page": false,
+    "signed_in": false,
+    "signed_in_site": null,
+    "title": "Aura Browser",
+    "url": "http://127.0.0.1:56674/"
+  },
+  "summary": "Captured http://127.0.0.1:56674/: 3 screenshot(s), 115 outline items, 8 headings, 0 images, 49 links, 0 forms → C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\checks\\round-1.",
+  "confidence": "observed",
+  "authority": "our-run",
+  "environment": {
+    "clean_room": true,
+    "engine": "cdp",
+    "engine_version": "1.3",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "one_state",
+      "message": "One state of the page: menus, dialogs and content behind interactions are not opened."
+    },
+    {
+      "code": "visitor_view",
+      "message": "Clean room: only what a visitor sees was kept (screenshots, visible text, measured layout and styles); not the page's HTML, CSS rules, scripts, requests or errors."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 3,
+    "total": 3
+  },
+  "locations": [
+    {
+      "kind": "url",
+      "value": "http://127.0.0.1:56674/"
+    },
+    {
+      "kind": "path",
+      "value": "C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\checks\\round-1"
+    }
+  ],
+  "links": []
+}

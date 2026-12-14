@@ -1,0 +1,542 @@
+{
+  "id": "ev_f9c868a3ad0e420f9af97dc6bcbb11497e05097af443d569101be3c3b5674ce9",
+  "subject": {
+    "kind": "website",
+    "name": "https://zen-browser.app/release-notes/"
+  },
+  "operation": "web_site_capture",
+  "params": {
+    "include_html": false,
+    "max_height": 12000,
+    "noise_pass": true,
+    "visitor_view": false,
+    "widths": [
+      1440,
+      768,
+      390
+    ]
+  },
+  "result": {
+    "counts": {
+      "forms": 0,
+      "headings": 4,
+      "images": 0,
+      "links": 400,
+      "outline": 718
+    },
+    "design": {
+      "backgrounds": [
+        {
+          "count": 3,
+          "value": "#f2f0e3"
+        },
+        {
+          "count": 3,
+          "value": "#2e2e2e"
+        },
+        {
+          "count": 1,
+          "value": "#0000000d"
+        },
+        {
+          "count": 1,
+          "value": "#f76f53"
+        }
+      ],
+      "css_variables": {
+        "--ac-accordion-background-color": "rgb(var(--ac-color-100))",
+        "--ac-accordion-border-color": "var(--ac-color-200)",
+        "--ac-accordion-border-width": "var(--ac-border)",
+        "--ac-accordion-rounded": "var(--ac-rounded-2xl)",
+        "--ac-accordion-spacing": "var(--ac-spacing-4)",
+        "--ac-border": "1px",
+        "--ac-border-0": "0",
+        "--ac-border-2": "2px",
+        "--ac-btn-border-radius": "var(--ac-rounded-xl)",
+        "--ac-btn-font-weight": "var(--ac-font-bold)",
+        "--ac-btn-gap": "var(--ac-spacing-2)",
+        "--ac-btn-icon-medium-size": "var(--ac-spacing-12)",
+        "--ac-btn-icon-small-size": "var(--ac-spacing-8)",
+        "--ac-btn-medium-font-size": "var(--ac-text-sm)",
+        "--ac-btn-medium-height": "var(--ac-spacing-12)",
+        "--ac-btn-medium-icon-size": "var(--ac-spacing-6)",
+        "--ac-btn-medium-padding": "var(--ac-spacing-7)",
+        "--ac-btn-small-font-size": "var(--ac-text-xs)",
+        "--ac-btn-small-height": "var(--ac-spacing-8)",
+        "--ac-btn-small-icon-size": "var(--ac-spacing-5)",
+        "--ac-btn-small-padding": "var(--ac-spacing-6)",
+        "--ac-color-100": "var(--ac-white)",
+        "--ac-color-200": "var(--ac-gray-100)",
+        "--ac-color-300": "var(--ac-gray-200)",
+        "--ac-color-400": "var(--ac-gray-300)",
+        "--ac-color-500": "var(--ac-gray-400)",
+        "--ac-color-600": "var(--ac-gray-500)",
+        "--ac-color-700": "var(--ac-dark)",
+        "--ac-current": "currentColor",
+        "--ac-danger": "255, 0, 0",
+        "--ac-dark": "22, 22, 22",
+        "--ac-dark-active": "rgb(var(--ac-dark))",
+        "--ac-dark-focus": "0 0 0 2px rgba(var(--ac-dark), .4)",
+        "--ac-dark-hover": "rgba(var(--ac-dark), .9)",
+        "--ac-disabled-opacity": ".4",
+        "--ac-font-bold": "700",
+        "--ac-font-light": "300",
+        "--ac-font-medium": "500",
+        "--ac-font-normal": "400",
+        "--ac-font-sans": "ui-sans-serif, system-ui, sans-serif",
+        "--ac-gray-100": "232, 232, 232",
+        "--ac-gray-200": "185, 185, 185",
+        "--ac-gray-300": "139, 139, 139",
+        "--ac-gray-400": "92, 92, 92",
+        "--ac-gray-500": "45, 45, 45",
+        "--ac-input-border-radius": "var(--ac-rounded-xl)",
+        "--ac-input-height": "var(--ac-spacing-12)",
+        "--ac-input-padding": "var(--ac-spacing-4)",
+        "--ac-leading-none": "1",
+        "--ac-leading-normal": "1.5",
+        "--ac-modal-backdrop-color": "rgba(var(--ac-color-700), .15)",
+        "--ac-modal-backdrop-filter": "blur(var(--ac-spacing-3))",
+        "--ac-modal-background-color": "rgb(var(--ac-color-100))",
+        "--ac-modal-border-radius": "var(--ac-rounded-2xl)",
+        "--ac-modal-width-2xl": "calc(var(--ac-spacing-16) * 10)",
+        "--ac-modal-width-3xl": "calc(var(--ac-spacing-16) * 11)",
+        "--ac-modal-width-4xl": "calc(var(--ac-spacing-16) * 12)",
+        "--ac-modal-width-lg": "calc(var(--ac-spacing-16) * 8)",
+        "--ac-modal-width-md": "calc(var(--ac-spacing-16) * 7)",
+        "--ac-modal-width-sm": "calc(var(--ac-spacing-16) * 6)",
+        "--ac-modal-width-xl": "calc(var(--ac-spacing-16) * 9)",
+        "--ac-modal-width-xs": "calc(var(--ac-spacing-16) * 5)",
+        "--ac-outline-color": "rgba(var(--ac-primary), .5)",
+        "--ac-outline-offset": "var(--ac-spacing-0-5)",
+        "--ac-outline-style": "solid",
+        "--ac-outline-width": "var(--ac-border-2)",
+        "--ac-primary": "64, 93, 255",
+        "--ac-primary-active": "rgb(var(--ac-primary))",
+        "--ac-primary-focus": "0 0 0 2px rgba(var(--ac-primary), .4)",
+        "--ac-primary-hover": "rgba(var(--ac-primary), .9)",
+        "--ac-rounded": ".25rem",
+        "--ac-rounded-2xl": "1rem",
+        "--ac-rounded-3xl": "1.5rem",
+        "--ac-rounded-4xl": "2rem",
+        "--ac-rounded-full": "9999px",
+        "--ac-rounded-lg": ".5rem",
+        "--ac-rounded-md": ".375rem",
+        "--ac-rounded-none": "0",
+        "--ac-rounded-sm": ".125rem",
+        "--ac-rounded-xl": ".75rem",
+        "--ac-secondary": "98, 251, 213",
+        "--ac-secondary-active": "rgb(var(--ac-secondary))",
+        "--ac-secondary-focus": "0 0 0 2px rgba(var(--ac-secondary), .4)",
+        "--ac-secondary-hover": "rgba(var(--ac-secondary), .9)",
+        "--ac-select-border-radius": "var(--ac-rounded-xl)",
+        "--ac-select-height": "var(--ac-spacing-12)",
+        "--ac-select-padding": "var(--ac-spacing-4)",
+        "--ac-spacing-0-5": ".125rem",
+        "--ac-spacing-1": ".25rem",
+        "--ac-spacing-1-5": ".375rem",
+        "--ac-spacing-10": "2.5rem",
+        "--ac-spacing-12": "3rem",
+        "--ac-spacing-16": "4rem",
+        "--ac-spacing-2": ".5rem",
+        "--ac-spacing-2-5": ".625rem",
+        "--ac-spacing-3": ".75rem",
+        "--ac-spacing-3-5": ".875rem",
+        "--ac-spacing-4": "1rem",
+        "--ac-spacing-5": "1.25rem",
+        "--ac-spacing-6": "1.5rem",
+        "--ac-spacing-7": "1.75rem",
+        "--ac-spacing-8": "2rem",
+        "--ac-spacing-9": "2.25rem",
+        "--ac-spacing-px": "1px",
+        "--ac-success": "0, 255, 0",
+        "--ac-text-2xl": "1.5rem",
+        "--ac-text-3xl": "1.875rem",
+        "--ac-text-lg": "1.125rem",
+        "--ac-text-md": "1rem",
+        "--ac-text-sm": ".875rem",
+        "--ac-text-xl": "1.25rem",
+        "--ac-text-xs": ".75rem",
+        "--ac-textarea-border-radius": "var(--ac-rounded-xl)",
+        "--ac-textarea-height": "var(--ac-spacing-12)",
+        "--ac-textarea-padding-x": "var(--ac-spacing-4)",
+        "--ac-textarea-padding-y": "var(--ac-spacing-3)",
+        "--ac-transparent": "transparent",
+        "--ac-warning": "255, 255, 0",
+        "--ac-white": "255, 255, 255",
+        "--ac-white-active": "rgb(var(--ac-white))",
+        "--ac-white-focus": "0 0 0 2px rgba(var(--ac-white), .4)",
+        "--ac-white-hover": "rgba(var(--ac-white), .9)",
+        "--color-black": "#000",
+        "--color-gray-100": "oklch(96.7% .003 264.542)",
+        "--color-gray-400": "oklch(70.7% .022 261.325)",
+        "--color-gray-500": "oklch(55.1% .027 264.364)",
+        "--color-gray-600": "oklch(44.6% .03 256.802)",
+        "--color-gray-700": "oklch(37.3% .034 259.733)",
+        "--color-red-200": "oklch(88.5% .062 18.334)",
+        "--color-red-300": "oklch(80.8% .114 19.571)",
+        "--color-red-700": "oklch(50.5% .213 27.518)",
+        "--color-red-800": "oklch(44.4% .177 26.899)",
+        "--color-white": "#fff",
+        "--color-yellow-500": "oklch(79.5% .184 86.047)",
+        "--container-3xl": "48rem",
+        "--container-4xl": "56rem",
+        "--container-5xl": "64rem",
+        "--container-xl": "36rem",
+        "--default-font-family": "var(--font-sans)",
+        "--default-mono-font-family": "var(--font-mono)",
+        "--default-transition-duration": ".15s",
+        "--default-transition-timing-function": "cubic-bezier(.4, 0, .2, 1)",
+        "--ease-in-out": "cubic-bezier(.4, 0, .2, 1)",
+        "--font-mono": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
+        "--font-sans": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Em",
+        "--font-weight-bold": "700",
+        "--font-weight-medium": "500",
+        "--font-weight-normal": "400",
+        "--font-weight-semibold": "600",
+        "--font-weight-thin": "100",
+        "--radius-2xl": "1rem",
+        "--radius-3xl": "1.5rem",
+        "--radius-lg": ".5rem",
+        "--radius-md": ".375rem",
+        "--radius-xl": ".75rem",
+        "--spacing": ".25rem",
+        "--text-2xl": "1.5rem",
+        "--text-2xl--line-height": "calc(2 / 1.5)",
+        "--text-3xl": "1.875rem",
+        "--text-3xl--line-height": "calc(2.25 / 1.875)",
+        "--text-4xl": "2.25rem",
+        "--text-4xl--line-height": "calc(2.5 / 2.25)",
+        "--text-5xl": "3rem",
+        "--text-5xl--line-height": "1",
+        "--text-6xl": "3.75rem",
+        "--text-6xl--line-height": "1",
+        "--text-7xl": "4.5rem",
+        "--text-7xl--line-height": "1",
+        "--text-9xl": "8rem",
+        "--text-9xl--line-height": "1",
+        "--text-base": "1rem",
+        "--text-base--line-height": "calc(1.5 / 1)",
+        "--text-lg": "1.125rem",
+        "--text-lg--line-height": "calc(1.75 / 1.125)",
+        "--text-sm": ".875rem",
+        "--text-sm--line-height": "calc(1.25 / .875)",
+        "--text-xl": "1.25rem",
+        "--text-xl--line-height": "calc(1.75 / 1.25)",
+        "--text-xs": ".75rem",
+        "--text-xs--line-height": "calc(1 / .75)",
+        "--zen-dark": "#d1cfc0",
+        "--zen-muted": "#ffffff0d",
+        "--zen-paper": "#1f1f1f",
+        "--zen-subtle": "#ffffff1a"
+      },
+      "font_faces": [
+        {
+          "family": "Bricolage Grotesque",
+          "status": "unloaded",
+          "style": "normal",
+          "weight": "400"
+        },
+        {
+          "family": "Bricolage Grotesque",
+          "status": "unloaded",
+          "style": "normal",
+          "weight": "400"
+        },
+        {
+          "family": "Bricolage Grotesque",
+          "status": "loaded",
+          "style": "normal",
+          "weight": "400"
+        },
+        {
+          "family": "Bricolage Grotesque",
+          "status": "unloaded",
+          "style": "normal",
+          "weight": "500"
+        },
+        {
+          "family": "Bricolage Grotesque",
+          "status": "unloaded",
+          "style": "normal",
+          "weight": "500"
+        },
+        {
+          "family": "Bricolage Grotesque",
+          "status": "loaded",
+          "style": "normal",
+          "weight": "500"
+        },
+        {
+          "family": "Bricolage Grotesque",
+          "status": "unloaded",
+          "style": "normal",
+          "weight": "600"
+        },
+        {
+          "family": "Bricolage Grotesque",
+          "status": "unloaded",
+          "style": "normal",
+          "weight": "600"
+        },
+        {
+          "family": "Bricolage Grotesque",
+          "status": "loaded",
+          "style": "normal",
+          "weight": "600"
+        },
+        {
+          "family": "Junicode",
+          "status": "unloaded",
+          "style": "normal",
+          "weight": "normal"
+        },
+        {
+          "family": "Junicode-Italic",
+          "status": "unloaded",
+          "style": "normal",
+          "weight": "normal"
+        }
+      ],
+      "font_sizes": [
+        {
+          "count": 1649,
+          "value": "16px"
+        },
+        {
+          "count": 292,
+          "value": "14px"
+        },
+        {
+          "count": 287,
+          "value": "12px"
+        },
+        {
+          "count": 4,
+          "value": "14.4px"
+        },
+        {
+          "count": 2,
+          "value": "60px"
+        },
+        {
+          "count": 1,
+          "value": "18px"
+        }
+      ],
+      "font_weights": [
+        {
+          "count": 1166,
+          "value": "700"
+        },
+        {
+          "count": 1055,
+          "value": "500"
+        },
+        {
+          "count": 10,
+          "value": "400"
+        },
+        {
+          "count": 4,
+          "value": "600"
+        }
+      ],
+      "fonts": [
+        {
+          "count": 2235,
+          "value": "\"Bricolage Grotesque\", sans-serif"
+        }
+      ],
+      "max_widths": [
+        {
+          "count": 3,
+          "value": "1280px"
+        },
+        {
+          "count": 1,
+          "value": "576px"
+        },
+        {
+          "count": 1,
+          "value": "1024px"
+        }
+      ],
+      "radii": [
+        {
+          "count": 5,
+          "value": "9999px"
+        },
+        {
+          "count": 4,
+          "value": "12px"
+        }
+      ],
+      "shadows": [
+        {
+          "count": 3,
+          "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 10px 15px -3px, rgba(0, 0, 0, 0.1) 0px 4px 6px -4px"
+        }
+      ],
+      "spacing": [
+        {
+          "count": 1335,
+          "value": "8px"
+        },
+        {
+          "count": 330,
+          "value": "4px"
+        },
+        {
+          "count": 137,
+          "value": "32px"
+        },
+        {
+          "count": 80,
+          "value": "16px"
+        },
+        {
+          "count": 66,
+          "value": "96px"
+        },
+        {
+          "count": 66,
+          "value": "48px"
+        },
+        {
+          "count": 64,
+          "value": "40px"
+        },
+        {
+          "count": 62,
+          "value": "128px"
+        },
+        {
+          "count": 12,
+          "value": "24px"
+        },
+        {
+          "count": 2,
+          "value": "12px"
+        },
+        {
+          "count": 2,
+          "value": "64px"
+        },
+        {
+          "count": 1,
+          "value": "192px"
+        }
+      ],
+      "text_colors": [
+        {
+          "count": 1401,
+          "value": "#2e2e2e"
+        },
+        {
+          "count": 324,
+          "value": "#fe846b"
+        },
+        {
+          "count": 231,
+          "value": "#f76f53"
+        },
+        {
+          "count": 168,
+          "value": "#bf3316"
+        },
+        {
+          "count": 51,
+          "value": "#f7a74b"
+        },
+        {
+          "count": 39,
+          "value": "#e3401f"
+        },
+        {
+          "count": 21,
+          "value": "#f2f0e3"
+        }
+      ]
+    },
+    "files": [
+      "README.md",
+      "capture.json"
+    ],
+    "html_bytes": 0,
+    "output_directory": "C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\capture\\routes\\release-notes",
+    "own_browser": false,
+    "screenshots": [
+      {
+        "css_width": 1440,
+        "cut": true,
+        "file": "screenshot-1440.png",
+        "height": 12000,
+        "noise_tiles": 0,
+        "sha256": "1b7f305a95afe4b3605568178f9f373742d36dc9f96e6d328d962d000fbc0732",
+        "width": 1440
+      },
+      {
+        "css_width": 768,
+        "cut": true,
+        "file": "screenshot-768.png",
+        "height": 12000,
+        "noise_tiles": 0,
+        "sha256": "efaabd7e07493c79a32176fb65532580559b28fd47dd6fb950548a352c78f4a3",
+        "width": 768
+      },
+      {
+        "css_width": 390,
+        "cut": true,
+        "file": "screenshot-390.png",
+        "height": 12000,
+        "noise_tiles": 0,
+        "sha256": "d2a53203b9575f9c4a19836599734446c5418e318cbf689707b3e3ed91a6e126",
+        "width": 390
+      }
+    ],
+    "sign_in_page": false,
+    "signed_in": true,
+    "signed_in_site": "site-zen-browser.app_443",
+    "title": "Release notes - Zen",
+    "url": "https://zen-browser.app/release-notes/"
+  },
+  "summary": "Captured https://zen-browser.app/release-notes/: 3 screenshot(s), 718 outline items, 4 headings, 0 images, 400 links, 0 forms → C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\capture\\routes\\release-notes.",
+  "confidence": "observed",
+  "authority": "our-run",
+  "environment": {
+    "clean_room": false,
+    "engine": "cdp",
+    "engine_version": "1.3",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "one_state",
+      "message": "One state of the page: menus, dialogs and content behind interactions are not opened."
+    },
+    {
+      "code": "cross_origin_css",
+      "message": "CSS custom properties and breakpoints from cross-origin stylesheets can't be read."
+    },
+    {
+      "code": "signed_in",
+      "message": "Opened signed in with your saved sign-in for site-zen-browser.app_443: screenshots and page text may show your own account's data. If the site has ended that sign-in since, pages show their signed-out state."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 3,
+    "total": 3
+  },
+  "locations": [
+    {
+      "kind": "url",
+      "value": "https://zen-browser.app/release-notes/"
+    },
+    {
+      "kind": "path",
+      "value": "C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\capture\\routes\\release-notes"
+    }
+  ],
+  "links": []
+}

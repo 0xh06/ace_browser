@@ -1,0 +1,3392 @@
+{
+  "a11y": {
+    "images_without_alt": 0,
+    "landmarks": {
+      "banner": 1,
+      "contentinfo": 1,
+      "main": 1,
+      "navigation": 4
+    },
+    "lang": "en",
+    "unnamed_controls": 0,
+    "unnamed_examples": []
+  },
+  "assets": {
+    "background_images": [],
+    "fonts": [
+      "https://zen-browser.app/_astro/bricolage-grotesque-latin-500-normal.DEDBoLFO.woff2",
+      "https://zen-browser.app/_astro/bricolage-grotesque-latin-600-normal.nxTgbNFE.woff2",
+      "https://zen-browser.app/_astro/bricolage-grotesque-latin-400-normal.A6LyuA6R.woff2"
+    ],
+    "images": [
+      {
+        "alt": "sleek border",
+        "h": 300,
+        "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/bc25808c-a012-4c0d-ad9a-aa86be616019/image.png",
+        "w": 400
+      },
+      {
+        "alt": "Better Find Bar",
+        "h": 280,
+        "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/a6335949-4465-4b71-926c-4a52d34bc9c0/image.png",
+        "w": 600
+      },
+      {
+        "alt": "Custom MenuButton",
+        "h": 200,
+        "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/5bb07b6e-c89f-4f4a-a0ed-e483cc535594/image.png",
+        "w": 300
+      },
+      {
+        "alt": "CustomCursor",
+        "h": 194,
+        "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/a7125691-139e-4a62-aad9-06c6e9f2e5ba/image.png",
+        "w": 334
+      },
+      {
+        "alt": "No pinned tab reset btn",
+        "h": 397,
+        "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/c45c4894-d6bd-47fc-997a-0c4d015334f1/image.png",
+        "w": 990
+      },
+      {
+        "alt": "Better Unloaded Tabs",
+        "h": 200,
+        "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/f7c71d9a-bce2-420f-ae44-a64bd92975ab/image.png",
+        "w": 300
+      },
+      {
+        "alt": "Only Reset On Hover",
+        "h": 200,
+        "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/ae051a40-3e3a-429a-a6f4-199a28b18a75/image.png",
+        "w": 300
+      },
+      {
+        "alt": "Bigger Mute Button",
+        "h": 490,
+        "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/5c4d7772-d963-4672-ab03-e9d541438881/image.png",
+        "w": 886
+      },
+      {
+        "alt": "Clickable Scrollbar",
+        "h": 200,
+        "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/1207efa9-fce4-439f-a673-9d3c0e4e8820/image.png",
+        "w": 300
+      },
+      {
+        "alt": "Better CtrlTab Panel",
+        "h": 400,
+        "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/72f8f48d-86b9-4487-acea-eb4977b18f21/image.png",
+        "w": 600
+      },
+      {
+        "alt": "Tab Text Size",
+        "h": 130,
+        "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/d868eaf4-cefc-4f41-8f1c-1f603726d2fa/image.png",
+        "w": 300
+      },
+      {
+        "alt": "Audio TabIcon Plus",
+        "h": 200,
+        "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/c5f7fb68-cc75-4df0-8b02-dc9ee13aa773/image.png",
+        "w": 300
+      }
+    ],
+    "inline_scripts": 5,
+    "requests": [
+      {
+        "bytes": 451,
+        "type": "other",
+        "url": "https://zen-browser.app/cdn-cgi/speculation"
+      },
+      {
+        "bytes": 0,
+        "type": "link",
+        "url": "https://zen-browser.app/_astro/Layout.D_8HrKkV.css"
+      },
+      {
+        "bytes": 0,
+        "type": "script",
+        "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      },
+      {
+        "bytes": 0,
+        "type": "script",
+        "url": "https://zen-browser.app/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js"
+      },
+      {
+        "bytes": 0,
+        "type": "css",
+        "url": "https://zen-browser.app/_astro/bricolage-grotesque-latin-500-normal.DEDBoLFO.woff2"
+      },
+      {
+        "bytes": 0,
+        "type": "css",
+        "url": "https://zen-browser.app/_astro/bricolage-grotesque-latin-600-normal.nxTgbNFE.woff2"
+      },
+      {
+        "bytes": 0,
+        "type": "css",
+        "url": "https://zen-browser.app/_astro/bricolage-grotesque-latin-400-normal.A6LyuA6R.woff2"
+      },
+      {
+        "bytes": 0,
+        "type": "img",
+        "url": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/bc25808c-a012-4c0d-ad9a-aa86be616019/image.png"
+      },
+      {
+        "bytes": 0,
+        "type": "img",
+        "url": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/a6335949-4465-4b71-926c-4a52d34bc9c0/image.png"
+      },
+      {
+        "bytes": 0,
+        "type": "img",
+        "url": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/f7c71d9a-bce2-420f-ae44-a64bd92975ab/image.png"
+      },
+      {
+        "bytes": 0,
+        "type": "img",
+        "url": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/5bb07b6e-c89f-4f4a-a0ed-e483cc535594/image.png"
+      },
+      {
+        "bytes": 0,
+        "type": "img",
+        "url": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/a7125691-139e-4a62-aad9-06c6e9f2e5ba/image.png"
+      },
+      {
+        "bytes": 0,
+        "type": "img",
+        "url": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/c45c4894-d6bd-47fc-997a-0c4d015334f1/image.png"
+      },
+      {
+        "bytes": 0,
+        "type": "img",
+        "url": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/ae051a40-3e3a-429a-a6f4-199a28b18a75/image.png"
+      },
+      {
+        "bytes": 0,
+        "type": "img",
+        "url": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/1207efa9-fce4-439f-a673-9d3c0e4e8820/image.png"
+      },
+      {
+        "bytes": 0,
+        "type": "img",
+        "url": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/5c4d7772-d963-4672-ab03-e9d541438881/image.png"
+      },
+      {
+        "bytes": 0,
+        "type": "img",
+        "url": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/72f8f48d-86b9-4487-acea-eb4977b18f21/image.png"
+      },
+      {
+        "bytes": 0,
+        "type": "img",
+        "url": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/c5f7fb68-cc75-4df0-8b02-dc9ee13aa773/image.png"
+      },
+      {
+        "bytes": 0,
+        "type": "img",
+        "url": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/d868eaf4-cefc-4f41-8f1c-1f603726d2fa/image.png"
+      },
+      {
+        "bytes": 300,
+        "type": "xmlhttprequest",
+        "url": "https://zen-browser.app/cdn-cgi/rum"
+      }
+    ],
+    "scripts": [
+      "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+    ],
+    "stylesheets": [
+      "https://zen-browser.app/_astro/Layout.D_8HrKkV.css"
+    ]
+  },
+  "breakpoints": [
+    {
+      "count": 5,
+      "px": 640,
+      "query": "min-width 640px"
+    },
+    {
+      "count": 5,
+      "px": 768,
+      "query": "min-width 768px"
+    },
+    {
+      "count": 5,
+      "px": 1024,
+      "query": "min-width 1024px"
+    },
+    {
+      "count": 5,
+      "px": 1280,
+      "query": "min-width 1280px"
+    },
+    {
+      "count": 3,
+      "px": 1536,
+      "query": "min-width 1536px"
+    }
+  ],
+  "design": {
+    "backgrounds": [
+      {
+        "count": 4,
+        "value": "#f2f0e3"
+      },
+      {
+        "count": 2,
+        "value": "#2e2e2e"
+      }
+    ],
+    "css_variables": {
+      "--color-black": "#000",
+      "--color-gray-100": "oklch(96.7% .003 264.542)",
+      "--color-gray-400": "oklch(70.7% .022 261.325)",
+      "--color-gray-500": "oklch(55.1% .027 264.364)",
+      "--color-gray-600": "oklch(44.6% .03 256.802)",
+      "--color-gray-700": "oklch(37.3% .034 259.733)",
+      "--color-red-200": "oklch(88.5% .062 18.334)",
+      "--color-red-300": "oklch(80.8% .114 19.571)",
+      "--color-red-700": "oklch(50.5% .213 27.518)",
+      "--color-red-800": "oklch(44.4% .177 26.899)",
+      "--color-white": "#fff",
+      "--color-yellow-500": "oklch(79.5% .184 86.047)",
+      "--container-3xl": "48rem",
+      "--container-4xl": "56rem",
+      "--container-5xl": "64rem",
+      "--container-xl": "36rem",
+      "--default-font-family": "var(--font-sans)",
+      "--default-mono-font-family": "var(--font-mono)",
+      "--default-transition-duration": ".15s",
+      "--default-transition-timing-function": "cubic-bezier(.4, 0, .2, 1)",
+      "--ease-in-out": "cubic-bezier(.4, 0, .2, 1)",
+      "--font-mono": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
+      "--font-sans": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Em",
+      "--font-weight-bold": "700",
+      "--font-weight-medium": "500",
+      "--font-weight-normal": "400",
+      "--font-weight-semibold": "600",
+      "--font-weight-thin": "100",
+      "--radius-2xl": "1rem",
+      "--radius-3xl": "1.5rem",
+      "--radius-lg": ".5rem",
+      "--radius-md": ".375rem",
+      "--radius-xl": ".75rem",
+      "--spacing": ".25rem",
+      "--text-2xl": "1.5rem",
+      "--text-2xl--line-height": "calc(2 / 1.5)",
+      "--text-3xl": "1.875rem",
+      "--text-3xl--line-height": "calc(2.25 / 1.875)",
+      "--text-4xl": "2.25rem",
+      "--text-4xl--line-height": "calc(2.5 / 2.25)",
+      "--text-5xl": "3rem",
+      "--text-5xl--line-height": "1",
+      "--text-6xl": "3.75rem",
+      "--text-6xl--line-height": "1",
+      "--text-7xl": "4.5rem",
+      "--text-7xl--line-height": "1",
+      "--text-9xl": "8rem",
+      "--text-9xl--line-height": "1",
+      "--text-base": "1rem",
+      "--text-base--line-height": "calc(1.5 / 1)",
+      "--text-lg": "1.125rem",
+      "--text-lg--line-height": "calc(1.75 / 1.125)",
+      "--text-sm": ".875rem",
+      "--text-sm--line-height": "calc(1.25 / .875)",
+      "--text-xl": "1.25rem",
+      "--text-xl--line-height": "calc(1.75 / 1.25)",
+      "--text-xs": ".75rem",
+      "--text-xs--line-height": "calc(1 / .75)",
+      "--zen-dark": "#d1cfc0",
+      "--zen-muted": "#ffffff0d",
+      "--zen-paper": "#1f1f1f",
+      "--zen-subtle": "#ffffff1a"
+    },
+    "font_faces": [
+      {
+        "family": "Bricolage Grotesque",
+        "status": "unloaded",
+        "style": "normal",
+        "weight": "400"
+      },
+      {
+        "family": "Bricolage Grotesque",
+        "status": "unloaded",
+        "style": "normal",
+        "weight": "400"
+      },
+      {
+        "family": "Bricolage Grotesque",
+        "status": "loaded",
+        "style": "normal",
+        "weight": "400"
+      },
+      {
+        "family": "Bricolage Grotesque",
+        "status": "unloaded",
+        "style": "normal",
+        "weight": "500"
+      },
+      {
+        "family": "Bricolage Grotesque",
+        "status": "unloaded",
+        "style": "normal",
+        "weight": "500"
+      },
+      {
+        "family": "Bricolage Grotesque",
+        "status": "loaded",
+        "style": "normal",
+        "weight": "500"
+      },
+      {
+        "family": "Bricolage Grotesque",
+        "status": "unloaded",
+        "style": "normal",
+        "weight": "600"
+      },
+      {
+        "family": "Bricolage Grotesque",
+        "status": "unloaded",
+        "style": "normal",
+        "weight": "600"
+      },
+      {
+        "family": "Bricolage Grotesque",
+        "status": "loaded",
+        "style": "normal",
+        "weight": "600"
+      },
+      {
+        "family": "Junicode",
+        "status": "unloaded",
+        "style": "normal",
+        "weight": "normal"
+      },
+      {
+        "family": "Junicode-Italic",
+        "status": "unloaded",
+        "style": "normal",
+        "weight": "normal"
+      }
+    ],
+    "font_sizes": [
+      {
+        "count": 27,
+        "value": "16px"
+      },
+      {
+        "count": 25,
+        "value": "14px"
+      },
+      {
+        "count": 13,
+        "value": "18px"
+      },
+      {
+        "count": 2,
+        "value": "14.4px"
+      },
+      {
+        "count": 2,
+        "value": "60px"
+      }
+    ],
+    "font_weights": [
+      {
+        "count": 22,
+        "value": "400"
+      },
+      {
+        "count": 16,
+        "value": "700"
+      },
+      {
+        "count": 12,
+        "value": "100"
+      },
+      {
+        "count": 12,
+        "value": "500"
+      },
+      {
+        "count": 7,
+        "value": "600"
+      }
+    ],
+    "fonts": [
+      {
+        "count": 69,
+        "value": "\"Bricolage Grotesque\", sans-serif"
+      }
+    ],
+    "max_widths": [
+      {
+        "count": 3,
+        "value": "1280px"
+      },
+      {
+        "count": 1,
+        "value": "768px"
+      },
+      {
+        "count": 1,
+        "value": "576px"
+      },
+      {
+        "count": 1,
+        "value": "1024px"
+      }
+    ],
+    "radii": [
+      {
+        "count": 12,
+        "value": "6px"
+      },
+      {
+        "count": 8,
+        "value": "9999px"
+      },
+      {
+        "count": 2,
+        "value": "12px"
+      },
+      {
+        "count": 2,
+        "value": "4px"
+      }
+    ],
+    "shadows": [
+      {
+        "count": 12,
+        "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+      },
+      {
+        "count": 2,
+        "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 10px 15px -3px, rgba(0, 0, 0, 0.1) 0px 4px 6px -4px"
+      },
+      {
+        "count": 2,
+        "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px -1px"
+      }
+    ],
+    "spacing": [
+      {
+        "count": 47,
+        "value": "8px"
+      },
+      {
+        "count": 45,
+        "value": "16px"
+      },
+      {
+        "count": 14,
+        "value": "32px"
+      },
+      {
+        "count": 12,
+        "value": "24px"
+      },
+      {
+        "count": 10,
+        "value": "4px"
+      },
+      {
+        "count": 7,
+        "value": "48px"
+      },
+      {
+        "count": 4,
+        "value": "40px"
+      },
+      {
+        "count": 4,
+        "value": "20px"
+      },
+      {
+        "count": 4,
+        "value": "12px"
+      },
+      {
+        "count": 4,
+        "value": "96px"
+      },
+      {
+        "count": 2,
+        "value": "64px"
+      },
+      {
+        "count": 1,
+        "value": "128px"
+      }
+    ],
+    "text_colors": [
+      {
+        "count": 48,
+        "value": "#2e2e2e"
+      },
+      {
+        "count": 19,
+        "value": "#f2f0e3"
+      },
+      {
+        "count": 1,
+        "value": "#99a1af"
+      },
+      {
+        "count": 1,
+        "value": "#f76f53"
+      }
+    ]
+  },
+  "forms": [
+    {
+      "action": "",
+      "fields": [
+        {
+          "label": "Page number",
+          "name": "",
+          "placeholder": "",
+          "required": false,
+          "tag": "input",
+          "type": "text"
+        }
+      ],
+      "method": "get"
+    }
+  ],
+  "headings": [
+    {
+      "level": 2,
+      "text": "sleek border by @Lumio4u"
+    },
+    {
+      "level": 2,
+      "text": "Better Find Bar by @RobotoSkunk"
+    },
+    {
+      "level": 2,
+      "text": "Custom MenuButton by @lindongbin"
+    },
+    {
+      "level": 2,
+      "text": "CustomCursor by @GunGunGun"
+    },
+    {
+      "level": 2,
+      "text": "No pinned tab reset btn by @spicybackend"
+    },
+    {
+      "level": 2,
+      "text": "Better Unloaded Tabs by @Felkazz"
+    },
+    {
+      "level": 2,
+      "text": "Only Reset On Hover by @TheCatRiX"
+    },
+    {
+      "level": 2,
+      "text": "Bigger Mute Button by @jvabn"
+    },
+    {
+      "level": 2,
+      "text": "Clickable Scrollbar by @tahawael"
+    },
+    {
+      "level": 2,
+      "text": "Better CtrlTab Panel by @psu"
+    },
+    {
+      "level": 2,
+      "text": "Tab Text Size by @ajkuftic"
+    },
+    {
+      "level": 2,
+      "text": "Audio TabIcon Plus by @DaitiDay"
+    },
+    {
+      "level": 2,
+      "text": "No results found"
+    },
+    {
+      "level": 2,
+      "text": "Follow Us"
+    },
+    {
+      "level": 2,
+      "text": "About Us"
+    },
+    {
+      "level": 2,
+      "text": "Get Started"
+    },
+    {
+      "level": 2,
+      "text": "Get Help"
+    }
+  ],
+  "health": {
+    "errors": [],
+    "failed_requests": []
+  },
+  "lang": "en",
+  "layouts": [
+    {
+      "blocks": [
+        {
+          "background": "#f2f0e3",
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              32,
+              32
+            ],
+            "w": 1280,
+            "x": 73
+          },
+          "gap": 8,
+          "h": 102,
+          "pad": [
+            24,
+            32,
+            24,
+            32
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 1280,
+          "y": 0
+        },
+        {
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              32,
+              32
+            ],
+            "w": 1280,
+            "x": 73
+          },
+          "gap": 40,
+          "h": 1697,
+          "heading": "sleek border by @Lumio4u",
+          "pad": [
+            0,
+            32,
+            0,
+            32
+          ],
+          "per_row": 3,
+          "tag": "main",
+          "w": 1280,
+          "y": 230
+        },
+        {
+          "column": {
+            "max_w": 768,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 768,
+            "x": 105
+          },
+          "gap": 32,
+          "h": 164,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "header",
+          "w": 1216,
+          "y": 230
+        },
+        {
+          "background": "#2e2e2e",
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              32,
+              32
+            ],
+            "w": 1233,
+            "x": 96
+          },
+          "gap": 64,
+          "h": 715,
+          "heading": "Follow Us",
+          "pad": [
+            96,
+            96,
+            96,
+            96
+          ],
+          "per_row": 3,
+          "tag": "footer",
+          "w": 1425,
+          "y": 1927
+        },
+        {
+          "column": {
+            "max_w": 576,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 576,
+            "x": 128
+          },
+          "gap": 16,
+          "h": 124,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 585,
+          "y": 2024
+        },
+        {
+          "gap": 40,
+          "h": 54,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 141,
+          "y": 2196
+        },
+        {
+          "column": {
+            "max_w": 1024,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 1024,
+            "x": 128
+          },
+          "gap": 48,
+          "h": 176,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 1024,
+          "y": 2297
+        },
+        {
+          "gap": 8,
+          "h": 56,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 320,
+          "y": 2297
+        },
+        {
+          "gap": 8,
+          "h": 88,
+          "heading": "About Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 320,
+          "y": 2385
+        },
+        {
+          "h": 56,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 320,
+          "y": 2417
+        },
+        {
+          "gap": 8,
+          "h": 176,
+          "heading": "Get Started",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 320,
+          "y": 2297
+        },
+        {
+          "gap": 8,
+          "h": 176,
+          "heading": "Get Help",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 320,
+          "y": 2297
+        },
+        {
+          "gap": 8,
+          "h": 24,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 1169,
+          "y": 2521
+        }
+      ],
+      "page_h": 2641,
+      "page_w": 1425,
+      "type": {
+        "body": 60,
+        "h1": 0,
+        "h2": 18,
+        "h3": 0
+      },
+      "width": 1440
+    },
+    {
+      "blocks": [
+        {
+          "background": "#f2f0e3",
+          "column": {
+            "max_w": 768,
+            "pad": [
+              24,
+              24
+            ],
+            "w": 753,
+            "x": 0
+          },
+          "gap": 8,
+          "h": 64,
+          "pad": [
+            12,
+            24,
+            12,
+            24
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 753,
+          "y": 0
+        },
+        {
+          "h": 352,
+          "pad": [
+            8,
+            16,
+            8,
+            16
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 256,
+          "y": 57
+        },
+        {
+          "column": {
+            "max_w": 768,
+            "pad": [
+              24,
+              24
+            ],
+            "w": 753,
+            "x": 0
+          },
+          "gap": 40,
+          "h": 2333,
+          "heading": "sleek border by @Lumio4u",
+          "pad": [
+            0,
+            24,
+            0,
+            24
+          ],
+          "per_row": 2,
+          "tag": "main",
+          "w": 753,
+          "y": 192
+        },
+        {
+          "column": {
+            "max_w": 768,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 705,
+            "x": 24
+          },
+          "gap": 32,
+          "h": 164,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "header",
+          "w": 705,
+          "y": 192
+        },
+        {
+          "background": "#2e2e2e",
+          "column": {
+            "max_w": 768,
+            "pad": [
+              24,
+              24
+            ],
+            "w": 721,
+            "x": 16
+          },
+          "gap": 64,
+          "h": 619,
+          "heading": "Follow Us",
+          "pad": [
+            48,
+            16,
+            48,
+            16
+          ],
+          "per_row": 3,
+          "tag": "footer",
+          "w": 753,
+          "y": 2525
+        },
+        {
+          "column": {
+            "max_w": 576,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 576,
+            "x": 89
+          },
+          "gap": 16,
+          "h": 124,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 673,
+          "y": 2574
+        },
+        {
+          "gap": 40,
+          "h": 54,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 141,
+          "y": 2746
+        },
+        {
+          "column": {
+            "max_w": 1024,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 673,
+            "x": 40
+          },
+          "gap": 48,
+          "h": 176,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 673,
+          "y": 2848
+        },
+        {
+          "gap": 8,
+          "h": 56,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 176,
+          "y": 2848
+        },
+        {
+          "gap": 8,
+          "h": 88,
+          "heading": "About Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 176,
+          "y": 2936
+        },
+        {
+          "h": 56,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 176,
+          "y": 2968
+        },
+        {
+          "gap": 8,
+          "h": 176,
+          "heading": "Get Started",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 176,
+          "y": 2848
+        },
+        {
+          "gap": 8,
+          "h": 176,
+          "heading": "Get Help",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 176,
+          "y": 2848
+        },
+        {
+          "gap": 8,
+          "h": 24,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 673,
+          "y": 3072
+        }
+      ],
+      "page_h": 3144,
+      "page_w": 753,
+      "type": {
+        "body": 60,
+        "h1": 0,
+        "h2": 18,
+        "h3": 0
+      },
+      "width": 768
+    },
+    {
+      "blocks": [
+        {
+          "background": "#f2f0e3",
+          "gap": 8,
+          "h": 64,
+          "pad": [
+            12,
+            16,
+            12,
+            16
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 390,
+          "y": 0
+        },
+        {
+          "h": 352,
+          "pad": [
+            8,
+            16,
+            8,
+            16
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 256,
+          "y": 57
+        },
+        {
+          "column": {
+            "max_w": 768,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 358,
+            "x": 16
+          },
+          "gap": 40,
+          "h": 4250,
+          "heading": "sleek border by @Lumio4u",
+          "pad": [
+            0,
+            16,
+            0,
+            16
+          ],
+          "per_row": 2,
+          "tag": "main",
+          "w": 390,
+          "y": 192
+        },
+        {
+          "column": {
+            "max_w": 768,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 358,
+            "x": 16
+          },
+          "gap": 32,
+          "h": 236,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "header",
+          "w": 358,
+          "y": 192
+        },
+        {
+          "background": "#2e2e2e",
+          "column": {
+            "max_w": 576,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 326,
+            "x": 32
+          },
+          "gap": 64,
+          "h": 1071,
+          "heading": "Follow Us",
+          "pad": [
+            48,
+            16,
+            48,
+            16
+          ],
+          "per_row": 1,
+          "tag": "footer",
+          "w": 390,
+          "y": 4442
+        },
+        {
+          "column": {
+            "max_w": 576,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 326,
+            "x": 32
+          },
+          "gap": 16,
+          "h": 208,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 326,
+          "y": 4491
+        },
+        {
+          "gap": 40,
+          "h": 54,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 141,
+          "y": 4747
+        },
+        {
+          "column": {
+            "max_w": 1024,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 326,
+            "x": 32
+          },
+          "gap": 48,
+          "h": 544,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 326,
+          "y": 4849
+        },
+        {
+          "gap": 8,
+          "h": 56,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 176,
+          "y": 4849
+        },
+        {
+          "gap": 8,
+          "h": 88,
+          "heading": "About Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 176,
+          "y": 4937
+        },
+        {
+          "h": 56,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 176,
+          "y": 4969
+        },
+        {
+          "gap": 8,
+          "h": 152,
+          "heading": "Get Started",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 176,
+          "y": 5057
+        },
+        {
+          "gap": 8,
+          "h": 152,
+          "heading": "Get Help",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 176,
+          "y": 5241
+        },
+        {
+          "gap": 8,
+          "h": 24,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 326,
+          "y": 5441
+        }
+      ],
+      "page_h": 5513,
+      "page_w": 390,
+      "type": {
+        "body": 60,
+        "h1": 0,
+        "h2": 18,
+        "h3": 0
+      },
+      "width": 390
+    }
+  ],
+  "links": [
+    {
+      "href": "https://zen-browser.app/",
+      "text": "Zen Browser"
+    },
+    {
+      "href": "https://zen-browser.app/mods",
+      "text": "Zen ModsCustomize your browsing experience with Zen Mods.Try Zen Mods"
+    },
+    {
+      "href": "https://zen-browser.app/release-notes",
+      "text": "Release NotesStay up to date with the latest features and improvements."
+    },
+    {
+      "href": "https://discord.gg/zen-browser",
+      "text": "DiscordJoin our community on Discord to chat with other Zen users!"
+    },
+    {
+      "href": "https://zen-browser.app/about",
+      "text": "About Us 🌟Learn more about the team behind Zen."
+    },
+    {
+      "href": "https://docs.zen-browser.app/",
+      "text": "DocumentationLearn how to use Zen with our documentation."
+    },
+    {
+      "href": "https://github.com/zen-browser",
+      "text": "GitHubContribute to the development of Zen on GitHub."
+    },
+    {
+      "href": "https://zen-browser.app/donate",
+      "text": "Donate"
+    },
+    {
+      "href": "https://zen-browser.app/download",
+      "text": "Download"
+    },
+    {
+      "href": "https://zen-browser.app/mods",
+      "text": "Zen Mods"
+    },
+    {
+      "href": "https://zen-browser.app/release-notes",
+      "text": "Release Notes"
+    },
+    {
+      "href": "https://discord.gg/zen-browser",
+      "text": "Discord"
+    },
+    {
+      "href": "https://zen-browser.app/about",
+      "text": "About Us 🌟"
+    },
+    {
+      "href": "https://docs.zen-browser.app/",
+      "text": "Documentation"
+    },
+    {
+      "href": "https://github.com/zen-browser",
+      "text": "GitHub"
+    },
+    {
+      "href": "https://zen-browser.app/donate",
+      "text": "Donate"
+    },
+    {
+      "href": "https://zen-browser.app/download",
+      "text": "Download"
+    },
+    {
+      "href": "https://zen-browser.app/mods/bc25808c-a012-4c0d-ad9a-aa86be616019",
+      "text": "sleek border by @Lumio4u Sleek Zen browser borders with subtle opacity for a refined, modern look."
+    },
+    {
+      "href": "https://zen-browser.app/mods/a6335949-4465-4b71-926c-4a52d34bc9c0",
+      "text": "Better Find Bar by @RobotoSkunk Improves the find bar, making it floating with theme match and custo"
+    },
+    {
+      "href": "https://zen-browser.app/mods/5bb07b6e-c89f-4f4a-a0ed-e483cc535594",
+      "text": "Custom MenuButton by @lindongbin Custom MenuButton"
+    },
+    {
+      "href": "https://zen-browser.app/mods/a7125691-139e-4a62-aad9-06c6e9f2e5ba",
+      "text": "CustomCursor by @GunGunGun Choose your custom cursor!"
+    },
+    {
+      "href": "https://zen-browser.app/mods/c45c4894-d6bd-47fc-997a-0c4d015334f1",
+      "text": "No pinned tab reset btn by @spicybackend Hides the reset button that appears when hovering over pinn"
+    },
+    {
+      "href": "https://zen-browser.app/mods/f7c71d9a-bce2-420f-ae44-a64bd92975ab",
+      "text": "Better Unloaded Tabs by @Felkazz Makes unloaded tabs easier to notice by making them greyscale and t"
+    },
+    {
+      "href": "https://zen-browser.app/mods/ae051a40-3e3a-429a-a6f4-199a28b18a75",
+      "text": "Only Reset On Hover by @TheCatRiX Show pinned tab's reset button only on hover, even on the active t"
+    },
+    {
+      "href": "https://zen-browser.app/mods/5c4d7772-d963-4672-ab03-e9d541438881",
+      "text": "Bigger Mute Button by @jvabn Enlarges mute button, hides sound labels, and replaces tab icon with mu"
+    },
+    {
+      "href": "https://zen-browser.app/mods/1207efa9-fce4-439f-a673-9d3c0e4e8820",
+      "text": "Clickable Scrollbar by @tahawael Makes Sidebar Scrollbar clickable"
+    },
+    {
+      "href": "https://zen-browser.app/mods/72f8f48d-86b9-4487-acea-eb4977b18f21",
+      "text": "Better CtrlTab Panel by @psu Re-style and add customization options for the CtrlTab panel."
+    },
+    {
+      "href": "https://zen-browser.app/mods/d868eaf4-cefc-4f41-8f1c-1f603726d2fa",
+      "text": "Tab Text Size by @ajkuftic Change tab, folder, and workspace text size"
+    },
+    {
+      "href": "https://zen-browser.app/mods/c5f7fb68-cc75-4df0-8b02-dc9ee13aa773",
+      "text": "Audio TabIcon Plus by @DaitiDay Enhance audio/mute tab-icon"
+    },
+    {
+      "href": "https://zen-browser.app/mods?page=2",
+      "text": ">"
+    },
+    {
+      "href": "https://zen-browser.app/",
+      "text": "Zen Browser"
+    },
+    {
+      "href": "https://zen-browser.app/download",
+      "text": "Download"
+    },
+    {
+      "href": "https://github.com/zen-browser",
+      "text": "Visit Zen Browser on GitHub"
+    },
+    {
+      "href": "https://links.zen-browser.app/twitter",
+      "text": "Visit Zen Browser on X"
+    },
+    {
+      "href": "https://links.zen-browser.app/masto",
+      "text": "Visit Zen Browser on Mastodon"
+    },
+    {
+      "href": "https://links.zen-browser.app/bsky",
+      "text": "Visit Zen Browser on Bluesky"
+    },
+    {
+      "href": "https://links.zen-browser.app/reddit",
+      "text": "Visit Zen Browser on Reddit"
+    },
+    {
+      "href": "https://links.zen-browser.app/discord",
+      "text": "Visit Zen Browser on Discord"
+    },
+    {
+      "href": "https://zen-browser.app/about",
+      "text": "Team & Contributors"
+    },
+    {
+      "href": "https://zen-browser.app/privacy-policy",
+      "text": "Privacy Policy"
+    },
+    {
+      "href": "https://docs.zen-browser.app/",
+      "text": "Documentation"
+    },
+    {
+      "href": "https://zen-browser.app/mods",
+      "text": "Zen Mods"
+    },
+    {
+      "href": "https://zen-browser.app/release-notes",
+      "text": "Release Notes"
+    },
+    {
+      "href": "https://zen-browser.app/download?twilight",
+      "text": "Twilight"
+    },
+    {
+      "href": "https://discord.gg/zen-browser",
+      "text": "Discord"
+    },
+    {
+      "href": "https://status.zen-browser.app/",
+      "text": "Uptime Status"
+    },
+    {
+      "href": "https://github.com/zen-browser/desktop/issues/new/choose",
+      "text": "Report an Issue"
+    },
+    {
+      "href": "https://github.com/zen-browser/desktop/security/policy",
+      "text": "Security"
+    },
+    {
+      "href": "https://zen-browser.app/about",
+      "text": "Zen Team"
+    }
+  ],
+  "meta": {
+    "description": "Zen Browser is built for speed, security, and true privacy. Download now to enjoy a beautifully-designed, distraction-free web experience packed with features.",
+    "icons": [
+      "https://zen-browser.app/favicon.svg",
+      "https://zen-browser.app/favicon.ico"
+    ],
+    "og_image": "",
+    "og_title": "Zen Mods",
+    "theme_color": "#da755b"
+  },
+  "outline": [
+    {
+      "background": "#f2f0e3",
+      "box": {
+        "h": 102,
+        "w": 1280,
+        "x": 73,
+        "y": 0
+      },
+      "class": "astronav-items astronav-toggle bg-paper relative z-20 container grid w-full grid-cols-2 items-center gap-2 py-3 lg:grid ",
+      "color": "#2e2e2e",
+      "depth": 2,
+      "display": "grid",
+      "font": "16px 500",
+      "grid": "149.266px 862px 188.734px",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 149,
+        "x": 105,
+        "y": 35
+      },
+      "class": "flex items-center gap-2 text-lg font-bold",
+      "color": "#2e2e2e",
+      "depth": 3,
+      "font": "18px 700",
+      "href": "https://zen-browser.app/",
+      "tag": "a",
+      "text": "Zen Browser"
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 32,
+        "x": 105,
+        "y": 35
+      },
+      "color": "#f76f53",
+      "depth": 4,
+      "font": "18px 700",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 142,
+        "x": 512,
+        "y": 39
+      },
+      "class": "flex items-center",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "button",
+      "text": "Getting Started"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 638,
+        "y": 43
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 116,
+        "x": 678,
+        "y": 39
+      },
+      "class": "flex items-center",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "button",
+      "text": "Useful Links"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 778,
+        "y": 43
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 55,
+        "x": 818,
+        "y": 39
+      },
+      "class": "hidden items-center lg:block",
+      "color": "#2e2e2e",
+      "depth": 4,
+      "font": "16px 500",
+      "href": "https://zen-browser.app/donate",
+      "tag": "a",
+      "text": "Donate"
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 32,
+        "x": 1132,
+        "y": 34
+      },
+      "class": "inline-flex h-8 w-8 cursor-pointer items-center justify-center",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "id": "theme-switcher",
+      "tag": "button"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 20,
+        "x": 1138,
+        "y": 40
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "svg"
+    },
+    {
+      "background": "#2e2e2e",
+      "box": {
+        "h": 54,
+        "w": 141,
+        "x": 1180,
+        "y": 24
+      },
+      "class": "transition-bg flex items-center justify-center gap-2 rounded-xl px-6 py-4 transition-transform duration-150 hover:scale-",
+      "color": "#f2f0e3",
+      "depth": 4,
+      "font": "14.4px 500",
+      "href": "https://zen-browser.app/download",
+      "tag": "a",
+      "text": "Download"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 1281,
+        "y": 43
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "14.4px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 1697,
+        "w": 1280,
+        "x": 73,
+        "y": 230
+      },
+      "class": "container mt-32 flex flex-col gap-10 2xl:mt-32",
+      "color": "#2e2e2e",
+      "depth": 2,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "main"
+    },
+    {
+      "box": {
+        "h": 164,
+        "w": 1216,
+        "x": 105,
+        "y": 230
+      },
+      "class": "border-dark flex w-full flex-col gap-8",
+      "color": "#2e2e2e",
+      "depth": 3,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "header"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 1216,
+        "x": 105,
+        "y": 230
+      },
+      "class": "text-6xl font-bold",
+      "color": "#2e2e2e",
+      "depth": 4,
+      "font": "60px 700",
+      "tag": "p",
+      "text": "Zen Mods"
+    },
+    {
+      "box": {
+        "h": 72,
+        "w": 768,
+        "x": 105,
+        "y": 322
+      },
+      "class": "max-w-3xl",
+      "color": "#2e2e2e",
+      "depth": 4,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Browse our diverse collection of Zen Mods, community-made plugins and themes for Zen Browser. Discover a theme to match every mood, and a plugin to fulfill every requirement. Start customizing your br"
+    },
+    {
+      "box": {
+        "h": 44,
+        "w": 1188,
+        "x": 107,
+        "y": 436
+      },
+      "class": "w-full rounded-full bg-transparent py-2 pr-4 pl-6 text-lg outline-none",
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "18px 500",
+      "id": "search",
+      "name": "",
+      "placeholder": "Type to search...",
+      "tag": "input",
+      "type": "text"
+    },
+    {
+      "box": {
+        "h": 34,
+        "w": 158,
+        "x": 105,
+        "y": 499
+      },
+      "class": "border-subtle hover:bg-muted focus:bg-coral/10 flex items-center gap-2 rounded-full border px-5 py-1 text-sm font-semibo",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 600",
+      "id": "created-sort",
+      "tag": "button",
+      "text": "Last created"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 12,
+        "x": 229,
+        "y": 507
+      },
+      "color": "#2e2e2e",
+      "depth": 10,
+      "font": "16px 600",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 34,
+        "w": 163,
+        "x": 278,
+        "y": 499
+      },
+      "class": "border-subtle hover:bg-muted focus:bg-coral/10 flex items-center gap-2 rounded-full border px-5 py-1 text-sm font-semibo",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 600",
+      "id": "updated-sort",
+      "tag": "button",
+      "text": "Last updated"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 12,
+        "x": 408,
+        "y": 507
+      },
+      "color": "#2e2e2e",
+      "depth": 10,
+      "font": "16px 600",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "background": "#f2f0e3",
+      "box": {
+        "h": 29,
+        "w": 57,
+        "x": 1248,
+        "y": 502
+      },
+      "class": "border-dark bg-paper rounded border px-2 py-1 text-sm",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "14px 500",
+      "id": "limit",
+      "name": "",
+      "placeholder": "",
+      "tag": "select",
+      "text": "12 24 48 96",
+      "type": "select-one"
+    },
+    {
+      "box": {
+        "h": 276,
+        "w": 373,
+        "x": 105,
+        "y": 567
+      },
+      "class": "mod-card flex w-full flex-col gap-4 border-transparent transition-colors duration-100 hover:opacity-90",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "href": "https://zen-browser.app/mods/bc25808c-a012-4c0d-ad9a-aa86be616019",
+      "tag": "a",
+      "text": "sleek border by @Lumio4u Sleek Zen browser borders with subtle opacity for a refined, modern look."
+    },
+    {
+      "alt": "sleek border",
+      "box": {
+        "h": 188,
+        "w": 369,
+        "x": 107,
+        "y": 569
+      },
+      "class": "h-full w-full object-cover transition-transform duration-100 hover:scale-105",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/bc25808c-a012-4c0d-ad9a-aa86be616019/image.png",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 28,
+        "w": 373,
+        "x": 105,
+        "y": 775
+      },
+      "class": "text-lg font-bold",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "sleek border by @Lumio4u"
+    },
+    {
+      "box": {
+        "h": 40,
+        "w": 373,
+        "x": 105,
+        "y": 803
+      },
+      "class": "line-clamp-2 text-sm font-thin",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "14px 100",
+      "tag": "p",
+      "text": "Sleek Zen browser borders with subtle opacity for a refined, modern look."
+    },
+    {
+      "box": {
+        "h": 276,
+        "w": 373,
+        "x": 526,
+        "y": 567
+      },
+      "class": "mod-card flex w-full flex-col gap-4 border-transparent transition-colors duration-100 hover:opacity-90",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "href": "https://zen-browser.app/mods/a6335949-4465-4b71-926c-4a52d34bc9c0",
+      "tag": "a",
+      "text": "Better Find Bar by @RobotoSkunk Improves the find bar, making it floating with theme match and customization."
+    },
+    {
+      "alt": "Better Find Bar",
+      "box": {
+        "h": 188,
+        "w": 369,
+        "x": 528,
+        "y": 569
+      },
+      "class": "h-full w-full object-cover transition-transform duration-100 hover:scale-105",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/a6335949-4465-4b71-926c-4a52d34bc9c0/image.png",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 28,
+        "w": 373,
+        "x": 526,
+        "y": 775
+      },
+      "class": "text-lg font-bold",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "Better Find Bar by @RobotoSkunk"
+    },
+    {
+      "box": {
+        "h": 40,
+        "w": 373,
+        "x": 526,
+        "y": 803
+      },
+      "class": "line-clamp-2 text-sm font-thin",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "14px 100",
+      "tag": "p",
+      "text": "Improves the find bar, making it floating with theme match and customization."
+    },
+    {
+      "box": {
+        "h": 256,
+        "w": 373,
+        "x": 947,
+        "y": 567
+      },
+      "class": "mod-card flex w-full flex-col gap-4 border-transparent transition-colors duration-100 hover:opacity-90",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "href": "https://zen-browser.app/mods/5bb07b6e-c89f-4f4a-a0ed-e483cc535594",
+      "tag": "a",
+      "text": "Custom MenuButton by @lindongbin Custom MenuButton"
+    },
+    {
+      "alt": "Custom MenuButton",
+      "box": {
+        "h": 188,
+        "w": 369,
+        "x": 949,
+        "y": 569
+      },
+      "class": "h-full w-full object-cover transition-transform duration-100 hover:scale-105",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/5bb07b6e-c89f-4f4a-a0ed-e483cc535594/image.png",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 28,
+        "w": 373,
+        "x": 947,
+        "y": 775
+      },
+      "class": "text-lg font-bold",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "Custom MenuButton by @lindongbin"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 373,
+        "x": 947,
+        "y": 803
+      },
+      "class": "line-clamp-2 text-sm font-thin",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "14px 100",
+      "tag": "p",
+      "text": "Custom MenuButton"
+    },
+    {
+      "box": {
+        "h": 256,
+        "w": 373,
+        "x": 105,
+        "y": 891
+      },
+      "class": "mod-card flex w-full flex-col gap-4 border-transparent transition-colors duration-100 hover:opacity-90",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "href": "https://zen-browser.app/mods/a7125691-139e-4a62-aad9-06c6e9f2e5ba",
+      "tag": "a",
+      "text": "CustomCursor by @GunGunGun Choose your custom cursor!"
+    },
+    {
+      "alt": "CustomCursor",
+      "box": {
+        "h": 188,
+        "w": 369,
+        "x": 107,
+        "y": 893
+      },
+      "class": "h-full w-full object-cover transition-transform duration-100 hover:scale-105",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/a7125691-139e-4a62-aad9-06c6e9f2e5ba/image.png",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 28,
+        "w": 373,
+        "x": 105,
+        "y": 1099
+      },
+      "class": "text-lg font-bold",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "CustomCursor by @GunGunGun"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 373,
+        "x": 105,
+        "y": 1127
+      },
+      "class": "line-clamp-2 text-sm font-thin",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "14px 100",
+      "tag": "p",
+      "text": "Choose your custom cursor!"
+    },
+    {
+      "box": {
+        "h": 276,
+        "w": 373,
+        "x": 526,
+        "y": 891
+      },
+      "class": "mod-card flex w-full flex-col gap-4 border-transparent transition-colors duration-100 hover:opacity-90",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "href": "https://zen-browser.app/mods/c45c4894-d6bd-47fc-997a-0c4d015334f1",
+      "tag": "a",
+      "text": "No pinned tab reset btn by @spicybackend Hides the reset button that appears when hovering over pinned tabs."
+    },
+    {
+      "alt": "No pinned tab reset btn",
+      "box": {
+        "h": 188,
+        "w": 369,
+        "x": 528,
+        "y": 893
+      },
+      "class": "h-full w-full object-cover transition-transform duration-100 hover:scale-105",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/c45c4894-d6bd-47fc-997a-0c4d015334f1/image.png",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 28,
+        "w": 373,
+        "x": 526,
+        "y": 1099
+      },
+      "class": "text-lg font-bold",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "No pinned tab reset btn by @spicybackend"
+    },
+    {
+      "box": {
+        "h": 40,
+        "w": 373,
+        "x": 526,
+        "y": 1127
+      },
+      "class": "line-clamp-2 text-sm font-thin",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "14px 100",
+      "tag": "p",
+      "text": "Hides the reset button that appears when hovering over pinned tabs."
+    },
+    {
+      "box": {
+        "h": 276,
+        "w": 373,
+        "x": 947,
+        "y": 891
+      },
+      "class": "mod-card flex w-full flex-col gap-4 border-transparent transition-colors duration-100 hover:opacity-90",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "href": "https://zen-browser.app/mods/f7c71d9a-bce2-420f-ae44-a64bd92975ab",
+      "tag": "a",
+      "text": "Better Unloaded Tabs by @Felkazz Makes unloaded tabs easier to notice by making them greyscale and transparent."
+    },
+    {
+      "alt": "Better Unloaded Tabs",
+      "box": {
+        "h": 188,
+        "w": 369,
+        "x": 949,
+        "y": 893
+      },
+      "class": "h-full w-full object-cover transition-transform duration-100 hover:scale-105",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/f7c71d9a-bce2-420f-ae44-a64bd92975ab/image.png",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 28,
+        "w": 373,
+        "x": 947,
+        "y": 1099
+      },
+      "class": "text-lg font-bold",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "Better Unloaded Tabs by @Felkazz"
+    },
+    {
+      "box": {
+        "h": 40,
+        "w": 373,
+        "x": 947,
+        "y": 1127
+      },
+      "class": "line-clamp-2 text-sm font-thin",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "14px 100",
+      "tag": "p",
+      "text": "Makes unloaded tabs easier to notice by making them greyscale and transparent."
+    },
+    {
+      "box": {
+        "h": 276,
+        "w": 373,
+        "x": 105,
+        "y": 1215
+      },
+      "class": "mod-card flex w-full flex-col gap-4 border-transparent transition-colors duration-100 hover:opacity-90",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "href": "https://zen-browser.app/mods/ae051a40-3e3a-429a-a6f4-199a28b18a75",
+      "tag": "a",
+      "text": "Only Reset On Hover by @TheCatRiX Show pinned tab's reset button only on hover, even on the active tab."
+    },
+    {
+      "alt": "Only Reset On Hover",
+      "box": {
+        "h": 188,
+        "w": 369,
+        "x": 107,
+        "y": 1217
+      },
+      "class": "h-full w-full object-cover transition-transform duration-100 hover:scale-105",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/ae051a40-3e3a-429a-a6f4-199a28b18a75/image.png",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 28,
+        "w": 373,
+        "x": 105,
+        "y": 1423
+      },
+      "class": "text-lg font-bold",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "Only Reset On Hover by @TheCatRiX"
+    },
+    {
+      "box": {
+        "h": 40,
+        "w": 373,
+        "x": 105,
+        "y": 1451
+      },
+      "class": "line-clamp-2 text-sm font-thin",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "14px 100",
+      "tag": "p",
+      "text": "Show pinned tab's reset button only on hover, even on the active tab."
+    },
+    {
+      "box": {
+        "h": 276,
+        "w": 373,
+        "x": 526,
+        "y": 1215
+      },
+      "class": "mod-card flex w-full flex-col gap-4 border-transparent transition-colors duration-100 hover:opacity-90",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "href": "https://zen-browser.app/mods/5c4d7772-d963-4672-ab03-e9d541438881",
+      "tag": "a",
+      "text": "Bigger Mute Button by @jvabn Enlarges mute button, hides sound labels, and replaces tab icon with mute button when not expanded."
+    },
+    {
+      "alt": "Bigger Mute Button",
+      "box": {
+        "h": 188,
+        "w": 369,
+        "x": 528,
+        "y": 1217
+      },
+      "class": "h-full w-full object-cover transition-transform duration-100 hover:scale-105",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/5c4d7772-d963-4672-ab03-e9d541438881/image.png",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 28,
+        "w": 373,
+        "x": 526,
+        "y": 1423
+      },
+      "class": "text-lg font-bold",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "Bigger Mute Button by @jvabn"
+    },
+    {
+      "box": {
+        "h": 40,
+        "w": 373,
+        "x": 526,
+        "y": 1451
+      },
+      "class": "line-clamp-2 text-sm font-thin",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "14px 100",
+      "tag": "p",
+      "text": "Enlarges mute button, hides sound labels, and replaces tab icon with mute button when not expanded."
+    },
+    {
+      "box": {
+        "h": 256,
+        "w": 373,
+        "x": 947,
+        "y": 1215
+      },
+      "class": "mod-card flex w-full flex-col gap-4 border-transparent transition-colors duration-100 hover:opacity-90",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "href": "https://zen-browser.app/mods/1207efa9-fce4-439f-a673-9d3c0e4e8820",
+      "tag": "a",
+      "text": "Clickable Scrollbar by @tahawael Makes Sidebar Scrollbar clickable"
+    },
+    {
+      "alt": "Clickable Scrollbar",
+      "box": {
+        "h": 188,
+        "w": 369,
+        "x": 949,
+        "y": 1217
+      },
+      "class": "h-full w-full object-cover transition-transform duration-100 hover:scale-105",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/1207efa9-fce4-439f-a673-9d3c0e4e8820/image.png",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 28,
+        "w": 373,
+        "x": 947,
+        "y": 1423
+      },
+      "class": "text-lg font-bold",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "Clickable Scrollbar by @tahawael"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 373,
+        "x": 947,
+        "y": 1451
+      },
+      "class": "line-clamp-2 text-sm font-thin",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "14px 100",
+      "tag": "p",
+      "text": "Makes Sidebar Scrollbar clickable"
+    },
+    {
+      "box": {
+        "h": 276,
+        "w": 373,
+        "x": 105,
+        "y": 1539
+      },
+      "class": "mod-card flex w-full flex-col gap-4 border-transparent transition-colors duration-100 hover:opacity-90",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "href": "https://zen-browser.app/mods/72f8f48d-86b9-4487-acea-eb4977b18f21",
+      "tag": "a",
+      "text": "Better CtrlTab Panel by @psu Re-style and add customization options for the CtrlTab panel."
+    },
+    {
+      "alt": "Better CtrlTab Panel",
+      "box": {
+        "h": 188,
+        "w": 369,
+        "x": 107,
+        "y": 1541
+      },
+      "class": "h-full w-full object-cover transition-transform duration-100 hover:scale-105",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/72f8f48d-86b9-4487-acea-eb4977b18f21/image.png",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 28,
+        "w": 373,
+        "x": 105,
+        "y": 1747
+      },
+      "class": "text-lg font-bold",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "Better CtrlTab Panel by @psu"
+    },
+    {
+      "box": {
+        "h": 40,
+        "w": 373,
+        "x": 105,
+        "y": 1775
+      },
+      "class": "line-clamp-2 text-sm font-thin",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "14px 100",
+      "tag": "p",
+      "text": "Re-style and add customization options for the CtrlTab panel."
+    },
+    {
+      "box": {
+        "h": 256,
+        "w": 373,
+        "x": 526,
+        "y": 1539
+      },
+      "class": "mod-card flex w-full flex-col gap-4 border-transparent transition-colors duration-100 hover:opacity-90",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "href": "https://zen-browser.app/mods/d868eaf4-cefc-4f41-8f1c-1f603726d2fa",
+      "tag": "a",
+      "text": "Tab Text Size by @ajkuftic Change tab, folder, and workspace text size"
+    },
+    {
+      "alt": "Tab Text Size",
+      "box": {
+        "h": 188,
+        "w": 369,
+        "x": 528,
+        "y": 1541
+      },
+      "class": "h-full w-full object-cover transition-transform duration-100 hover:scale-105",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/d868eaf4-cefc-4f41-8f1c-1f603726d2fa/image.png",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 28,
+        "w": 373,
+        "x": 526,
+        "y": 1747
+      },
+      "class": "text-lg font-bold",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "Tab Text Size by @ajkuftic"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 373,
+        "x": 526,
+        "y": 1775
+      },
+      "class": "line-clamp-2 text-sm font-thin",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "14px 100",
+      "tag": "p",
+      "text": "Change tab, folder, and workspace text size"
+    },
+    {
+      "box": {
+        "h": 256,
+        "w": 373,
+        "x": 947,
+        "y": 1539
+      },
+      "class": "mod-card flex w-full flex-col gap-4 border-transparent transition-colors duration-100 hover:opacity-90",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "href": "https://zen-browser.app/mods/c5f7fb68-cc75-4df0-8b02-dc9ee13aa773",
+      "tag": "a",
+      "text": "Audio TabIcon Plus by @DaitiDay Enhance audio/mute tab-icon"
+    },
+    {
+      "alt": "Audio TabIcon Plus",
+      "box": {
+        "h": 188,
+        "w": 369,
+        "x": 949,
+        "y": 1541
+      },
+      "class": "h-full w-full object-cover transition-transform duration-100 hover:scale-105",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/c5f7fb68-cc75-4df0-8b02-dc9ee13aa773/image.png",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 28,
+        "w": 373,
+        "x": 947,
+        "y": 1747
+      },
+      "class": "text-lg font-bold",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "18px 700",
+      "tag": "h2",
+      "text": "Audio TabIcon Plus by @DaitiDay"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 373,
+        "x": 947,
+        "y": 1775
+      },
+      "class": "line-clamp-2 text-sm font-thin",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "14px 100",
+      "tag": "p",
+      "text": "Enhance audio/mute tab-icon"
+    },
+    {
+      "box": {
+        "h": 30,
+        "w": 163,
+        "x": 631,
+        "y": 1844
+      },
+      "class": "flex items-center gap-2",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "id": "page-form",
+      "tag": "form"
+    },
+    {
+      "box": {
+        "h": 30,
+        "w": 64,
+        "x": 631,
+        "y": 1844
+      },
+      "class": "w-16 rounded border border-dark bg-transparent px-2 py-1 text-center text-sm",
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "14px 500",
+      "id": "page-input",
+      "name": "",
+      "placeholder": "",
+      "tag": "input",
+      "type": "text"
+    },
+    {
+      "box": {
+        "h": 40,
+        "w": 32,
+        "x": 810,
+        "y": 1839
+      },
+      "class": "px-3 py-2 text-dark hover:text-gray-600",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "href": "https://zen-browser.app/mods?page=2",
+      "tag": "a",
+      "text": ">"
+    },
+    {
+      "background": "#2e2e2e",
+      "box": {
+        "h": 715,
+        "w": 1425,
+        "x": 0,
+        "y": 1927
+      },
+      "class": "border-dark bg-dark text-paper relative flex w-full flex-col items-center gap-16 overflow-hidden border-t px-4 py-12 lg:",
+      "color": "#f2f0e3",
+      "depth": 2,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "id": "footer",
+      "role": "contentinfo",
+      "tag": "footer"
+    },
+    {
+      "box": {
+        "h": 124,
+        "w": 585,
+        "x": 128,
+        "y": 2024
+      },
+      "class": "flex w-full flex-col gap-4 text-center lg:w-1/2 lg:text-left",
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 585,
+        "x": 128,
+        "y": 2024
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "font": "16px 500",
+      "href": "https://zen-browser.app/",
+      "tag": "a",
+      "text": "Zen Browser"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 585,
+        "x": 128,
+        "y": 2024
+      },
+      "class": "!text-paper text-6xl font-bold",
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "60px 700",
+      "id": "footer-title",
+      "tag": "p",
+      "text": "Zen Browser"
+    },
+    {
+      "box": {
+        "h": 48,
+        "w": 576,
+        "x": 128,
+        "y": 2100
+      },
+      "class": "mx-auto max-w-xl lg:mx-0",
+      "color": "#f2f0e3",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Beautifully designed, privacy-focused, and packed with features. We care about your experience, not your data."
+    },
+    {
+      "box": {
+        "h": 54,
+        "w": 141,
+        "x": 128,
+        "y": 2196
+      },
+      "class": "grid gap-10 place-self-center lg:place-self-start",
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "grid",
+      "font": "16px 500",
+      "grid": "140.734px",
+      "tag": "section"
+    },
+    {
+      "background": "#f2f0e3",
+      "box": {
+        "h": 54,
+        "w": 141,
+        "x": 128,
+        "y": 2196
+      },
+      "class": "transition-bg flex items-center justify-center gap-2 rounded-xl px-6 py-4 transition-transform duration-150 hover:scale-",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "14.4px 500",
+      "href": "https://zen-browser.app/download",
+      "tag": "a",
+      "text": "Download"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 229,
+        "y": 2214
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "14.4px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 176,
+        "w": 1024,
+        "x": 128,
+        "y": 2297
+      },
+      "class": "grid w-full max-w-5xl place-items-center gap-12 text-center sm:text-left",
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "grid",
+      "font": "16px 500",
+      "grid": "1024px",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 56,
+        "w": 320,
+        "x": 128,
+        "y": 2297
+      },
+      "class": "flex flex-col items-center gap-2 sm:items-start",
+      "color": "#f2f0e3",
+      "depth": 7,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 75,
+        "x": 128,
+        "y": 2297
+      },
+      "class": "text-base !font-semibold",
+      "color": "#f2f0e3",
+      "depth": 8,
+      "font": "16px 600",
+      "id": "follow-us-heading",
+      "tag": "h2",
+      "text": "Follow Us"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 176,
+        "x": 128,
+        "y": 2329
+      },
+      "class": "flex items-center gap-4 opacity-80",
+      "color": "#f2f0e3",
+      "depth": 8,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 16,
+        "x": 128,
+        "y": 2331
+      },
+      "class": "font-bold",
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 700",
+      "href": "https://github.com/zen-browser",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 128,
+        "y": 2332
+      },
+      "color": "#f2f0e3",
+      "depth": 11,
+      "font": "16px 700",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 14,
+        "x": 160,
+        "y": 2331
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 400",
+      "href": "https://links.zen-browser.app/twitter",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 160,
+        "y": 2332
+      },
+      "color": "#f2f0e3",
+      "depth": 11,
+      "font": "16px 400",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 14,
+        "x": 190,
+        "y": 2331
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 400",
+      "href": "https://links.zen-browser.app/masto",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 190,
+        "y": 2332
+      },
+      "color": "#f2f0e3",
+      "depth": 11,
+      "font": "16px 400",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 18,
+        "x": 220,
+        "y": 2331
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 400",
+      "href": "https://links.zen-browser.app/bsky",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 220,
+        "y": 2332
+      },
+      "color": "#f2f0e3",
+      "depth": 11,
+      "font": "16px 400",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 16,
+        "x": 254,
+        "y": 2331
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 400",
+      "href": "https://links.zen-browser.app/reddit",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 254,
+        "y": 2332
+      },
+      "color": "#f2f0e3",
+      "depth": 11,
+      "font": "16px 400",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 18,
+        "x": 286,
+        "y": 2331
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 400",
+      "href": "https://links.zen-browser.app/discord",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 286,
+        "y": 2332
+      },
+      "color": "#f2f0e3",
+      "depth": 11,
+      "font": "16px 400",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 88,
+        "w": 320,
+        "x": 128,
+        "y": 2385
+      },
+      "class": "flex flex-col gap-2",
+      "color": "#f2f0e3",
+      "depth": 7,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 320,
+        "x": 128,
+        "y": 2385
+      },
+      "class": "text-base !font-semibold",
+      "color": "#f2f0e3",
+      "depth": 8,
+      "font": "16px 600",
+      "id": "about-us-heading",
+      "tag": "h2",
+      "text": "About Us"
+    },
+    {
+      "box": {
+        "h": 56,
+        "w": 320,
+        "x": 128,
+        "y": 2417
+      },
+      "color": "#f2f0e3",
+      "depth": 8,
+      "display": "block",
+      "font": "16px 500",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 56,
+        "w": 320,
+        "x": 128,
+        "y": 2417
+      },
+      "class": "grid gap-2 opacity-80",
+      "color": "#f2f0e3",
+      "depth": 9,
+      "display": "grid",
+      "font": "16px 500",
+      "grid": "320px",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 156,
+        "x": 128,
+        "y": 2419
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 11,
+      "font": "16px 400",
+      "href": "https://zen-browser.app/about",
+      "tag": "a",
+      "text": "Team & Contributors"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 105,
+        "x": 128,
+        "y": 2451
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 11,
+      "font": "16px 400",
+      "href": "https://zen-browser.app/privacy-policy",
+      "tag": "a",
+      "text": "Privacy Policy"
+    },
+    {
+      "box": {
+        "h": 176,
+        "w": 320,
+        "x": 480,
+        "y": 2297
+      },
+      "class": "flex flex-col gap-2",
+      "color": "#f2f0e3",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 320,
+        "x": 480,
+        "y": 2297
+      },
+      "class": "text-base !font-semibold",
+      "color": "#f2f0e3",
+      "depth": 7,
+      "font": "16px 600",
+      "id": "get-started-heading",
+      "tag": "h2",
+      "text": "Get Started"
+    },
+    {
+      "box": {
+        "h": 120,
+        "w": 320,
+        "x": 480,
+        "y": 2329
+      },
+      "class": "grid gap-2 opacity-80",
+      "color": "#f2f0e3",
+      "depth": 7,
+      "display": "grid",
+      "font": "16px 500",
+      "grid": "320px",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 116,
+        "x": 480,
+        "y": 2331
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 400",
+      "href": "https://docs.zen-browser.app/",
+      "tag": "a",
+      "text": "Documentation"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 73,
+        "x": 480,
+        "y": 2363
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 400",
+      "href": "https://zen-browser.app/mods",
+      "tag": "a",
+      "text": "Zen Mods"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 108,
+        "x": 480,
+        "y": 2395
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 400",
+      "href": "https://zen-browser.app/release-notes",
+      "tag": "a",
+      "text": "Release Notes"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 58,
+        "x": 480,
+        "y": 2427
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 400",
+      "href": "https://zen-browser.app/download?twilight",
+      "tag": "a",
+      "text": "Twilight"
+    },
+    {
+      "box": {
+        "h": 176,
+        "w": 320,
+        "x": 832,
+        "y": 2297
+      },
+      "class": "flex flex-col gap-2",
+      "color": "#f2f0e3",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 320,
+        "x": 832,
+        "y": 2297
+      },
+      "class": "text-base !font-semibold",
+      "color": "#f2f0e3",
+      "depth": 7,
+      "font": "16px 600",
+      "id": "get-help-heading",
+      "tag": "h2",
+      "text": "Get Help"
+    },
+    {
+      "box": {
+        "h": 120,
+        "w": 320,
+        "x": 832,
+        "y": 2329
+      },
+      "class": "grid gap-2 opacity-80",
+      "color": "#f2f0e3",
+      "depth": 7,
+      "display": "grid",
+      "font": "16px 500",
+      "grid": "320px",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 58,
+        "x": 832,
+        "y": 2331
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 400",
+      "href": "https://discord.gg/zen-browser",
+      "tag": "a",
+      "text": "Discord"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 107,
+        "x": 832,
+        "y": 2363
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 400",
+      "href": "https://status.zen-browser.app/",
+      "tag": "a",
+      "text": "Uptime Status"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 118,
+        "x": 832,
+        "y": 2395
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 400",
+      "href": "https://github.com/zen-browser/desktop/issues/new/choose",
+      "tag": "a",
+      "text": "Report an Issue"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 63,
+        "x": 832,
+        "y": 2427
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 400",
+      "href": "https://github.com/zen-browser/desktop/security/policy",
+      "tag": "a",
+      "text": "Security"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 1169,
+        "x": 128,
+        "y": 2521
+      },
+      "class": "grid w-full grid-cols-[1fr_auto] items-center gap-2",
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "grid",
+      "font": "16px 500",
+      "grid": "1161px 0px",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 1161,
+        "x": 128,
+        "y": 2521
+      },
+      "class": "flex justify-center gap-2 lg:justify-start",
+      "color": "#f2f0e3",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Made with ❤️ by the Zen Team"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 73,
+        "x": 302,
+        "y": 2521
+      },
+      "class": "zen-link inline-block font-bold",
+      "color": "#f76f53",
+      "depth": 6,
+      "font": "16px 700",
+      "href": "https://zen-browser.app/about",
+      "tag": "a",
+      "text": "Zen Team"
+    }
+  ],
+  "own_browser": false,
+  "page": {
+    "h": 2641,
+    "w": 1425
+  },
+  "sign_in_page": false,
+  "signed_in": true,
+  "signed_in_site": "site-zen-browser.app_443",
+  "text": "Zen Browser Getting Started Useful Links Donate Download Zen Mods Browse our diverse collection of Zen Mods, community-made plugins and themes for Zen Browser. Discover a theme to match every mood, and a plugin to fulfill every requirement. Start customizing your browser experience today! Last created Last updated Per page 12 24 48 96 sleek border by @Lumio4u Sleek Zen browser borders with subtle opacity for a refined, modern look. Better Find Bar by @RobotoSkunk Improves the find bar, making it floating with theme match and customization. Custom MenuButton by @lindongbin Custom MenuButton CustomCursor by @GunGunGun Choose your custom cursor! No pinned tab reset btn by @spicybackend Hides the reset button that appears when hovering over pinned tabs. Better Unloaded Tabs by @Felkazz Makes unloaded tabs easier to notice by making them greyscale and transparent. Only Reset On Hover by @TheCatRiX Show pinned tab's reset button only on hover, even on the active tab. Bigger Mute Button by @jvabn Enlarges mute button, hides sound labels, and replaces tab icon with mute button when not expanded. Clickable Scrollbar by @tahawael Makes Sidebar Scrollbar clickable Better CtrlTab Panel by @psu Re-style and add customization options for the CtrlTab panel. Tab Text Size by @ajkuftic Change tab, folder, and workspace text size Audio TabIcon Plus by @DaitiDay Enhance audio/mute tab-icon < of 7 (77 items) > Zen Browser Beautifully designed, privacy-focused, and packed with features. We care about your experience, not your data. Download Follow Us About Us Team & Contributors Privacy Policy Get Started Documentation Zen Mods Release Notes Twilight Get Help Discord Uptime Status Report an Issue Security Made with ❤️ by the Zen Team",
+  "title": "Zen Mods",
+  "unreadable_stylesheets": 0,
+  "url": "https://zen-browser.app/mods/",
+  "viewport": {
+    "h": 900,
+    "w": 1440
+  }
+}

@@ -1,0 +1,3323 @@
+{
+  "a11y": {
+    "images_without_alt": 0,
+    "landmarks": {
+      "banner": 1,
+      "contentinfo": 1,
+      "main": 1,
+      "navigation": 4
+    },
+    "lang": "en",
+    "unnamed_controls": 0,
+    "unnamed_examples": []
+  },
+  "assets": {
+    "background_images": [],
+    "fonts": [
+      "https://zen-browser.app/_astro/bricolage-grotesque-latin-600-normal.nxTgbNFE.woff2",
+      "https://zen-browser.app/fonts/JunicodeVF-Roman-subset.woff2",
+      "https://zen-browser.app/_astro/bricolage-grotesque-latin-500-normal.DEDBoLFO.woff2",
+      "https://zen-browser.app/fonts/JunicodeVF-Italic-subset.woff2",
+      "https://zen-browser.app/_astro/bricolage-grotesque-latin-400-normal.A6LyuA6R.woff2"
+    ],
+    "images": [
+      {
+        "alt": "BlackSmith",
+        "h": 96,
+        "src": "https://zen-browser.app/_astro/blacksmith-logo-dark.CUenStre_17FK42.svg",
+        "w": 408
+      },
+      {
+        "alt": "Crowdin",
+        "h": 24,
+        "src": "https://zen-browser.app/_astro/crowdin-logo-dark.au3zKzS2_Z1DQyNv.svg",
+        "w": 116
+      },
+      {
+        "alt": "Tuta",
+        "h": 500,
+        "src": "https://zen-browser.app/_astro/tutaLogo-dark.CWZ82f_q_XztQI.svg",
+        "w": 1407
+      },
+      {
+        "alt": "Community",
+        "h": 1936,
+        "src": "https://zen-browser.app/_astro/ComImage.DV0rTSHO_Z1aH5BP.webp",
+        "w": 2820
+      }
+    ],
+    "inline_scripts": 6,
+    "requests": [
+      {
+        "bytes": 451,
+        "type": "other",
+        "url": "https://zen-browser.app/cdn-cgi/speculation"
+      },
+      {
+        "bytes": 1527,
+        "type": "link",
+        "url": "https://zen-browser.app/_astro/Features.CnVWQzgk.css"
+      },
+      {
+        "bytes": 9228,
+        "type": "link",
+        "url": "https://zen-browser.app/_astro/Layout.D_8HrKkV.css"
+      },
+      {
+        "bytes": 135210,
+        "type": "video",
+        "url": "https://zen-browser.app/media/hero-video/poster.webp"
+      },
+      {
+        "bytes": 65884,
+        "type": "video",
+        "url": "https://zen-browser.app/media/workspaces/poster.webp"
+      },
+      {
+        "bytes": 49242,
+        "type": "video",
+        "url": "https://zen-browser.app/media/compact-mode/poster.webp"
+      },
+      {
+        "bytes": 99342,
+        "type": "video",
+        "url": "https://zen-browser.app/media/glance/poster.webp"
+      },
+      {
+        "bytes": 47988,
+        "type": "video",
+        "url": "https://zen-browser.app/media/split-views/poster.webp"
+      },
+      {
+        "bytes": 4234,
+        "type": "script",
+        "url": "https://zen-browser.app/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js"
+      },
+      {
+        "bytes": 0,
+        "type": "script",
+        "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      },
+      {
+        "bytes": 1188790,
+        "type": "video",
+        "url": "https://zen-browser.app/media/workspaces/video.webm"
+      },
+      {
+        "bytes": 717690,
+        "type": "video",
+        "url": "https://zen-browser.app/media/compact-mode/video.webm"
+      },
+      {
+        "bytes": 5189643,
+        "type": "video",
+        "url": "https://zen-browser.app/media/glance/video.webm"
+      },
+      {
+        "bytes": 3204832,
+        "type": "video",
+        "url": "https://zen-browser.app/media/split-views/video.webm"
+      },
+      {
+        "bytes": 22756,
+        "type": "css",
+        "url": "https://zen-browser.app/_astro/bricolage-grotesque-latin-600-normal.nxTgbNFE.woff2"
+      },
+      {
+        "bytes": 17240,
+        "type": "css",
+        "url": "https://zen-browser.app/fonts/JunicodeVF-Roman-subset.woff2"
+      },
+      {
+        "bytes": 22776,
+        "type": "css",
+        "url": "https://zen-browser.app/_astro/bricolage-grotesque-latin-500-normal.DEDBoLFO.woff2"
+      },
+      {
+        "bytes": 5612,
+        "type": "css",
+        "url": "https://zen-browser.app/fonts/JunicodeVF-Italic-subset.woff2"
+      },
+      {
+        "bytes": 22664,
+        "type": "css",
+        "url": "https://zen-browser.app/_astro/bricolage-grotesque-latin-400-normal.A6LyuA6R.woff2"
+      },
+      {
+        "bytes": 0,
+        "type": "link",
+        "url": "https://zen-browser.app/_astro/Community.astro_astro_type_script_index_0_lang.C-S-v2r2.js"
+      },
+      {
+        "bytes": 0,
+        "type": "link",
+        "url": "https://zen-browser.app/_astro/Sponsors.astro_astro_type_script_index_0_lang.DjNwPZ7P.js"
+      },
+      {
+        "bytes": 0,
+        "type": "link",
+        "url": "https://zen-browser.app/_astro/Features.astro_astro_type_script_index_0_lang.DqpZavYZ.js"
+      },
+      {
+        "bytes": 0,
+        "type": "link",
+        "url": "https://zen-browser.app/_astro/Hero.astro_astro_type_script_index_0_lang.M1_nhYlR.js"
+      },
+      {
+        "bytes": 604,
+        "type": "script",
+        "url": "https://zen-browser.app/_astro/Hero.astro_astro_type_script_index_0_lang.M1_nhYlR.js"
+      },
+      {
+        "bytes": 14558,
+        "type": "script",
+        "url": "https://zen-browser.app/_astro/stagger.CVuY1k6a.js"
+      },
+      {
+        "bytes": 5437,
+        "type": "script",
+        "url": "https://zen-browser.app/_astro/scroll.CZgWIe_h.js"
+      },
+      {
+        "bytes": 0,
+        "type": "script",
+        "url": "https://zen-browser.app/_astro/Features.astro_astro_type_script_index_0_lang.DqpZavYZ.js"
+      },
+      {
+        "bytes": 0,
+        "type": "script",
+        "url": "https://zen-browser.app/_astro/Sponsors.astro_astro_type_script_index_0_lang.DjNwPZ7P.js"
+      },
+      {
+        "bytes": 0,
+        "type": "script",
+        "url": "https://zen-browser.app/_astro/Community.astro_astro_type_script_index_0_lang.C-S-v2r2.js"
+      },
+      {
+        "bytes": 300,
+        "type": "xmlhttprequest",
+        "url": "https://zen-browser.app/cdn-cgi/rum"
+      },
+      {
+        "bytes": 1031,
+        "type": "img",
+        "url": "https://zen-browser.app/_astro/blacksmith-logo-dark.CUenStre_17FK42.svg"
+      },
+      {
+        "bytes": 2245,
+        "type": "img",
+        "url": "https://zen-browser.app/_astro/crowdin-logo-dark.au3zKzS2_Z1DQyNv.svg"
+      },
+      {
+        "bytes": 1824,
+        "type": "img",
+        "url": "https://zen-browser.app/_astro/tutaLogo-dark.CWZ82f_q_XztQI.svg"
+      },
+      {
+        "bytes": 113252,
+        "type": "img",
+        "url": "https://zen-browser.app/_astro/ComImage.DV0rTSHO_Z1aH5BP.webp"
+      }
+    ],
+    "scripts": [
+      "https://zen-browser.app/_astro/Hero.astro_astro_type_script_index_0_lang.M1_nhYlR.js",
+      "https://zen-browser.app/_astro/Features.astro_astro_type_script_index_0_lang.DqpZavYZ.js",
+      "https://zen-browser.app/_astro/Sponsors.astro_astro_type_script_index_0_lang.DjNwPZ7P.js",
+      "https://zen-browser.app/_astro/Community.astro_astro_type_script_index_0_lang.C-S-v2r2.js",
+      "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+    ],
+    "stylesheets": [
+      "https://zen-browser.app/_astro/Features.CnVWQzgk.css",
+      "https://zen-browser.app/_astro/Layout.D_8HrKkV.css"
+    ]
+  },
+  "breakpoints": [
+    {
+      "count": 5,
+      "px": 640,
+      "query": "min-width 640px"
+    },
+    {
+      "count": 5,
+      "px": 768,
+      "query": "min-width 768px"
+    },
+    {
+      "count": 6,
+      "px": 1024,
+      "query": "min-width 1024px"
+    },
+    {
+      "count": 1,
+      "px": 1024,
+      "query": "max-width 1024px"
+    },
+    {
+      "count": 5,
+      "px": 1280,
+      "query": "min-width 1280px"
+    },
+    {
+      "count": 3,
+      "px": 1536,
+      "query": "min-width 1536px"
+    }
+  ],
+  "design": {
+    "backgrounds": [
+      {
+        "count": 3,
+        "value": "#f2f0e3"
+      },
+      {
+        "count": 3,
+        "value": "#2e2e2e"
+      },
+      {
+        "count": 3,
+        "value": "#0000000d"
+      }
+    ],
+    "css_variables": {
+      "--color-black": "#000",
+      "--color-gray-100": "oklch(96.7% .003 264.542)",
+      "--color-gray-400": "oklch(70.7% .022 261.325)",
+      "--color-gray-500": "oklch(55.1% .027 264.364)",
+      "--color-gray-600": "oklch(44.6% .03 256.802)",
+      "--color-gray-700": "oklch(37.3% .034 259.733)",
+      "--color-red-200": "oklch(88.5% .062 18.334)",
+      "--color-red-300": "oklch(80.8% .114 19.571)",
+      "--color-red-700": "oklch(50.5% .213 27.518)",
+      "--color-red-800": "oklch(44.4% .177 26.899)",
+      "--color-white": "#fff",
+      "--color-yellow-500": "oklch(79.5% .184 86.047)",
+      "--container-3xl": "48rem",
+      "--container-4xl": "56rem",
+      "--container-5xl": "64rem",
+      "--container-xl": "36rem",
+      "--default-font-family": "var(--font-sans)",
+      "--default-mono-font-family": "var(--font-mono)",
+      "--default-transition-duration": ".15s",
+      "--default-transition-timing-function": "cubic-bezier(.4, 0, .2, 1)",
+      "--ease-in-out": "cubic-bezier(.4, 0, .2, 1)",
+      "--font-mono": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
+      "--font-sans": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Em",
+      "--font-weight-bold": "700",
+      "--font-weight-medium": "500",
+      "--font-weight-normal": "400",
+      "--font-weight-semibold": "600",
+      "--font-weight-thin": "100",
+      "--radius-2xl": "1rem",
+      "--radius-3xl": "1.5rem",
+      "--radius-lg": ".5rem",
+      "--radius-md": ".375rem",
+      "--radius-xl": ".75rem",
+      "--spacing": ".25rem",
+      "--text-2xl": "1.5rem",
+      "--text-2xl--line-height": "calc(2 / 1.5)",
+      "--text-3xl": "1.875rem",
+      "--text-3xl--line-height": "calc(2.25 / 1.875)",
+      "--text-4xl": "2.25rem",
+      "--text-4xl--line-height": "calc(2.5 / 2.25)",
+      "--text-5xl": "3rem",
+      "--text-5xl--line-height": "1",
+      "--text-6xl": "3.75rem",
+      "--text-6xl--line-height": "1",
+      "--text-7xl": "4.5rem",
+      "--text-7xl--line-height": "1",
+      "--text-9xl": "8rem",
+      "--text-9xl--line-height": "1",
+      "--text-base": "1rem",
+      "--text-base--line-height": "calc(1.5 / 1)",
+      "--text-lg": "1.125rem",
+      "--text-lg--line-height": "calc(1.75 / 1.125)",
+      "--text-sm": ".875rem",
+      "--text-sm--line-height": "calc(1.25 / .875)",
+      "--text-xl": "1.25rem",
+      "--text-xl--line-height": "calc(1.75 / 1.25)",
+      "--text-xs": ".75rem",
+      "--text-xs--line-height": "calc(1 / .75)",
+      "--zen-dark": "#d1cfc0",
+      "--zen-muted": "#ffffff0d",
+      "--zen-paper": "#1f1f1f",
+      "--zen-subtle": "#ffffff1a"
+    },
+    "font_faces": [
+      {
+        "family": "Bricolage Grotesque",
+        "status": "unloaded",
+        "style": "normal",
+        "weight": "400"
+      },
+      {
+        "family": "Bricolage Grotesque",
+        "status": "unloaded",
+        "style": "normal",
+        "weight": "400"
+      },
+      {
+        "family": "Bricolage Grotesque",
+        "status": "loaded",
+        "style": "normal",
+        "weight": "400"
+      },
+      {
+        "family": "Bricolage Grotesque",
+        "status": "unloaded",
+        "style": "normal",
+        "weight": "500"
+      },
+      {
+        "family": "Bricolage Grotesque",
+        "status": "unloaded",
+        "style": "normal",
+        "weight": "500"
+      },
+      {
+        "family": "Bricolage Grotesque",
+        "status": "loaded",
+        "style": "normal",
+        "weight": "500"
+      },
+      {
+        "family": "Bricolage Grotesque",
+        "status": "unloaded",
+        "style": "normal",
+        "weight": "600"
+      },
+      {
+        "family": "Bricolage Grotesque",
+        "status": "unloaded",
+        "style": "normal",
+        "weight": "600"
+      },
+      {
+        "family": "Bricolage Grotesque",
+        "status": "loaded",
+        "style": "normal",
+        "weight": "600"
+      },
+      {
+        "family": "Junicode",
+        "status": "loaded",
+        "style": "normal",
+        "weight": "normal"
+      },
+      {
+        "family": "Junicode-Italic",
+        "status": "loaded",
+        "style": "normal",
+        "weight": "normal"
+      }
+    ],
+    "font_sizes": [
+      {
+        "count": 33,
+        "value": "16px"
+      },
+      {
+        "count": 8,
+        "value": "60px"
+      },
+      {
+        "count": 5,
+        "value": "14.4px"
+      },
+      {
+        "count": 5,
+        "value": "128px"
+      },
+      {
+        "count": 4,
+        "value": "24px"
+      },
+      {
+        "count": 1,
+        "value": "18px"
+      }
+    ],
+    "font_weights": [
+      {
+        "count": 23,
+        "value": "500"
+      },
+      {
+        "count": 15,
+        "value": "400"
+      },
+      {
+        "count": 14,
+        "value": "700"
+      },
+      {
+        "count": 4,
+        "value": "600"
+      }
+    ],
+    "fonts": [
+      {
+        "count": 51,
+        "value": "\"Bricolage Grotesque\", sans-serif"
+      },
+      {
+        "count": 4,
+        "value": "Junicode, serif"
+      },
+      {
+        "count": 1,
+        "value": "Junicode-Italic, serif"
+      }
+    ],
+    "max_widths": [
+      {
+        "count": 4,
+        "value": "800px"
+      },
+      {
+        "count": 3,
+        "value": "1280px"
+      },
+      {
+        "count": 1,
+        "value": "576px"
+      },
+      {
+        "count": 1,
+        "value": "1024px"
+      }
+    ],
+    "radii": [
+      {
+        "count": 6,
+        "value": "12px"
+      },
+      {
+        "count": 5,
+        "value": "24px"
+      },
+      {
+        "count": 4,
+        "value": "8px"
+      },
+      {
+        "count": 4,
+        "value": "9999px"
+      }
+    ],
+    "shadows": [
+      {
+        "count": 5,
+        "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+      },
+      {
+        "count": 3,
+        "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 10px 15px -3px, rgba(0, 0, 0, 0.1) 0px 4px 6px -4px"
+      }
+    ],
+    "spacing": [
+      {
+        "count": 40,
+        "value": "8px"
+      },
+      {
+        "count": 38,
+        "value": "16px"
+      },
+      {
+        "count": 19,
+        "value": "24px"
+      },
+      {
+        "count": 16,
+        "value": "32px"
+      },
+      {
+        "count": 10,
+        "value": "48px"
+      },
+      {
+        "count": 4,
+        "value": "144px"
+      },
+      {
+        "count": 4,
+        "value": "40px"
+      },
+      {
+        "count": 4,
+        "value": "96px"
+      },
+      {
+        "count": 2,
+        "value": "128px"
+      },
+      {
+        "count": 2,
+        "value": "12px"
+      },
+      {
+        "count": 2,
+        "value": "64px"
+      },
+      {
+        "count": 1,
+        "value": "6.4px"
+      }
+    ],
+    "text_colors": [
+      {
+        "count": 33,
+        "value": "#2e2e2e"
+      },
+      {
+        "count": 20,
+        "value": "#f2f0e3"
+      },
+      {
+        "count": 3,
+        "value": "#f76f53"
+      }
+    ]
+  },
+  "forms": [],
+  "headings": [
+    {
+      "level": 1,
+      "text": "welcome to a calmer internet"
+    },
+    {
+      "level": 3,
+      "text": "Our Sponsors"
+    },
+    {
+      "level": 2,
+      "text": "Our Core Values"
+    },
+    {
+      "level": 2,
+      "text": "Follow Us"
+    },
+    {
+      "level": 2,
+      "text": "About Us"
+    },
+    {
+      "level": 2,
+      "text": "Get Started"
+    },
+    {
+      "level": 2,
+      "text": "Get Help"
+    }
+  ],
+  "health": {
+    "errors": [],
+    "failed_requests": []
+  },
+  "lang": "en",
+  "layouts": [
+    {
+      "blocks": [
+        {
+          "background": "#f2f0e3",
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              32,
+              32
+            ],
+            "w": 1280,
+            "x": 73
+          },
+          "gap": 8,
+          "h": 102,
+          "pad": [
+            24,
+            32,
+            24,
+            32
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 1280,
+          "y": 0
+        },
+        {
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              32,
+              32
+            ],
+            "w": 1280,
+            "x": 73
+          },
+          "h": 4277,
+          "heading": "welcome to a calmer internet",
+          "pad": [
+            0,
+            32,
+            0,
+            32
+          ],
+          "per_row": 2,
+          "tag": "main",
+          "w": 1280,
+          "y": 102
+        },
+        {
+          "gap": 48,
+          "h": 1573,
+          "heading": "welcome to a calmer internet",
+          "pad": [
+            128,
+            0,
+            128,
+            0
+          ],
+          "per_row": 1,
+          "tag": "header",
+          "w": 1216,
+          "y": 102
+        },
+        {
+          "h": 1032,
+          "pad": [
+            144,
+            0,
+            144,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 1216,
+          "y": 1675
+        },
+        {
+          "h": 308,
+          "heading": "Our Sponsors",
+          "pad": [
+            48,
+            0,
+            48,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 1216,
+          "y": 2707
+        },
+        {
+          "gap": 24,
+          "h": 1364,
+          "heading": "Our Core Values",
+          "pad": [
+            144,
+            0,
+            144,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 1216,
+          "y": 3015
+        },
+        {
+          "background": "#2e2e2e",
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              32,
+              32
+            ],
+            "w": 1233,
+            "x": 96
+          },
+          "gap": 64,
+          "h": 715,
+          "heading": "Follow Us",
+          "pad": [
+            96,
+            96,
+            96,
+            96
+          ],
+          "per_row": 3,
+          "tag": "footer",
+          "w": 1425,
+          "y": 4379
+        },
+        {
+          "column": {
+            "max_w": 576,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 576,
+            "x": 128
+          },
+          "gap": 16,
+          "h": 124,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 585,
+          "y": 4476
+        },
+        {
+          "gap": 40,
+          "h": 54,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 141,
+          "y": 4648
+        },
+        {
+          "column": {
+            "max_w": 1024,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 1024,
+            "x": 128
+          },
+          "gap": 48,
+          "h": 176,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 1024,
+          "y": 4750
+        },
+        {
+          "gap": 8,
+          "h": 56,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 320,
+          "y": 4750
+        },
+        {
+          "gap": 8,
+          "h": 88,
+          "heading": "About Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 320,
+          "y": 4838
+        },
+        {
+          "h": 56,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 320,
+          "y": 4870
+        },
+        {
+          "gap": 8,
+          "h": 176,
+          "heading": "Get Started",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 320,
+          "y": 4750
+        },
+        {
+          "gap": 8,
+          "h": 176,
+          "heading": "Get Help",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 320,
+          "y": 4750
+        },
+        {
+          "gap": 8,
+          "h": 24,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 1169,
+          "y": 4974
+        }
+      ],
+      "page_h": 5094,
+      "page_w": 1425,
+      "type": {
+        "body": 16,
+        "h1": 128,
+        "h2": 60,
+        "h3": 60
+      },
+      "width": 1440
+    },
+    {
+      "blocks": [
+        {
+          "background": "#f2f0e3",
+          "column": {
+            "max_w": 768,
+            "pad": [
+              24,
+              24
+            ],
+            "w": 753,
+            "x": 0
+          },
+          "gap": 8,
+          "h": 64,
+          "pad": [
+            12,
+            24,
+            12,
+            24
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 753,
+          "y": 0
+        },
+        {
+          "h": 352,
+          "pad": [
+            8,
+            16,
+            8,
+            16
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 256,
+          "y": 57
+        },
+        {
+          "column": {
+            "max_w": 768,
+            "pad": [
+              24,
+              24
+            ],
+            "w": 753,
+            "x": 0
+          },
+          "h": 3028,
+          "heading": "welcome to a calmer internet",
+          "pad": [
+            0,
+            24,
+            0,
+            24
+          ],
+          "per_row": 3,
+          "tag": "main",
+          "w": 753,
+          "y": 64
+        },
+        {
+          "gap": 24,
+          "h": 966,
+          "heading": "welcome to a calmer internet",
+          "pad": [
+            64,
+            0,
+            64,
+            0
+          ],
+          "per_row": 2,
+          "tag": "header",
+          "w": 705,
+          "y": 64
+        },
+        {
+          "h": 757,
+          "pad": [
+            48,
+            0,
+            48,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 705,
+          "y": 1030
+        },
+        {
+          "h": 420,
+          "heading": "Our Sponsors",
+          "pad": [
+            48,
+            0,
+            48,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 705,
+          "y": 1786
+        },
+        {
+          "gap": 24,
+          "h": 886,
+          "heading": "Our Core Values",
+          "pad": [
+            48,
+            0,
+            48,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 705,
+          "y": 2206
+        },
+        {
+          "background": "#2e2e2e",
+          "column": {
+            "max_w": 768,
+            "pad": [
+              24,
+              24
+            ],
+            "w": 721,
+            "x": 16
+          },
+          "gap": 64,
+          "h": 619,
+          "heading": "Follow Us",
+          "pad": [
+            48,
+            16,
+            48,
+            16
+          ],
+          "per_row": 3,
+          "tag": "footer",
+          "w": 753,
+          "y": 3092
+        },
+        {
+          "column": {
+            "max_w": 576,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 576,
+            "x": 89
+          },
+          "gap": 16,
+          "h": 124,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 673,
+          "y": 3141
+        },
+        {
+          "gap": 40,
+          "h": 54,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 141,
+          "y": 3313
+        },
+        {
+          "column": {
+            "max_w": 1024,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 673,
+            "x": 40
+          },
+          "gap": 48,
+          "h": 176,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 673,
+          "y": 3414
+        },
+        {
+          "gap": 8,
+          "h": 56,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 176,
+          "y": 3414
+        },
+        {
+          "gap": 8,
+          "h": 88,
+          "heading": "About Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 176,
+          "y": 3502
+        },
+        {
+          "h": 56,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 176,
+          "y": 3534
+        },
+        {
+          "gap": 8,
+          "h": 176,
+          "heading": "Get Started",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 176,
+          "y": 3414
+        },
+        {
+          "gap": 8,
+          "h": 176,
+          "heading": "Get Help",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 176,
+          "y": 3414
+        },
+        {
+          "gap": 8,
+          "h": 24,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 673,
+          "y": 3638
+        }
+      ],
+      "page_h": 3710,
+      "page_w": 753,
+      "type": {
+        "body": 16,
+        "h1": 72,
+        "h2": 60,
+        "h3": 60
+      },
+      "width": 768
+    },
+    {
+      "blocks": [
+        {
+          "background": "#f2f0e3",
+          "gap": 8,
+          "h": 64,
+          "pad": [
+            12,
+            16,
+            12,
+            16
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 390,
+          "y": 0
+        },
+        {
+          "h": 352,
+          "pad": [
+            8,
+            16,
+            8,
+            16
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 256,
+          "y": 57
+        },
+        {
+          "h": 2683,
+          "heading": "welcome to a calmer internet",
+          "pad": [
+            0,
+            16,
+            0,
+            16
+          ],
+          "per_row": 4,
+          "tag": "main",
+          "w": 390,
+          "y": 64
+        },
+        {
+          "gap": 24,
+          "h": 822,
+          "heading": "welcome to a calmer internet",
+          "pad": [
+            64,
+            0,
+            64,
+            0
+          ],
+          "per_row": 1,
+          "tag": "header",
+          "w": 358,
+          "y": 64
+        },
+        {
+          "h": 649,
+          "pad": [
+            48,
+            0,
+            48,
+            0
+          ],
+          "per_row": 4,
+          "tag": "section",
+          "w": 358,
+          "y": 886
+        },
+        {
+          "h": 528,
+          "heading": "Our Sponsors",
+          "pad": [
+            48,
+            0,
+            48,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 1536
+        },
+        {
+          "gap": 24,
+          "h": 683,
+          "heading": "Our Core Values",
+          "pad": [
+            48,
+            0,
+            48,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 358,
+          "y": 2064
+        },
+        {
+          "background": "#2e2e2e",
+          "column": {
+            "max_w": 576,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 326,
+            "x": 32
+          },
+          "gap": 64,
+          "h": 1071,
+          "heading": "Follow Us",
+          "pad": [
+            48,
+            16,
+            48,
+            16
+          ],
+          "per_row": 1,
+          "tag": "footer",
+          "w": 390,
+          "y": 2747
+        },
+        {
+          "column": {
+            "max_w": 576,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 326,
+            "x": 32
+          },
+          "gap": 16,
+          "h": 208,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 326,
+          "y": 2796
+        },
+        {
+          "gap": 40,
+          "h": 54,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 141,
+          "y": 3052
+        },
+        {
+          "column": {
+            "max_w": 1024,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 326,
+            "x": 32
+          },
+          "gap": 48,
+          "h": 544,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 326,
+          "y": 3154
+        },
+        {
+          "gap": 8,
+          "h": 56,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 176,
+          "y": 3154
+        },
+        {
+          "gap": 8,
+          "h": 88,
+          "heading": "About Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 176,
+          "y": 3242
+        },
+        {
+          "h": 56,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 176,
+          "y": 3274
+        },
+        {
+          "gap": 8,
+          "h": 152,
+          "heading": "Get Started",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 176,
+          "y": 3362
+        },
+        {
+          "gap": 8,
+          "h": 152,
+          "heading": "Get Help",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 176,
+          "y": 3546
+        },
+        {
+          "gap": 8,
+          "h": 24,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 326,
+          "y": 3746
+        }
+      ],
+      "page_h": 3818,
+      "page_w": 390,
+      "type": {
+        "body": 16,
+        "h1": 48,
+        "h2": 36,
+        "h3": 36
+      },
+      "width": 390
+    }
+  ],
+  "links": [
+    {
+      "href": "https://zen-browser.app/",
+      "text": "Zen Browser"
+    },
+    {
+      "href": "https://zen-browser.app/mods",
+      "text": "Zen ModsCustomize your browsing experience with Zen Mods.Try Zen Mods"
+    },
+    {
+      "href": "https://zen-browser.app/release-notes",
+      "text": "Release NotesStay up to date with the latest features and improvements."
+    },
+    {
+      "href": "https://discord.gg/zen-browser",
+      "text": "DiscordJoin our community on Discord to chat with other Zen users!"
+    },
+    {
+      "href": "https://zen-browser.app/about",
+      "text": "About Us 🌟Learn more about the team behind Zen."
+    },
+    {
+      "href": "https://docs.zen-browser.app/",
+      "text": "DocumentationLearn how to use Zen with our documentation."
+    },
+    {
+      "href": "https://github.com/zen-browser",
+      "text": "GitHubContribute to the development of Zen on GitHub."
+    },
+    {
+      "href": "https://zen-browser.app/donate",
+      "text": "Donate"
+    },
+    {
+      "href": "https://zen-browser.app/download",
+      "text": "Download"
+    },
+    {
+      "href": "https://zen-browser.app/mods",
+      "text": "Zen Mods"
+    },
+    {
+      "href": "https://zen-browser.app/release-notes",
+      "text": "Release Notes"
+    },
+    {
+      "href": "https://discord.gg/zen-browser",
+      "text": "Discord"
+    },
+    {
+      "href": "https://zen-browser.app/about",
+      "text": "About Us 🌟"
+    },
+    {
+      "href": "https://docs.zen-browser.app/",
+      "text": "Documentation"
+    },
+    {
+      "href": "https://github.com/zen-browser",
+      "text": "GitHub"
+    },
+    {
+      "href": "https://zen-browser.app/donate",
+      "text": "Donate"
+    },
+    {
+      "href": "https://zen-browser.app/download",
+      "text": "Download"
+    },
+    {
+      "href": "https://zen-browser.app/download",
+      "text": "Beta is now available!"
+    },
+    {
+      "href": "https://zen-browser.app/donate",
+      "text": "Support Us ❤️"
+    },
+    {
+      "href": "https://github.com/zen-browser",
+      "text": "Visit Zen Browser on GitHub"
+    },
+    {
+      "href": "https://links.zen-browser.app/twitter",
+      "text": "Visit Zen Browser on X"
+    },
+    {
+      "href": "https://links.zen-browser.app/masto",
+      "text": "Visit Zen Browser on Mastodon"
+    },
+    {
+      "href": "https://links.zen-browser.app/bsky",
+      "text": "Visit Zen Browser on Bluesky"
+    },
+    {
+      "href": "https://links.zen-browser.app/reddit",
+      "text": "Visit Zen Browser on Reddit"
+    },
+    {
+      "href": "https://links.zen-browser.app/discord",
+      "text": "Visit Zen Browser on Discord"
+    },
+    {
+      "href": "https://zen-browser.app/donate",
+      "text": "donating to us directly"
+    },
+    {
+      "href": "https://www.blacksmith.sh/",
+      "text": ""
+    },
+    {
+      "href": "https://crowdin.com/",
+      "text": ""
+    },
+    {
+      "href": "https://tuta.com/",
+      "text": ""
+    },
+    {
+      "href": "https://github.com/zen-browser",
+      "text": "Free and open-source"
+    },
+    {
+      "href": "https://zen-browser.app/",
+      "text": "Zen Browser"
+    },
+    {
+      "href": "https://zen-browser.app/download",
+      "text": "Download"
+    },
+    {
+      "href": "https://github.com/zen-browser",
+      "text": "Visit Zen Browser on GitHub"
+    },
+    {
+      "href": "https://links.zen-browser.app/twitter",
+      "text": "Visit Zen Browser on X"
+    },
+    {
+      "href": "https://links.zen-browser.app/masto",
+      "text": "Visit Zen Browser on Mastodon"
+    },
+    {
+      "href": "https://links.zen-browser.app/bsky",
+      "text": "Visit Zen Browser on Bluesky"
+    },
+    {
+      "href": "https://links.zen-browser.app/reddit",
+      "text": "Visit Zen Browser on Reddit"
+    },
+    {
+      "href": "https://links.zen-browser.app/discord",
+      "text": "Visit Zen Browser on Discord"
+    },
+    {
+      "href": "https://zen-browser.app/about",
+      "text": "Team & Contributors"
+    },
+    {
+      "href": "https://zen-browser.app/privacy-policy",
+      "text": "Privacy Policy"
+    },
+    {
+      "href": "https://docs.zen-browser.app/",
+      "text": "Documentation"
+    },
+    {
+      "href": "https://zen-browser.app/mods",
+      "text": "Zen Mods"
+    },
+    {
+      "href": "https://zen-browser.app/release-notes",
+      "text": "Release Notes"
+    },
+    {
+      "href": "https://zen-browser.app/download?twilight",
+      "text": "Twilight"
+    },
+    {
+      "href": "https://discord.gg/zen-browser",
+      "text": "Discord"
+    },
+    {
+      "href": "https://status.zen-browser.app/",
+      "text": "Uptime Status"
+    },
+    {
+      "href": "https://github.com/zen-browser/desktop/issues/new/choose",
+      "text": "Report an Issue"
+    },
+    {
+      "href": "https://github.com/zen-browser/desktop/security/policy",
+      "text": "Security"
+    },
+    {
+      "href": "https://zen-browser.app/about",
+      "text": "Zen Team"
+    }
+  ],
+  "meta": {
+    "description": "Beautifully designed, privacy-focused, and packed with features.",
+    "icons": [
+      "https://zen-browser.app/favicon.svg",
+      "https://zen-browser.app/favicon.ico"
+    ],
+    "og_image": "",
+    "og_title": "Zen Browser",
+    "theme_color": "#da755b"
+  },
+  "outline": [
+    {
+      "background": "#f2f0e3",
+      "box": {
+        "h": 102,
+        "w": 1280,
+        "x": 73,
+        "y": 0
+      },
+      "class": "astronav-items astronav-toggle bg-paper relative z-20 container grid w-full grid-cols-2 items-center gap-2 py-3 lg:grid ",
+      "color": "#2e2e2e",
+      "depth": 2,
+      "display": "grid",
+      "font": "16px 500",
+      "grid": "149.266px 862px 188.734px",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 149,
+        "x": 105,
+        "y": 35
+      },
+      "class": "flex items-center gap-2 text-lg font-bold",
+      "color": "#2e2e2e",
+      "depth": 3,
+      "font": "18px 700",
+      "href": "https://zen-browser.app/",
+      "tag": "a",
+      "text": "Zen Browser"
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 32,
+        "x": 105,
+        "y": 35
+      },
+      "color": "#f76f53",
+      "depth": 4,
+      "font": "18px 700",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 142,
+        "x": 512,
+        "y": 39
+      },
+      "class": "flex items-center",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "button",
+      "text": "Getting Started"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 638,
+        "y": 43
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 116,
+        "x": 678,
+        "y": 39
+      },
+      "class": "flex items-center",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "button",
+      "text": "Useful Links"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 778,
+        "y": 43
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 55,
+        "x": 818,
+        "y": 39
+      },
+      "class": "hidden items-center lg:block",
+      "color": "#2e2e2e",
+      "depth": 4,
+      "font": "16px 500",
+      "href": "https://zen-browser.app/donate",
+      "tag": "a",
+      "text": "Donate"
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 32,
+        "x": 1132,
+        "y": 34
+      },
+      "class": "inline-flex h-8 w-8 cursor-pointer items-center justify-center",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "id": "theme-switcher",
+      "tag": "button"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 20,
+        "x": 1138,
+        "y": 40
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "svg"
+    },
+    {
+      "background": "#2e2e2e",
+      "box": {
+        "h": 54,
+        "w": 141,
+        "x": 1180,
+        "y": 24
+      },
+      "class": "transition-bg flex items-center justify-center gap-2 rounded-xl px-6 py-4 transition-transform duration-150 hover:scale-",
+      "color": "#f2f0e3",
+      "depth": 4,
+      "font": "14.4px 500",
+      "href": "https://zen-browser.app/download",
+      "tag": "a",
+      "text": "Download"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 1281,
+        "y": 43
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "14.4px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 4277,
+        "w": 1280,
+        "x": 73,
+        "y": 102
+      },
+      "class": "container",
+      "color": "#2e2e2e",
+      "depth": 2,
+      "display": "block",
+      "font": "16px 500",
+      "tag": "main"
+    },
+    {
+      "box": {
+        "h": 1573,
+        "w": 1216,
+        "x": 105,
+        "y": 102
+      },
+      "class": "flex w-full flex-col items-center gap-6 py-16 text-center lg:gap-12 lg:py-32",
+      "color": "#2e2e2e",
+      "depth": 3,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "id": "header",
+      "tag": "header"
+    },
+    {
+      "box": {
+        "h": 256,
+        "w": 819,
+        "x": 303,
+        "y": 230
+      },
+      "class": "font-junicode text-dark mb-[0.4rem] font-semibold relative px-12 text-center text-5xl md:text-7xl lg:px-0 lg:text-9xl",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "128px 600",
+      "tag": "h1",
+      "text": "welcome to a calmer internet"
+    },
+    {
+      "box": {
+        "h": 48,
+        "w": 819,
+        "x": 303,
+        "y": 492
+      },
+      "class": "px-12 text-center lg:px-0",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Beautifully designed, privacy-focused, and packed with features. We care about your experience, not your data."
+    },
+    {
+      "background": "#2e2e2e",
+      "box": {
+        "h": 54,
+        "w": 219,
+        "x": 517,
+        "y": 572
+      },
+      "class": "transition-bg flex items-center justify-center gap-2 rounded-xl px-6 py-4 transition-transform duration-150 hover:scale-",
+      "color": "#f2f0e3",
+      "depth": 8,
+      "font": "14.4px 500",
+      "href": "https://zen-browser.app/download",
+      "tag": "a",
+      "text": "Beta is now available!"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 695,
+        "y": 591
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "14.4px 500",
+      "tag": "svg"
+    },
+    {
+      "background": "#0000000d",
+      "box": {
+        "h": 54,
+        "w": 149,
+        "x": 759,
+        "y": 572
+      },
+      "class": "transition-bg flex items-center justify-center gap-2 rounded-xl px-6 py-4 transition-transform duration-150 hover:scale-",
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "14.4px 500",
+      "href": "https://zen-browser.app/donate",
+      "tag": "a",
+      "text": "Support Us ❤️"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 176,
+        "x": 625,
+        "y": 658
+      },
+      "class": "flex items-center gap-4 opacity-80",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 16,
+        "x": 625,
+        "y": 660
+      },
+      "class": "font-bold",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 700",
+      "href": "https://github.com/zen-browser",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 625,
+        "y": 661
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "16px 700",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 14,
+        "x": 657,
+        "y": 660
+      },
+      "class": "font-normal",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 400",
+      "href": "https://links.zen-browser.app/twitter",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 657,
+        "y": 661
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "16px 400",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 14,
+        "x": 687,
+        "y": 660
+      },
+      "class": "font-normal",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 400",
+      "href": "https://links.zen-browser.app/masto",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 687,
+        "y": 661
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "16px 400",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 18,
+        "x": 717,
+        "y": 660
+      },
+      "class": "font-normal",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 400",
+      "href": "https://links.zen-browser.app/bsky",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 717,
+        "y": 661
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "16px 400",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 16,
+        "x": 751,
+        "y": 660
+      },
+      "class": "font-normal",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 400",
+      "href": "https://links.zen-browser.app/reddit",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 751,
+        "y": 661
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "16px 400",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 18,
+        "x": 783,
+        "y": 660
+      },
+      "class": "font-normal",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 400",
+      "href": "https://links.zen-browser.app/discord",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 783,
+        "y": 661
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "16px 400",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 817,
+        "w": 1216,
+        "x": 105,
+        "y": 730
+      },
+      "class": "w-fit rounded-xl",
+      "color": "#2e2e2e",
+      "depth": 4,
+      "font": "16px 500",
+      "tag": "video"
+    },
+    {
+      "box": {
+        "h": 1032,
+        "w": 1216,
+        "x": 105,
+        "y": 1675
+      },
+      "class": "relative flex w-full flex-col py-12 text-start lg:py-36",
+      "color": "#2e2e2e",
+      "depth": 3,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "id": "features",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 1216,
+        "x": 105,
+        "y": 1819
+      },
+      "class": "mb-2 text-4xl font-bold sm:text-6xl",
+      "color": "#2e2e2e",
+      "depth": 4,
+      "font": "60px 700",
+      "tag": "p",
+      "text": "Productivity at its best"
+    },
+    {
+      "box": {
+        "h": 72,
+        "w": 608,
+        "x": 105,
+        "y": 1887
+      },
+      "class": "feature-description-text opacity-0 lg:w-1/2",
+      "color": "#2e2e2e",
+      "depth": 4,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Zen is packed with features that help you stay productive and focused. Browsers should be tools that help you get things done, not distractions that keep you from your work."
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 373,
+        "x": 121,
+        "y": 1999
+      },
+      "class": "text-2xl font-bold",
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "Workspaces"
+    },
+    {
+      "box": {
+        "h": 72,
+        "w": 373,
+        "x": 121,
+        "y": 2031
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Organize your tabs into Workspaces to keep your projects separate and organized, and switch between them with ease."
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 373,
+        "x": 121,
+        "y": 2147
+      },
+      "class": "text-2xl font-bold",
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "Compact Mode"
+    },
+    {
+      "box": {
+        "h": 72,
+        "w": 373,
+        "x": 121,
+        "y": 2179
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Zen's Compact Mode gives you more screen real estate by hiding the tab bar when you don't need it, and showing it when you do."
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 373,
+        "x": 121,
+        "y": 2295
+      },
+      "class": "text-2xl font-bold",
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "Glance"
+    },
+    {
+      "box": {
+        "h": 72,
+        "w": 373,
+        "x": 121,
+        "y": 2327
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Glance allows you to quickly switch between your most used tabs, without having to scroll through your history."
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 373,
+        "x": 121,
+        "y": 2443
+      },
+      "class": "text-2xl font-bold",
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "Split View"
+    },
+    {
+      "box": {
+        "h": 72,
+        "w": 373,
+        "x": 121,
+        "y": 2475
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Split View allows you to view two tabs side by side, making it easier to compare and switch between them."
+    },
+    {
+      "box": {
+        "h": 491,
+        "w": 730,
+        "x": 591,
+        "y": 1983
+      },
+      "class": "w-fit feature-video",
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "16px 500",
+      "tag": "video"
+    },
+    {
+      "box": {
+        "h": 435,
+        "w": 652,
+        "x": 630,
+        "y": 2016
+      },
+      "class": "w-fit feature-video",
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "16px 500",
+      "tag": "video"
+    },
+    {
+      "box": {
+        "h": 427,
+        "w": 644,
+        "x": 634,
+        "y": 2038
+      },
+      "class": "w-fit feature-video",
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "16px 500",
+      "tag": "video"
+    },
+    {
+      "box": {
+        "h": 418,
+        "w": 637,
+        "x": 637,
+        "y": 2059
+      },
+      "class": "w-fit feature-video",
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "16px 500",
+      "tag": "video"
+    },
+    {
+      "box": {
+        "h": 308,
+        "w": 1216,
+        "x": 105,
+        "y": 2707
+      },
+      "class": "py-12",
+      "color": "#2e2e2e",
+      "depth": 3,
+      "display": "block",
+      "font": "16px 500",
+      "id": "sponsors",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 1216,
+        "x": 105,
+        "y": 2759
+      },
+      "class": "text-4xl font-bold sm:text-6xl",
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "60px 700",
+      "tag": "h3",
+      "text": "Our Sponsors"
+    },
+    {
+      "box": {
+        "h": 48,
+        "w": 1216,
+        "x": 105,
+        "y": 2837
+      },
+      "class": "text-base",
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "We are grateful to our sponsors for their support. They help us to keep the project alive. You can also be part of this journey by donating to us directly!"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 171,
+        "x": 772,
+        "y": 2863
+      },
+      "class": "zen-link",
+      "color": "#f76f53",
+      "depth": 8,
+      "font": "16px 500",
+      "href": "https://zen-browser.app/donate",
+      "tag": "a",
+      "text": "donating to us directly"
+    },
+    {
+      "box": {
+        "h": 64,
+        "w": 272,
+        "x": 284,
+        "y": 2923
+      },
+      "class": "w-fit",
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "href": "https://www.blacksmith.sh/",
+      "tag": "a"
+    },
+    {
+      "alt": "BlackSmith",
+      "box": {
+        "h": 64,
+        "w": 272,
+        "x": 284,
+        "y": 2923
+      },
+      "class": "h-16 w-fit object-contain dark:invert",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "https://zen-browser.app/_astro/blacksmith-logo-dark.CUenStre_17FK42.svg",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 64,
+        "w": 309,
+        "x": 604,
+        "y": 2923
+      },
+      "class": "w-fit",
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "href": "https://crowdin.com/",
+      "tag": "a"
+    },
+    {
+      "alt": "Crowdin",
+      "box": {
+        "h": 64,
+        "w": 309,
+        "x": 604,
+        "y": 2923
+      },
+      "class": "h-16 w-fit object-contain dark:invert",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "https://zen-browser.app/_astro/crowdin-logo-dark.au3zKzS2_Z1DQyNv.svg",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 64,
+        "w": 180,
+        "x": 961,
+        "y": 2923
+      },
+      "class": "w-fit",
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "href": "https://tuta.com/",
+      "tag": "a"
+    },
+    {
+      "alt": "Tuta",
+      "box": {
+        "h": 64,
+        "w": 180,
+        "x": 961,
+        "y": 2923
+      },
+      "class": "h-16 w-fit object-contain dark:invert",
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "https://zen-browser.app/_astro/tutaLogo-dark.CWZ82f_q_XztQI.svg",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 1364,
+        "w": 1216,
+        "x": 105,
+        "y": 3015
+      },
+      "class": "relative flex w-full flex-col items-center gap-6 py-12 text-start md:text-center lg:py-36",
+      "color": "#2e2e2e",
+      "depth": 3,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "id": "community",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 462,
+        "x": 482,
+        "y": 3159
+      },
+      "class": "mb-2 text-4xl font-bold sm:text-6xl",
+      "color": "#2e2e2e",
+      "depth": 4,
+      "font": "60px 700",
+      "tag": "h2",
+      "text": "Our Core Values"
+    },
+    {
+      "box": {
+        "h": 48,
+        "w": 608,
+        "x": 409,
+        "y": 3269
+      },
+      "class": "text-base lg:w-1/2 lg:px-0",
+      "color": "#2e2e2e",
+      "depth": 4,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "We make it not only a priority, but a necessity to ensure that Zen always strikes the right balance between beauty, performance, and privacy."
+    },
+    {
+      "background": "#0000000d",
+      "box": {
+        "h": 54,
+        "w": 222,
+        "x": 339,
+        "y": 3343
+      },
+      "class": "transition-bg flex items-center justify-center gap-2 rounded-xl px-6 py-4 transition-transform duration-150 hover:scale-",
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "14.4px 500",
+      "href": "https://github.com/zen-browser",
+      "tag": "a",
+      "text": "Free and open-source"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 363,
+        "y": 3361
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "14.4px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 601,
+        "y": 3361
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 826,
+        "y": 3361
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "svg"
+    },
+    {
+      "alt": "Community",
+      "box": {
+        "h": 835,
+        "w": 1216,
+        "x": 105,
+        "y": 3420
+      },
+      "class": "rounded-3xl shadow-md lg:mx-auto dark:opacity-80",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "src": "https://zen-browser.app/_astro/ComImage.DV0rTSHO_Z1aH5BP.webp",
+      "tag": "img"
+    },
+    {
+      "background": "#2e2e2e",
+      "box": {
+        "h": 715,
+        "w": 1425,
+        "x": 0,
+        "y": 4379
+      },
+      "class": "border-dark bg-dark text-paper relative flex w-full flex-col items-center gap-16 overflow-hidden border-t px-4 py-12 lg:",
+      "color": "#f2f0e3",
+      "depth": 2,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "id": "footer",
+      "role": "contentinfo",
+      "tag": "footer"
+    },
+    {
+      "box": {
+        "h": 124,
+        "w": 585,
+        "x": 128,
+        "y": 4476
+      },
+      "class": "flex w-full flex-col gap-4 text-center lg:w-1/2 lg:text-left",
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 585,
+        "x": 128,
+        "y": 4476
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "font": "16px 500",
+      "href": "https://zen-browser.app/",
+      "tag": "a",
+      "text": "Zen Browser"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 585,
+        "x": 128,
+        "y": 4476
+      },
+      "class": "!text-paper text-6xl font-bold",
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "60px 700",
+      "id": "footer-title",
+      "tag": "p",
+      "text": "Zen Browser"
+    },
+    {
+      "box": {
+        "h": 48,
+        "w": 576,
+        "x": 128,
+        "y": 4552
+      },
+      "class": "mx-auto max-w-xl lg:mx-0",
+      "color": "#f2f0e3",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Beautifully designed, privacy-focused, and packed with features. We care about your experience, not your data."
+    },
+    {
+      "box": {
+        "h": 54,
+        "w": 141,
+        "x": 128,
+        "y": 4648
+      },
+      "class": "grid gap-10 place-self-center lg:place-self-start",
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "grid",
+      "font": "16px 500",
+      "grid": "140.734px",
+      "tag": "section"
+    },
+    {
+      "background": "#f2f0e3",
+      "box": {
+        "h": 54,
+        "w": 141,
+        "x": 128,
+        "y": 4648
+      },
+      "class": "transition-bg flex items-center justify-center gap-2 rounded-xl px-6 py-4 transition-transform duration-150 hover:scale-",
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "14.4px 500",
+      "href": "https://zen-browser.app/download",
+      "tag": "a",
+      "text": "Download"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 229,
+        "y": 4667
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "14.4px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 176,
+        "w": 1024,
+        "x": 128,
+        "y": 4750
+      },
+      "class": "grid w-full max-w-5xl place-items-center gap-12 text-center sm:text-left",
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "grid",
+      "font": "16px 500",
+      "grid": "1024px",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 56,
+        "w": 320,
+        "x": 128,
+        "y": 4750
+      },
+      "class": "flex flex-col items-center gap-2 sm:items-start",
+      "color": "#f2f0e3",
+      "depth": 7,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 75,
+        "x": 128,
+        "y": 4750
+      },
+      "class": "text-base !font-semibold",
+      "color": "#f2f0e3",
+      "depth": 8,
+      "font": "16px 600",
+      "id": "follow-us-heading",
+      "tag": "h2",
+      "text": "Follow Us"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 176,
+        "x": 128,
+        "y": 4782
+      },
+      "class": "flex items-center gap-4 opacity-80",
+      "color": "#f2f0e3",
+      "depth": 8,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 16,
+        "x": 128,
+        "y": 4784
+      },
+      "class": "font-bold",
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 700",
+      "href": "https://github.com/zen-browser",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 128,
+        "y": 4785
+      },
+      "color": "#f2f0e3",
+      "depth": 11,
+      "font": "16px 700",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 14,
+        "x": 160,
+        "y": 4784
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 400",
+      "href": "https://links.zen-browser.app/twitter",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 160,
+        "y": 4785
+      },
+      "color": "#f2f0e3",
+      "depth": 11,
+      "font": "16px 400",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 14,
+        "x": 190,
+        "y": 4784
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 400",
+      "href": "https://links.zen-browser.app/masto",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 190,
+        "y": 4785
+      },
+      "color": "#f2f0e3",
+      "depth": 11,
+      "font": "16px 400",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 18,
+        "x": 220,
+        "y": 4784
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 400",
+      "href": "https://links.zen-browser.app/bsky",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 220,
+        "y": 4785
+      },
+      "color": "#f2f0e3",
+      "depth": 11,
+      "font": "16px 400",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 16,
+        "x": 254,
+        "y": 4784
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 400",
+      "href": "https://links.zen-browser.app/reddit",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 254,
+        "y": 4785
+      },
+      "color": "#f2f0e3",
+      "depth": 11,
+      "font": "16px 400",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 18,
+        "x": 286,
+        "y": 4784
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 400",
+      "href": "https://links.zen-browser.app/discord",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 286,
+        "y": 4785
+      },
+      "color": "#f2f0e3",
+      "depth": 11,
+      "font": "16px 400",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 88,
+        "w": 320,
+        "x": 128,
+        "y": 4838
+      },
+      "class": "flex flex-col gap-2",
+      "color": "#f2f0e3",
+      "depth": 7,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 320,
+        "x": 128,
+        "y": 4838
+      },
+      "class": "text-base !font-semibold",
+      "color": "#f2f0e3",
+      "depth": 8,
+      "font": "16px 600",
+      "id": "about-us-heading",
+      "tag": "h2",
+      "text": "About Us"
+    },
+    {
+      "box": {
+        "h": 56,
+        "w": 320,
+        "x": 128,
+        "y": 4870
+      },
+      "color": "#f2f0e3",
+      "depth": 8,
+      "display": "block",
+      "font": "16px 500",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 56,
+        "w": 320,
+        "x": 128,
+        "y": 4870
+      },
+      "class": "grid gap-2 opacity-80",
+      "color": "#f2f0e3",
+      "depth": 9,
+      "display": "grid",
+      "font": "16px 500",
+      "grid": "320px",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 156,
+        "x": 128,
+        "y": 4872
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 11,
+      "font": "16px 400",
+      "href": "https://zen-browser.app/about",
+      "tag": "a",
+      "text": "Team & Contributors"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 105,
+        "x": 128,
+        "y": 4904
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 11,
+      "font": "16px 400",
+      "href": "https://zen-browser.app/privacy-policy",
+      "tag": "a",
+      "text": "Privacy Policy"
+    },
+    {
+      "box": {
+        "h": 176,
+        "w": 320,
+        "x": 480,
+        "y": 4750
+      },
+      "class": "flex flex-col gap-2",
+      "color": "#f2f0e3",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 320,
+        "x": 480,
+        "y": 4750
+      },
+      "class": "text-base !font-semibold",
+      "color": "#f2f0e3",
+      "depth": 7,
+      "font": "16px 600",
+      "id": "get-started-heading",
+      "tag": "h2",
+      "text": "Get Started"
+    },
+    {
+      "box": {
+        "h": 120,
+        "w": 320,
+        "x": 480,
+        "y": 4782
+      },
+      "class": "grid gap-2 opacity-80",
+      "color": "#f2f0e3",
+      "depth": 7,
+      "display": "grid",
+      "font": "16px 500",
+      "grid": "320px",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 116,
+        "x": 480,
+        "y": 4784
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 400",
+      "href": "https://docs.zen-browser.app/",
+      "tag": "a",
+      "text": "Documentation"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 73,
+        "x": 480,
+        "y": 4816
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 400",
+      "href": "https://zen-browser.app/mods",
+      "tag": "a",
+      "text": "Zen Mods"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 108,
+        "x": 480,
+        "y": 4848
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 400",
+      "href": "https://zen-browser.app/release-notes",
+      "tag": "a",
+      "text": "Release Notes"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 58,
+        "x": 480,
+        "y": 4880
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 400",
+      "href": "https://zen-browser.app/download?twilight",
+      "tag": "a",
+      "text": "Twilight"
+    },
+    {
+      "box": {
+        "h": 176,
+        "w": 320,
+        "x": 832,
+        "y": 4750
+      },
+      "class": "flex flex-col gap-2",
+      "color": "#f2f0e3",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 320,
+        "x": 832,
+        "y": 4750
+      },
+      "class": "text-base !font-semibold",
+      "color": "#f2f0e3",
+      "depth": 7,
+      "font": "16px 600",
+      "id": "get-help-heading",
+      "tag": "h2",
+      "text": "Get Help"
+    },
+    {
+      "box": {
+        "h": 120,
+        "w": 320,
+        "x": 832,
+        "y": 4782
+      },
+      "class": "grid gap-2 opacity-80",
+      "color": "#f2f0e3",
+      "depth": 7,
+      "display": "grid",
+      "font": "16px 500",
+      "grid": "320px",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 58,
+        "x": 832,
+        "y": 4784
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 400",
+      "href": "https://discord.gg/zen-browser",
+      "tag": "a",
+      "text": "Discord"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 107,
+        "x": 832,
+        "y": 4816
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 400",
+      "href": "https://status.zen-browser.app/",
+      "tag": "a",
+      "text": "Uptime Status"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 118,
+        "x": 832,
+        "y": 4848
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 400",
+      "href": "https://github.com/zen-browser/desktop/issues/new/choose",
+      "tag": "a",
+      "text": "Report an Issue"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 63,
+        "x": 832,
+        "y": 4880
+      },
+      "class": "font-normal",
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 400",
+      "href": "https://github.com/zen-browser/desktop/security/policy",
+      "tag": "a",
+      "text": "Security"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 1169,
+        "x": 128,
+        "y": 4974
+      },
+      "class": "grid w-full grid-cols-[1fr_auto] items-center gap-2",
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "grid",
+      "font": "16px 500",
+      "grid": "1161px 0px",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 1161,
+        "x": 128,
+        "y": 4974
+      },
+      "class": "flex justify-center gap-2 lg:justify-start",
+      "color": "#f2f0e3",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Made with ❤️ by the Zen Team"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 73,
+        "x": 302,
+        "y": 4974
+      },
+      "class": "zen-link inline-block font-bold",
+      "color": "#f76f53",
+      "depth": 6,
+      "font": "16px 700",
+      "href": "https://zen-browser.app/about",
+      "tag": "a",
+      "text": "Zen Team"
+    }
+  ],
+  "own_browser": false,
+  "page": {
+    "h": 5094,
+    "w": 1425
+  },
+  "sign_in_page": false,
+  "signed_in": true,
+  "signed_in_site": "site-zen-browser.app_443",
+  "text": "Zen Browser Getting Started Useful Links Donate Download welcome to a calmer internet Beautifully designed, privacy-focused, and packed with features. We care about your experience, not your data. Beta is now available! Support Us ❤️ Productivity at its best Zen is packed with features that help you stay productive and focused. Browsers should be tools that help you get things done, not distractions that keep you from your work. Workspaces Organize your tabs into Workspaces to keep your projects separate and organized, and switch between them with ease. Compact Mode Zen's Compact Mode gives you more screen real estate by hiding the tab bar when you don't need it, and showing it when you do. Glance Glance allows you to quickly switch between your most used tabs, without having to scroll through your history. Split View Split View allows you to view two tabs side by side, making it easier to compare and switch between them. Our Sponsors We are grateful to our sponsors for their support. They help us to keep the project alive. You can also be part of this journey by donating to us directly! Our Core Values We make it not only a priority, but a necessity to ensure that Zen always strikes the right balance between beauty, performance, and privacy. Free and open-source Simple yet powerful Private and always up-to-date Zen Browser Beautifully designed, privacy-focused, and packed with features. We care about your experience, not your data. Download Follow Us About Us Team & Contributors Privacy Policy Get Started Documentation Zen Mods Release Notes Twilight Get Help Discord Uptime Status Report an Issue Security Made with ❤️ by the Zen Team",
+  "title": "Zen Browser",
+  "unreadable_stylesheets": 0,
+  "url": "https://zen-browser.app/",
+  "viewport": {
+    "h": 900,
+    "w": 1440
+  }
+}

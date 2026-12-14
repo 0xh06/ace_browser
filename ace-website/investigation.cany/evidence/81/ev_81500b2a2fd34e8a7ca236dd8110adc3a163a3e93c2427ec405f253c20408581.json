@@ -1,0 +1,288 @@
+{
+  "id": "ev_81500b2a2fd34e8a7ca236dd8110adc3a163a3e93c2427ec405f253c20408581",
+  "subject": {
+    "kind": "website",
+    "name": "https://zen-browser.app/release-notes/"
+  },
+  "operation": "web_site_capture",
+  "params": {
+    "include_html": false,
+    "max_height": 12000,
+    "noise_pass": true,
+    "visitor_view": true,
+    "widths": [
+      1440,
+      768,
+      390
+    ]
+  },
+  "result": {
+    "counts": {
+      "forms": 0,
+      "headings": 4,
+      "images": 0,
+      "links": 400,
+      "outline": 718
+    },
+    "design": {
+      "backgrounds": [
+        {
+          "count": 3,
+          "value": "#f2f0e3"
+        },
+        {
+          "count": 3,
+          "value": "#2e2e2e"
+        },
+        {
+          "count": 1,
+          "value": "#0000000d"
+        },
+        {
+          "count": 1,
+          "value": "#f76f53"
+        }
+      ],
+      "font_sizes": [
+        {
+          "count": 1649,
+          "value": "16px"
+        },
+        {
+          "count": 292,
+          "value": "14px"
+        },
+        {
+          "count": 287,
+          "value": "12px"
+        },
+        {
+          "count": 4,
+          "value": "14.4px"
+        },
+        {
+          "count": 2,
+          "value": "60px"
+        },
+        {
+          "count": 1,
+          "value": "18px"
+        }
+      ],
+      "font_weights": [
+        {
+          "count": 1166,
+          "value": "700"
+        },
+        {
+          "count": 1055,
+          "value": "500"
+        },
+        {
+          "count": 10,
+          "value": "400"
+        },
+        {
+          "count": 4,
+          "value": "600"
+        }
+      ],
+      "fonts": [
+        {
+          "count": 2235,
+          "value": "\"Bricolage Grotesque\", sans-serif"
+        }
+      ],
+      "max_widths": [
+        {
+          "count": 3,
+          "value": "1280px"
+        },
+        {
+          "count": 1,
+          "value": "576px"
+        },
+        {
+          "count": 1,
+          "value": "1024px"
+        }
+      ],
+      "radii": [
+        {
+          "count": 5,
+          "value": "9999px"
+        },
+        {
+          "count": 4,
+          "value": "12px"
+        }
+      ],
+      "shadows": [
+        {
+          "count": 3,
+          "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 10px 15px -3px, rgba(0, 0, 0, 0.1) 0px 4px 6px -4px"
+        }
+      ],
+      "spacing": [
+        {
+          "count": 1335,
+          "value": "8px"
+        },
+        {
+          "count": 330,
+          "value": "4px"
+        },
+        {
+          "count": 137,
+          "value": "32px"
+        },
+        {
+          "count": 80,
+          "value": "16px"
+        },
+        {
+          "count": 66,
+          "value": "96px"
+        },
+        {
+          "count": 66,
+          "value": "48px"
+        },
+        {
+          "count": 64,
+          "value": "40px"
+        },
+        {
+          "count": 62,
+          "value": "128px"
+        },
+        {
+          "count": 12,
+          "value": "24px"
+        },
+        {
+          "count": 2,
+          "value": "12px"
+        },
+        {
+          "count": 2,
+          "value": "64px"
+        },
+        {
+          "count": 1,
+          "value": "192px"
+        }
+      ],
+      "text_colors": [
+        {
+          "count": 1401,
+          "value": "#2e2e2e"
+        },
+        {
+          "count": 324,
+          "value": "#fe846b"
+        },
+        {
+          "count": 231,
+          "value": "#f76f53"
+        },
+        {
+          "count": 168,
+          "value": "#bf3316"
+        },
+        {
+          "count": 51,
+          "value": "#f7a74b"
+        },
+        {
+          "count": 39,
+          "value": "#e3401f"
+        },
+        {
+          "count": 21,
+          "value": "#f2f0e3"
+        }
+      ]
+    },
+    "files": [
+      "README.md",
+      "capture.json"
+    ],
+    "html_bytes": 0,
+    "output_directory": "C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\capture\\routes\\release-notes",
+    "own_browser": false,
+    "screenshots": [
+      {
+        "css_width": 1440,
+        "cut": true,
+        "file": "screenshot-1440.png",
+        "height": 12000,
+        "noise_tiles": 0,
+        "sha256": "1b7f305a95afe4b3605568178f9f373742d36dc9f96e6d328d962d000fbc0732",
+        "width": 1440
+      },
+      {
+        "css_width": 768,
+        "cut": true,
+        "file": "screenshot-768.png",
+        "height": 12000,
+        "noise_tiles": 0,
+        "sha256": "efaabd7e07493c79a32176fb65532580559b28fd47dd6fb950548a352c78f4a3",
+        "width": 768
+      },
+      {
+        "css_width": 390,
+        "cut": true,
+        "file": "screenshot-390.png",
+        "height": 12000,
+        "noise_tiles": 0,
+        "sha256": "d2a53203b9575f9c4a19836599734446c5418e318cbf689707b3e3ed91a6e126",
+        "width": 390
+      }
+    ],
+    "sign_in_page": false,
+    "signed_in": true,
+    "signed_in_site": "site-zen-browser.app_443",
+    "title": "Release notes - Zen",
+    "url": "https://zen-browser.app/release-notes/"
+  },
+  "summary": "Captured https://zen-browser.app/release-notes/: 3 screenshot(s), 718 outline items, 4 headings, 0 images, 400 links, 0 forms → C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\capture\\routes\\release-notes.",
+  "confidence": "observed",
+  "authority": "our-run",
+  "environment": {
+    "clean_room": true,
+    "engine": "cdp",
+    "engine_version": "1.3",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "one_state",
+      "message": "One state of the page: menus, dialogs and content behind interactions are not opened."
+    },
+    {
+      "code": "visitor_view",
+      "message": "Clean room: only what a visitor sees was kept (screenshots, visible text, measured layout and styles); not the page's HTML, CSS rules, scripts, requests or errors."
+    },
+    {
+      "code": "signed_in",
+      "message": "Opened signed in with your saved sign-in for site-zen-browser.app_443: screenshots and page text may show your own account's data. If the site has ended that sign-in since, pages show their signed-out state."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 3,
+    "total": 3
+  },
+  "locations": [
+    {
+      "kind": "url",
+      "value": "https://zen-browser.app/release-notes/"
+    },
+    {
+      "kind": "path",
+      "value": "C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\capture\\routes\\release-notes"
+    }
+  ],
+  "links": []
+}

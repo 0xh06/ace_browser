@@ -1,0 +1,118 @@
+{
+  "id": "ev_40324ae277e0c16673040adda29b2e7d6bda64fb7baa9f65a342dfaa470d59ba",
+  "subject": {
+    "kind": "pe",
+    "sha256": "f9fab54ea2db94c057213329abefb94a64a9b12a455faa35d4f38f09287b55fb",
+    "name": "zen.exe"
+  },
+  "operation": "native_strings_find",
+  "params": {
+    "case_sensitive": false,
+    "limit": 8,
+    "mode": "literal",
+    "offset": 0,
+    "pattern": "profile"
+  },
+  "result": {
+    "matches": [
+      {
+        "address": "0x140069caa",
+        "reference_count": 1,
+        "references": [
+          {
+            "from": "0x1400303a5",
+            "function": "sub_140030380"
+          }
+        ],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "baseprofiler::AddMarkerToBuffe"
+      },
+      {
+        "address": "0x14006dbf0",
+        "reference_count": 1,
+        "references": [
+          {
+            "from": "0x140052768",
+            "function": "sub_140052760"
+          }
+        ],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "_app_container_profile_lock_0278d671-c445-4dfa-a8b4-d5ccf66d4cc3"
+      },
+      {
+        "address": "0x140070f9a",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "?GetClearedBufferForMainThreadAddMarker@base_profiler_markers_detail@mozilla@@YAPEAVProfileChunkedBuffer@2@XZ"
+      },
+      {
+        "address": "0x14007100a",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "?GetOrAddIndex@UniqueJSONStrings@baseprofiler@mozilla@@AEAA?AV?$Maybe@I@3@AEBV?$Span@$$CBD$0?0@3@@Z"
+      },
+      {
+        "address": "0x140071070",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "?GetProfilingStack@AutoProfilerLabel@baseprofiler@mozilla@@SAPEAVProfilingStack@23@XZ"
+      },
+      {
+        "address": "0x1400710fc",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "?IsActiveAndUnpaused@RacyFeatures@detail@baseprofiler@mozilla@@SA_NXZ"
+      },
+      {
+        "address": "0x140071314",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "?TagForMarkerTypeFunctions@Streaming@base_profiler_markers_detail@mozilla@@SAEP6AXAEAVProfileBufferEntryReader@3@AEAVSpliceableJSONWriter@baseprofiler@3@@ZP6A?AV?$Span@$$CBD$0?0@3@XZP6A?AVMarkerSchema@3@XZ@Z"
+      },
+      {
+        "address": "0x140071470",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "?ensureCapacitySlow@ProfilingStack@baseprofiler@mozilla@@AEAAXXZ"
+      }
+    ],
+    "total": 15
+  },
+  "summary": "15 strings match \"profile\".",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.7.0",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "data_sections_only",
+      "message": "only strings stored in the file are searched (absence is not proof)"
+    }
+  ],
+  "coverage": {
+    "status": "partial",
+    "examined": 8,
+    "total": 15,
+    "next_offset": 8
+  },
+  "locations": [],
+  "links": []
+}

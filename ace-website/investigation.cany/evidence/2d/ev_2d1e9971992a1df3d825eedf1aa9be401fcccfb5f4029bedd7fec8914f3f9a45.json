@@ -1,0 +1,96 @@
+{
+  "id": "ev_2d1e9971992a1df3d825eedf1aa9be401fcccfb5f4029bedd7fec8914f3f9a45",
+  "subject": {
+    "kind": "website",
+    "name": "http://127.0.0.1:56674/"
+  },
+  "operation": "web_page_states_capture",
+  "params": {
+    "max_states": 8,
+    "width": 1440
+  },
+  "result": {
+    "folder": "C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\checks\\round-1\\states",
+    "found": 5,
+    "states": [
+      {
+        "changed": [
+          "expanded"
+        ],
+        "file": "state-1.png",
+        "index": 0,
+        "kind": "menu",
+        "label": "Getting Started",
+        "sha256": "5ef50a64ab4cda13102d06bcb0b180ecba26308696bce099b70bfc88f781fe25"
+      },
+      {
+        "changed": [
+          "expanded"
+        ],
+        "file": "state-2.png",
+        "index": 1,
+        "kind": "menu",
+        "label": "Useful Links",
+        "sha256": "2c4631592152768f6273e8e7f9f32f8040d2947d3657e73008fe3e31cc59311e"
+      },
+      {
+        "changed": [
+          "tab selected"
+        ],
+        "file": "state-3.png",
+        "index": 2,
+        "kind": "tab",
+        "label": "Compact Mode Aura's Compact Mode gives you more screen real estate by hiding the",
+        "sha256": "400eeaa1a01051eb0b579b14b34b9eb12aba688c5e08089495492911c781809a"
+      },
+      {
+        "changed": [
+          "tab selected"
+        ],
+        "file": "state-4.png",
+        "index": 3,
+        "kind": "tab",
+        "label": "Glance Glance allows you to quickly preview links and switch between your most u",
+        "sha256": "ac042dbfc3bcb13789e2b6dc3e6d5464db992882b629ce823116b9dee88b9222"
+      },
+      {
+        "changed": [
+          "tab selected"
+        ],
+        "file": "state-5.png",
+        "index": 4,
+        "kind": "tab",
+        "label": "Split View Split View allows you to view two tabs side by side, making it easier",
+        "sha256": "42b72a5c6aefc817f0a99688627e0477cdd081ccf837fdfe026e43f822483cbe"
+      }
+    ],
+    "url": "http://127.0.0.1:56674/"
+  },
+  "summary": "Opened 5 of 5 control(s) on http://127.0.0.1:56674/; 5 pictured in C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\checks\\round-1\\states.",
+  "confidence": "observed",
+  "authority": "our-run",
+  "environment": {
+    "clean_room": true,
+    "engine": "cdp",
+    "engine_version": "1.3",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "first_controls",
+      "message": "Only the first controls found are opened, one at a time; menus inside menus and hover-only menus are not."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 5,
+    "total": 5
+  },
+  "locations": [
+    {
+      "kind": "url",
+      "value": "http://127.0.0.1:56674/"
+    }
+  ],
+  "links": []
+}

@@ -1,0 +1,285 @@
+{
+  "id": "ev_fe706c2ae03be8d0dd01a9d69b92433d3bcbd1dafc4cf9b4fbe36c5bab0326ab",
+  "subject": {
+    "kind": "website",
+    "name": "http://127.0.0.1:56035/about"
+  },
+  "operation": "web_site_capture",
+  "params": {
+    "include_html": false,
+    "max_height": 12000,
+    "noise_pass": false,
+    "visitor_view": true,
+    "widths": [
+      1440,
+      768,
+      390
+    ]
+  },
+  "result": {
+    "counts": {
+      "forms": 0,
+      "headings": 4,
+      "images": 2,
+      "links": 48,
+      "outline": 87
+    },
+    "design": {
+      "backgrounds": [
+        {
+          "count": 5,
+          "value": "#f2f0e3"
+        },
+        {
+          "count": 3,
+          "value": "#2e2e2e"
+        }
+      ],
+      "font_sizes": [
+        {
+          "count": 23,
+          "value": "16px"
+        },
+        {
+          "count": 20,
+          "value": "14px"
+        },
+        {
+          "count": 3,
+          "value": "14.4px"
+        },
+        {
+          "count": 2,
+          "value": "60px"
+        },
+        {
+          "count": 2,
+          "value": "48px"
+        },
+        {
+          "count": 2,
+          "value": "30px"
+        },
+        {
+          "count": 2,
+          "value": "36px"
+        },
+        {
+          "count": 1,
+          "value": "18px"
+        }
+      ],
+      "font_weights": [
+        {
+          "count": 30,
+          "value": "500"
+        },
+        {
+          "count": 10,
+          "value": "400"
+        },
+        {
+          "count": 8,
+          "value": "600"
+        },
+        {
+          "count": 7,
+          "value": "700"
+        }
+      ],
+      "fonts": [
+        {
+          "count": 55,
+          "value": "\"Bricolage Grotesque\", sans-serif"
+        }
+      ],
+      "max_widths": [
+        {
+          "count": 3,
+          "value": "1280px"
+        },
+        {
+          "count": 2,
+          "value": "500px"
+        },
+        {
+          "count": 1,
+          "value": "896px"
+        },
+        {
+          "count": 1,
+          "value": "576px"
+        },
+        {
+          "count": 1,
+          "value": "1024px"
+        }
+      ],
+      "radii": [
+        {
+          "count": 4,
+          "value": "12px"
+        }
+      ],
+      "shadows": [
+        {
+          "count": 2,
+          "value": "rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "count": 1,
+          "value": "rgba(0, 0, 0, 0.15) 0px 4px 6px -1px"
+        }
+      ],
+      "spacing": [
+        {
+          "count": 30,
+          "value": "8px"
+        },
+        {
+          "count": 12,
+          "value": "24px"
+        },
+        {
+          "count": 12,
+          "value": "16px"
+        },
+        {
+          "count": 8,
+          "value": "96px"
+        },
+        {
+          "count": 6,
+          "value": "32px"
+        },
+        {
+          "count": 4,
+          "value": "6px"
+        },
+        {
+          "count": 4,
+          "value": "20px"
+        },
+        {
+          "count": 4,
+          "value": "12px"
+        },
+        {
+          "count": 4,
+          "value": "64px"
+        },
+        {
+          "count": 2,
+          "value": "10px"
+        },
+        {
+          "count": 2,
+          "value": "40px"
+        },
+        {
+          "count": 2,
+          "value": "48px"
+        },
+        {
+          "count": 1,
+          "value": "4px"
+        }
+      ],
+      "text_colors": [
+        {
+          "count": 13,
+          "value": "#2e2e2e"
+        },
+        {
+          "count": 13,
+          "value": "#2e2e2ed9"
+        },
+        {
+          "count": 10,
+          "value": "#f76f53"
+        },
+        {
+          "count": 10,
+          "value": "#f2f0e3d9"
+        },
+        {
+          "count": 9,
+          "value": "#f2f0e3"
+        }
+      ]
+    },
+    "files": [
+      "README.md",
+      "capture.json"
+    ],
+    "html_bytes": 0,
+    "output_directory": "C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\checks\\round-2\\routes/about",
+    "own_browser": false,
+    "screenshots": [
+      {
+        "css_width": 1440,
+        "cut": false,
+        "file": "screenshot-1440.png",
+        "height": 3060,
+        "sha256": "192651c2866fde8855d5ec0e010041a61eb9e332fbf583725238306030cdbf0a",
+        "width": 1440
+      },
+      {
+        "css_width": 768,
+        "cut": false,
+        "file": "screenshot-768.png",
+        "height": 2950,
+        "sha256": "a7aeab5d871a70f199489225823f39bafffaf4b89d247e0894dabdc4a0b57712",
+        "width": 768
+      },
+      {
+        "css_width": 390,
+        "cut": false,
+        "file": "screenshot-390.png",
+        "height": 3407,
+        "sha256": "a4dfeebc5a337fc18ab31c9e66a24382f353b2b97067bd21c79222e14166b4ed",
+        "width": 390
+      }
+    ],
+    "sign_in_page": false,
+    "signed_in": false,
+    "signed_in_site": null,
+    "title": "About Aura",
+    "url": "http://127.0.0.1:56035/about"
+  },
+  "summary": "Captured http://127.0.0.1:56035/about: 3 screenshot(s), 87 outline items, 4 headings, 2 images, 48 links, 0 forms → C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\checks\\round-2\\routes/about.",
+  "confidence": "observed",
+  "authority": "our-run",
+  "environment": {
+    "clean_room": true,
+    "engine": "cdp",
+    "engine_version": "1.3",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "one_state",
+      "message": "One state of the page: menus, dialogs and content behind interactions are not opened."
+    },
+    {
+      "code": "visitor_view",
+      "message": "Clean room: only what a visitor sees was kept (screenshots, visible text, measured layout and styles); not the page's HTML, CSS rules, scripts, requests or errors."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 3,
+    "total": 3
+  },
+  "locations": [
+    {
+      "kind": "url",
+      "value": "http://127.0.0.1:56035/about"
+    },
+    {
+      "kind": "path",
+      "value": "C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\checks\\round-2\\routes/about"
+    }
+  ],
+  "links": []
+}

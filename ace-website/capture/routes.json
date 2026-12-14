@@ -1,0 +1,22 @@
+[
+  {
+    "path": "/mods",
+    "slug": "mods",
+    "url": "https://zen-browser.app/mods"
+  },
+  {
+    "path": "/release-notes",
+    "slug": "release-notes",
+    "url": "https://zen-browser.app/release-notes"
+  },
+  {
+    "path": "/about",
+    "slug": "about",
+    "url": "https://zen-browser.app/about"
+  },
+  {
+    "path": "/donate",
+    "slug": "donate",
+    "url": "https://zen-browser.app/donate"
+  }
+]

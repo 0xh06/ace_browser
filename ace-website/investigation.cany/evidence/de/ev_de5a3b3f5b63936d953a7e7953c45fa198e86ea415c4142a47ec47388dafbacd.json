@@ -1,0 +1,61 @@
+{
+  "id": "ev_de5a3b3f5b63936d953a7e7953c45fa198e86ea415c4142a47ec47388dafbacd",
+  "subject": {
+    "kind": "website",
+    "name": "http://127.0.0.1:56035/release-notes"
+  },
+  "operation": "web_site_open",
+  "params": {
+    "height": 900,
+    "url": "http://127.0.0.1:56035/release-notes",
+    "width": 1440
+  },
+  "result": {
+    "browser": "Chrome/159.0.8154.58",
+    "dialogs": [],
+    "facts": {
+      "forms": 0,
+      "height": 8068,
+      "images": 0,
+      "lang": "en",
+      "links": 105,
+      "ready": "complete",
+      "title": "Release notes - Aura",
+      "url": "http://127.0.0.1:56035/release-notes",
+      "width": 1425
+    },
+    "health": null,
+    "own_browser": false,
+    "signed_in": false,
+    "signed_in_site": null,
+    "title": "Release notes - Aura",
+    "url": "http://127.0.0.1:56035/release-notes"
+  },
+  "summary": "Opened http://127.0.0.1:56035/release-notes: \"Release notes - Aura\".",
+  "confidence": "observed",
+  "authority": "our-run",
+  "environment": {
+    "clean_room": true,
+    "engine": "cdp",
+    "engine_version": "1.3",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "private_profile",
+      "message": "A fresh private browser: pages behind a login show their signed-out state."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 1,
+    "total": 1
+  },
+  "locations": [
+    {
+      "kind": "url",
+      "value": "http://127.0.0.1:56035/release-notes"
+    }
+  ],
+  "links": []
+}

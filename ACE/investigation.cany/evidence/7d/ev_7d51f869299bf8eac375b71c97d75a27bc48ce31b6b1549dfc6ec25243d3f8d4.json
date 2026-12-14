@@ -1,0 +1,59 @@
+{
+  "id": "ev_7d51f869299bf8eac375b71c97d75a27bc48ce31b6b1549dfc6ec25243d3f8d4",
+  "subject": {
+    "kind": "pe",
+    "sha256": "ed63f600b4b547601225496212f7046108955a04bc9988bc496991a53275ce2b",
+    "name": "xul.dll"
+  },
+  "operation": "native_strings_find",
+  "params": {
+    "case_sensitive": false,
+    "limit": 10,
+    "mode": "literal",
+    "offset": 0,
+    "pattern": "fullZoom"
+  },
+  "result": {
+    "matches": [
+      {
+        "address": "0x1882d5820",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "deviceFullZoomForTest"
+      },
+      {
+        "address": "0x188493280",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "onFullZoomChange"
+      }
+    ],
+    "total": 2
+  },
+  "summary": "2 strings match \"fullZoom\".",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.7.0",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "data_sections_only",
+      "message": "only strings stored in the file are searched (absence is not proof)"
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 2,
+    "total": 2
+  },
+  "locations": [],
+  "links": []
+}

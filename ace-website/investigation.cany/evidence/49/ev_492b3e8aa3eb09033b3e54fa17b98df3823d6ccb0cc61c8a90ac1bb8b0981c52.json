@@ -1,0 +1,325 @@
+{
+  "id": "ev_492b3e8aa3eb09033b3e54fa17b98df3823d6ccb0cc61c8a90ac1bb8b0981c52",
+  "subject": {
+    "kind": "website",
+    "name": "http://127.0.0.1:56035/release-notes"
+  },
+  "operation": "web_site_capture",
+  "params": {
+    "include_html": false,
+    "max_height": 12000,
+    "noise_pass": false,
+    "visitor_view": true,
+    "widths": [
+      1440,
+      768,
+      390
+    ]
+  },
+  "result": {
+    "counts": {
+      "forms": 0,
+      "headings": 4,
+      "images": 0,
+      "links": 105,
+      "outline": 240
+    },
+    "design": {
+      "backgrounds": [
+        {
+          "count": 5,
+          "value": "#f2f0e3"
+        },
+        {
+          "count": 3,
+          "value": "#2e2e2e"
+        },
+        {
+          "count": 2,
+          "value": "#0000000d"
+        },
+        {
+          "count": 1,
+          "value": "#f76f53"
+        }
+      ],
+      "font_sizes": [
+        {
+          "count": 108,
+          "value": "16px"
+        },
+        {
+          "count": 103,
+          "value": "14px"
+        },
+        {
+          "count": 80,
+          "value": "12px"
+        },
+        {
+          "count": 32,
+          "value": "13px"
+        },
+        {
+          "count": 16,
+          "value": "24px"
+        },
+        {
+          "count": 4,
+          "value": "14.4px"
+        },
+        {
+          "count": 2,
+          "value": "60px"
+        },
+        {
+          "count": 1,
+          "value": "18px"
+        }
+      ],
+      "font_weights": [
+        {
+          "count": 186,
+          "value": "700"
+        },
+        {
+          "count": 146,
+          "value": "500"
+        },
+        {
+          "count": 10,
+          "value": "400"
+        },
+        {
+          "count": 4,
+          "value": "600"
+        }
+      ],
+      "fonts": [
+        {
+          "count": 346,
+          "value": "\"Bricolage Grotesque\", sans-serif"
+        }
+      ],
+      "max_widths": [
+        {
+          "count": 3,
+          "value": "1280px"
+        },
+        {
+          "count": 1,
+          "value": "768px"
+        },
+        {
+          "count": 1,
+          "value": "576px"
+        },
+        {
+          "count": 1,
+          "value": "1024px"
+        }
+      ],
+      "radii": [
+        {
+          "count": 6,
+          "value": "12px"
+        },
+        {
+          "count": 1,
+          "value": "9999px"
+        }
+      ],
+      "shadows": [
+        {
+          "count": 2,
+          "value": "rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "count": 1,
+          "value": "rgba(0, 0, 0, 0.15) 0px 4px 6px -1px"
+        }
+      ],
+      "spacing": [
+        {
+          "count": 183,
+          "value": "8px"
+        },
+        {
+          "count": 182,
+          "value": "16px"
+        },
+        {
+          "count": 38,
+          "value": "32px"
+        },
+        {
+          "count": 37,
+          "value": "40px"
+        },
+        {
+          "count": 33,
+          "value": "4px"
+        },
+        {
+          "count": 22,
+          "value": "96px"
+        },
+        {
+          "count": 20,
+          "value": "64px"
+        },
+        {
+          "count": 12,
+          "value": "24px"
+        },
+        {
+          "count": 6,
+          "value": "12px"
+        },
+        {
+          "count": 4,
+          "value": "6px"
+        },
+        {
+          "count": 4,
+          "value": "20px"
+        },
+        {
+          "count": 2,
+          "value": "10px"
+        },
+        {
+          "count": 2,
+          "value": "48px"
+        },
+        {
+          "count": 1,
+          "value": "192px"
+        },
+        {
+          "count": 1,
+          "value": "2px"
+        }
+      ],
+      "text_colors": [
+        {
+          "count": 98,
+          "value": "#f76f53"
+        },
+        {
+          "count": 84,
+          "value": "#2d2d2de6"
+        },
+        {
+          "count": 37,
+          "value": "#e3401f"
+        },
+        {
+          "count": 32,
+          "value": "#2e2e2eb8"
+        },
+        {
+          "count": 26,
+          "value": "#2e2e2e"
+        },
+        {
+          "count": 25,
+          "value": "#fe846b"
+        },
+        {
+          "count": 12,
+          "value": "#bf3316"
+        },
+        {
+          "count": 10,
+          "value": "#f2f0e3"
+        },
+        {
+          "count": 10,
+          "value": "#f7a74b"
+        },
+        {
+          "count": 10,
+          "value": "#f2f0e3d9"
+        },
+        {
+          "count": 2,
+          "value": "#2e2e2ed9"
+        }
+      ]
+    },
+    "files": [
+      "README.md",
+      "capture.json"
+    ],
+    "html_bytes": 0,
+    "output_directory": "C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\checks\\round-2\\routes/release-notes",
+    "own_browser": false,
+    "screenshots": [
+      {
+        "css_width": 1440,
+        "cut": false,
+        "file": "screenshot-1440.png",
+        "height": 8068,
+        "sha256": "7bdc438f5c10f334c222ef23e3053048e7ab8c780401d66afc1b29b42ae3bf38",
+        "width": 1440
+      },
+      {
+        "css_width": 768,
+        "cut": false,
+        "file": "screenshot-768.png",
+        "height": 10527,
+        "sha256": "920dbc864804ee95efd617c07a4607a0bc17ee3cfb4bb9ba1d57a798538555c4",
+        "width": 768
+      },
+      {
+        "css_width": 390,
+        "cut": true,
+        "file": "screenshot-390.png",
+        "height": 12000,
+        "sha256": "29962b2d94c2b40b71df10f4971fc7f1eafaedbebe72ad62f2fa4233ee5b58bd",
+        "width": 390
+      }
+    ],
+    "sign_in_page": false,
+    "signed_in": false,
+    "signed_in_site": null,
+    "title": "Release notes - Aura",
+    "url": "http://127.0.0.1:56035/release-notes"
+  },
+  "summary": "Captured http://127.0.0.1:56035/release-notes: 3 screenshot(s), 240 outline items, 4 headings, 0 images, 105 links, 0 forms → C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\checks\\round-2\\routes/release-notes.",
+  "confidence": "observed",
+  "authority": "our-run",
+  "environment": {
+    "clean_room": true,
+    "engine": "cdp",
+    "engine_version": "1.3",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "one_state",
+      "message": "One state of the page: menus, dialogs and content behind interactions are not opened."
+    },
+    {
+      "code": "visitor_view",
+      "message": "Clean room: only what a visitor sees was kept (screenshots, visible text, measured layout and styles); not the page's HTML, CSS rules, scripts, requests or errors."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 3,
+    "total": 3
+  },
+  "locations": [
+    {
+      "kind": "url",
+      "value": "http://127.0.0.1:56035/release-notes"
+    },
+    {
+      "kind": "path",
+      "value": "C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\checks\\round-2\\routes/release-notes"
+    }
+  ],
+  "links": []
+}

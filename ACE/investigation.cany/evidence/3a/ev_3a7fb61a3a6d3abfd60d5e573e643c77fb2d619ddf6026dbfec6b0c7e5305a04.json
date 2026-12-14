@@ -1,0 +1,42 @@
+{
+  "id": "ev_3a7fb61a3a6d3abfd60d5e573e643c77fb2d619ddf6026dbfec6b0c7e5305a04",
+  "subject": {
+    "kind": "pe",
+    "sha256": "ed63f600b4b547601225496212f7046108955a04bc9988bc496991a53275ce2b",
+    "name": "xul.dll"
+  },
+  "operation": "native_strings_find",
+  "params": {
+    "case_sensitive": false,
+    "limit": 10,
+    "mode": "literal",
+    "offset": 0,
+    "pattern": "about:history"
+  },
+  "result": {
+    "matches": [],
+    "total": 0
+  },
+  "summary": "0 strings match \"about:history\".",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.7.0",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "data_sections_only",
+      "message": "only strings stored in the file are searched (absence is not proof)"
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 0,
+    "total": 0
+  },
+  "locations": [],
+  "links": []
+}

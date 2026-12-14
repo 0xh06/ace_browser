@@ -1,0 +1,260 @@
+{
+  "id": "ev_3f6c86c4d3f8c5e0eb29bf3565249c39943517e74820925d8e2a168d5edd9110",
+  "subject": {
+    "kind": "website",
+    "name": "https://zen-browser.app/about/"
+  },
+  "operation": "web_site_capture",
+  "params": {
+    "include_html": false,
+    "max_height": 12000,
+    "noise_pass": true,
+    "visitor_view": true,
+    "widths": [
+      1440,
+      768,
+      390
+    ]
+  },
+  "result": {
+    "counts": {
+      "forms": 0,
+      "headings": 4,
+      "images": 2,
+      "links": 52,
+      "outline": 86
+    },
+    "design": {
+      "backgrounds": [
+        {
+          "count": 3,
+          "value": "#f2f0e3"
+        },
+        {
+          "count": 3,
+          "value": "#2e2e2e"
+        }
+      ],
+      "font_sizes": [
+        {
+          "count": 30,
+          "value": "14px"
+        },
+        {
+          "count": 24,
+          "value": "16px"
+        },
+        {
+          "count": 3,
+          "value": "14.4px"
+        },
+        {
+          "count": 2,
+          "value": "60px"
+        },
+        {
+          "count": 2,
+          "value": "48px"
+        },
+        {
+          "count": 2,
+          "value": "30px"
+        },
+        {
+          "count": 2,
+          "value": "36px"
+        },
+        {
+          "count": 1,
+          "value": "18px"
+        }
+      ],
+      "font_weights": [
+        {
+          "count": 27,
+          "value": "500"
+        },
+        {
+          "count": 21,
+          "value": "700"
+        },
+        {
+          "count": 10,
+          "value": "400"
+        },
+        {
+          "count": 8,
+          "value": "600"
+        }
+      ],
+      "fonts": [
+        {
+          "count": 66,
+          "value": "\"Bricolage Grotesque\", sans-serif"
+        }
+      ],
+      "max_widths": [
+        {
+          "count": 3,
+          "value": "1280px"
+        },
+        {
+          "count": 1,
+          "value": "896px"
+        },
+        {
+          "count": 1,
+          "value": "576px"
+        },
+        {
+          "count": 1,
+          "value": "1024px"
+        }
+      ],
+      "radii": [
+        {
+          "count": 4,
+          "value": "9999px"
+        },
+        {
+          "count": 3,
+          "value": "12px"
+        }
+      ],
+      "shadows": [
+        {
+          "count": 3,
+          "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 10px 15px -3px, rgba(0, 0, 0, 0.1) 0px 4px 6px -4px"
+        }
+      ],
+      "spacing": [
+        {
+          "count": 38,
+          "value": "8px"
+        },
+        {
+          "count": 20,
+          "value": "16px"
+        },
+        {
+          "count": 14,
+          "value": "24px"
+        },
+        {
+          "count": 10,
+          "value": "32px"
+        },
+        {
+          "count": 8,
+          "value": "96px"
+        },
+        {
+          "count": 4,
+          "value": "48px"
+        },
+        {
+          "count": 2,
+          "value": "64px"
+        },
+        {
+          "count": 2,
+          "value": "40px"
+        }
+      ],
+      "text_colors": [
+        {
+          "count": 32,
+          "value": "#2e2e2e"
+        },
+        {
+          "count": 20,
+          "value": "#f2f0e3"
+        },
+        {
+          "count": 14,
+          "value": "#f76f53"
+        }
+      ]
+    },
+    "files": [
+      "README.md",
+      "capture.json"
+    ],
+    "html_bytes": 0,
+    "output_directory": "C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\capture\\routes\\about",
+    "own_browser": false,
+    "screenshots": [
+      {
+        "css_width": 1440,
+        "cut": false,
+        "file": "screenshot-1440.png",
+        "height": 3035,
+        "noise_tiles": 0,
+        "sha256": "65365482a5cccf829f657313b55f19544628334816f1fc3f7ac0b4a13de4f765",
+        "width": 1440
+      },
+      {
+        "css_width": 768,
+        "cut": false,
+        "file": "screenshot-768.png",
+        "height": 2893,
+        "noise_tiles": 0,
+        "sha256": "9c467dc21bef002b4e85e78afa7c3a9d10c3ca283a038e7ecbe2d6182e589f4d",
+        "width": 768
+      },
+      {
+        "css_width": 390,
+        "cut": false,
+        "file": "screenshot-390.png",
+        "height": 3456,
+        "noise_tiles": 0,
+        "sha256": "e92fcd535bcf2413a72eb7fc1a3517aa44c599dadba93898892d92dfa26135b3",
+        "width": 390
+      }
+    ],
+    "sign_in_page": false,
+    "signed_in": true,
+    "signed_in_site": "site-zen-browser.app_443",
+    "title": "About Zen",
+    "url": "https://zen-browser.app/about/"
+  },
+  "summary": "Captured https://zen-browser.app/about/: 3 screenshot(s), 86 outline items, 4 headings, 2 images, 52 links, 0 forms → C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\capture\\routes\\about.",
+  "confidence": "observed",
+  "authority": "our-run",
+  "environment": {
+    "clean_room": true,
+    "engine": "cdp",
+    "engine_version": "1.3",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "one_state",
+      "message": "One state of the page: menus, dialogs and content behind interactions are not opened."
+    },
+    {
+      "code": "visitor_view",
+      "message": "Clean room: only what a visitor sees was kept (screenshots, visible text, measured layout and styles); not the page's HTML, CSS rules, scripts, requests or errors."
+    },
+    {
+      "code": "signed_in",
+      "message": "Opened signed in with your saved sign-in for site-zen-browser.app_443: screenshots and page text may show your own account's data. If the site has ended that sign-in since, pages show their signed-out state."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 3,
+    "total": 3
+  },
+  "locations": [
+    {
+      "kind": "url",
+      "value": "https://zen-browser.app/about/"
+    },
+    {
+      "kind": "path",
+      "value": "C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\capture\\routes\\about"
+    }
+  ],
+  "links": []
+}

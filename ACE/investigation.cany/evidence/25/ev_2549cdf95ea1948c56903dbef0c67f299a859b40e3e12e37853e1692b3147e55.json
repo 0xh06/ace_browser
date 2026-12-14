@@ -1,0 +1,72 @@
+{
+  "id": "ev_2549cdf95ea1948c56903dbef0c67f299a859b40e3e12e37853e1692b3147e55",
+  "subject": {
+    "kind": "pe",
+    "sha256": "ed63f600b4b547601225496212f7046108955a04bc9988bc496991a53275ce2b",
+    "name": "xul.dll"
+  },
+  "operation": "native_strings_find",
+  "params": {
+    "case_sensitive": false,
+    "limit": 5,
+    "mode": "literal",
+    "offset": 0,
+    "pattern": "browser.startup.page"
+  },
+  "result": {
+    "matches": [
+      {
+        "address": "0x1886a86b0",
+        "reference_count": 5,
+        "references": [
+          {
+            "from": "0x180fc7291",
+            "function": "sub_180fc6c70"
+          },
+          {
+            "from": "0x180fc7438",
+            "function": "sub_180fc6c70"
+          },
+          {
+            "from": "0x180fc8829",
+            "function": "sub_180fc6c70"
+          },
+          {
+            "from": "0x180fc8961",
+            "function": "sub_180fc6c70"
+          },
+          {
+            "from": "0x180fc8aee",
+            "function": "sub_180fc6c70"
+          }
+        ],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "previous_session_endtotal_bookmarks_countuser_monthly_activityforget_button_area_typelaunch_on_login_enabledprofile_group_profile_countuser_prefers_reduced_motionallowed_notification_originshas_active_enterprise_policieslaunch_on_login_allowed_by_policyactive_web_push_subscription_countopaque.response.blockingjavascript_validation_countcross_origin_opaque_response_countpower.wakeups_per_threadprivate_browsing.cleanupprofiles.selector_windowcanvas_noise_calculate_time_2fingerprinting.protectionpictureinpicture.settingsdisable_settingsenable_autotrigger_settingsuse.counter.worker.sharedbounce.tracking.protectiondrynum_hosts_per_purge_runpurge_count_classified_trackersystem_notificationbrowser.launched_to_handleprivate_browsing.reset_pbmurlbar.unifiedsearchbuttonuse.counter.worker.servicebackground_tasks.rmdir.basesuffix_ever_failedsuffix_removal_countuseragent_stringbroken_site_report.tab_infodevtools.grid.gridinspectordevtools.localmode.mappingsadd_transientadd_permanent_from_optionsadd_permanent_from_notificationuptake_remotesettingsuptake.remotecontent.resulturlbar.persistedsearchtermsview_countrevert_by_popup_countverification_used_cert_frombuilt_in_roots_modulepreloaded_intermediatesthird_party_certificatesweb_notification_permissionprompt_interactionpermission_revoked_toolbarpermission_revoked_preferencesbackground_tasks.rmdir.quotacontextual.services.topsitesdevtools.rules.gridinspectorjavascript.self_hosted_cachemessaging_system.attributionnimbus_targeting_environmentactiveExperimentsactiveRolloutsactiveWebPushSubscriptionCountaddonsInfoaddressesSavedallowedNotificationOriginsarchBitsattributionDatabrowserSettingsbuildIdcurrentDatedefaultPDFHandlerdistributionIddoesAppNeedPinenrollmentsMapfirefoxVersionforgetButtonAreaTypehasActiveEnterprisePolicieshasPinnedTabshomePageSettingsisDefaultBrowserisDefaultHandlerisFirstStartupisFxAEnabledisFxASignedInisMSIXlaunchOnLoginAllowedByPolicylaunchOnLoginEnabledmemoryMBpreviousSessionEndprimaryResolutionprofileAgeCreatedprofileGroupProfileCountprofileLastUsetotalBookmarksCountuserMonthlyActivityuserPrefersReducedMotionusesFirefoxSyncbrowser.ai.control.defaultbrowser.newtabpage.activity-stream.asrouter.userprefs.cfr.addonsbrowser.newtabpage.activity-stream.asrouter.userprefs.cfr.featuresbrowser.newtabpage.activity-stream.feeds.section.highlightsbrowser.newtabpage.activity-stream.feeds.section.topstoriesbrowser.newtabpage.activity-stream.feeds.topsitesbrowser.newtabpage.activity-stream.showSearchbrowser.newtabpage.activity-stream.showSponsoredTopSitesbrowser.newtabpage.enabledbrowser.profiles.createdbrowser.startup.pagebrowser.tabs.splitview.hasUsedbrowser.toolbars.bookmarks.visibilitybrowser.urlbar.lastUrlbarSearchSecondsbrowser.urlbar.showSearchSuggestionsFirstbrowser.urlbar.suggest.quicksuggest.sponsoredmedia.videocontrols.picture-in-picture.enabledmedia.videocontrols.picture-in-picture.video-toggle.enabledmedia.videocontrols.picture-in-picture.video-toggle.has-usedmessaging-system-action.testdaynetwork.trr.modenimbus.qa.pref-1nimbus.qa.pref-2security.sandbox.content.leveltermsofuse.acceptedDatetermsofuse.acceptedVersiontermsofuse.bypassNotificationtermsofuse.firstAcceptedDatetrailhead.firstrun.didSeeAboutWelcomeattr_eval_errorspref_type_errorsbrowser__ai__control__defaultbrowser__newtabpage__activity_stream__asrouter__userprefs__cfr__addonsbrowser__newtabpage__activity_stream__asrouter__userprefs__cfr__featuresbrowser__newtabpage__activity_stream__feeds__section__highlightsbrowser__newtabpage__activity_stream__feeds__section__topstoriesbrowser__newtabpage__activity_stream__feeds__topsitesbrowser__newtabpage__activity_stream__showSearchbrowser__newtabpage__activity_stream__showSponsoredTopSitesbrowser__newtabpage__enabledbrowser__profiles__createdbrowser__startup__pagebrowser__tabs__splitview__hasUsedbrowser__toolbars__bookmarks__visibilitybrowser__urlbar__lastUrlbarSearchSecondsbrowser__urlbar__showSearchSuggestionsFirstbrowser__urlbar__suggest__quicksuggest__sponsoredmedia__videocontrols__picture_in_picture__enabledmedia__videocontrols__picture_in_picture__video_toggle__ena"
+      }
+    ],
+    "total": 1
+  },
+  "summary": "1 strings match \"browser.startup.page\".",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.7.0",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "data_sections_only",
+      "message": "only strings stored in the file are searched (absence is not proof)"
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 1,
+    "total": 1
+  },
+  "locations": [],
+  "links": []
+}

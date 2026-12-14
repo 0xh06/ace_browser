@@ -1,0 +1,56 @@
+{
+  "id": "ev_42184981ce74d7966ab85732275199e2f145f1bb6a30fee0f8dd86773ccf9242",
+  "subject": {
+    "kind": "pe",
+    "sha256": "ed63f600b4b547601225496212f7046108955a04bc9988bc496991a53275ce2b",
+    "name": "xul.dll"
+  },
+  "operation": "native_strings_find",
+  "params": {
+    "case_sensitive": false,
+    "limit": 10,
+    "mode": "literal",
+    "offset": 0,
+    "pattern": "browser.sessionhistory.max_entries"
+  },
+  "result": {
+    "matches": [
+      {
+        "address": "0x1896ef115",
+        "reference_count": 1,
+        "references": [
+          {
+            "from": "0x188301f40",
+            "function": null
+          }
+        ],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "browser.sessionhistory.max_entries"
+      }
+    ],
+    "total": 1
+  },
+  "summary": "1 strings match \"browser.sessionhistory.max_entries\".",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.7.0",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "data_sections_only",
+      "message": "only strings stored in the file are searched (absence is not proof)"
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 1,
+    "total": 1
+  },
+  "locations": [],
+  "links": []
+}

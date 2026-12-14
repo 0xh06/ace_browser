@@ -1,0 +1,45 @@
+{
+  "id": "ev_29e912dde87581e23ad259cde7278038116237ab532103c6a60ac944a16c730c",
+  "subject": {
+    "kind": "pe",
+    "sha256": "f9fab54ea2db94c057213329abefb94a64a9b12a455faa35d4f38f09287b55fb",
+    "name": "zen.exe"
+  },
+  "operation": "native_function_pseudocode",
+  "params": {
+    "function": "0x14003a830"
+  },
+  "result": {
+    "engine": "ghidra",
+    "entry": "0x14003a830",
+    "function": "FUN_14003a830",
+    "pseudo_code": "\r\nvoid FUN_14003a830(longlong param_1,undefined8 param_2)\r\n\r\n{\r\n  longlong lVar1;\r\n  \r\n  lVar1 = param_1 + 0x88;\r\n  if (*(longlong *)(param_1 + 0x98) == 0) {\r\n    FUN_14002ab40(lVar1,param_1 + 0x28);\r\n    FUN_14002aad0(lVar1,L\"|Launcher\",9);\r\n  }\r\n  FUN_14002a370(param_2,*(undefined8 *)(param_1 + 0x20),lVar1);\r\n  return;\r\n}\r\n\r\n",
+    "signature": "void FUN_14003a830(longlong param_1,undefined8 param_2);"
+  },
+  "summary": "Pseudo-C for FUN_14003a830 from the Deep engine (15 lines).",
+  "confidence": "derived",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "ghidra",
+    "engine_version": "12.2",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "deep_engine",
+      "message": "the pseudo-C comes from the external Deep engine (Ghidra), not the original source"
+    }
+  ],
+  "coverage": {
+    "status": "unknown"
+  },
+  "locations": [
+    {
+      "kind": "address",
+      "value": "0x14003a830"
+    }
+  ],
+  "links": [],
+  "carries_target_content": true
+}

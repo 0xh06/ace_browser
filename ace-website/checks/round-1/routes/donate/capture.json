@@ -1,0 +1,2280 @@
+{
+  "a11y": {
+    "images_without_alt": 0,
+    "landmarks": {
+      "banner": 2,
+      "contentinfo": 1,
+      "main": 1,
+      "navigation": 4
+    },
+    "lang": "en",
+    "unnamed_controls": 0,
+    "unnamed_examples": []
+  },
+  "assets": {
+    "images": []
+  },
+  "design": {
+    "backgrounds": [
+      {
+        "count": 4,
+        "value": "#f2f0e3"
+      },
+      {
+        "count": 4,
+        "value": "#2e2e2e"
+      }
+    ],
+    "font_sizes": [
+      {
+        "count": 23,
+        "value": "16px"
+      },
+      {
+        "count": 4,
+        "value": "14.4px"
+      },
+      {
+        "count": 4,
+        "value": "60px"
+      },
+      {
+        "count": 1,
+        "value": "18px"
+      }
+    ],
+    "font_weights": [
+      {
+        "count": 12,
+        "value": "500"
+      },
+      {
+        "count": 10,
+        "value": "400"
+      },
+      {
+        "count": 6,
+        "value": "700"
+      },
+      {
+        "count": 4,
+        "value": "600"
+      }
+    ],
+    "fonts": [
+      {
+        "count": 32,
+        "value": "\"Bricolage Grotesque\", sans-serif"
+      }
+    ],
+    "max_widths": [
+      {
+        "count": 3,
+        "value": "1280px"
+      },
+      {
+        "count": 2,
+        "value": "1024px"
+      },
+      {
+        "count": 2,
+        "value": "464px"
+      },
+      {
+        "count": 1,
+        "value": "768px"
+      },
+      {
+        "count": 1,
+        "value": "576px"
+      }
+    ],
+    "radii": [
+      {
+        "count": 5,
+        "value": "12px"
+      }
+    ],
+    "shadows": [
+      {
+        "count": 3,
+        "value": "rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+      },
+      {
+        "count": 1,
+        "value": "rgba(0, 0, 0, 0.15) 0px 4px 6px -1px"
+      }
+    ],
+    "spacing": [
+      {
+        "count": 26,
+        "value": "8px"
+      },
+      {
+        "count": 17,
+        "value": "16px"
+      },
+      {
+        "count": 8,
+        "value": "24px"
+      },
+      {
+        "count": 8,
+        "value": "48px"
+      },
+      {
+        "count": 6,
+        "value": "32px"
+      },
+      {
+        "count": 5,
+        "value": "96px"
+      },
+      {
+        "count": 4,
+        "value": "6px"
+      },
+      {
+        "count": 4,
+        "value": "20px"
+      },
+      {
+        "count": 2,
+        "value": "10px"
+      },
+      {
+        "count": 2,
+        "value": "64px"
+      },
+      {
+        "count": 1,
+        "value": "208px"
+      },
+      {
+        "count": 1,
+        "value": "4px"
+      }
+    ],
+    "text_colors": [
+      {
+        "count": 10,
+        "value": "#f2f0e3"
+      },
+      {
+        "count": 10,
+        "value": "#f2f0e3d9"
+      },
+      {
+        "count": 8,
+        "value": "#2e2e2e"
+      },
+      {
+        "count": 3,
+        "value": "#2e2e2ed9"
+      },
+      {
+        "count": 1,
+        "value": "#f76f53"
+      }
+    ]
+  },
+  "forms": [],
+  "headings": [
+    {
+      "level": 1,
+      "text": "Donate"
+    },
+    {
+      "level": 2,
+      "text": "Patreon"
+    },
+    {
+      "level": 2,
+      "text": "Ko-fi"
+    },
+    {
+      "level": 2,
+      "text": "Follow Us"
+    },
+    {
+      "level": 2,
+      "text": "About Us"
+    },
+    {
+      "level": 2,
+      "text": "Get Started"
+    },
+    {
+      "level": 2,
+      "text": "Get Help"
+    }
+  ],
+  "lang": "en",
+  "layouts": [
+    {
+      "blocks": [
+        {
+          "background": "#f2f0e3",
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              32,
+              32
+            ],
+            "w": 1280,
+            "x": 73
+          },
+          "h": 102,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "header",
+          "w": 1425,
+          "y": 0
+        },
+        {
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              32,
+              32
+            ],
+            "w": 1280,
+            "x": 73
+          },
+          "gap": 8,
+          "h": 102,
+          "pad": [
+            24,
+            32,
+            24,
+            32
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 1280,
+          "y": 0
+        },
+        {
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              32,
+              32
+            ],
+            "w": 1280,
+            "x": 73
+          },
+          "gap": 48,
+          "h": 760,
+          "heading": "Donate",
+          "pad": [
+            96,
+            32,
+            208,
+            32
+          ],
+          "per_row": 2,
+          "tag": "main",
+          "w": 1280,
+          "y": 102
+        },
+        {
+          "column": {
+            "max_w": 768,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 768,
+            "x": 329
+          },
+          "gap": 16,
+          "h": 128,
+          "heading": "Donate",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "header",
+          "w": 768,
+          "y": 198
+        },
+        {
+          "column": {
+            "max_w": 1024,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 1024,
+            "x": 201
+          },
+          "h": 280,
+          "heading": "Patreon",
+          "pad": [
+            16,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 1024,
+          "y": 374
+        },
+        {
+          "background": "#2e2e2e",
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              96,
+              96
+            ],
+            "w": 1280,
+            "x": 73
+          },
+          "h": 770,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "footer",
+          "w": 1425,
+          "y": 862
+        },
+        {
+          "column": {
+            "max_w": 576,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 576,
+            "x": 169
+          },
+          "gap": 16,
+          "h": 128,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 576,
+          "y": 958
+        },
+        {
+          "h": 54,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 1088,
+          "y": 1150
+        },
+        {
+          "column": {
+            "max_w": 1024,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 1024,
+            "x": 169
+          },
+          "gap": 48,
+          "h": 180,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 1024,
+          "y": 1268
+        },
+        {
+          "gap": 8,
+          "h": 60,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 309,
+          "y": 1268
+        },
+        {
+          "gap": 8,
+          "h": 88,
+          "heading": "About Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 309,
+          "y": 1360
+        },
+        {
+          "h": 56,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 309,
+          "y": 1392
+        },
+        {
+          "gap": 8,
+          "h": 180,
+          "heading": "Get Started",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 309,
+          "y": 1268
+        },
+        {
+          "gap": 8,
+          "h": 180,
+          "heading": "Get Help",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 309,
+          "y": 1268
+        },
+        {
+          "h": 24,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 1088,
+          "y": 1512
+        }
+      ],
+      "page_h": 1632,
+      "page_w": 1425,
+      "type": {
+        "body": 16,
+        "h1": 60,
+        "h2": 60,
+        "h3": 0
+      },
+      "width": 1440
+    },
+    {
+      "blocks": [
+        {
+          "background": "#f2f0e3",
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              24,
+              24
+            ],
+            "w": 753,
+            "x": 0
+          },
+          "h": 64,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "header",
+          "w": 753,
+          "y": 0
+        },
+        {
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              24,
+              24
+            ],
+            "w": 753,
+            "x": 0
+          },
+          "gap": 8,
+          "h": 64,
+          "pad": [
+            12,
+            24,
+            12,
+            24
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 753,
+          "y": 0
+        },
+        {
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              24,
+              24
+            ],
+            "w": 753,
+            "x": 0
+          },
+          "gap": 48,
+          "h": 1046,
+          "heading": "Donate",
+          "pad": [
+            96,
+            24,
+            208,
+            24
+          ],
+          "per_row": 1,
+          "tag": "main",
+          "w": 753,
+          "y": 64
+        },
+        {
+          "column": {
+            "max_w": 768,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 705,
+            "x": 24
+          },
+          "gap": 16,
+          "h": 128,
+          "heading": "Donate",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "header",
+          "w": 705,
+          "y": 160
+        },
+        {
+          "column": {
+            "max_w": 1024,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 705,
+            "x": 24
+          },
+          "gap": 48,
+          "h": 566,
+          "heading": "Patreon",
+          "pad": [
+            16,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 705,
+          "y": 336
+        },
+        {
+          "background": "#2e2e2e",
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              16,
+              16
+            ],
+            "w": 753,
+            "x": 0
+          },
+          "h": 626,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "footer",
+          "w": 753,
+          "y": 1110
+        },
+        {
+          "column": {
+            "max_w": 576,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 576,
+            "x": 16
+          },
+          "gap": 16,
+          "h": 128,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 576,
+          "y": 1158
+        },
+        {
+          "h": 54,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 721,
+          "y": 1334
+        },
+        {
+          "column": {
+            "max_w": 1024,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 721,
+            "x": 16
+          },
+          "gap": 48,
+          "h": 180,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 721,
+          "y": 1436
+        },
+        {
+          "gap": 8,
+          "h": 60,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 208,
+          "y": 1436
+        },
+        {
+          "gap": 8,
+          "h": 88,
+          "heading": "About Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 208,
+          "y": 1528
+        },
+        {
+          "h": 56,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 208,
+          "y": 1560
+        },
+        {
+          "gap": 8,
+          "h": 180,
+          "heading": "Get Started",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 208,
+          "y": 1436
+        },
+        {
+          "gap": 8,
+          "h": 180,
+          "heading": "Get Help",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 208,
+          "y": 1436
+        },
+        {
+          "h": 24,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 721,
+          "y": 1664
+        }
+      ],
+      "page_h": 1736,
+      "page_w": 753,
+      "type": {
+        "body": 16,
+        "h1": 60,
+        "h2": 60,
+        "h3": 0
+      },
+      "width": 768
+    },
+    {
+      "blocks": [
+        {
+          "background": "#f2f0e3",
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              16,
+              16
+            ],
+            "w": 390,
+            "x": 0
+          },
+          "h": 64,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "header",
+          "w": 390,
+          "y": 0
+        },
+        {
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              16,
+              16
+            ],
+            "w": 390,
+            "x": 0
+          },
+          "gap": 8,
+          "h": 64,
+          "pad": [
+            12,
+            16,
+            12,
+            16
+          ],
+          "per_row": 2,
+          "tag": "nav",
+          "w": 390,
+          "y": 0
+        },
+        {
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              16,
+              16
+            ],
+            "w": 390,
+            "x": 0
+          },
+          "gap": 48,
+          "h": 1114,
+          "heading": "Donate",
+          "pad": [
+            96,
+            16,
+            208,
+            16
+          ],
+          "per_row": 1,
+          "tag": "main",
+          "w": 390,
+          "y": 64
+        },
+        {
+          "column": {
+            "max_w": 768,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 358,
+            "x": 16
+          },
+          "gap": 16,
+          "h": 168,
+          "heading": "Donate",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "header",
+          "w": 358,
+          "y": 160
+        },
+        {
+          "column": {
+            "max_w": 1024,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 358,
+            "x": 16
+          },
+          "gap": 48,
+          "h": 594,
+          "heading": "Patreon",
+          "pad": [
+            16,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 376
+        },
+        {
+          "background": "#2e2e2e",
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              16,
+              16
+            ],
+            "w": 390,
+            "x": 0
+          },
+          "h": 1040,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "footer",
+          "w": 390,
+          "y": 1178
+        },
+        {
+          "column": {
+            "max_w": 576,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 358,
+            "x": 16
+          },
+          "gap": 16,
+          "h": 142,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 1226
+        },
+        {
+          "h": 54,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 1416
+        },
+        {
+          "column": {
+            "max_w": 1024,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 358,
+            "x": 16
+          },
+          "gap": 48,
+          "h": 580,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 1518
+        },
+        {
+          "gap": 8,
+          "h": 60,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 1518
+        },
+        {
+          "gap": 8,
+          "h": 88,
+          "heading": "About Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 1610
+        },
+        {
+          "h": 56,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 358,
+          "y": 1642
+        },
+        {
+          "gap": 8,
+          "h": 152,
+          "heading": "Get Started",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 358,
+          "y": 1746
+        },
+        {
+          "gap": 8,
+          "h": 152,
+          "heading": "Get Help",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 358,
+          "y": 1946
+        },
+        {
+          "h": 24,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 2146
+        }
+      ],
+      "page_h": 2218,
+      "page_w": 390,
+      "type": {
+        "body": 16,
+        "h1": 48,
+        "h2": 48,
+        "h3": 0
+      },
+      "width": 390
+    }
+  ],
+  "links": [
+    {
+      "href": "http://127.0.0.1:56674/",
+      "text": "Aura Browser"
+    },
+    {
+      "href": "http://127.0.0.1:56674/mods",
+      "text": "Explore Mods Customize your browsing experience with community mods."
+    },
+    {
+      "href": "http://127.0.0.1:56674/release-notes",
+      "text": "Release Notes Stay up to date with the latest features and improvements."
+    },
+    {
+      "href": "http://127.0.0.1:56674/donate",
+      "text": "Community Join our community channel to chat with other users!"
+    },
+    {
+      "href": "http://127.0.0.1:56674/about",
+      "text": "About Us 🌟 Learn more about the team behind the project."
+    },
+    {
+      "href": "http://127.0.0.1:56674/donate",
+      "text": "Documentation Learn how to configure and customize with our guides."
+    },
+    {
+      "href": "http://127.0.0.1:56674/donate",
+      "text": "GitHub Contribute to development and explore the open repository."
+    },
+    {
+      "href": "http://127.0.0.1:56674/donate",
+      "text": "Donate"
+    },
+    {
+      "href": "http://127.0.0.1:56674/download",
+      "text": "Download"
+    },
+    {
+      "href": "http://127.0.0.1:56674/mods",
+      "text": "Explore Mods"
+    },
+    {
+      "href": "http://127.0.0.1:56674/release-notes",
+      "text": "Release Notes"
+    },
+    {
+      "href": "http://127.0.0.1:56674/about",
+      "text": "Community"
+    },
+    {
+      "href": "http://127.0.0.1:56674/about",
+      "text": "About Us 🌟"
+    },
+    {
+      "href": "http://127.0.0.1:56674/about",
+      "text": "Documentation"
+    },
+    {
+      "href": "http://127.0.0.1:56674/donate",
+      "text": "GitHub"
+    },
+    {
+      "href": "http://127.0.0.1:56674/donate",
+      "text": "Donate"
+    },
+    {
+      "href": "http://127.0.0.1:56674/download",
+      "text": "Download"
+    },
+    {
+      "href": "http://127.0.0.1:56674/donate",
+      "text": "Go to Patreon"
+    },
+    {
+      "href": "http://127.0.0.1:56674/donate",
+      "text": "Go to Ko-fi"
+    },
+    {
+      "href": "http://127.0.0.1:56674/",
+      "text": "Aura Browser"
+    },
+    {
+      "href": "http://127.0.0.1:56674/download",
+      "text": "Download"
+    },
+    {
+      "href": "http://127.0.0.1:56674/donate",
+      "text": "Visit on GitHub"
+    },
+    {
+      "href": "http://127.0.0.1:56674/donate",
+      "text": "Visit on X"
+    },
+    {
+      "href": "http://127.0.0.1:56674/donate",
+      "text": "Visit on Mastodon"
+    },
+    {
+      "href": "http://127.0.0.1:56674/donate",
+      "text": "Visit on Bluesky"
+    },
+    {
+      "href": "http://127.0.0.1:56674/donate",
+      "text": "Visit on Reddit"
+    },
+    {
+      "href": "http://127.0.0.1:56674/donate",
+      "text": "Visit on Discord"
+    },
+    {
+      "href": "http://127.0.0.1:56674/about",
+      "text": "Team & Contributors"
+    },
+    {
+      "href": "http://127.0.0.1:56674/privacy-policy",
+      "text": "Privacy Policy"
+    },
+    {
+      "href": "http://127.0.0.1:56674/about",
+      "text": "Documentation"
+    },
+    {
+      "href": "http://127.0.0.1:56674/mods",
+      "text": "Explore Mods"
+    },
+    {
+      "href": "http://127.0.0.1:56674/release-notes",
+      "text": "Release Notes"
+    },
+    {
+      "href": "http://127.0.0.1:56674/download",
+      "text": "Preview Build"
+    },
+    {
+      "href": "http://127.0.0.1:56674/about",
+      "text": "Community"
+    },
+    {
+      "href": "http://127.0.0.1:56674/release-notes",
+      "text": "Uptime Status"
+    },
+    {
+      "href": "http://127.0.0.1:56674/about",
+      "text": "Report an Issue"
+    },
+    {
+      "href": "http://127.0.0.1:56674/privacy-policy",
+      "text": "Security"
+    },
+    {
+      "href": "http://127.0.0.1:56674/about",
+      "text": "Aura Team"
+    }
+  ],
+  "outline": [
+    {
+      "background": "#f2f0e3",
+      "box": {
+        "h": 102,
+        "w": 1425,
+        "x": 0,
+        "y": 0
+      },
+      "color": "#2e2e2e",
+      "depth": 2,
+      "display": "block",
+      "font": "16px 500",
+      "tag": "header"
+    },
+    {
+      "box": {
+        "h": 102,
+        "w": 1280,
+        "x": 73,
+        "y": 0
+      },
+      "color": "#2e2e2e",
+      "depth": 3,
+      "display": "grid",
+      "font": "16px 500",
+      "grid": "157.031px 853.969px 189px",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 157,
+        "x": 105,
+        "y": 35
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "font": "18px 700",
+      "href": "http://127.0.0.1:56674/",
+      "tag": "a",
+      "text": "Aura Browser"
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 32,
+        "x": 105,
+        "y": 35
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "18px 700",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 140,
+        "x": 518,
+        "y": 39
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "button",
+      "text": "Getting Started"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 642,
+        "y": 43
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 114,
+        "x": 682,
+        "y": 39
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "button",
+      "text": "Useful Links"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 780,
+        "y": 43
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 55,
+        "x": 820,
+        "y": 39
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56674/donate",
+      "tag": "a",
+      "text": "Donate"
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 32,
+        "x": 1132,
+        "y": 35
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "button"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 20,
+        "x": 1138,
+        "y": 41
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "svg"
+    },
+    {
+      "background": "#2e2e2e",
+      "box": {
+        "h": 54,
+        "w": 141,
+        "x": 1180,
+        "y": 24
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "font": "14.4px 500",
+      "href": "http://127.0.0.1:56674/download",
+      "tag": "a",
+      "text": "Download"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 1280,
+        "y": 43
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "14.4px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 760,
+        "w": 1280,
+        "x": 73,
+        "y": 102
+      },
+      "color": "#2e2e2e",
+      "depth": 3,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "main"
+    },
+    {
+      "box": {
+        "h": 128,
+        "w": 768,
+        "x": 329,
+        "y": 198
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "header"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 768,
+        "x": 329,
+        "y": 198
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "60px 700",
+      "tag": "h1",
+      "text": "Donate"
+    },
+    {
+      "box": {
+        "h": 52,
+        "w": 768,
+        "x": 329,
+        "y": 274
+      },
+      "color": "#2e2e2ed9",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "We are a small team of developers working hard to bring you the best browsing experience. If you like what we do, please consider supporting us."
+    },
+    {
+      "box": {
+        "h": 280,
+        "w": 1024,
+        "x": 201,
+        "y": 374
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "grid",
+      "font": "16px 500",
+      "grid": "512px 512px",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 222,
+        "x": 345,
+        "y": 406
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "60px 700",
+      "tag": "h2",
+      "text": "Patreon"
+    },
+    {
+      "box": {
+        "h": 78,
+        "w": 415,
+        "x": 249,
+        "y": 482
+      },
+      "color": "#2e2e2ed9",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Patreon allows you to support us with a monthly donation. You can choose the level of support that works best for you."
+    },
+    {
+      "background": "#2e2e2e",
+      "box": {
+        "h": 54,
+        "w": 166,
+        "x": 373,
+        "y": 584
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "14.4px 500",
+      "href": "http://127.0.0.1:56674/donate",
+      "tag": "a",
+      "text": "Go to Patreon"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 499,
+        "y": 603
+      },
+      "color": "#f2f0e3",
+      "depth": 7,
+      "font": "14.4px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 132,
+        "x": 903,
+        "y": 406
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "60px 700",
+      "tag": "h2",
+      "text": "Ko-fi"
+    },
+    {
+      "box": {
+        "h": 78,
+        "w": 416,
+        "x": 761,
+        "y": 482
+      },
+      "color": "#2e2e2ed9",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Ko-fi allows you to support us with a one-time donation. You can choose the amount that works best for you. Monthly donations are also available."
+    },
+    {
+      "background": "#2e2e2e",
+      "box": {
+        "h": 54,
+        "w": 144,
+        "x": 896,
+        "y": 584
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "14.4px 500",
+      "href": "http://127.0.0.1:56674/donate",
+      "tag": "a",
+      "text": "Go to Ko-fi"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 1001,
+        "y": 603
+      },
+      "color": "#f2f0e3",
+      "depth": 7,
+      "font": "14.4px 500",
+      "tag": "svg"
+    },
+    {
+      "background": "#2e2e2e",
+      "box": {
+        "h": 770,
+        "w": 1425,
+        "x": 0,
+        "y": 862
+      },
+      "color": "#f2f0e3",
+      "depth": 2,
+      "display": "block",
+      "font": "16px 500",
+      "role": "contentinfo",
+      "tag": "footer"
+    },
+    {
+      "box": {
+        "h": 128,
+        "w": 576,
+        "x": 169,
+        "y": 958
+      },
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 576,
+        "x": 169,
+        "y": 958
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56674/",
+      "tag": "a",
+      "text": "Aura Browser"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 576,
+        "x": 169,
+        "y": 958
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "60px 700",
+      "tag": "p",
+      "text": "Aura Browser"
+    },
+    {
+      "box": {
+        "h": 52,
+        "w": 576,
+        "x": 169,
+        "y": 1034
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Beautifully designed, privacy-focused, and packed with features. We care about your experience, not your data."
+    },
+    {
+      "box": {
+        "h": 54,
+        "w": 1088,
+        "x": 169,
+        "y": 1150
+      },
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "background": "#f2f0e3",
+      "box": {
+        "h": 54,
+        "w": 141,
+        "x": 169,
+        "y": 1150
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "14.4px 500",
+      "href": "http://127.0.0.1:56674/download",
+      "tag": "a",
+      "text": "Download"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 269,
+        "y": 1169
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "14.4px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 180,
+        "w": 1024,
+        "x": 169,
+        "y": 1268
+      },
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "grid",
+      "font": "16px 500",
+      "grid": "309.328px 309.328px 309.344px",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 309,
+        "x": 169,
+        "y": 1268
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 309,
+        "x": 169,
+        "y": 1268
+      },
+      "color": "#f2f0e3",
+      "depth": 7,
+      "font": "16px 600",
+      "tag": "h2",
+      "text": "Follow Us"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 309,
+        "x": 169,
+        "y": 1304
+      },
+      "color": "#f2f0e3",
+      "depth": 7,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 169,
+        "y": 1305
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56674/donate",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 169,
+        "y": 1305
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 201,
+        "y": 1305
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56674/donate",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 201,
+        "y": 1305
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 231,
+        "y": 1305
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56674/donate",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 231,
+        "y": 1305
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 261,
+        "y": 1305
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56674/donate",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 261,
+        "y": 1305
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 295,
+        "y": 1305
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56674/donate",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 295,
+        "y": 1305
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 327,
+        "y": 1305
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56674/donate",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 327,
+        "y": 1305
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 88,
+        "w": 309,
+        "x": 169,
+        "y": 1360
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 309,
+        "x": 169,
+        "y": 1360
+      },
+      "color": "#f2f0e3",
+      "depth": 7,
+      "font": "16px 600",
+      "tag": "h2",
+      "text": "About Us"
+    },
+    {
+      "box": {
+        "h": 56,
+        "w": 309,
+        "x": 169,
+        "y": 1392
+      },
+      "color": "#f2f0e3",
+      "depth": 7,
+      "display": "block",
+      "font": "16px 500",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 56,
+        "w": 309,
+        "x": 169,
+        "y": 1392
+      },
+      "color": "#f2f0e3",
+      "depth": 8,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 156,
+        "x": 169,
+        "y": 1394
+      },
+      "color": "#f2f0e3d9",
+      "depth": 10,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56674/about",
+      "tag": "a",
+      "text": "Team & Contributors"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 105,
+        "x": 169,
+        "y": 1426
+      },
+      "color": "#f2f0e3d9",
+      "depth": 10,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56674/privacy-policy",
+      "tag": "a",
+      "text": "Privacy Policy"
+    },
+    {
+      "box": {
+        "h": 180,
+        "w": 309,
+        "x": 526,
+        "y": 1268
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 309,
+        "x": 526,
+        "y": 1268
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "16px 600",
+      "tag": "h2",
+      "text": "Get Started"
+    },
+    {
+      "box": {
+        "h": 120,
+        "w": 309,
+        "x": 526,
+        "y": 1300
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 116,
+        "x": 526,
+        "y": 1302
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56674/about",
+      "tag": "a",
+      "text": "Documentation"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 102,
+        "x": 526,
+        "y": 1334
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56674/mods",
+      "tag": "a",
+      "text": "Explore Mods"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 108,
+        "x": 526,
+        "y": 1366
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56674/release-notes",
+      "tag": "a",
+      "text": "Release Notes"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 101,
+        "x": 526,
+        "y": 1398
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56674/download",
+      "tag": "a",
+      "text": "Preview Build"
+    },
+    {
+      "box": {
+        "h": 180,
+        "w": 309,
+        "x": 883,
+        "y": 1268
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 309,
+        "x": 883,
+        "y": 1268
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "16px 600",
+      "tag": "h2",
+      "text": "Get Help"
+    },
+    {
+      "box": {
+        "h": 120,
+        "w": 309,
+        "x": 883,
+        "y": 1300
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 87,
+        "x": 883,
+        "y": 1302
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56674/about",
+      "tag": "a",
+      "text": "Community"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 107,
+        "x": 883,
+        "y": 1334
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56674/release-notes",
+      "tag": "a",
+      "text": "Uptime Status"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 118,
+        "x": 883,
+        "y": 1366
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56674/about",
+      "tag": "a",
+      "text": "Report an Issue"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 63,
+        "x": 883,
+        "y": 1398
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56674/privacy-policy",
+      "tag": "a",
+      "text": "Security"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 1088,
+        "x": 169,
+        "y": 1512
+      },
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "block",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 1088,
+        "x": 169,
+        "y": 1512
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Made with ❤️ by the Aura Team"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 83,
+        "x": 330,
+        "y": 1514
+      },
+      "color": "#f76f53",
+      "depth": 6,
+      "font": "16px 700",
+      "href": "http://127.0.0.1:56674/about",
+      "tag": "a",
+      "text": "Aura Team"
+    },
+    {
+      "box": {
+        "h": 380,
+        "w": 380,
+        "x": 1141,
+        "y": 1348
+      },
+      "color": "#f2f0e3",
+      "depth": 3,
+      "font": "16px 500",
+      "tag": "svg"
+    }
+  ],
+  "own_browser": false,
+  "page": {
+    "h": 1632,
+    "w": 1425
+  },
+  "sign_in_page": false,
+  "signed_in": false,
+  "signed_in_site": null,
+  "text": "Aura Browser Getting Started Useful Links Donate Download Donate We are a small team of developers working hard to bring you the best browsing experience. If you like what we do, please consider supporting us. Patreon Patreon allows you to support us with a monthly donation. You can choose the level of support that works best for you. Go to Patreon Ko-fi Ko-fi allows you to support us with a one-time donation. You can choose the amount that works best for you. Monthly donations are also available. Go to Ko-fi Aura Browser Beautifully designed, privacy-focused, and packed with features. We care about your experience, not your data. Download Follow Us About Us Team & Contributors Privacy Policy Get Started Documentation Explore Mods Release Notes Preview Build Get Help Community Uptime Status Report an Issue Security Made with ❤️ by the Aura Team",
+  "title": "Donate - Aura",
+  "url": "http://127.0.0.1:56674/donate",
+  "viewport": {
+    "h": 900,
+    "w": 1440
+  }
+}

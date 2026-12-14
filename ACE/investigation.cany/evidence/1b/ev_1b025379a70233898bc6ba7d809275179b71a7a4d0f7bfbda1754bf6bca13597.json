@@ -1,0 +1,45 @@
+{
+  "id": "ev_1b025379a70233898bc6ba7d809275179b71a7a4d0f7bfbda1754bf6bca13597",
+  "subject": {
+    "kind": "pe",
+    "sha256": "f9fab54ea2db94c057213329abefb94a64a9b12a455faa35d4f38f09287b55fb",
+    "name": "zen.exe"
+  },
+  "operation": "native_function_pseudocode",
+  "params": {
+    "function": "0x14002c740"
+  },
+  "result": {
+    "engine": "ghidra",
+    "entry": "0x14002c740",
+    "function": "FUN_14002c740",
+    "pseudo_code": "\r\nvoid FUN_14002c740(longlong param_1,undefined8 *param_2)\r\n\r\n{\r\n  longlong lVar1;\r\n  code *pcVar2;\r\n  wchar_t *pwVar3;\r\n  wchar_t *pv;\r\n  ulonglong uVar4;\r\n  char cVar5;\r\n  wint_t wVar6;\r\n  int iVar7;\r\n  size_t sVar8;\r\n  undefined8 ***pppuVar9;\r\n  void *_Memory;\r\n  undefined8 ***pppuVar10;\r\n  ulonglong uVar11;\r\n  longlong lVar12;\r\n  undefined1 auStack_c8 [32];\r\n  wchar_t *local_a8;\r\n  wchar_t *local_a0;\r\n  undefined8 ***local_98;\r\n  undefined8 uStack_90;\r\n  ulonglong local_88;\r\n  ulonglong local_80;\r\n  undefined8 local_78;\r\n  undefined8 uStack_70;\r\n  undefined8 local_68;\r\n  ulonglong uStack_60;\r\n  ulonglong local_50;\r\n  \r\n  local_50 = DAT_140076040 ^ (ulonglong)auStack_c8;\r\n  local_a0 = (wchar_t *)0x0;\r\n  iVar7 = SHGetKnownFolderPath(&DAT_140064020,0x5100,0,&local_a0);\r\n  pv = local_a0;\r\n  if (iVar7 < 0) {\r\n    CoTaskMemFree(local_a0);\r\n    *(undefined1 *)(param_2 + 4) = 1;\r\n    *param_2 = \"..\\\\..\\\\..\\\\..\\\\toolkit\\\\xre\\\\LauncherRegistryInfo.cpp\";\r\n    *(undefined4 *)(param_2 + 1) = 0x2b0;\r\n    *(int *)((longlong)param_2 + 0xc) = iVar7;\r\n  }\r\n  else {\r\n    local_68 = 0;\r\n    uStack_60 = 0;\r\n    local_78 = (void *)0x0;\r\n    uStack_70 = 0;\r\n    sVar8 = wcslen(local_a0);\r\n    FUN_14002ca20(&local_78,pv,sVar8);\r\n    local_a8 = (wchar_t *)0x0;\r\n    local_88 = 0;\r\n    local_98 = (undefined8 ***)0x0;\r\n    uStack_90 = 0;\r\n    local_80 = 7;\r\n    uVar11 = *(ulonglong *)(param_1 + 0x38);\r\n    if (7 < uVar11) {\r\n      FUN_140012fb0(&local_98,uVar11);\r\n      uVar11 = *(ulonglong *)(param_1 + 0x38);\r\n    }\r\n    local_88 = 0;\r\n    if (*(ulonglong *)(param_1 + 0x40) < 8) {\r\n      param_1 = param_1 + 0x28;\r\n    }\r\n    else {\r\n      param_1 = *(longlong *)(param_1 + 0x28);\r\n    }\r\n    if (uVar11 != 0) {\r\n      lVar12 = 0;\r\n      do {\r\n        wVar6 = towlower(*(wint_t *)(param_1 + lVar12));\r\n        uVar4 = local_88;\r\n        if (local_88 < local_80) {\r\n          pppuVar10 = &local_98;\r\n          if (7 < local_80) {\r\n            pppuVar10 = local_98;\r\n          }\r\n          lVar1 = local_88 * 2;\r\n          local_88 = local_88 + 1;\r\n          *(wint_t *)((longlong)pppuVar10 + lVar1) = wVar6;\r\n          *(undefined2 *)((longlong)pppuVar10 + uVar4 * 2 + 2) = 0;\r\n        }\r\n        else {\r\n          FUN_1400049c0(&local_98,wVar6);\r\n        }\r\n        lVar12 = lVar12 + 2;\r\n      } while (uVar11 * 2 != lVar12);\r\n    }\r\n    uVar11 = local_80;\r\n    pppuVar10 = local_98;\r\n    pppuVar9 = &local_98;\r\n    if (7 < local_80) {\r\n      pppuVar9 = local_98;\r\n    }\r\n    cVar5 = FUN_14003bf90(pppuVar9,&local_a8);\r\n    if (cVar5 == '\\0') {\r\n      *param_2 = \"..\\\\..\\\\..\\\\..\\\\toolkit\\\\xre\\\\LauncherRegistryInfo.cpp\";\r\n      param_2[1] = 0x8007000d000002bd;\r\n    }\r\n    else {\r\n      FUN_14002aad0(&local_78,L\"\\\\Mozilla\\\\Zen\\\\blocklist-\",0x17);\r\n      pwVar3 = local_a8;\r\n      sVar8 = wcslen(local_a8);\r\n      FUN_14002aad0(&local_78,pwVar3,sVar8);\r\n      param_2[2] = local_68;\r\n      param_2[3] = uStack_60;\r\n      *(undefined4 *)param_2 = (undefined4)local_78;\r\n      *(undefined4 *)((longlong)param_2 + 4) = local_78._4_4_;\r\n      *(undefined4 *)(param_2 + 1) = (undefined4)uStack_70;\r\n      *(undefined4 *)((longlong)param_2 + 0xc) = uStack_70._4_4_;\r\n      uStack_60 = 7;\r\n      local_78 = (void *)((ulonglong)local_78 & 0xffffffffffff0000);\r\n    }\r\n    *(bool *)(param_2 + 4) = cVar5 == '\\0';\r\n    if (7 < uVar11) {\r\n      pppuVar9 = pppuVar10;\r\n      if (((uVar11 + 1 & 0x7ffffffffffff800) != 0) &&\r\n         (pppuVar9 = (undefined8 ***)pppuVar10[-1],\r\n         0x1f < (ulonglong)((longlong)pppuVar10 + (-8 - (longlong)pppuVar9)))) goto LAB_14002ca1b;\r\n      free(pppuVar9);\r\n    }\r\n    if (local_a8 != (wchar_t *)0x0) {\r\n      free(local_a8);\r\n    }\r\n    if (7 < uStack_60) {\r\n      _Memory = local_78;\r\n      if (((uStack_60 + 1 & 0x7ffffffffffff800) != 0) &&\r\n         (_Memory = *(void **)((longlong)local_78 + -8),\r\n         0x1f < (ulonglong)((longlong)local_78 + (-8 - (longlong)_Memory)))) {\r\nLAB_14002ca1b:\r\n                    /* WARNING: Does not return */\r\n        pcVar2 = (code *)invalidInstructionException();\r\n        (*pcVar2)();\r\n      }\r\n      free(_Memory);\r\n    }\r\n    if (pv != (wchar_t *)0x0) {\r\n      CoTaskMemFree(pv);\r\n    }\r\n  }\r\n  if (DAT_140076040 != (local_50 ^ (ulonglong)auStack_c8)) {\r\n                    /* WARNING: Subroutine does not return */\r\n    FUN_1400384c0(local_50 ^ (ulonglong)auStack_c8);\r\n  }\r\n  return;\r\n}\r\n\r\n",
+    "signature": "void FUN_14002c740(longlong param_1,undefined8 *param_2);"
+  },
+  "summary": "Pseudo-C for FUN_14002c740 from the Deep engine (146 lines).",
+  "confidence": "derived",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "ghidra",
+    "engine_version": "12.2",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "deep_engine",
+      "message": "the pseudo-C comes from the external Deep engine (Ghidra), not the original source"
+    }
+  ],
+  "coverage": {
+    "status": "unknown"
+  },
+  "locations": [
+    {
+      "kind": "address",
+      "value": "0x14002c740"
+    }
+  ],
+  "links": [],
+  "carries_target_content": true
+}

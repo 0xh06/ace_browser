@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1216 817" fill="none">
+  <defs>
+    <radialGradient id="bgSky" cx="25%" cy="20%" r="85%">
+      <stop offset="0%" stop-color="#8fa3b8"/>
+      <stop offset="48%" stop-color="#c8b6a6"/>
+      <stop offset="100%" stop-color="#5b4d44"/>
+    </radialGradient>
+    <linearGradient id="canvasGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff5eb"/>
+      <stop offset="55%" stop-color="#fdfaf3"/>
+      <stop offset="100%" stop-color="#f2f0e3"/>
+    </linearGradient>
+    <filter id="winShadow" x="-5%" y="-5%" width="110%" height="114%">
+      <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#000000" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect width="1216" height="817" fill="url(#bgSky)"/>
+  <ellipse cx="860" cy="140" rx="420" ry="200" fill="#fff4e8" fill-opacity="0.45"/>
+  <g filter="url(#winShadow)">
+    <rect x="64" y="56" width="1088" height="705" rx="20" fill="#f9f6ee"/>
+    <!-- Sidebar -->
+    <path d="M64 76C64 64.9543 72.9543 56 84 56H304V761H84C72.9543 761 64 752.046 64 741V76Z" fill="#2c2523"/>
+    <circle cx="94" cy="86" r="6" fill="#f76f53"/>
+    <circle cx="114" cy="86" r="6" fill="#f7a74b"/>
+    <circle cx="134" cy="86" r="6" fill="#6b8e78"/>
+    <rect x="84" y="112" width="200" height="34" rx="10" fill="#ffffff" fill-opacity="0.1"/>
+    <text x="100" y="134" fill="#f2f0e3" fill-opacity="0.85" font-family="system-ui, sans-serif" font-size="14">workspace.app</text>
+    <rect x="84" y="164" width="60" height="44" rx="10" fill="#ffffff" fill-opacity="0.14"/>
+    <rect x="154" y="164" width="60" height="44" rx="10" fill="#f76f53" fill-opacity="0.35"/>
+    <rect x="224" y="164" width="60" height="44" rx="10" fill="#ffffff" fill-opacity="0.1"/>
+    <rect x="84" y="232" width="200" height="36" rx="10" fill="#ffffff" fill-opacity="0.15"/>
+    <text x="100" y="255" fill="#f2f0e3" font-family="system-ui, sans-serif" font-size="14" font-weight="600">Design System</text>
+    <text x="100" y="298" fill="#f2f0e3" fill-opacity="0.7" font-family="system-ui, sans-serif" font-size="14">Documentation</text>
+    <text x="100" y="336" fill="#f2f0e3" fill-opacity="0.7" font-family="system-ui, sans-serif" font-size="14">Release Notes</text>
+    <text x="84" y="730" fill="#f2f0e3" fill-opacity="0.55" font-family="system-ui, sans-serif" font-size="13">Personal Space</text>
+    <!-- Main Canvas -->
+    <path d="M304 56H1132C1143.05 56 1152 64.9543 1152 76V741C1152 752.046 1143.05 761 1132 761H304V56Z" fill="url(#canvasGrad)"/>
+    <rect x="344" y="88" width="146" height="32" rx="16" fill="#2e2e2e" fill-opacity="0.06"/>
+    <circle cx="364" cy="104" r="5" fill="#f76f53"/>
+    <text x="378" y="109" fill="#2e2e2e" font-family="system-ui, sans-serif" font-size="13" font-weight="600">Preview Canvas</text>
+    <rect x="936" y="88" width="74" height="32" rx="10" fill="#2e2e2e" fill-opacity="0.06"/>
+    <text x="952" y="109" fill="#2e2e2e" font-family="system-ui, sans-serif" font-size="13">Guides</text>
+    <rect x="1020" y="88" width="96" height="32" rx="10" fill="#2e2e2e"/>
+    <text x="1034" y="109" fill="#f2f0e3" font-family="system-ui, sans-serif" font-size="13" font-weight="600">Get Started</text>
+    <!-- Center hero copy -->
+    <text x="728" y="346" text-anchor="middle" fill="#2e2e2e" font-family="system-ui, sans-serif" font-size="58" font-weight="700">Focused browsing</text>
+    <rect x="742" y="366" width="186" height="68" rx="14" fill="#f76f53" fill-opacity="0.22"/>
+    <text x="728" y="418" text-anchor="middle" fill="#2e2e2e" font-family="system-ui, sans-serif" font-size="58" font-weight="700">built for clarity</text>
+    <text x="728" y="468" text-anchor="middle" fill="#2e2e2e" fill-opacity="0.68" font-family="system-ui, sans-serif" font-size="18">Replace this showcase visual with your own product preview or video.</text>
+    <!-- Bottom cards -->
+    <rect x="344" y="612" width="242" height="106" rx="16" fill="#ffffff" fill-opacity="0.82" stroke="#2e2e2e" stroke-opacity="0.08"/>
+    <text x="368" y="652" fill="#2e2e2e" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Workspaces</text>
+    <text x="368" y="680" fill="#2e2e2e" fill-opacity="0.6" font-family="system-ui, sans-serif" font-size="14">Clean project tabs</text>
+    <rect x="606" y="612" width="242" height="106" rx="16" fill="#ffffff" fill-opacity="0.82" stroke="#2e2e2e" stroke-opacity="0.08"/>
+    <text x="630" y="652" fill="#2e2e2e" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Compact Mode</text>
+    <text x="630" y="680" fill="#2e2e2e" fill-opacity="0.6" font-family="system-ui, sans-serif" font-size="14">More screen space</text>
+    <rect x="868" y="612" width="242" height="106" rx="16" fill="#ffffff" fill-opacity="0.82" stroke="#2e2e2e" stroke-opacity="0.08"/>
+    <text x="892" y="652" fill="#2e2e2e" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Split View</text>
+    <text x="892" y="680" fill="#2e2e2e" fill-opacity="0.6" font-family="system-ui, sans-serif" font-size="14">Side-by-side work</text>
+  </g>
+</svg>

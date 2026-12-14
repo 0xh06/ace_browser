@@ -1,0 +1,317 @@
+{
+  "id": "ev_10fa92a8e578a3fe5c884932dd3befd30a0ffbbb5961104eec6d8ab13b91524c",
+  "subject": {
+    "kind": "pe",
+    "sha256": "f9fab54ea2db94c057213329abefb94a64a9b12a455faa35d4f38f09287b55fb",
+    "name": "zen.exe"
+  },
+  "operation": "native_function_study",
+  "params": {
+    "function": "0x140038930"
+  },
+  "result": {
+    "assembly": [
+      {
+        "address": "0x140038930",
+        "text": "sub rsp, 0x28"
+      },
+      {
+        "address": "0x140038934",
+        "text": "call 0x140038950"
+      },
+      {
+        "address": "0x140038939",
+        "text": "add rsp, 0x28"
+      },
+      {
+        "address": "0x14003893d",
+        "text": "jmp 0x1400387b0"
+      }
+    ],
+    "basic_blocks": [
+      {
+        "end": "0x140038942",
+        "insns": 4,
+        "start": "0x140038930",
+        "succs": [],
+        "term": "tail"
+      }
+    ],
+    "callees": [
+      {
+        "import": false,
+        "indirect": false,
+        "name": "sub_140038950",
+        "site": "0x140038934",
+        "target": "0x140038950"
+      },
+      {
+        "import": false,
+        "indirect": false,
+        "name": "sub_1400387b0",
+        "site": "0x140038942",
+        "target": "0x1400387b0"
+      }
+    ],
+    "callers": [],
+    "comments": [],
+    "flow_edges": [
+      {
+        "from": 0,
+        "register": "rcx",
+        "to": 5
+      },
+      {
+        "from": 1,
+        "register": "rdx",
+        "to": 5
+      },
+      {
+        "from": 2,
+        "register": "r8",
+        "to": 5
+      },
+      {
+        "from": 3,
+        "register": "r9",
+        "to": 5
+      }
+    ],
+    "flow_effects": [
+      {
+        "addr": "0x140038934",
+        "inputs": [],
+        "kind": "call",
+        "text": "sub_140038950"
+      }
+    ],
+    "flow_nodes": [
+      {
+        "addr": null,
+        "defines": [
+          "rcx"
+        ],
+        "id": 0,
+        "kind": "parameter",
+        "text": "incoming rcx"
+      },
+      {
+        "addr": null,
+        "defines": [
+          "rdx"
+        ],
+        "id": 1,
+        "kind": "parameter",
+        "text": "incoming rdx"
+      },
+      {
+        "addr": null,
+        "defines": [
+          "r8"
+        ],
+        "id": 2,
+        "kind": "parameter",
+        "text": "incoming r8"
+      },
+      {
+        "addr": null,
+        "defines": [
+          "r9"
+        ],
+        "id": 3,
+        "kind": "parameter",
+        "text": "incoming r9"
+      },
+      {
+        "addr": "0x140038930",
+        "defines": [],
+        "id": 4,
+        "kind": "instruction",
+        "text": "sub rsp, 0x28"
+      },
+      {
+        "addr": "0x140038934",
+        "defines": [
+          "rax",
+          "rcx",
+          "rdx",
+          "r8",
+          "r9",
+          "r10",
+          "r11"
+        ],
+        "id": 5,
+        "kind": "instruction",
+        "text": "call 0x140038950"
+      },
+      {
+        "addr": "0x140038939",
+        "defines": [],
+        "id": 6,
+        "kind": "instruction",
+        "text": "add rsp, 0x28"
+      },
+      {
+        "addr": "0x14003893d",
+        "defines": [],
+        "id": 7,
+        "kind": "instruction",
+        "text": "jmp 0x1400387b0"
+      }
+    ],
+    "flow_parameter_uses": [
+      [
+        "rcx",
+        "0x140038934"
+      ],
+      [
+        "rdx",
+        "0x140038934"
+      ],
+      [
+        "r8",
+        "0x140038934"
+      ],
+      [
+        "r9",
+        "0x140038934"
+      ]
+    ],
+    "flow_parameters": [
+      "rcx",
+      "rdx",
+      "r8",
+      "r9"
+    ],
+    "flow_summary": {
+      "edges": 4,
+      "effects": 1,
+      "nodes": 8,
+      "parameters": [
+        "rcx",
+        "rdx",
+        "r8",
+        "r9"
+      ],
+      "truncated": false
+    },
+    "function": {
+      "basic_blocks": 1,
+      "body_ranges": [
+        [
+          "0x140038930",
+          "0x140038942"
+        ]
+      ],
+      "callers": 0,
+      "calls_out": 2,
+      "default_name": "entry",
+      "discovered_by": "entry_point",
+      "end": "0x140038942",
+      "entry": "0x140038930",
+      "instructions": 4,
+      "jump_tables": [],
+      "name": "entry",
+      "name_source": "entry_point",
+      "returns": false,
+      "size": 18,
+      "tail_calls": 1,
+      "thunk_of": null,
+      "truncated": false,
+      "unresolved_indirect_jumps": 0
+    },
+    "incoming_references": [],
+    "native_api": {
+      "api_calls_by_category": {},
+      "entry": "0x140038930",
+      "function": "entry",
+      "internal_calls": [
+        {
+          "name": "sub_140038950",
+          "site": "0x140038934",
+          "target": "0x140038950"
+        },
+        {
+          "name": "sub_1400387b0",
+          "site": "0x140038942",
+          "target": "0x1400387b0"
+        }
+      ],
+      "jump_tables": [],
+      "unresolved_indirect_calls": [],
+      "unresolved_indirect_jumps": 0
+    },
+    "outgoing_references": [
+      {
+        "from": "0x140038934",
+        "kind": "call",
+        "name": "sub_140038950",
+        "to": "0x140038950"
+      },
+      {
+        "from": "0x14003893d",
+        "kind": "jump",
+        "name": "sub_1400387b0",
+        "to": "0x1400387b0"
+      }
+    ],
+    "pseudocode": "int64_t entry()\n{\n    sub_140038950();\n    return sub_1400387b0(); /* tail call */\n}\n",
+    "referenced_names": [
+      {
+        "from": "0x140038934",
+        "kind": "call",
+        "name": "sub_140038950",
+        "to": "0x140038950"
+      },
+      {
+        "from": "0x14003893d",
+        "kind": "jump",
+        "name": "sub_1400387b0",
+        "to": "0x1400387b0"
+      }
+    ],
+    "referenced_strings": [],
+    "signature": "int64_t entry()",
+    "unresolved_calls": []
+  },
+  "summary": "entry at 0x140038930: 1 blocks, 4 instructions, calls 1 functions, called from 0 places, uses 0 strings.",
+  "confidence": "inferred",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.7.0",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "register_level",
+      "message": "variables are machine registers and stack slots; types are not recovered"
+    },
+    {
+      "code": "calling_convention_assumed",
+      "message": "call arguments follow the usual x86_64 convention and may be wrong for unusual functions"
+    },
+    {
+      "code": "conditions_from_flags",
+      "message": "branch conditions are rebuilt from the last compare and may be approximate"
+    },
+    {
+      "code": "pseudo_code_inferred",
+      "message": "the pseudo-C is a reading aid built by the clean-room lifter, not compiler output"
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 1,
+    "total": 1
+  },
+  "locations": [
+    {
+      "kind": "address",
+      "value": "0x140038930",
+      "label": "entry"
+    }
+  ],
+  "links": []
+}

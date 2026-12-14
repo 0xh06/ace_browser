@@ -1,0 +1,144 @@
+{
+  "id": "ev_dd43de0f29b58ed967c0767f154ed4fd3e3051c0afb547f086bb97faf95f2390",
+  "subject": {
+    "kind": "pe",
+    "sha256": "f9fab54ea2db94c057213329abefb94a64a9b12a455faa35d4f38f09287b55fb",
+    "name": "zen.exe"
+  },
+  "operation": "native_strings_find",
+  "params": {
+    "case_sensitive": false,
+    "limit": 8,
+    "mode": "literal",
+    "offset": 0,
+    "pattern": "Zen"
+  },
+  "result": {
+    "matches": [
+      {
+        "address": "0x140066bd2",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "OFTWARE\\Mozilla\\Zen\\Launcher"
+      },
+      {
+        "address": "0x140066cc0",
+        "reference_count": 1,
+        "references": [
+          {
+            "from": "0x140042a20",
+            "function": "sub_1400429e0"
+          }
+        ],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "Zen Launcher"
+      },
+      {
+        "address": "0x14006a080",
+        "reference_count": 1,
+        "references": [
+          {
+            "from": "0x140066948",
+            "function": null
+          }
+        ],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "https://updates.zen-browser.app/updates/browser/%BUILD_TARGET%/%CHANNEL%/update.xml"
+      },
+      {
+        "address": "0x14006b7b4",
+        "reference_count": 1,
+        "references": [
+          {
+            "from": "0x140066938",
+            "function": null
+          }
+        ],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "https://github.com/zen-browser/desktop/commit/e5d2b101785807439474e49e9b8c96e96d6179b7"
+      },
+      {
+        "address": "0x14006c2f6",
+        "reference_count": 4,
+        "references": [
+          {
+            "from": "0x14002b9ac",
+            "function": "sub_14002b970"
+          },
+          {
+            "from": "0x14002b9f4",
+            "function": "sub_14002b970"
+          },
+          {
+            "from": "0x14002ba3f",
+            "function": "sub_14002b970"
+          },
+          {
+            "from": "0x14002ba85",
+            "function": "sub_14002b970"
+          }
+        ],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "SOFTWARE\\Policies\\Mozilla\\Zen"
+      },
+      {
+        "address": "0x14006dc8a",
+        "reference_count": 1,
+        "references": [
+          {
+            "from": "0x14002c89f",
+            "function": "sub_14002c740"
+          }
+        ],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "\\Mozilla\\Zen\\blocklist-"
+      },
+      {
+        "address": "0x14006ed31",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "zen.exe"
+      },
+      {
+        "address": "0x140137810",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rsrc",
+        "text": "zen.exe"
+      }
+    ],
+    "total": 8
+  },
+  "summary": "8 strings match \"Zen\".",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.7.0",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "data_sections_only",
+      "message": "only strings stored in the file are searched (absence is not proof)"
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 8,
+    "total": 8
+  },
+  "locations": [],
+  "links": []
+}

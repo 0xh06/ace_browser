@@ -1,0 +1,56 @@
+{
+  "states": [
+    {
+      "changed": [
+        "expanded"
+      ],
+      "file": "state-1.png",
+      "index": 0,
+      "kind": "menu",
+      "label": "Getting Started",
+      "sha256": "5ef50a64ab4cda13102d06bcb0b180ecba26308696bce099b70bfc88f781fe25"
+    },
+    {
+      "changed": [
+        "expanded"
+      ],
+      "file": "state-2.png",
+      "index": 1,
+      "kind": "menu",
+      "label": "Useful Links",
+      "sha256": "2c4631592152768f6273e8e7f9f32f8040d2947d3657e73008fe3e31cc59311e"
+    },
+    {
+      "changed": [
+        "tab selected"
+      ],
+      "file": "state-3.png",
+      "index": 2,
+      "kind": "tab",
+      "label": "Compact Mode Aura's Compact Mode gives you more screen real estate by hiding the",
+      "sha256": "400eeaa1a01051eb0b579b14b34b9eb12aba688c5e08089495492911c781809a"
+    },
+    {
+      "changed": [
+        "tab selected"
+      ],
+      "file": "state-4.png",
+      "index": 3,
+      "kind": "tab",
+      "label": "Glance Glance allows you to quickly preview links and switch between your most u",
+      "sha256": "ac042dbfc3bcb13789e2b6dc3e6d5464db992882b629ce823116b9dee88b9222"
+    },
+    {
+      "changed": [
+        "tab selected"
+      ],
+      "file": "state-5.png",
+      "index": 4,
+      "kind": "tab",
+      "label": "Split View Split View allows you to view two tabs side by side, making it easier",
+      "sha256": "42b72a5c6aefc817f0a99688627e0477cdd081ccf837fdfe026e43f822483cbe"
+    }
+  ],
+  "url": "http://127.0.0.1:56674/",
+  "width": 1440
+}

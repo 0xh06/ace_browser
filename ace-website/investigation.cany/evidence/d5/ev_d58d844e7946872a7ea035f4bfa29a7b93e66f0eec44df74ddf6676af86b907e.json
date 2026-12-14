@@ -1,0 +1,61 @@
+{
+  "id": "ev_d58d844e7946872a7ea035f4bfa29a7b93e66f0eec44df74ddf6676af86b907e",
+  "subject": {
+    "kind": "website",
+    "name": "http://127.0.0.1:56674/"
+  },
+  "operation": "web_site_open",
+  "params": {
+    "height": 900,
+    "url": "http://127.0.0.1:56674/",
+    "width": 1440
+  },
+  "result": {
+    "browser": "Chrome/159.0.8154.58",
+    "dialogs": [],
+    "facts": {
+      "forms": 0,
+      "height": 5310,
+      "images": 0,
+      "lang": "en",
+      "links": 49,
+      "ready": "complete",
+      "title": "Aura Browser",
+      "url": "http://127.0.0.1:56674/",
+      "width": 1425
+    },
+    "health": null,
+    "own_browser": false,
+    "signed_in": false,
+    "signed_in_site": null,
+    "title": "Aura Browser",
+    "url": "http://127.0.0.1:56674/"
+  },
+  "summary": "Opened http://127.0.0.1:56674/: \"Aura Browser\".",
+  "confidence": "observed",
+  "authority": "our-run",
+  "environment": {
+    "clean_room": true,
+    "engine": "cdp",
+    "engine_version": "1.3",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "private_profile",
+      "message": "A fresh private browser: pages behind a login show their signed-out state."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 1,
+    "total": 1
+  },
+  "locations": [
+    {
+      "kind": "url",
+      "value": "http://127.0.0.1:56674/"
+    }
+  ],
+  "links": []
+}

@@ -1,0 +1,307 @@
+{
+  "version": 7,
+  "name": "zen-browser.app",
+  "request": "je veux recree le meme site je vais garder mes logo et mes descriptions",
+  "target": {
+    "kind": "website",
+    "url": "https://zen-browser.app/"
+  },
+  "stack": "Builder's choice",
+  "status": "ready",
+  "note": "Ready: you called it done. Everything so far is kept; a new message carries on from here.",
+  "created_ms": 1797118214208,
+  "updated_ms": 1797120325801,
+  "checks": [
+    {
+      "round": 1,
+      "check": "web-visual",
+      "passed": true,
+      "similarity": 55.87488296468315,
+      "note": "start page: 57% (1440 px: 66% alike (layout 76%, detail 56%; page height 5094 vs 5310 px); 768 px: 57% alike (layout 71%, detail 42%; page height 3710 vs 3896 px); 390 px: 46% alike (layout 61%, detail 32%; page height 3818 vs 4169 px); text 83% alike; missing words: zen, discord, having, history, scroll, through, twilight; structure 85% alike; missing parts: 5 videos, 4 images; at 1440 px: the \"welcome to a calmer internet\" main: 4 per row vs 2; the section: padding 0 0 0 0 vs the original's 144 0 144 0, 1 per row vs 2; the \"Our Sponsors\" section: 3 per row vs 2; the \"Our Core Values\" section: 4 per row vs 3; at 768 px: subheadings 48 px, the original's 60 px; the nav: content column 1280 px vs 768 px; the nav: padding 0 0 0 0 vs the original's 8 16 8 16; the \"welcome to a calmer internet\" main: 4 per row vs 3, content column 1280 px vs 768 px; the section: padding 0 0 0 0 vs the original's 48 0 48 0, 1 per row vs 3; at 390 px: the nav: padding 0 0 0 0 vs the original's 8 16 8 16; the section: padding 0 0 0 0 vs the original's 48 0 48 0, 1 per row vs 4; the \"Our Core Values\" section: 2 per row vs 3; the \"Follow Us\" footer: padding 0 0 0 0 vs the original's 48 16 48 16, content column 1280 px vs 576 px) | /mods: 39% (1440 px: 63% alike (layout 72%, detail 54%; page height 2641 vs 2742 px); 768 px: 24% alike (layout 34%, detail 15%; page height 3144 vs 2986 px); 390 px: 31% alike (layout 41%, detail 21%; page height 5513 vs 5418 px); text 74% alike; missing headings: \"sleek border by @Lumio4u\", \"Better Find Bar by @RobotoSkunk\", \"Custom MenuButton by @lindongbin\", \"CustomCursor by @GunGunGun\", \"No pinned tab reset btn by @spicybackend\", \"Better Unloaded Tabs by @Felkazz\", \"Only Reset On Hover by @TheCatRiX\", \"Bigger Mute Button by @jvabn\"; missing words: zen, better, ctrltab, menubutton, scrollbar, size, text, ajkuftic, bigger, btn, change, customcursor; structure 77% alike; missing parts: 12 images; at 1440 px: body text 16 px, the original's 60 px; the \"sleek border by @Lumio4u\" main: padding 128 32 64 32 vs the original's 0 32 0 32; the header: content column 1280 px vs 768 px; the \"Follow Us\" footer: padding 0 0 0 0 vs the original's 96 96 96 96; the section: no content column (the original's is 576 px); at 768 px: body text 16 px, the original's 60 px; the nav: content column 1280 px vs 768 px; the nav: padding 0 0 0 0 vs the original's 8 16 8 16; the \"sleek border by @Lumio4u\" main: padding 64 24 64 24 vs the original's 0 24 0 24, content column 1280 px vs 768 px; the header: content column 1280 px vs 768 px; at 390 px: body text 16 px, the original's 60 px; the nav: padding 0 0 0 0 vs the original's 8 16 8 16; the \"sleek border by @Lumio4u\" main: padding 64 16 64 16 vs the original's 0 16 0 16, 3 per row vs 2, content column 1280 px vs 768 px; the header: content column 1280 px vs 768 px; the \"Follow Us\" footer: padding 0 0 0 0 vs the original's 48 16 48 16, content column 1280 px vs 576 px) | /release-notes: 52% (1440 px: 56% alike (layout 68%, detail 45%; page height 12000 vs 3925 px); 768 px: 51% alike (layout 69%, detail 32%; page height 12000 vs 4632 px); 390 px: 49% alike (layout 64%, detail 35%; page height 12000 vs 7185 px); text 19% alike; missing words: gh, zen, firefox, of, macos, github, space, sites, workflow, being, instead, will; structure 28% alike; missing parts: 157 lists, 55 sections; spacing the original uses that the build doesn't: 40px; at 1440 px: subheadings 24 px, the original's 16 px; body text 16 px, the original's 60 px; the main: padding 128 32 96 32 vs the original's 16 32 16 32, 2 per row vs 1; the section: padding 48 0 0 0 vs the original's 96 0 0 0; the section: padding 0 0 0 0 vs the original's 96 0 0 0; the section: padding 0 0 0 0 vs the original's 96 0 0 0; at 768 px: subheadings 24 px, the original's 16 px; body text 16 px, the original's 60 px; the nav: content column 1280 px vs 768 px; the nav: padding 0 0 0 0 vs the original's 8 16 8 16; the main: padding 64 24 96 24 vs the original's 16 24 16 24, content column 1280 px vs 768 px; the section: padding 48 0 0 0 vs the original's 96 0 0 0; at 390 px: subheadings 24 px, the original's 16 px; body text 16 px, the original's 60 px; the nav: padding 0 0 0 0 vs the original's 8 16 8 16; the main: padding 64 16 96 16 vs the original's 16 16 16 16, 3 per row vs 2; the section: padding 48 0 0 0 vs the original's 96 0 0 0; the section: padding 0 0 0 0 vs the original's 96 0 0 0, 1 per row vs 2) | /about: 62% (1440 px: 78% alike (layout 84%, detail 71%; page height 3035 vs 3060 px); 768 px: 60% alike (layout 71%, detail 49%; page height 2893 vs 2902 px); 390 px: 50% alike (layout 64%, detail 36%; page height 3456 vs 3323 px); text 70% alike; missing words: active, zen, design, adam, app, aur, big, brhmdev, bryan, builds, canoa, certificate; structure 86% alike; spacing the original uses that the build doesn't: 40px; at 1440 px: subheadings 48 px, the original's 16 px; body text 16 px, the original's 60 px; the \"Follow Us\" footer: padding 0 0 0 0 vs the original's 96 96 96 96; at 768 px: subheadings 48 px, the original's 16 px; body text 16 px, the original's 60 px; the nav: content column 1280 px vs 768 px; the nav: padding 0 0 0 0 vs the original's 8 16 8 16; the main: 1 per row vs 2, content column 1280 px vs 768 px; the \"Follow Us\" footer: padding 0 0 0 0 vs the original's 48 16 48 16, content column 1280 px vs 768 px; at 390 px: subheadings 36 px, the original's 16 px; body text 16 px, the original's 60 px; the nav: padding 0 0 0 0 vs the original's 8 16 8 16; the main: content column 1280 px vs 896 px; the \"Follow Us\" footer: padding 0 0 0 0 vs the original's 48 16 48 16, content column 1280 px vs 576 px) | /donate: 69% (1440 px: 83% alike (layout 89%, detail 77%; page height 1580 vs 1632 px); 768 px: 63% alike (layout 72%, detail 53%; page height 1594 vs 1736 px); 390 px: 62% alike (layout 75%, detail 48%; page height 2166 vs 2218 px); text 95% alike; missing words: zen, discord, twilight; structure 91% alike; spacing the original uses that the build doesn't: 40px; at 1440 px: subheadings 60 px, the original's 16 px; body text 16 px, the original's 60 px; the \"Follow Us\" footer: padding 0 0 0 0 vs the original's 96 96 96 96; at 768 px: subheadings 60 px, the original's 16 px; body text 16 px, the original's 60 px; the nav: content column 1280 px vs 768 px; the nav: padding 0 0 0 0 vs the original's 8 16 8 16; the main: content column 1280 px vs 768 px; the \"Follow Us\" footer: padding 0 0 0 0 vs the original's 48 16 48 16, content column 1280 px vs 768 px; at 390 px: subheadings 48 px, the original's 16 px; body text 16 px, the original's 60 px; the nav: padding 0 0 0 0 vs the original's 8 16 8 16; the main: content column 1280 px vs 768 px; the \"Follow Us\" footer: padding 0 0 0 0 vs the original's 48 16 48 16, content column 1280 px vs 576 px) | opened menus and pop-ups at 1440 px: the \"Getting Started\" menu 72% alike, the \"Useful Links\" menu 77% alike",
+      "artifacts": [
+        "checks\\round-1\\screenshot-1440.png",
+        "checks\\round-1\\screenshot-768.png",
+        "checks\\round-1\\screenshot-390.png",
+        "checks\\round-1\\routes/mods\\screenshot-1440.png",
+        "checks\\round-1\\routes/mods\\screenshot-768.png",
+        "checks\\round-1\\routes/mods\\screenshot-390.png",
+        "checks\\round-1\\routes/release-notes\\screenshot-1440.png",
+        "checks\\round-1\\routes/release-notes\\screenshot-768.png",
+        "checks\\round-1\\routes/release-notes\\screenshot-390.png",
+        "checks\\round-1\\routes/about\\screenshot-1440.png",
+        "checks\\round-1\\routes/about\\screenshot-768.png",
+        "checks\\round-1\\routes/about\\screenshot-390.png",
+        "checks\\round-1\\routes/donate\\screenshot-1440.png",
+        "checks\\round-1\\routes/donate\\screenshot-768.png",
+        "checks\\round-1\\routes/donate\\screenshot-390.png"
+      ],
+      "at_ms": 1797119405187,
+      "pages": [
+        {
+          "name": "start page",
+          "dir": "",
+          "similarity": 56.51219249094701
+        },
+        {
+          "name": "/mods",
+          "dir": "routes/mods",
+          "similarity": 39.38863525463149
+        },
+        {
+          "name": "/release-notes",
+          "dir": "routes/release-notes",
+          "similarity": 52.05110231708259
+        },
+        {
+          "name": "/about",
+          "dir": "routes/about",
+          "similarity": 62.476278535480326
+        },
+        {
+          "name": "/donate",
+          "dir": "routes/donate",
+          "similarity": 68.94620622527432
+        }
+      ],
+      "claims": [
+        {
+          "title": "The start page doesn't scroll sideways at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "The start page doesn't scroll sideways at 768 px",
+          "passed": true
+        },
+        {
+          "title": "The start page doesn't scroll sideways at 390 px",
+          "passed": true
+        },
+        {
+          "title": "The start page has the original's landmarks",
+          "passed": true
+        },
+        {
+          "title": "/mods doesn't scroll sideways at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "/mods doesn't scroll sideways at 768 px",
+          "passed": true
+        },
+        {
+          "title": "/mods doesn't scroll sideways at 390 px",
+          "passed": true
+        },
+        {
+          "title": "/mods has the original's landmarks",
+          "passed": true
+        },
+        {
+          "title": "/release-notes doesn't scroll sideways at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "/release-notes doesn't scroll sideways at 768 px",
+          "passed": true
+        },
+        {
+          "title": "/release-notes doesn't scroll sideways at 390 px",
+          "passed": true
+        },
+        {
+          "title": "/release-notes has the original's landmarks",
+          "passed": true
+        },
+        {
+          "title": "/about doesn't scroll sideways at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "/about doesn't scroll sideways at 768 px",
+          "passed": true
+        },
+        {
+          "title": "/about doesn't scroll sideways at 390 px",
+          "passed": true
+        },
+        {
+          "title": "/about has the original's landmarks",
+          "passed": true
+        },
+        {
+          "title": "/donate doesn't scroll sideways at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "/donate doesn't scroll sideways at 768 px",
+          "passed": true
+        },
+        {
+          "title": "/donate doesn't scroll sideways at 390 px",
+          "passed": true
+        },
+        {
+          "title": "/donate has the original's landmarks",
+          "passed": true
+        },
+        {
+          "title": "the \"Getting Started\" menu opens in the build at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "the \"Useful Links\" menu opens in the build at 1440 px",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "check": "web-visual",
+      "passed": true,
+      "similarity": 59.61944219183347,
+      "note": "start page: 58% (1440 px: 66% alike (layout 76%, detail 55%; page height 5094 vs 5311 px); 768 px: 59% alike (layout 72%, detail 45%; page height 3710 vs 3958 px); 390 px: 51% alike (layout 67%, detail 35%; page height 3818 vs 3947 px); text 97% alike; missing words: zen, discord, twilight; structure 90% alike; missing parts: 5 videos; at 1440 px: the section: 1 per row vs 2; the \"Our Core Values\" section: 1 per row vs 3; at 768 px: the nav: padding 0 0 0 0 vs the original's 8 16 8 16; the \"welcome to a calmer internet\" main: 2 per row vs 3; the \"Our Sponsors\" section: 2 per row vs 1; the \"Our Core Values\" section: 1 per row vs 3; at 390 px: the nav: padding 0 0 0 0 vs the original's 8 16 8 16; the \"Our Core Values\" section: 1 per row vs 3) | /mods: 46% (1440 px: 64% alike (layout 73%, detail 56%; page height 2641 vs 2731 px); 768 px: 36% alike (layout 46%, detail 26%; page height 3144 vs 3094 px); 390 px: 38% alike (layout 48%, detail 29%; page height 5513 vs 5610 px); text 74% alike; missing headings: \"sleek border by @Lumio4u\", \"Better Find Bar by @RobotoSkunk\", \"Custom MenuButton by @lindongbin\", \"CustomCursor by @GunGunGun\", \"No pinned tab reset btn by @spicybackend\", \"Better Unloaded Tabs by @Felkazz\", \"Only Reset On Hover by @TheCatRiX\", \"Bigger Mute Button by @jvabn\"; missing words: zen, better, ctrltab, menubutton, scrollbar, size, text, ajkuftic, bigger, btn, change, customcursor; structure 97% alike; at 1440 px: the section: no content column (the original's is 576 px); at 768 px: the nav: padding 0 0 0 0 vs the original's 8 16 8 16; the section: 2 per row vs 1, no content column (the original's is 576 px); at 390 px: the nav: padding 0 0 0 0 vs the original's 8 16 8 16; the section: 2 per row vs 1, no content column (the original's is 576 px)) | /release-notes: 62% (1440 px: 63% alike (layout 76%, detail 50%; page height 12000 vs 8068 px); 768 px: 59% alike (layout 75%, detail 43%; page height 12000 vs 10527 px); 390 px: 63% alike (layout 75%, detail 50%; page height 12000 vs 12000 px); text 32% alike; missing words: gh, zen, firefox, of, macos, github, space, workflow, being, instead, will, such; structure 56% alike; missing parts: 110 lists, 45 sections; spacing the original uses that the build doesn't: 128px; at 1440 px: the main: 2 per row vs 1; the section: 2 per row vs 1; the section: 2 per row vs 1; the section: 2 per row vs 1; at 768 px: the nav: padding 0 0 0 0 vs the original's 8 16 8 16; the section: 1 per row vs 2; the section: 1 per row vs 2; the section: 1 per row vs 2; at 390 px: the nav: padding 0 0 0 0 vs the original's 8 16 8 16; the main: 3 per row vs 2; the section: 1 per row vs 2; the section: 3 per row vs 2) | /about: 63% (1440 px: 78% alike (layout 84%, detail 72%; page height 3035 vs 3060 px); 768 px: 60% alike (layout 71%, detail 49%; page height 2893 vs 2950 px); 390 px: 51% alike (layout 66%, detail 35%; page height 3456 vs 3407 px); text 70% alike; missing words: active, zen, design, adam, app, aur, big, brhmdev, bryan, builds, canoa, certificate; structure 100% alike; at 768 px: the nav: padding 0 0 0 0 vs the original's 8 16 8 16; the main: 1 per row vs 2; at 390 px: the nav: padding 0 0 0 0 vs the original's 8 16 8 16) | /donate: 69% (1440 px: 83% alike (layout 89%, detail 77%; page height 1580 vs 1632 px); 768 px: 64% alike (layout 73%, detail 55%; page height 1594 vs 1784 px); 390 px: 60% alike (layout 71%, detail 49%; page height 2166 vs 2302 px); text 95% alike; missing words: zen, discord, twilight; structure 100% alike; at 768 px: the nav: padding 0 0 0 0 vs the original's 8 16 8 16; at 390 px: the nav: padding 0 0 0 0 vs the original's 8 16 8 16) | opened menus and pop-ups at 1440 px: the \"Getting Started\" menu 72% alike, the \"Useful Links\" menu 76% alike",
+      "artifacts": [
+        "checks\\round-2\\screenshot-1440.png",
+        "checks\\round-2\\screenshot-768.png",
+        "checks\\round-2\\screenshot-390.png",
+        "checks\\round-2\\routes/mods\\screenshot-1440.png",
+        "checks\\round-2\\routes/mods\\screenshot-768.png",
+        "checks\\round-2\\routes/mods\\screenshot-390.png",
+        "checks\\round-2\\routes/release-notes\\screenshot-1440.png",
+        "checks\\round-2\\routes/release-notes\\screenshot-768.png",
+        "checks\\round-2\\routes/release-notes\\screenshot-390.png",
+        "checks\\round-2\\routes/about\\screenshot-1440.png",
+        "checks\\round-2\\routes/about\\screenshot-768.png",
+        "checks\\round-2\\routes/about\\screenshot-390.png",
+        "checks\\round-2\\routes/donate\\screenshot-1440.png",
+        "checks\\round-2\\routes/donate\\screenshot-768.png",
+        "checks\\round-2\\routes/donate\\screenshot-390.png"
+      ],
+      "at_ms": 1797119695130,
+      "pages": [
+        {
+          "name": "start page",
+          "dir": "",
+          "similarity": 58.38590562272977
+        },
+        {
+          "name": "/mods",
+          "dir": "routes/mods",
+          "similarity": 46.29598680987156
+        },
+        {
+          "name": "/release-notes",
+          "dir": "routes/release-notes",
+          "similarity": 61.51283743368578
+        },
+        {
+          "name": "/about",
+          "dir": "routes/about",
+          "similarity": 62.88986661528953
+        },
+        {
+          "name": "/donate",
+          "dir": "routes/donate",
+          "similarity": 69.0126144775907
+        }
+      ],
+      "claims": [
+        {
+          "title": "The start page doesn't scroll sideways at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "The start page doesn't scroll sideways at 768 px",
+          "passed": true
+        },
+        {
+          "title": "The start page doesn't scroll sideways at 390 px",
+          "passed": true
+        },
+        {
+          "title": "The start page has the original's landmarks",
+          "passed": true
+        },
+        {
+          "title": "/mods doesn't scroll sideways at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "/mods doesn't scroll sideways at 768 px",
+          "passed": true
+        },
+        {
+          "title": "/mods doesn't scroll sideways at 390 px",
+          "passed": true
+        },
+        {
+          "title": "/mods has the original's landmarks",
+          "passed": true
+        },
+        {
+          "title": "/release-notes doesn't scroll sideways at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "/release-notes doesn't scroll sideways at 768 px",
+          "passed": true
+        },
+        {
+          "title": "/release-notes doesn't scroll sideways at 390 px",
+          "passed": true
+        },
+        {
+          "title": "/release-notes has the original's landmarks",
+          "passed": true
+        },
+        {
+          "title": "/about doesn't scroll sideways at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "/about doesn't scroll sideways at 768 px",
+          "passed": true
+        },
+        {
+          "title": "/about doesn't scroll sideways at 390 px",
+          "passed": true
+        },
+        {
+          "title": "/about has the original's landmarks",
+          "passed": true
+        },
+        {
+          "title": "/donate doesn't scroll sideways at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "/donate doesn't scroll sideways at 768 px",
+          "passed": true
+        },
+        {
+          "title": "/donate doesn't scroll sideways at 390 px",
+          "passed": true
+        },
+        {
+          "title": "/donate has the original's landmarks",
+          "passed": true
+        },
+        {
+          "title": "the \"Getting Started\" menu opens in the build at 1440 px",
+          "passed": true
+        },
+        {
+          "title": "the \"Useful Links\" menu opens in the build at 1440 px",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "agent_session": null,
+  "agent_session_by": "opencode",
+  "capture_deep": true,
+  "allowed_actions": [],
+  "last_reply": "J'ai appliqué les corrections d'espacements, de balises et d'images sur toutes les pages ; je termine la vérification dans le navigateur.",
+  "asset_budget_usd": 5.0,
+  "generate_assets": false
+}

@@ -1,0 +1,195 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig, RELEASE_NOTES } from '../data/siteContent';
+
+const badgeColorMap: Record<string, string> = {
+  Security: '#bf3316',
+  Fixed: '#e3401f',
+  Added: '#fe846b',
+  Change: '#f7a74b',
+};
+
+const categories = ['Security', 'Fixed', 'Added', 'Change'] as const;
+---
+
+<BaseLayout title={`Release notes - ${siteConfig.brand.shortName}`} description="Stay up to date with the latest changes and improvements.">
+  <main class="mx-auto max-w-[768px] lg:max-w-[1280px] py-4 px-4 md:px-6 lg:px-8 mt-16 lg:mt-48 mb-24 flex flex-col">
+    <!-- Changelog Header -->
+    <header class="flex flex-col gap-6 max-w-[768px]">
+      <p class="m-0 text-[60px] font-bold leading-none tracking-tight text-[var(--text-main)]">
+        Changelog
+      </p>
+      <p class="m-0 text-[16px] font-medium leading-relaxed text-[var(--text-main)]/85">
+        Stay up to date with the latest changes to {siteConfig.brand.shortName}, now at{' '}
+        <a href="#v1.26" class="text-[#f76f53] font-medium underline underline-offset-2">
+          v1.26
+        </a>
+        ! We've been working hard to make {siteConfig.brand.name} the best it can be. Thanks everyone for your feedback! ❤️
+      </p>
+
+      <div class="flex flex-wrap items-center gap-4 pt-2 relative">
+        <a href="/donate" class="btn-primary">
+          Give us some support!
+        </a>
+
+        <div class="relative">
+          <button
+            type="button"
+            id="version-nav-btn"
+            aria-expanded="false"
+            aria-controls="version-nav-menu"
+            class="btn-secondary cursor-pointer border-0"
+          >
+            Navigate to version...
+          </button>
+          <div
+            id="version-nav-menu"
+            class="hidden absolute left-0 top-full mt-2 w-56 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-page)] p-2 shadow-xl z-30"
+          >
+            <ul class="list-none m-0 p-0 flex flex-col gap-1">
+              <li>
+                <a href="#preview-channel" class="version-jump-link block rounded-lg px-3 py-2 text-[14px] font-medium text-[var(--text-main)] no-underline hover:bg-[var(--bg-muted)]">
+                  Preview (v1.27p)
+                </a>
+              </li>
+              {RELEASE_NOTES.map((entry) => (
+                <li>
+                  <a
+                    href={`#${entry.version}`}
+                    class="version-jump-link flex items-center justify-between rounded-lg px-3 py-2 text-[14px] font-medium text-[var(--text-main)] no-underline hover:bg-[var(--bg-muted)]"
+                  >
+                    <span>{entry.version}</span>
+                    <span class="text-[12px] text-[var(--text-subtle)]">{entry.date}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Preview Channel Banner Section -->
+    <section id="preview-channel" class="pt-24 mt-10 flex flex-col lg:flex-row gap-10">
+      <div class="lg:w-[240px] shrink-0 flex flex-col gap-2">
+        <a
+          href="/download"
+          class="inline-flex items-center justify-center w-fit h-[24px] px-3 rounded-full bg-[#f76f53] text-[#f2f0e3] text-[12px] font-medium no-underline"
+        >
+          Preview
+        </a>
+        <span class="text-[14px] font-bold text-[var(--text-main)]">Preview changes v1.27p</span>
+        <span class="text-[12px] font-bold text-[#f76f53]">• Release Notes</span>
+      </div>
+
+      <div class="flex-1 flex flex-col gap-6">
+        <div class="rounded-[12px] bg-[var(--bg-muted)] p-4 flex items-start gap-3">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f0b100" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 mt-0.5" aria-hidden="true">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+            <path d="M12 9v4" />
+            <path d="M12 17h.01" />
+          </svg>
+          <p class="m-0 text-[14px] font-medium text-[var(--text-main)]/85 leading-relaxed">
+            Please note that the Preview channel is an early-access build. It may contain bugs and unfinished features. If you encounter any issues, please share feedback on{' '}
+            <a href="/about" class="text-[#f76f53] underline underline-offset-2">the issues page</a>.
+          </p>
+        </div>
+
+        <ul class="list-none m-0 p-0 flex flex-col gap-3">
+          <li class="flex flex-col sm:flex-row gap-2 sm:gap-4 items-baseline">
+            <span class="text-[14px] font-bold w-[76px] shrink-0" style="color: #fe846b;">Added</span>
+            <span class="text-[16px] font-medium text-[var(--text-main)]/90">
+              Introducing Live Integrations! Hover a pinned tab to preview upcoming events, unread messages, and recent workspace files without switching tabs.
+            </span>
+          </li>
+          <li class="flex flex-col sm:flex-row gap-2 sm:gap-4 items-baseline">
+            <span class="text-[14px] font-bold w-[76px] shrink-0" style="color: #fe846b;">Added</span>
+            <span class="text-[16px] font-medium text-[var(--text-main)]/90">
+              Integrations run inside each tab's isolated session so nothing leaves your device. Each integration can be toggled individually in Settings.
+            </span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Release History Sections -->
+    {RELEASE_NOTES.map((entry) => (
+      <section
+        id={entry.version}
+        class="pt-24 mt-16 border-t border-[var(--border-subtle)] flex flex-col lg:flex-row gap-10"
+      >
+        <!-- Left metadata column -->
+        <div class="lg:w-[240px] shrink-0 flex flex-col gap-2">
+          <p class="m-0 text-[24px] font-bold text-[var(--text-main)]">{entry.version}</p>
+          <p class="m-0 text-[14px] font-medium text-[var(--text-muted)]">{entry.date}</p>
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-bold text-[#f76f53]">
+            {entry.baseVersion && <span>{entry.baseVersion}</span>}
+            <span>•</span>
+            <a href={`#${entry.version}`} class="text-[#f76f53] no-underline hover:underline">Release Archive</a>
+            <span>•</span>
+            <a href="/about" class="text-[#f76f53] no-underline hover:underline">Compare changes</a>
+          </div>
+          <p class="m-0 mt-1 text-[13px] font-medium text-[var(--text-muted)]">
+            Report issues on <a href="/about" class="text-[#f76f53] underline">the issues page</a>.
+          </p>
+        </div>
+
+        <!-- Right changelog grouped lists -->
+        <div class="flex-1 flex flex-col gap-8">
+          {entry.summary && (
+            <p class="m-0 text-[16px] font-bold text-[var(--text-main)]">{entry.summary}</p>
+          )}
+          {categories.map((cat) => {
+            const items = entry.changes.filter((c) => c.type === cat);
+            if (items.length === 0) return null;
+            return (
+              <ul class="list-none m-0 p-0 flex flex-col gap-2">
+                {items.map((change) => (
+                  <li class="flex flex-col sm:flex-row gap-1 sm:gap-4 items-baseline">
+                    <span
+                      class="text-[14px] font-bold w-[76px] shrink-0"
+                      style={`color: ${badgeColorMap[change.type] || '#f76f53'};`}
+                    >
+                      {change.type}
+                    </span>
+                    <span class="text-[16px] font-medium text-[var(--text-main)]/90 leading-relaxed">
+                      {change.text}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            );
+          })}
+        </div>
+      </section>
+    ))}
+  </main>
+
+  <script>
+    const versionBtn = document.getElementById('version-nav-btn');
+    const versionMenu = document.getElementById('version-nav-menu');
+    const jumpLinks = Array.from(document.querySelectorAll('.version-jump-link'));
+
+    versionBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isHidden = versionMenu?.classList.contains('hidden');
+      versionMenu?.classList.toggle('hidden', !isHidden);
+      versionBtn.setAttribute('aria-expanded', String(Boolean(isHidden)));
+    });
+
+    jumpLinks.forEach((link) => {
+      link.addEventListener('click', () => {
+        versionMenu?.classList.add('hidden');
+        versionBtn?.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement | null;
+      if (!target?.closest('#version-nav-menu') && !target?.closest('#version-nav-btn')) {
+        versionMenu?.classList.add('hidden');
+        versionBtn?.setAttribute('aria-expanded', 'false');
+      }
+    });
+  </script>
+</BaseLayout>

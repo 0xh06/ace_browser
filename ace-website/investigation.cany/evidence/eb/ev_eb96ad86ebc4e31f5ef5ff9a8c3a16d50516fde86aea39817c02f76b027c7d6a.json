@@ -1,0 +1,62 @@
+{
+  "id": "ev_eb96ad86ebc4e31f5ef5ff9a8c3a16d50516fde86aea39817c02f76b027c7d6a",
+  "subject": {
+    "kind": "website",
+    "name": "https://zen-browser.app/"
+  },
+  "operation": "web_page_states_capture",
+  "params": {
+    "max_states": 4,
+    "width": 1440
+  },
+  "result": {
+    "folder": "C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\capture\\states",
+    "found": 2,
+    "states": [
+      {
+        "changed": [],
+        "file": "state-1.png",
+        "index": 0,
+        "kind": "menu",
+        "label": "Getting Started",
+        "sha256": "6b5e65ba910bbc562d61adeaacbef311de61d26514e8bf69d7a1c415d15860af"
+      },
+      {
+        "changed": [],
+        "file": "state-2.png",
+        "index": 1,
+        "kind": "menu",
+        "label": "Useful Links",
+        "sha256": "21a7494823696d235f61e437a8211c70a29286a99538e985e22dcc683aa5bcc0"
+      }
+    ],
+    "url": "https://zen-browser.app/"
+  },
+  "summary": "Opened 2 of 2 control(s) on https://zen-browser.app/; 2 pictured in C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\capture\\states.",
+  "confidence": "observed",
+  "authority": "our-run",
+  "environment": {
+    "clean_room": false,
+    "engine": "cdp",
+    "engine_version": "1.3",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "first_controls",
+      "message": "Only the first controls found are opened, one at a time; menus inside menus and hover-only menus are not."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 2,
+    "total": 2
+  },
+  "locations": [
+    {
+      "kind": "url",
+      "value": "https://zen-browser.app/"
+    }
+  ],
+  "links": []
+}

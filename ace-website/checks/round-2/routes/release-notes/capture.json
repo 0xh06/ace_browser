@@ -1,0 +1,5455 @@
+{
+  "a11y": {
+    "images_without_alt": 0,
+    "landmarks": {
+      "banner": 1,
+      "contentinfo": 1,
+      "main": 1,
+      "navigation": 4
+    },
+    "lang": "en",
+    "unnamed_controls": 0,
+    "unnamed_examples": []
+  },
+  "assets": {
+    "images": []
+  },
+  "design": {
+    "backgrounds": [
+      {
+        "count": 5,
+        "value": "#f2f0e3"
+      },
+      {
+        "count": 3,
+        "value": "#2e2e2e"
+      },
+      {
+        "count": 2,
+        "value": "#0000000d"
+      },
+      {
+        "count": 1,
+        "value": "#f76f53"
+      }
+    ],
+    "font_sizes": [
+      {
+        "count": 108,
+        "value": "16px"
+      },
+      {
+        "count": 103,
+        "value": "14px"
+      },
+      {
+        "count": 80,
+        "value": "12px"
+      },
+      {
+        "count": 32,
+        "value": "13px"
+      },
+      {
+        "count": 16,
+        "value": "24px"
+      },
+      {
+        "count": 4,
+        "value": "14.4px"
+      },
+      {
+        "count": 2,
+        "value": "60px"
+      },
+      {
+        "count": 1,
+        "value": "18px"
+      }
+    ],
+    "font_weights": [
+      {
+        "count": 186,
+        "value": "700"
+      },
+      {
+        "count": 146,
+        "value": "500"
+      },
+      {
+        "count": 10,
+        "value": "400"
+      },
+      {
+        "count": 4,
+        "value": "600"
+      }
+    ],
+    "fonts": [
+      {
+        "count": 346,
+        "value": "\"Bricolage Grotesque\", sans-serif"
+      }
+    ],
+    "max_widths": [
+      {
+        "count": 3,
+        "value": "1280px"
+      },
+      {
+        "count": 1,
+        "value": "768px"
+      },
+      {
+        "count": 1,
+        "value": "576px"
+      },
+      {
+        "count": 1,
+        "value": "1024px"
+      }
+    ],
+    "radii": [
+      {
+        "count": 6,
+        "value": "12px"
+      },
+      {
+        "count": 1,
+        "value": "9999px"
+      }
+    ],
+    "shadows": [
+      {
+        "count": 2,
+        "value": "rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+      },
+      {
+        "count": 1,
+        "value": "rgba(0, 0, 0, 0.15) 0px 4px 6px -1px"
+      }
+    ],
+    "spacing": [
+      {
+        "count": 183,
+        "value": "8px"
+      },
+      {
+        "count": 182,
+        "value": "16px"
+      },
+      {
+        "count": 38,
+        "value": "32px"
+      },
+      {
+        "count": 37,
+        "value": "40px"
+      },
+      {
+        "count": 33,
+        "value": "4px"
+      },
+      {
+        "count": 22,
+        "value": "96px"
+      },
+      {
+        "count": 20,
+        "value": "64px"
+      },
+      {
+        "count": 12,
+        "value": "24px"
+      },
+      {
+        "count": 6,
+        "value": "12px"
+      },
+      {
+        "count": 4,
+        "value": "6px"
+      },
+      {
+        "count": 4,
+        "value": "20px"
+      },
+      {
+        "count": 2,
+        "value": "10px"
+      },
+      {
+        "count": 2,
+        "value": "48px"
+      },
+      {
+        "count": 1,
+        "value": "192px"
+      },
+      {
+        "count": 1,
+        "value": "2px"
+      }
+    ],
+    "text_colors": [
+      {
+        "count": 98,
+        "value": "#f76f53"
+      },
+      {
+        "count": 84,
+        "value": "#2d2d2de6"
+      },
+      {
+        "count": 37,
+        "value": "#e3401f"
+      },
+      {
+        "count": 32,
+        "value": "#2e2e2eb8"
+      },
+      {
+        "count": 26,
+        "value": "#2e2e2e"
+      },
+      {
+        "count": 25,
+        "value": "#fe846b"
+      },
+      {
+        "count": 12,
+        "value": "#bf3316"
+      },
+      {
+        "count": 10,
+        "value": "#f2f0e3"
+      },
+      {
+        "count": 10,
+        "value": "#f7a74b"
+      },
+      {
+        "count": 10,
+        "value": "#f2f0e3d9"
+      },
+      {
+        "count": 2,
+        "value": "#2e2e2ed9"
+      }
+    ]
+  },
+  "forms": [],
+  "headings": [
+    {
+      "level": 2,
+      "text": "Follow Us"
+    },
+    {
+      "level": 2,
+      "text": "About Us"
+    },
+    {
+      "level": 2,
+      "text": "Get Started"
+    },
+    {
+      "level": 2,
+      "text": "Get Help"
+    }
+  ],
+  "lang": "en",
+  "layouts": [
+    {
+      "blocks": [
+        {
+          "background": "#f2f0e3",
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              32,
+              32
+            ],
+            "w": 1280,
+            "x": 73
+          },
+          "gap": 8,
+          "h": 102,
+          "pad": [
+            24,
+            32,
+            24,
+            32
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 1280,
+          "y": 0
+        },
+        {
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              32,
+              32
+            ],
+            "w": 1280,
+            "x": 73
+          },
+          "h": 6908,
+          "pad": [
+            16,
+            32,
+            16,
+            32
+          ],
+          "per_row": 2,
+          "tag": "main",
+          "w": 1280,
+          "y": 294
+        },
+        {
+          "column": {
+            "max_w": 768,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 768,
+            "x": 105
+          },
+          "gap": 24,
+          "h": 222,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "header",
+          "w": 768,
+          "y": 310
+        },
+        {
+          "gap": 40,
+          "h": 306,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 1216,
+          "y": 572
+        },
+        {
+          "gap": 40,
+          "h": 511,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 1216,
+          "y": 942
+        },
+        {
+          "gap": 40,
+          "h": 351,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 1216,
+          "y": 1517
+        },
+        {
+          "gap": 40,
+          "h": 501,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 1216,
+          "y": 1932
+        },
+        {
+          "gap": 40,
+          "h": 365,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 1216,
+          "y": 2497
+        },
+        {
+          "gap": 40,
+          "h": 365,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 1216,
+          "y": 2926
+        },
+        {
+          "gap": 40,
+          "h": 331,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 1216,
+          "y": 3355
+        },
+        {
+          "gap": 40,
+          "h": 331,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 1216,
+          "y": 3750
+        },
+        {
+          "gap": 40,
+          "h": 273,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 1216,
+          "y": 4145
+        },
+        {
+          "gap": 40,
+          "h": 297,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 1216,
+          "y": 4482
+        },
+        {
+          "gap": 40,
+          "h": 220,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 1216,
+          "y": 4843
+        },
+        {
+          "gap": 40,
+          "h": 242,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 1216,
+          "y": 5126
+        },
+        {
+          "gap": 40,
+          "h": 387,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 1216,
+          "y": 5432
+        },
+        {
+          "gap": 40,
+          "h": 242,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 1216,
+          "y": 5883
+        },
+        {
+          "gap": 40,
+          "h": 297,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 1216,
+          "y": 6188
+        },
+        {
+          "gap": 40,
+          "h": 220,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 1216,
+          "y": 6549
+        },
+        {
+          "gap": 40,
+          "h": 353,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 1216,
+          "y": 6833
+        },
+        {
+          "background": "#2e2e2e",
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 1233,
+            "x": 96
+          },
+          "gap": 64,
+          "h": 770,
+          "heading": "Follow Us",
+          "pad": [
+            96,
+            96,
+            96,
+            96
+          ],
+          "per_row": 3,
+          "tag": "footer",
+          "w": 1425,
+          "y": 7298
+        },
+        {
+          "column": {
+            "max_w": 576,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 576,
+            "x": 96
+          },
+          "gap": 16,
+          "h": 128,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 576,
+          "y": 7394
+        },
+        {
+          "gap": 40,
+          "h": 54,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 1233,
+          "y": 7586
+        },
+        {
+          "column": {
+            "max_w": 1024,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 1024,
+            "x": 96
+          },
+          "gap": 48,
+          "h": 180,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 1024,
+          "y": 7704
+        },
+        {
+          "gap": 8,
+          "h": 60,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 309,
+          "y": 7704
+        },
+        {
+          "gap": 8,
+          "h": 88,
+          "heading": "About Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 309,
+          "y": 7796
+        },
+        {
+          "h": 56,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 309,
+          "y": 7828
+        },
+        {
+          "gap": 8,
+          "h": 180,
+          "heading": "Get Started",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 309,
+          "y": 7704
+        },
+        {
+          "gap": 8,
+          "h": 180,
+          "heading": "Get Help",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 309,
+          "y": 7704
+        },
+        {
+          "gap": 8,
+          "h": 24,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 1233,
+          "y": 7948
+        }
+      ],
+      "page_h": 8068,
+      "page_w": 1425,
+      "type": {
+        "body": 60,
+        "h1": 0,
+        "h2": 16,
+        "h3": 0
+      },
+      "width": 1440
+    },
+    {
+      "blocks": [
+        {
+          "background": "#f2f0e3",
+          "column": {
+            "max_w": 768,
+            "pad": [
+              24,
+              24
+            ],
+            "w": 753,
+            "x": 0
+          },
+          "gap": 8,
+          "h": 64,
+          "pad": [
+            12,
+            24,
+            12,
+            24
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 753,
+          "y": 0
+        },
+        {
+          "column": {
+            "max_w": 768,
+            "pad": [
+              24,
+              24
+            ],
+            "w": 753,
+            "x": 0
+          },
+          "h": 9629,
+          "pad": [
+            16,
+            24,
+            16,
+            24
+          ],
+          "per_row": 2,
+          "tag": "main",
+          "w": 753,
+          "y": 128
+        },
+        {
+          "column": {
+            "max_w": 768,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 705,
+            "x": 24
+          },
+          "gap": 24,
+          "h": 222,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "header",
+          "w": 705,
+          "y": 144
+        },
+        {
+          "gap": 40,
+          "h": 425,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 705,
+          "y": 406
+        },
+        {
+          "gap": 40,
+          "h": 700,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 705,
+          "y": 895
+        },
+        {
+          "gap": 40,
+          "h": 514,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 705,
+          "y": 1658
+        },
+        {
+          "gap": 40,
+          "h": 664,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 705,
+          "y": 2236
+        },
+        {
+          "gap": 40,
+          "h": 528,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 705,
+          "y": 2963
+        },
+        {
+          "gap": 40,
+          "h": 528,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 705,
+          "y": 3555
+        },
+        {
+          "gap": 40,
+          "h": 494,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 705,
+          "y": 4146
+        },
+        {
+          "gap": 40,
+          "h": 494,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 705,
+          "y": 4704
+        },
+        {
+          "gap": 40,
+          "h": 436,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 705,
+          "y": 5261
+        },
+        {
+          "gap": 40,
+          "h": 460,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 705,
+          "y": 5761
+        },
+        {
+          "gap": 40,
+          "h": 378,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 705,
+          "y": 6284
+        },
+        {
+          "gap": 40,
+          "h": 402,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 705,
+          "y": 6726
+        },
+        {
+          "gap": 40,
+          "h": 574,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 705,
+          "y": 7191
+        },
+        {
+          "gap": 40,
+          "h": 378,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 705,
+          "y": 7829
+        },
+        {
+          "gap": 40,
+          "h": 460,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 705,
+          "y": 8270
+        },
+        {
+          "gap": 40,
+          "h": 344,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 705,
+          "y": 8794
+        },
+        {
+          "gap": 40,
+          "h": 540,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 705,
+          "y": 9201
+        },
+        {
+          "background": "#2e2e2e",
+          "column": {
+            "max_w": 768,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 721,
+            "x": 16
+          },
+          "gap": 64,
+          "h": 674,
+          "heading": "Follow Us",
+          "pad": [
+            48,
+            16,
+            48,
+            16
+          ],
+          "per_row": 3,
+          "tag": "footer",
+          "w": 753,
+          "y": 9853
+        },
+        {
+          "column": {
+            "max_w": 576,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 576,
+            "x": 16
+          },
+          "gap": 16,
+          "h": 128,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 576,
+          "y": 9901
+        },
+        {
+          "gap": 40,
+          "h": 54,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 721,
+          "y": 10093
+        },
+        {
+          "column": {
+            "max_w": 1024,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 721,
+            "x": 16
+          },
+          "gap": 48,
+          "h": 180,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 721,
+          "y": 10211
+        },
+        {
+          "gap": 8,
+          "h": 60,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 208,
+          "y": 10211
+        },
+        {
+          "gap": 8,
+          "h": 88,
+          "heading": "About Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 208,
+          "y": 10303
+        },
+        {
+          "h": 56,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 208,
+          "y": 10335
+        },
+        {
+          "gap": 8,
+          "h": 180,
+          "heading": "Get Started",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 208,
+          "y": 10211
+        },
+        {
+          "gap": 8,
+          "h": 180,
+          "heading": "Get Help",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 208,
+          "y": 10211
+        },
+        {
+          "gap": 8,
+          "h": 24,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 721,
+          "y": 10455
+        }
+      ],
+      "page_h": 10527,
+      "page_w": 753,
+      "type": {
+        "body": 60,
+        "h1": 0,
+        "h2": 16,
+        "h3": 0
+      },
+      "width": 768
+    },
+    {
+      "blocks": [
+        {
+          "background": "#f2f0e3",
+          "column": {
+            "max_w": 768,
+            "pad": [
+              16,
+              16
+            ],
+            "w": 390,
+            "x": 0
+          },
+          "gap": 8,
+          "h": 64,
+          "pad": [
+            12,
+            16,
+            12,
+            16
+          ],
+          "per_row": 2,
+          "tag": "nav",
+          "w": 390,
+          "y": 0
+        },
+        {
+          "column": {
+            "max_w": 768,
+            "pad": [
+              16,
+              16
+            ],
+            "w": 390,
+            "x": 0
+          },
+          "h": 13865,
+          "pad": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "per_row": 3,
+          "tag": "main",
+          "w": 390,
+          "y": 128
+        },
+        {
+          "column": {
+            "max_w": 768,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 358,
+            "x": 16
+          },
+          "gap": 24,
+          "h": 344,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "header",
+          "w": 358,
+          "y": 144
+        },
+        {
+          "gap": 40,
+          "h": 647,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 528
+        },
+        {
+          "gap": 40,
+          "h": 1209,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 358,
+          "y": 1239
+        },
+        {
+          "gap": 40,
+          "h": 871,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 358,
+          "y": 2511
+        },
+        {
+          "gap": 40,
+          "h": 1148,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 358,
+          "y": 3446
+        },
+        {
+          "gap": 40,
+          "h": 834,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 358,
+          "y": 4657
+        },
+        {
+          "gap": 40,
+          "h": 808,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 358,
+          "y": 5555
+        },
+        {
+          "gap": 40,
+          "h": 697,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 358,
+          "y": 6426
+        },
+        {
+          "gap": 40,
+          "h": 723,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 358,
+          "y": 7187
+        },
+        {
+          "gap": 40,
+          "h": 614,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 358,
+          "y": 7973
+        },
+        {
+          "gap": 40,
+          "h": 638,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 358,
+          "y": 8651
+        },
+        {
+          "gap": 40,
+          "h": 531,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 358,
+          "y": 9352
+        },
+        {
+          "gap": 40,
+          "h": 529,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 358,
+          "y": 9947
+        },
+        {
+          "gap": 40,
+          "h": 827,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 358,
+          "y": 10539
+        },
+        {
+          "gap": 40,
+          "h": 531,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 358,
+          "y": 11430
+        },
+        {
+          "gap": 40,
+          "h": 638,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 358,
+          "y": 12024
+        },
+        {
+          "gap": 40,
+          "h": 446,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 358,
+          "y": 12726
+        },
+        {
+          "gap": 40,
+          "h": 742,
+          "pad": [
+            96,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 358,
+          "y": 13235
+        },
+        {
+          "background": "#2e2e2e",
+          "column": {
+            "max_w": 576,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 358,
+            "x": 16
+          },
+          "gap": 64,
+          "h": 1088,
+          "heading": "Follow Us",
+          "pad": [
+            48,
+            16,
+            48,
+            16
+          ],
+          "per_row": 1,
+          "tag": "footer",
+          "w": 390,
+          "y": 14089
+        },
+        {
+          "column": {
+            "max_w": 576,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 358,
+            "x": 16
+          },
+          "gap": 16,
+          "h": 142,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 14137
+        },
+        {
+          "gap": 40,
+          "h": 54,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 14343
+        },
+        {
+          "column": {
+            "max_w": 1024,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 358,
+            "x": 16
+          },
+          "gap": 48,
+          "h": 580,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 14461
+        },
+        {
+          "gap": 8,
+          "h": 60,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 14461
+        },
+        {
+          "gap": 8,
+          "h": 88,
+          "heading": "About Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 14553
+        },
+        {
+          "h": 56,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 358,
+          "y": 14585
+        },
+        {
+          "gap": 8,
+          "h": 152,
+          "heading": "Get Started",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 358,
+          "y": 14689
+        },
+        {
+          "gap": 8,
+          "h": 152,
+          "heading": "Get Help",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 358,
+          "y": 14889
+        },
+        {
+          "gap": 8,
+          "h": 24,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 15105
+        }
+      ],
+      "page_h": 15177,
+      "page_w": 390,
+      "type": {
+        "body": 60,
+        "h1": 0,
+        "h2": 16,
+        "h3": 0
+      },
+      "width": 390
+    }
+  ],
+  "links": [
+    {
+      "href": "http://127.0.0.1:56035/",
+      "text": "Aura Browser"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Explore Mods Customize your browsing experience with community mods."
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Notes Stay up to date with the latest features and improvements."
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Community Join our community channel to chat with other users!"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "About Us 🌟 Learn more about the team behind the project."
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Documentation Learn how to configure and customize with our guides."
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "GitHub Contribute to development and explore the open repository."
+    },
+    {
+      "href": "http://127.0.0.1:56035/donate",
+      "text": "Donate"
+    },
+    {
+      "href": "http://127.0.0.1:56035/download",
+      "text": "Download"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Explore Mods"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Notes"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Community"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "About Us 🌟"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Documentation"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "GitHub"
+    },
+    {
+      "href": "http://127.0.0.1:56035/donate",
+      "text": "Donate"
+    },
+    {
+      "href": "http://127.0.0.1:56035/download",
+      "text": "Download"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "v1.26"
+    },
+    {
+      "href": "http://127.0.0.1:56035/donate",
+      "text": "Give us some support!"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Preview (v1.27p)"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "v1.26 December 8, 2026"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "v1.25.1 December 4, 2026"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "v1.25 November 27, 2026"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "v1.24.3 November 17, 2026"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "v1.24.2 November 11, 2026"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "v1.24.1 November 5, 2026"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "v1.24 October 28, 2026"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "v1.23.4 October 20, 2026"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "v1.23.3 October 15, 2026"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "v1.23.2 October 9, 2026"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "v1.23.1 October 6, 2026"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "v1.23 October 1, 2026"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "v1.22.3 September 23, 2026"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "v1.22.2 September 16, 2026"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "v1.22.1 September 12, 2026"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "v1.22 September 3, 2026"
+    },
+    {
+      "href": "http://127.0.0.1:56035/download",
+      "text": "Preview"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "the issues page"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Archive"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Compare changes"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "the issues page"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Archive"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Compare changes"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "the issues page"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Archive"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Compare changes"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "the issues page"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Archive"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Compare changes"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "the issues page"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Archive"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Compare changes"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "the issues page"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Archive"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Compare changes"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "the issues page"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Archive"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Compare changes"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "the issues page"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Archive"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Compare changes"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "the issues page"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Archive"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Compare changes"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "the issues page"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Archive"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Compare changes"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "the issues page"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Archive"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Compare changes"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "the issues page"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Archive"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Compare changes"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "the issues page"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Archive"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Compare changes"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "the issues page"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Archive"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Compare changes"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "the issues page"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Archive"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Compare changes"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "the issues page"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Archive"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Compare changes"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "the issues page"
+    },
+    {
+      "href": "http://127.0.0.1:56035/",
+      "text": "Aura Browser"
+    },
+    {
+      "href": "http://127.0.0.1:56035/download",
+      "text": "Download"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Visit on GitHub"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Visit on X"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Visit on Mastodon"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Visit on Bluesky"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Visit on Reddit"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Visit on Discord"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Team & Contributors"
+    },
+    {
+      "href": "http://127.0.0.1:56035/privacy-policy",
+      "text": "Privacy Policy"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Documentation"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Explore Mods"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Notes"
+    },
+    {
+      "href": "http://127.0.0.1:56035/download",
+      "text": "Preview Build"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Community"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Uptime Status"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Report an Issue"
+    },
+    {
+      "href": "http://127.0.0.1:56035/privacy-policy",
+      "text": "Security"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Aura Team"
+    }
+  ],
+  "outline": [
+    {
+      "background": "#f2f0e3",
+      "box": {
+        "h": 102,
+        "w": 1280,
+        "x": 73,
+        "y": 0
+      },
+      "color": "#2e2e2e",
+      "depth": 3,
+      "display": "grid",
+      "font": "16px 500",
+      "grid": "157.031px 853.969px 189px",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 157,
+        "x": 105,
+        "y": 35
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "font": "18px 700",
+      "href": "http://127.0.0.1:56035/",
+      "tag": "a",
+      "text": "Aura Browser"
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 32,
+        "x": 105,
+        "y": 35
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "18px 700",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 140,
+        "x": 518,
+        "y": 39
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "button",
+      "text": "Getting Started"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 642,
+        "y": 43
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 114,
+        "x": 682,
+        "y": 39
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "button",
+      "text": "Useful Links"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 780,
+        "y": 43
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 55,
+        "x": 820,
+        "y": 39
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/donate",
+      "tag": "a",
+      "text": "Donate"
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 32,
+        "x": 1132,
+        "y": 35
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "button"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 20,
+        "x": 1138,
+        "y": 41
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "svg"
+    },
+    {
+      "background": "#2e2e2e",
+      "box": {
+        "h": 54,
+        "w": 141,
+        "x": 1180,
+        "y": 24
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "font": "14.4px 500",
+      "href": "http://127.0.0.1:56035/download",
+      "tag": "a",
+      "text": "Download"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 1280,
+        "y": 43
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "14.4px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 6908,
+        "w": 1280,
+        "x": 73,
+        "y": 294
+      },
+      "color": "#2e2e2e",
+      "depth": 3,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "main"
+    },
+    {
+      "box": {
+        "h": 222,
+        "w": 768,
+        "x": 105,
+        "y": 310
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "header"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 768,
+        "x": 105,
+        "y": 310
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "60px 700",
+      "tag": "p",
+      "text": "Changelog"
+    },
+    {
+      "box": {
+        "h": 52,
+        "w": 768,
+        "x": 105,
+        "y": 394
+      },
+      "color": "#2e2e2ed9",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Stay up to date with the latest changes to Aura, now at v1.26 ! We've been working hard to make Aura Browser the best it can be. Thanks everyone for your feedback! ❤️"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 41,
+        "x": 523,
+        "y": 397
+      },
+      "color": "#f76f53",
+      "depth": 6,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a",
+      "text": "v1.26"
+    },
+    {
+      "background": "#2e2e2e",
+      "box": {
+        "h": 54,
+        "w": 201,
+        "x": 105,
+        "y": 478
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "14.4px 500",
+      "href": "http://127.0.0.1:56035/donate",
+      "tag": "a",
+      "text": "Give us some support!"
+    },
+    {
+      "background": "#0000000d",
+      "box": {
+        "h": 54,
+        "w": 190,
+        "x": 322,
+        "y": 478
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "14.4px 500",
+      "tag": "button",
+      "text": "Navigate to version..."
+    },
+    {
+      "box": {
+        "h": 306,
+        "w": 1216,
+        "x": 105,
+        "y": 572
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "background": "#f76f53",
+      "box": {
+        "h": 24,
+        "w": 70,
+        "x": 105,
+        "y": 668
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "12px 500",
+      "href": "http://127.0.0.1:56035/download",
+      "tag": "a",
+      "text": "Preview"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 20,
+        "x": 401,
+        "y": 686
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 46,
+        "w": 872,
+        "x": 433,
+        "y": 684
+      },
+      "color": "#2e2e2ed9",
+      "depth": 7,
+      "font": "14px 500",
+      "tag": "p",
+      "text": "Please note that the Preview channel is an early-access build. It may contain bugs and unfinished features. If you encounter any issues, please share feedback on the issues page."
+    },
+    {
+      "box": {
+        "h": 17,
+        "w": 104,
+        "x": 655,
+        "y": 709
+      },
+      "color": "#f76f53",
+      "depth": 8,
+      "font": "14px 500",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "the issues page"
+    },
+    {
+      "box": {
+        "h": 108,
+        "w": 936,
+        "x": 385,
+        "y": 770
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 511,
+        "w": 1216,
+        "x": 105,
+        "y": 942
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 36,
+        "w": 240,
+        "x": 105,
+        "y": 1039
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "v1.26"
+    },
+    {
+      "box": {
+        "h": 21,
+        "w": 240,
+        "x": 105,
+        "y": 1083
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "14px 500",
+      "tag": "p",
+      "text": "December 8, 2026"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 94,
+        "x": 185,
+        "y": 1112
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a",
+      "text": "Release Archive"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 106,
+        "x": 105,
+        "y": 1134
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Compare changes"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 240,
+        "x": 105,
+        "y": 1164
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "13px 500",
+      "tag": "p",
+      "text": "Report issues on the issues page."
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 97,
+        "x": 212,
+        "y": 1165
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "13px 500",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "the issues page"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 1039
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 230,
+        "w": 936,
+        "x": 385,
+        "y": 1097
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 94,
+        "w": 936,
+        "x": 385,
+        "y": 1359
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 351,
+        "w": 1216,
+        "x": 105,
+        "y": 1517
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 36,
+        "w": 240,
+        "x": 105,
+        "y": 1614
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "v1.25.1"
+    },
+    {
+      "box": {
+        "h": 21,
+        "w": 240,
+        "x": 105,
+        "y": 1658
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "14px 500",
+      "tag": "p",
+      "text": "December 4, 2026"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 94,
+        "x": 188,
+        "y": 1687
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a",
+      "text": "Release Archive"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 106,
+        "x": 105,
+        "y": 1709
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Compare changes"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 240,
+        "x": 105,
+        "y": 1739
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "13px 500",
+      "tag": "p",
+      "text": "Report issues on the issues page."
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 97,
+        "x": 212,
+        "y": 1740
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "13px 500",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "the issues page"
+    },
+    {
+      "box": {
+        "h": 162,
+        "w": 936,
+        "x": 385,
+        "y": 1614
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 936,
+        "x": 385,
+        "y": 1808
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 501,
+        "w": 1216,
+        "x": 105,
+        "y": 1932
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 36,
+        "w": 240,
+        "x": 105,
+        "y": 2029
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "v1.25"
+    },
+    {
+      "box": {
+        "h": 21,
+        "w": 240,
+        "x": 105,
+        "y": 2073
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "14px 500",
+      "tag": "p",
+      "text": "November 27, 2026"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 94,
+        "x": 182,
+        "y": 2102
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a",
+      "text": "Release Archive"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 106,
+        "x": 105,
+        "y": 2124
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Compare changes"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 240,
+        "x": 105,
+        "y": 2154
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "13px 500",
+      "tag": "p",
+      "text": "Report issues on the issues page."
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 97,
+        "x": 212,
+        "y": 2155
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "13px 500",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "the issues page"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 2029
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 128,
+        "w": 936,
+        "x": 385,
+        "y": 2087
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 94,
+        "w": 936,
+        "x": 385,
+        "y": 2247
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 936,
+        "x": 385,
+        "y": 2373
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 365,
+        "w": 1216,
+        "x": 105,
+        "y": 2497
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 36,
+        "w": 240,
+        "x": 105,
+        "y": 2594
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "v1.24.3"
+    },
+    {
+      "box": {
+        "h": 21,
+        "w": 240,
+        "x": 105,
+        "y": 2638
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "14px 500",
+      "tag": "p",
+      "text": "November 17, 2026"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 94,
+        "x": 192,
+        "y": 2667
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a",
+      "text": "Release Archive"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 106,
+        "x": 105,
+        "y": 2689
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Compare changes"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 240,
+        "x": 105,
+        "y": 2719
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "13px 500",
+      "tag": "p",
+      "text": "Report issues on the issues page."
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 97,
+        "x": 212,
+        "y": 2720
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "13px 500",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "the issues page"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 2594
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 94,
+        "w": 936,
+        "x": 385,
+        "y": 2652
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 2778
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 2836
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 365,
+        "w": 1216,
+        "x": 105,
+        "y": 2926
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 36,
+        "w": 240,
+        "x": 105,
+        "y": 3023
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "v1.24.2"
+    },
+    {
+      "box": {
+        "h": 21,
+        "w": 240,
+        "x": 105,
+        "y": 3067
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "14px 500",
+      "tag": "p",
+      "text": "November 11, 2026"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 94,
+        "x": 185,
+        "y": 3096
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a",
+      "text": "Release Archive"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 106,
+        "x": 105,
+        "y": 3118
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Compare changes"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 240,
+        "x": 105,
+        "y": 3148
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "13px 500",
+      "tag": "p",
+      "text": "Report issues on the issues page."
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 97,
+        "x": 212,
+        "y": 3149
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "13px 500",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "the issues page"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 3023
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 936,
+        "x": 385,
+        "y": 3081
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 936,
+        "x": 385,
+        "y": 3173
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 3265
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 331,
+        "w": 1216,
+        "x": 105,
+        "y": 3355
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 36,
+        "w": 240,
+        "x": 105,
+        "y": 3452
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "v1.24.1"
+    },
+    {
+      "box": {
+        "h": 21,
+        "w": 240,
+        "x": 105,
+        "y": 3496
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "14px 500",
+      "tag": "p",
+      "text": "November 5, 2026"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 94,
+        "x": 191,
+        "y": 3525
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a",
+      "text": "Release Archive"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 106,
+        "x": 105,
+        "y": 3547
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Compare changes"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 240,
+        "x": 105,
+        "y": 3577
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "13px 500",
+      "tag": "p",
+      "text": "Report issues on the issues page."
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 97,
+        "x": 212,
+        "y": 3578
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "13px 500",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "the issues page"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 3452
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 936,
+        "x": 385,
+        "y": 3510
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 3602
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 3660
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 331,
+        "w": 1216,
+        "x": 105,
+        "y": 3750
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 36,
+        "w": 240,
+        "x": 105,
+        "y": 3847
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "v1.24"
+    },
+    {
+      "box": {
+        "h": 21,
+        "w": 240,
+        "x": 105,
+        "y": 3891
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "14px 500",
+      "tag": "p",
+      "text": "October 28, 2026"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 94,
+        "x": 185,
+        "y": 3920
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a",
+      "text": "Release Archive"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 106,
+        "x": 105,
+        "y": 3942
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Compare changes"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 240,
+        "x": 105,
+        "y": 3972
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "13px 500",
+      "tag": "p",
+      "text": "Report issues on the issues page."
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 97,
+        "x": 212,
+        "y": 3973
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "13px 500",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "the issues page"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 3847
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 936,
+        "x": 385,
+        "y": 3905
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 3997
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 4055
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 273,
+        "w": 1216,
+        "x": 105,
+        "y": 4145
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 36,
+        "w": 240,
+        "x": 105,
+        "y": 4242
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "v1.23.4"
+    },
+    {
+      "box": {
+        "h": 21,
+        "w": 240,
+        "x": 105,
+        "y": 4286
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "14px 500",
+      "tag": "p",
+      "text": "October 20, 2026"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 94,
+        "x": 191,
+        "y": 4315
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a",
+      "text": "Release Archive"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 106,
+        "x": 105,
+        "y": 4337
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Compare changes"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 240,
+        "x": 105,
+        "y": 4367
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "13px 500",
+      "tag": "p",
+      "text": "Report issues on the issues page."
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 97,
+        "x": 212,
+        "y": 4368
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "13px 500",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "the issues page"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 4242
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 936,
+        "x": 385,
+        "y": 4300
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 4392
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 297,
+        "w": 1216,
+        "x": 105,
+        "y": 4482
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 36,
+        "w": 240,
+        "x": 105,
+        "y": 4579
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "v1.23.3"
+    },
+    {
+      "box": {
+        "h": 21,
+        "w": 240,
+        "x": 105,
+        "y": 4623
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "14px 500",
+      "tag": "p",
+      "text": "October 15, 2026"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 94,
+        "x": 185,
+        "y": 4652
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a",
+      "text": "Release Archive"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 106,
+        "x": 105,
+        "y": 4674
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Compare changes"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 240,
+        "x": 105,
+        "y": 4704
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "13px 500",
+      "tag": "p",
+      "text": "Report issues on the issues page."
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 97,
+        "x": 212,
+        "y": 4705
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "13px 500",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "the issues page"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 4579
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 4637
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 4695
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 4753
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 220,
+        "w": 1216,
+        "x": 105,
+        "y": 4843
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 36,
+        "w": 240,
+        "x": 105,
+        "y": 4940
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "v1.23.2"
+    },
+    {
+      "box": {
+        "h": 21,
+        "w": 240,
+        "x": 105,
+        "y": 4984
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "14px 500",
+      "tag": "p",
+      "text": "October 9, 2026"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 94,
+        "x": 116,
+        "y": 5013
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a",
+      "text": "Release Archive"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 106,
+        "x": 230,
+        "y": 5013
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Compare changes"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 240,
+        "x": 105,
+        "y": 5043
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "13px 500",
+      "tag": "p",
+      "text": "Report issues on the issues page."
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 97,
+        "x": 212,
+        "y": 5044
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "13px 500",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "the issues page"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 936,
+        "x": 385,
+        "y": 4940
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 5032
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 242,
+        "w": 1216,
+        "x": 105,
+        "y": 5126
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 36,
+        "w": 240,
+        "x": 105,
+        "y": 5223
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "v1.23.1"
+    },
+    {
+      "box": {
+        "h": 21,
+        "w": 240,
+        "x": 105,
+        "y": 5267
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "14px 500",
+      "tag": "p",
+      "text": "October 6, 2026"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 94,
+        "x": 189,
+        "y": 5296
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a",
+      "text": "Release Archive"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 106,
+        "x": 105,
+        "y": 5318
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Compare changes"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 240,
+        "x": 105,
+        "y": 5348
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "13px 500",
+      "tag": "p",
+      "text": "Report issues on the issues page."
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 97,
+        "x": 212,
+        "y": 5349
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "13px 500",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "the issues page"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 5223
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 5281
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 5339
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 387,
+        "w": 1216,
+        "x": 105,
+        "y": 5432
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 36,
+        "w": 240,
+        "x": 105,
+        "y": 5529
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "v1.23"
+    },
+    {
+      "box": {
+        "h": 21,
+        "w": 240,
+        "x": 105,
+        "y": 5573
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "14px 500",
+      "tag": "p",
+      "text": "October 1, 2026"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 94,
+        "x": 182,
+        "y": 5602
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a",
+      "text": "Release Archive"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 106,
+        "x": 105,
+        "y": 5624
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Compare changes"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 240,
+        "x": 105,
+        "y": 5654
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "13px 500",
+      "tag": "p",
+      "text": "Report issues on the issues page."
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 97,
+        "x": 212,
+        "y": 5655
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "13px 500",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "the issues page"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 936,
+        "x": 385,
+        "y": 5529
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 700",
+      "tag": "p",
+      "text": "Introducing Library! A calmer place to organize and access your history, media, downloads, and spaces."
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 5585
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 5643
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 936,
+        "x": 385,
+        "y": 5701
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 5793
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 242,
+        "w": 1216,
+        "x": 105,
+        "y": 5883
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 36,
+        "w": 240,
+        "x": 105,
+        "y": 5980
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "v1.22.3"
+    },
+    {
+      "box": {
+        "h": 21,
+        "w": 240,
+        "x": 105,
+        "y": 6024
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "14px 500",
+      "tag": "p",
+      "text": "September 23, 2026"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 94,
+        "x": 191,
+        "y": 6053
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a",
+      "text": "Release Archive"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 106,
+        "x": 105,
+        "y": 6075
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Compare changes"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 240,
+        "x": 105,
+        "y": 6105
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "13px 500",
+      "tag": "p",
+      "text": "Report issues on the issues page."
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 97,
+        "x": 212,
+        "y": 6106
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "13px 500",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "the issues page"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 936,
+        "x": 385,
+        "y": 5980
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 6072
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 297,
+        "w": 1216,
+        "x": 105,
+        "y": 6188
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 36,
+        "w": 240,
+        "x": 105,
+        "y": 6285
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "v1.22.2"
+    },
+    {
+      "box": {
+        "h": 21,
+        "w": 240,
+        "x": 105,
+        "y": 6329
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "14px 500",
+      "tag": "p",
+      "text": "September 16, 2026"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 94,
+        "x": 185,
+        "y": 6358
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a",
+      "text": "Release Archive"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 106,
+        "x": 105,
+        "y": 6380
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Compare changes"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 240,
+        "x": 105,
+        "y": 6410
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "13px 500",
+      "tag": "p",
+      "text": "Report issues on the issues page."
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 97,
+        "x": 212,
+        "y": 6411
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "13px 500",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "the issues page"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 6285
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 6343
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 6401
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 6459
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 220,
+        "w": 1216,
+        "x": 105,
+        "y": 6549
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 36,
+        "w": 240,
+        "x": 105,
+        "y": 6646
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "v1.22.1"
+    },
+    {
+      "box": {
+        "h": 21,
+        "w": 240,
+        "x": 105,
+        "y": 6690
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "14px 500",
+      "tag": "p",
+      "text": "September 12, 2026"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 94,
+        "x": 116,
+        "y": 6719
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a",
+      "text": "Release Archive"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 106,
+        "x": 230,
+        "y": 6719
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Compare changes"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 240,
+        "x": 105,
+        "y": 6749
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "13px 500",
+      "tag": "p",
+      "text": "Report issues on the issues page."
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 97,
+        "x": 212,
+        "y": 6750
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "13px 500",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "the issues page"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 6646
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 6704
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 353,
+        "w": 1216,
+        "x": 105,
+        "y": 6833
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 36,
+        "w": 240,
+        "x": 105,
+        "y": 6930
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "v1.22"
+    },
+    {
+      "box": {
+        "h": 21,
+        "w": 240,
+        "x": 105,
+        "y": 6974
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "14px 500",
+      "tag": "p",
+      "text": "September 3, 2026"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 94,
+        "x": 184,
+        "y": 7003
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a",
+      "text": "Release Archive"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 106,
+        "x": 105,
+        "y": 7025
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "12px 700",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Compare changes"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 240,
+        "x": 105,
+        "y": 7055
+      },
+      "color": "#2e2e2eb8",
+      "depth": 6,
+      "font": "13px 500",
+      "tag": "p",
+      "text": "Report issues on the issues page."
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 97,
+        "x": 212,
+        "y": 7056
+      },
+      "color": "#f76f53",
+      "depth": 7,
+      "font": "13px 500",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "the issues page"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 936,
+        "x": 385,
+        "y": 6930
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 700",
+      "tag": "p",
+      "text": "Sync your Spaces across devices and enjoy a refreshed workspace chrome with smoother animations."
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 6986
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 7044
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 7102
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 936,
+        "x": 385,
+        "y": 7160
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "background": "#2e2e2e",
+      "box": {
+        "h": 770,
+        "w": 1425,
+        "x": 0,
+        "y": 7298
+      },
+      "color": "#f2f0e3",
+      "depth": 2,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "role": "contentinfo",
+      "tag": "footer"
+    },
+    {
+      "box": {
+        "h": 128,
+        "w": 576,
+        "x": 96,
+        "y": 7394
+      },
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 576,
+        "x": 96,
+        "y": 7394
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/",
+      "tag": "a",
+      "text": "Aura Browser"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 576,
+        "x": 96,
+        "y": 7394
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "60px 700",
+      "tag": "p",
+      "text": "Aura Browser"
+    },
+    {
+      "box": {
+        "h": 52,
+        "w": 576,
+        "x": 96,
+        "y": 7470
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Beautifully designed, privacy-focused, and packed with features. We care about your experience, not your data."
+    },
+    {
+      "box": {
+        "h": 54,
+        "w": 1233,
+        "x": 96,
+        "y": 7586
+      },
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "background": "#f2f0e3",
+      "box": {
+        "h": 54,
+        "w": 141,
+        "x": 96,
+        "y": 7586
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "14.4px 500",
+      "href": "http://127.0.0.1:56035/download",
+      "tag": "a",
+      "text": "Download"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 197,
+        "y": 7605
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "14.4px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 180,
+        "w": 1024,
+        "x": 96,
+        "y": 7704
+      },
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "grid",
+      "font": "16px 500",
+      "grid": "309.328px 309.328px 309.344px",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 309,
+        "x": 96,
+        "y": 7704
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 309,
+        "x": 96,
+        "y": 7704
+      },
+      "color": "#f2f0e3",
+      "depth": 7,
+      "font": "16px 600",
+      "tag": "h2",
+      "text": "Follow Us"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 309,
+        "x": 96,
+        "y": 7740
+      },
+      "color": "#f2f0e3",
+      "depth": 7,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 96,
+        "y": 7741
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 96,
+        "y": 7741
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 128,
+        "y": 7741
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 128,
+        "y": 7741
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 158,
+        "y": 7741
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 158,
+        "y": 7741
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 188,
+        "y": 7741
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 188,
+        "y": 7741
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 222,
+        "y": 7741
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 222,
+        "y": 7741
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 254,
+        "y": 7741
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 254,
+        "y": 7741
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 88,
+        "w": 309,
+        "x": 96,
+        "y": 7796
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 309,
+        "x": 96,
+        "y": 7796
+      },
+      "color": "#f2f0e3",
+      "depth": 7,
+      "font": "16px 600",
+      "tag": "h2",
+      "text": "About Us"
+    },
+    {
+      "box": {
+        "h": 56,
+        "w": 309,
+        "x": 96,
+        "y": 7828
+      },
+      "color": "#f2f0e3",
+      "depth": 7,
+      "display": "block",
+      "font": "16px 500",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 56,
+        "w": 309,
+        "x": 96,
+        "y": 7828
+      },
+      "color": "#f2f0e3",
+      "depth": 8,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 156,
+        "x": 96,
+        "y": 7830
+      },
+      "color": "#f2f0e3d9",
+      "depth": 10,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Team & Contributors"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 105,
+        "x": 96,
+        "y": 7862
+      },
+      "color": "#f2f0e3d9",
+      "depth": 10,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/privacy-policy",
+      "tag": "a",
+      "text": "Privacy Policy"
+    },
+    {
+      "box": {
+        "h": 180,
+        "w": 309,
+        "x": 453,
+        "y": 7704
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 309,
+        "x": 453,
+        "y": 7704
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "16px 600",
+      "tag": "h2",
+      "text": "Get Started"
+    },
+    {
+      "box": {
+        "h": 120,
+        "w": 309,
+        "x": 453,
+        "y": 7736
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 116,
+        "x": 453,
+        "y": 7738
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Documentation"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 102,
+        "x": 453,
+        "y": 7770
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/mods",
+      "tag": "a",
+      "text": "Explore Mods"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 108,
+        "x": 453,
+        "y": 7802
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a",
+      "text": "Release Notes"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 101,
+        "x": 453,
+        "y": 7834
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/download",
+      "tag": "a",
+      "text": "Preview Build"
+    },
+    {
+      "box": {
+        "h": 180,
+        "w": 309,
+        "x": 811,
+        "y": 7704
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 309,
+        "x": 811,
+        "y": 7704
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "16px 600",
+      "tag": "h2",
+      "text": "Get Help"
+    },
+    {
+      "box": {
+        "h": 120,
+        "w": 309,
+        "x": 811,
+        "y": 7736
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 87,
+        "x": 811,
+        "y": 7738
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Community"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 107,
+        "x": 811,
+        "y": 7770
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a",
+      "text": "Uptime Status"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 118,
+        "x": 811,
+        "y": 7802
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Report an Issue"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 63,
+        "x": 811,
+        "y": 7834
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/privacy-policy",
+      "tag": "a",
+      "text": "Security"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 1233,
+        "x": 96,
+        "y": 7948
+      },
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 244,
+        "x": 96,
+        "y": 7948
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Made with ❤️ by the Aura Team"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 83,
+        "x": 258,
+        "y": 7950
+      },
+      "color": "#f76f53",
+      "depth": 6,
+      "font": "16px 700",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Aura Team"
+    },
+    {
+      "box": {
+        "h": 380,
+        "w": 380,
+        "x": 1141,
+        "y": 7784
+      },
+      "color": "#f2f0e3",
+      "depth": 3,
+      "font": "16px 500",
+      "tag": "svg"
+    }
+  ],
+  "own_browser": false,
+  "page": {
+    "h": 8068,
+    "w": 1425
+  },
+  "sign_in_page": false,
+  "signed_in": false,
+  "signed_in_site": null,
+  "text": "Aura Browser Getting Started Useful Links Donate Download Changelog Stay up to date with the latest changes to Aura, now at v1.26 ! We've been working hard to make Aura Browser the best it can be. Thanks everyone for your feedback! ❤️ Give us some support! Navigate to version... Preview Preview changes v1.27p • Release Notes Please note that the Preview channel is an early-access build. It may contain bugs and unfinished features. If you encounter any issues, please share feedback on the issues page. Added Introducing Live Integrations! Hover a pinned tab to preview upcoming events, unread messages, and recent workspace files without switching tabs. Added Integrations run inside each tab's isolated session so nothing leaves your device. Each integration can be toggled individually in Settings. v1.26 December 8, 2026 Core 162.0 • Release Archive • Compare changes Report issues on the issues page. Security Various stability and sandbox security updates. Fixed Fixed workspace menus appearing empty on desktop full screen. Fixed Improved floating search bar responsiveness under heavy tab loads. Fixed Muted tabs now show a clear slashed audio indicator in compact mode. Fixed Fixed loading indicator reacting to background tab updates. Fixed Windows now restore reliably to saved coordinates across displays. Fixed Fixed page jumping while typing in rich text editors. Fixed More bug fixes and improvements. Added Split views reworked with per-pane toolbars and quick layout switching. Added Workspaces can now be locked with system biometrics or PIN. Added Developer mode badge for local development servers with quick inspector access. v1.25.1 December 4, 2026 Core 161.0.1 • Release Archive • Compare changes Report issues on the issues page. Fixed Fixed helper window placement across desktop spaces. Fixed Fixed compact address bar clipping on high-DPI displays. Fixed Inactive spaces are no longer announced unnecessarily to screen readers. Fixed Fixed insecure subresources not upgrading to HTTPS on select sites. Fixed More bug fixes and rendering performance improvements. Added Added customizable shortcut to open Preferences across desktop platforms. Added System dialogs now match your configured interface language. v1.25 November 27, 2026 Core 161.0 • Release Archive • Compare changes Report issues on the issues page. Security Various security and privacy isolation fixes. Fixed Improved recovery from session backups so pinned tabs stay intact. Fixed Keyboard tab shortcuts now skip temporary preview overlays. Fixed Switching spaces and moving tabs now uses significantly less CPU. Fixed Fixed memory leaks when closing windows or theme editors. Added Introducing Quick Window for lightweight link previews and instant lookups. Added Dedicated redesigned settings window with instant search. Added Links can now open directly into split view with Alt+click. Change Quick preview now opens with Shift+click by default on fresh profiles. Change Imported history preserves visit frequency for smarter address bar ranking. v1.24.3 November 17, 2026 Core 160.0.1 • Release Archive • Compare changes Report issues on the issues page. Security Various security fixes and dependency updates. Fixed Fixed closed windows remaining referenced in background memory. Fixed Smooth gradient transitions when switching between themed spaces. Fixed Improved startup latency when opening new windows with mods enabled. Added Copy link shortcut now supports copying all selected tabs at once. Change Zoom level indicator now shows as a subtle toast when zooming. v1.24.2 November 11, 2026 Core 160.0 • Release Archive • Compare changes Report issues on the issues page. Security Various security fixes. Fixed Fixed first typed character occasionally dropped in floating search bar. Fixed Restored meaningful filenames when saving exported PDF documents. Added Picture-in-Picture player now includes 0.25x to 2.0x playback speed controls. Added Hardware-accelerated canvas rendering enabled for supported desktop GPUs. Change Address bar context menu distinguishes search terms from web addresses. v1.24.1 November 5, 2026 Core 159.0.1 • Release Archive • Compare changes Report issues on the issues page. Security Various security fixes. Fixed Fixed passkey sign-in across related domains. Fixed Fixed color channel swap on select WebGL video call effects. Added New texture grain options added to the workspace theme picker. Change Redesigned About dialog with cleaner version diagnostics. v1.24 October 28, 2026 Core 159.0 • Release Archive • Compare changes Report issues on the issues page. Security Various security fixes. Fixed Fixed expanded preview tabs appearing in the wrong workspace. Fixed Reduced memory growth for long-running web conference tabs. Added Import spaces and profiles seamlessly from other workspace browsers. Change Keyboard shortcuts editor improved with conflict detection. v1.23.4 October 20, 2026 Core 158.0.1 • Release Archive • Compare changes Report issues on the issues page. Security Updated certificate revocation blocklists. Fixed Fixed sidebar hiding unexpectedly while pointer hovers inside. Fixed Fixed multi-monitor window placement restoring on secondary displays. Added Added focus highlight mode to isolate key page sections. v1.23.3 October 15, 2026 Core 158.0 • Release Archive • Compare changes Report issues on the issues page. Security Various security fixes. Fixed Improved animation smoothness across URL bar and sidebar transitions. Added Command-line flag added to launch directly into a named workspace. Change Sub-pixel scroll positioning enabled for smoother high-DPI scrolling. v1.23.2 October 9, 2026 • Release Archive • Compare changes Report issues on the issues page. Fixed Session backup filenames now use local calendar dates. Fixed Fixed minimum sidebar width when pinned to the right edge. Added Added Open Library command to the quick command palette. v1.23.1 October 6, 2026 Core 157.0.1 • Release Archive • Compare changes Report issues on the issues page. Security Various security fixes. Fixed Fixed translucent sidebar contrast on light wallpapers. Added Added keyboard shortcut (Alt+Shift+L) to toggle Library view. v1.23 October 1, 2026 Core 157.0 • Release Archive • Compare changes Report issues on the issues page. Introducing Library! A calmer place to organize and access your history, media, downloads, and spaces. Security Various security fixes. Fixed Significant startup speedups with large tab collections. Added Introducing Library for unified history, media, and download browsing. Added Resize the sidebar smoothly even while auto-hide mode is enabled. Change Subtle frosted glass blur applied to command bar and floating overlays. v1.22.3 September 23, 2026 Core 156.0.1 • Release Archive • Compare changes Report issues on the issues page. Fixed Fixed context menu actions on the floating address bar. Fixed Fixed overflow extension ordering in single toolbar mode. Added Command bar searches across open tabs and folders faster. v1.22.2 September 16, 2026 Core 156.0 • Release Archive • Compare changes Report issues on the issues page. Security Various security fixes. Fixed Fixed subtitles positioning in Picture-in-Picture windows. Added New quick actions added to the command bar for tab duplication. Change Built-in PDF viewer starts up to 45% faster on large documents. v1.22.1 September 12, 2026 • Release Archive • Compare changes Report issues on the issues page. Fixed Improved scroll energy efficiency and battery life during video playback. Added Option to sync open tabs alongside Spaces and Folders across devices. v1.22 September 3, 2026 Core 155.0 • Release Archive • Compare changes Report issues on the issues page. Sync your Spaces across devices and enjoy a refreshed workspace chrome with smoother animations. Security Various security fixes. Fixed Fixed arrow-key scrolling on pages with nested embedded frames. Added Cross-device sync for Spaces, Folders, and pinned tabs. Change Increased sidebar label legibility across compact and expanded widths. Aura Browser Beautifully designed, privacy-focused, and packed with features. We care about your experience, not your data. Download Follow Us About Us Team & Contributors Privacy Policy Get Started Documentation Explore Mods Release Notes Preview Build Get Help Community Uptime Status Report an Issue Security Made with ❤️ by the Aura Team",
+  "title": "Release notes - Aura",
+  "url": "http://127.0.0.1:56035/release-notes",
+  "viewport": {
+    "h": 900,
+    "w": 1440
+  }
+}

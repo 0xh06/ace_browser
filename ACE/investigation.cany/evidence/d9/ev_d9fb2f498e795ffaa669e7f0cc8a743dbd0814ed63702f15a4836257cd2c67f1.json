@@ -1,0 +1,68 @@
+{
+  "id": "ev_d9fb2f498e795ffaa669e7f0cc8a743dbd0814ed63702f15a4836257cd2c67f1",
+  "subject": {
+    "kind": "pe",
+    "sha256": "f9fab54ea2db94c057213329abefb94a64a9b12a455faa35d4f38f09287b55fb",
+    "name": "zen.exe"
+  },
+  "operation": "native_strings_find",
+  "params": {
+    "case_sensitive": false,
+    "limit": 20,
+    "mode": "literal",
+    "offset": 0,
+    "pattern": "import"
+  },
+  "result": {
+    "matches": [
+      {
+        "address": "0x14006a3af",
+        "reference_count": 4,
+        "references": [
+          {
+            "from": "0x140006f4a",
+            "function": "sub_140006d00"
+          },
+          {
+            "from": "0x140006f75",
+            "function": "sub_140006d00"
+          },
+          {
+            "from": "0x140006f92",
+            "function": "sub_140006d00"
+          },
+          {
+            "from": "0x140006fec",
+            "function": "sub_140006d00"
+          }
+        ],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "\\home\\runner\\_work\\desktop\\desktop\\engine\\obj-x86_64-pc-windows-msvc\\dist\\include\\mozilla\\ImportDir.h"
+      }
+    ],
+    "total": 1
+  },
+  "summary": "1 strings match \"import\".",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.7.0",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "data_sections_only",
+      "message": "only strings stored in the file are searched (absence is not proof)"
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 1,
+    "total": 1
+  },
+  "locations": [],
+  "links": []
+}

@@ -1,0 +1,22 @@
+{
+  "states": [
+    {
+      "changed": [],
+      "file": "state-1.png",
+      "index": 0,
+      "kind": "menu",
+      "label": "Getting Started",
+      "sha256": "a32cc409c7021bef1ae8544ab9de816b3b41d8bd95174dd632b7bdacf545d2f0"
+    },
+    {
+      "changed": [],
+      "file": "state-2.png",
+      "index": 1,
+      "kind": "menu",
+      "label": "Useful Links",
+      "sha256": "efaef176f3631d09fce73ab882f59135e02a0907b19ed0616202c37fcc266377"
+    }
+  ],
+  "url": "https://zen-browser.app/",
+  "width": 1440
+}

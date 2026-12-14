@@ -1,0 +1,124 @@
+{
+  "id": "ev_e691ef7c384a7994c56347208dcaafedee036e9426e0f993093764d7c8ad9196",
+  "subject": {
+    "kind": "pe",
+    "sha256": "ed63f600b4b547601225496212f7046108955a04bc9988bc496991a53275ce2b",
+    "name": "xul.dll"
+  },
+  "operation": "native_strings_find",
+  "params": {
+    "case_sensitive": false,
+    "limit": 10,
+    "mode": "literal",
+    "offset": 0,
+    "pattern": "browser.search"
+  },
+  "result": {
+    "matches": [
+      {
+        "address": "0x18846f5fa",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "browser.search.adclicks.about_home"
+      },
+      {
+        "address": "0x18846f61d",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "browser.search.adclicks.about_newtab"
+      },
+      {
+        "address": "0x18846f642",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "browser.search.adclicks.contextmenu"
+      },
+      {
+        "address": "0x18846f666",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "browser.search.adclicks.reload"
+      },
+      {
+        "address": "0x18846f685",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "browser.search.adclicks.searchbar"
+      },
+      {
+        "address": "0x18846f6a7",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "browser.search.adclicks.system"
+      },
+      {
+        "address": "0x18846f6c6",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "browser.search.adclicks.tabhistory"
+      },
+      {
+        "address": "0x18846f6e9",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "browser.search.adclicks.unknown"
+      },
+      {
+        "address": "0x18846f709",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "browser.search.adclicks.urlbar"
+      },
+      {
+        "address": "0x18846f728",
+        "reference_count": 0,
+        "references": [],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "browser.search.adclicks.urlbar_handoff"
+      }
+    ],
+    "total": 40
+  },
+  "summary": "40 strings match \"browser.search\".",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.7.0",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "data_sections_only",
+      "message": "only strings stored in the file are searched (absence is not proof)"
+    }
+  ],
+  "coverage": {
+    "status": "partial",
+    "examined": 10,
+    "total": 40,
+    "next_offset": 10
+  },
+  "locations": [],
+  "links": []
+}

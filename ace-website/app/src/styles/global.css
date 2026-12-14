@@ -1,0 +1,151 @@
+@import "tailwindcss";
+@import "@fontsource/bricolage-grotesque/200.css";
+@import "@fontsource/bricolage-grotesque/400.css";
+@import "@fontsource/bricolage-grotesque/500.css";
+@import "@fontsource/bricolage-grotesque/600.css";
+@import "@fontsource/bricolage-grotesque/700.css";
+@import "@fontsource/eb-garamond/400.css";
+@import "@fontsource/eb-garamond/400-italic.css";
+@import "@fontsource/eb-garamond/600.css";
+@import "@fontsource/eb-garamond/600-italic.css";
+
+:root {
+  --bg-page: #f2f0e3;
+  --bg-muted: rgba(0, 0, 0, 0.05);
+  --bg-card: rgba(0, 0, 0, 0.04);
+  --border-subtle: rgba(46, 46, 46, 0.14);
+  --text-main: #2e2e2e;
+  --text-muted: rgba(46, 46, 46, 0.72);
+  --text-subtle: #99a1af;
+  --accent: #f76f53;
+  --btn-dark-bg: #2e2e2e;
+  --btn-dark-text: #f2f0e3;
+  --footer-bg: #2e2e2e;
+  --footer-text: #f2f0e3;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+}
+
+html.dark {
+  --bg-page: #1f1f1f;
+  --bg-muted: rgba(242, 240, 227, 0.08);
+  --bg-card: rgba(242, 240, 227, 0.05);
+  --border-subtle: rgba(242, 240, 227, 0.16);
+  --text-main: #f2f0e3;
+  --text-muted: rgba(242, 240, 227, 0.78);
+  --text-subtle: #99a1af;
+  --btn-dark-bg: #f2f0e3;
+  --btn-dark-text: #2e2e2e;
+  --footer-bg: #161616;
+  --footer-text: #f2f0e3;
+}
+
+@layer base {
+  html {
+    font-family: "Bricolage Grotesque", sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    overflow-x: clip;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.5;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+}
+
+.font-serif-display {
+  font-family: "Junicode", "EB Garamond", Georgia, serif;
+}
+
+.font-serif-accent {
+  font-family: "Junicode-Italic", "Junicode", "EB Garamond", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+}
+
+@layer components {
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 54px;
+    padding: 0 24px;
+    border-radius: 12px;
+    background-color: var(--btn-dark-bg);
+    color: var(--btn-dark-text);
+    font-size: 14.4px;
+    font-weight: 500;
+    text-decoration: none;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .btn-primary:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 54px;
+    padding: 0 24px;
+    border-radius: 12px;
+    background-color: var(--bg-muted);
+    color: var(--text-main);
+    font-size: 14.4px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .btn-secondary:hover {
+    background-color: var(--border-subtle);
+    transform: translateY(-1px);
+  }
+
+  .btn-footer-light {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 54px;
+    padding: 0 24px;
+    border-radius: 12px;
+    background-color: #f2f0e3;
+    color: #2e2e2e;
+    font-size: 14.4px;
+    font-weight: 500;
+    text-decoration: none;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.15);
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+
+  .btn-footer-light:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+  }
+}
+
+/* Custom scrollbar hiding for horizontal mobile tabs */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

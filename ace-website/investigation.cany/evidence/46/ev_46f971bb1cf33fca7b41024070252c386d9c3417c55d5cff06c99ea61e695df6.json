@@ -1,0 +1,265 @@
+{
+  "id": "ev_46f971bb1cf33fca7b41024070252c386d9c3417c55d5cff06c99ea61e695df6",
+  "subject": {
+    "kind": "website",
+    "name": "http://127.0.0.1:56674/donate"
+  },
+  "operation": "web_site_capture",
+  "params": {
+    "include_html": false,
+    "max_height": 12000,
+    "noise_pass": false,
+    "visitor_view": true,
+    "widths": [
+      1440,
+      768,
+      390
+    ]
+  },
+  "result": {
+    "counts": {
+      "forms": 0,
+      "headings": 7,
+      "images": 0,
+      "links": 38,
+      "outline": 74
+    },
+    "design": {
+      "backgrounds": [
+        {
+          "count": 4,
+          "value": "#f2f0e3"
+        },
+        {
+          "count": 4,
+          "value": "#2e2e2e"
+        }
+      ],
+      "font_sizes": [
+        {
+          "count": 23,
+          "value": "16px"
+        },
+        {
+          "count": 4,
+          "value": "14.4px"
+        },
+        {
+          "count": 4,
+          "value": "60px"
+        },
+        {
+          "count": 1,
+          "value": "18px"
+        }
+      ],
+      "font_weights": [
+        {
+          "count": 12,
+          "value": "500"
+        },
+        {
+          "count": 10,
+          "value": "400"
+        },
+        {
+          "count": 6,
+          "value": "700"
+        },
+        {
+          "count": 4,
+          "value": "600"
+        }
+      ],
+      "fonts": [
+        {
+          "count": 32,
+          "value": "\"Bricolage Grotesque\", sans-serif"
+        }
+      ],
+      "max_widths": [
+        {
+          "count": 3,
+          "value": "1280px"
+        },
+        {
+          "count": 2,
+          "value": "1024px"
+        },
+        {
+          "count": 2,
+          "value": "464px"
+        },
+        {
+          "count": 1,
+          "value": "768px"
+        },
+        {
+          "count": 1,
+          "value": "576px"
+        }
+      ],
+      "radii": [
+        {
+          "count": 5,
+          "value": "12px"
+        }
+      ],
+      "shadows": [
+        {
+          "count": 3,
+          "value": "rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "count": 1,
+          "value": "rgba(0, 0, 0, 0.15) 0px 4px 6px -1px"
+        }
+      ],
+      "spacing": [
+        {
+          "count": 26,
+          "value": "8px"
+        },
+        {
+          "count": 17,
+          "value": "16px"
+        },
+        {
+          "count": 8,
+          "value": "24px"
+        },
+        {
+          "count": 8,
+          "value": "48px"
+        },
+        {
+          "count": 6,
+          "value": "32px"
+        },
+        {
+          "count": 5,
+          "value": "96px"
+        },
+        {
+          "count": 4,
+          "value": "6px"
+        },
+        {
+          "count": 4,
+          "value": "20px"
+        },
+        {
+          "count": 2,
+          "value": "10px"
+        },
+        {
+          "count": 2,
+          "value": "64px"
+        },
+        {
+          "count": 1,
+          "value": "208px"
+        },
+        {
+          "count": 1,
+          "value": "4px"
+        }
+      ],
+      "text_colors": [
+        {
+          "count": 10,
+          "value": "#f2f0e3"
+        },
+        {
+          "count": 10,
+          "value": "#f2f0e3d9"
+        },
+        {
+          "count": 8,
+          "value": "#2e2e2e"
+        },
+        {
+          "count": 3,
+          "value": "#2e2e2ed9"
+        },
+        {
+          "count": 1,
+          "value": "#f76f53"
+        }
+      ]
+    },
+    "files": [
+      "README.md",
+      "capture.json"
+    ],
+    "html_bytes": 0,
+    "output_directory": "C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\checks\\round-1\\routes/donate",
+    "own_browser": false,
+    "screenshots": [
+      {
+        "css_width": 1440,
+        "cut": false,
+        "file": "screenshot-1440.png",
+        "height": 1632,
+        "sha256": "8b8de3fe76e61c0572cbeb26bc9868f1f7275b26b49d015fad528eb729b9d53c",
+        "width": 1440
+      },
+      {
+        "css_width": 768,
+        "cut": false,
+        "file": "screenshot-768.png",
+        "height": 1736,
+        "sha256": "32edddcd420718ee55078a3c709836c6717b4d378b6987024fbd5527c01a0dbb",
+        "width": 768
+      },
+      {
+        "css_width": 390,
+        "cut": false,
+        "file": "screenshot-390.png",
+        "height": 2218,
+        "sha256": "dabc39dc89d90d63a11cb5319d2d190ba2968e6d8546c09ec4d308e9bc2e80a7",
+        "width": 390
+      }
+    ],
+    "sign_in_page": false,
+    "signed_in": false,
+    "signed_in_site": null,
+    "title": "Donate - Aura",
+    "url": "http://127.0.0.1:56674/donate"
+  },
+  "summary": "Captured http://127.0.0.1:56674/donate: 3 screenshot(s), 74 outline items, 7 headings, 0 images, 38 links, 0 forms → C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\checks\\round-1\\routes/donate.",
+  "confidence": "observed",
+  "authority": "our-run",
+  "environment": {
+    "clean_room": true,
+    "engine": "cdp",
+    "engine_version": "1.3",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "one_state",
+      "message": "One state of the page: menus, dialogs and content behind interactions are not opened."
+    },
+    {
+      "code": "visitor_view",
+      "message": "Clean room: only what a visitor sees was kept (screenshots, visible text, measured layout and styles); not the page's HTML, CSS rules, scripts, requests or errors."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 3,
+    "total": 3
+  },
+  "locations": [
+    {
+      "kind": "url",
+      "value": "http://127.0.0.1:56674/donate"
+    },
+    {
+      "kind": "path",
+      "value": "C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\checks\\round-1\\routes/donate"
+    }
+  ],
+  "links": []
+}

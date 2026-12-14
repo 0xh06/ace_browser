@@ -1,0 +1,122 @@
+---
+import SocialIcons from './SocialIcons.astro';
+import { siteConfig } from '../data/siteContent';
+---
+
+<footer
+  role="contentinfo"
+  class="relative overflow-hidden w-full bg-[var(--footer-bg)] text-[var(--footer-text)] py-12 px-4 lg:p-24 flex flex-col gap-16"
+>
+  <div class="mx-auto w-full max-w-[576px] md:max-w-[768px] lg:max-w-[1280px] flex flex-col gap-16 relative z-10">
+    <!-- Brand summary -->
+    <section class="max-w-[576px] mx-auto md:mx-0 flex flex-col gap-4 text-center md:text-left">
+      <a href="/" class="no-underline text-inherit">
+        <p class="m-0 text-[48px] md:text-[60px] font-bold leading-none tracking-tight">
+          {siteConfig.brand.name}
+        </p>
+      </a>
+      <p class="m-0 text-[16px] font-medium opacity-90 leading-relaxed">
+        {siteConfig.brand.tagline}
+      </p>
+    </section>
+
+    <!-- Download button -->
+    <section class="flex justify-center md:justify-start gap-10">
+      <a href="/download" class="btn-footer-light !w-[141px] !px-5">
+        <span>Download</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14" />
+          <path d="m12 5 7 7-7 7" />
+        </svg>
+      </a>
+    </section>
+
+    <!-- Footer link columns -->
+    <section
+      class="max-w-[1024px] w-full mx-auto md:mx-0 grid grid-cols-1 md:grid-cols-3 gap-12 text-center md:text-left"
+    >
+      <!-- Column 1: Follow Us & About Us -->
+      <div class="flex flex-col gap-8">
+        <section class="flex flex-col gap-2">
+          <h2 class="m-0 text-[16px] font-semibold">{siteConfig.footer.followHeading}</h2>
+          <SocialIcons centered={false} className="mt-1" />
+        </section>
+
+        <section class="flex flex-col gap-2">
+          <h2 class="m-0 text-[16px] font-semibold">{siteConfig.footer.aboutHeading}</h2>
+          <nav aria-label="About Us">
+            <ul class="list-none m-0 p-0 flex flex-col gap-2">
+              {siteConfig.footer.aboutLinks.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    class="text-[16px] font-normal text-[#f2f0e3]/85 hover:text-[#f2f0e3] no-underline transition-colors"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </section>
+      </div>
+
+      <!-- Column 2: Get Started -->
+      <nav aria-label="Get Started" class="flex flex-col gap-2">
+        <h2 class="m-0 text-[16px] font-semibold">{siteConfig.footer.getStartedHeading}</h2>
+        <ul class="list-none m-0 p-0 flex flex-col gap-2">
+          {siteConfig.footer.getStartedLinks.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                class="text-[16px] font-normal text-[#f2f0e3]/85 hover:text-[#f2f0e3] no-underline transition-colors"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <!-- Column 3: Get Help -->
+      <nav aria-label="Get Help" class="flex flex-col gap-2">
+        <h2 class="m-0 text-[16px] font-semibold">{siteConfig.footer.getHelpHeading}</h2>
+        <ul class="list-none m-0 p-0 flex flex-col gap-2">
+          {siteConfig.footer.getHelpLinks.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                class="text-[16px] font-normal text-[#f2f0e3]/85 hover:text-[#f2f0e3] no-underline transition-colors"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </section>
+
+    <!-- Bottom credit -->
+    <section class="text-center md:text-left flex justify-center md:justify-start gap-2">
+      <p class="m-0 text-[16px] font-medium">
+        {siteConfig.brand.madeByPrefix}{' '}
+        <a href="/about" class="text-[#f76f53] font-bold underline underline-offset-2 hover:opacity-90">
+          {siteConfig.brand.teamLabel}
+        </a>
+      </p>
+    </section>
+  </div>
+
+  <!-- Decorative bottom-right concentric rings watermark -->
+  <svg
+    class="hidden md:block pointer-events-none select-none absolute -bottom-24 -right-24 w-[380px] h-[380px] opacity-95"
+    viewBox="0 0 360 360"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <circle cx="240" cy="240" r="190" stroke="#f2f0e3" stroke-width="26" />
+    <circle cx="240" cy="240" r="128" stroke="#f2f0e3" stroke-width="24" />
+    <circle cx="240" cy="240" r="68" stroke="#f2f0e3" stroke-width="22" />
+  </svg>
+</footer>

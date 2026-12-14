@@ -1,0 +1,49 @@
+{
+  "id": "ev_66a1af889ce2006c1c96fdb8c72cd6479ea2cc3aa6e49730e919f5046f0cd1dc",
+  "subject": {
+    "kind": "zip",
+    "sha256": "de6f7ba9f81f5ffc7997d89b21928cdb01008898a7645f151430c1080c0c1fa8",
+    "name": "omni.ja"
+  },
+  "operation": "core_archive_extract",
+  "params": {
+    "max_bytes": 4294967296,
+    "max_files": 100000,
+    "path": "C:\\Program Files\\Zen Browser\\omni.ja"
+  },
+  "result": {
+    "bytes_written": 74071830,
+    "contradictions": [],
+    "files_written": 8755,
+    "output_directory": "C:\\Users\\an06s\\AppData\\Local\\Temp\\craft-anything-extract-3591325149926486",
+    "skipped": []
+  },
+  "summary": "Extracted 8755 files (74071830 bytes) from omni.ja into C:\\Users\\an06s\\AppData\\Local\\Temp\\craft-anything-extract-3591325149926486.",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.7.0",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "nested_not_extracted",
+      "message": "Archives inside the archive are written as files, not unpacked; run core_archive_extract on them."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 8755,
+    "total": 8755
+  },
+  "locations": [
+    {
+      "kind": "path",
+      "value": "C:\\Users\\an06s\\AppData\\Local\\Temp\\craft-anything-extract-3591325149926486",
+      "label": "output folder"
+    }
+  ],
+  "links": []
+}

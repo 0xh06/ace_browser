@@ -1,0 +1,60 @@
+{
+  "id": "ev_1c25581a65d154b651478ff80ed4c99fcf6a870d2a5609a90db1ea5b696d99ac",
+  "subject": {
+    "kind": "pe",
+    "sha256": "ed63f600b4b547601225496212f7046108955a04bc9988bc496991a53275ce2b",
+    "name": "xul.dll"
+  },
+  "operation": "native_strings_find",
+  "params": {
+    "case_sensitive": false,
+    "limit": 20,
+    "mode": "literal",
+    "offset": 0,
+    "pattern": "zoom.minPercent"
+  },
+  "result": {
+    "matches": [
+      {
+        "address": "0x1896a5cf1",
+        "reference_count": 2,
+        "references": [
+          {
+            "from": "0x1804ca1dd",
+            "function": "sub_1804b6bf0"
+          },
+          {
+            "from": "0x1809be453",
+            "function": "sub_18099c020"
+          }
+        ],
+        "references_capped": false,
+        "section": ".rdata",
+        "text": "zoom.minPercent"
+      }
+    ],
+    "total": 1
+  },
+  "summary": "1 strings match \"zoom.minPercent\".",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.7.0",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "data_sections_only",
+      "message": "only strings stored in the file are searched (absence is not proof)"
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 1,
+    "total": 1
+  },
+  "locations": [],
+  "links": []
+}

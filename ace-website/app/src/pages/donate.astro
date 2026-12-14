@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../data/siteContent';
+
+const { donatePage } = siteConfig;
+---
+
+<BaseLayout title={`Donate - ${siteConfig.brand.shortName}`} description={donatePage.description}>
+  <main class="mx-auto max-w-[768px] lg:max-w-[1280px] px-4 md:px-6 lg:px-8 pt-24 pb-52 flex flex-col items-center text-center gap-12">
+    <div class="max-w-[768px] flex flex-col gap-4">
+      <p class="m-0 text-[60px] font-bold leading-none tracking-tight text-[var(--text-main)]">
+        {donatePage.heading}
+      </p>
+      <p class="m-0 text-[16px] font-medium leading-relaxed text-[var(--text-main)]/85">
+        {donatePage.description}
+      </p>
+    </div>
+
+    <div
+      aria-label="Donation options"
+      class="w-full max-w-[1024px] grid grid-cols-1 lg:grid-cols-2 lg:divide-x divide-[var(--border-subtle)] gap-12 lg:gap-0 pt-4"
+    >
+      {donatePage.tiers.map((tier) => (
+        <div class="px-4 lg:px-12 py-4 flex flex-col items-center gap-4">
+          <p class="m-0 text-[60px] font-bold leading-none tracking-tight text-[var(--text-main)]">
+            {tier.name}
+          </p>
+          <p class="m-0 max-w-[464px] text-[16px] font-medium leading-relaxed text-[var(--text-main)]/85">
+            {tier.description}
+          </p>
+          <a href={tier.href} class="btn-primary mt-2">
+            <span>{tier.cta}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </a>
+        </div>
+      ))}
+    </div>
+  </main>
+</BaseLayout>

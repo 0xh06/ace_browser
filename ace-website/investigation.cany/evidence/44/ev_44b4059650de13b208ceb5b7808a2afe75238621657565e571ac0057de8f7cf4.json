@@ -1,0 +1,297 @@
+{
+  "id": "ev_44b4059650de13b208ceb5b7808a2afe75238621657565e571ac0057de8f7cf4",
+  "subject": {
+    "kind": "website",
+    "name": "http://127.0.0.1:56035/mods"
+  },
+  "operation": "web_site_capture",
+  "params": {
+    "include_html": false,
+    "max_height": 12000,
+    "noise_pass": false,
+    "visitor_view": true,
+    "widths": [
+      1440,
+      768,
+      390
+    ]
+  },
+  "result": {
+    "counts": {
+      "forms": 1,
+      "headings": 17,
+      "images": 12,
+      "links": 48,
+      "outline": 124
+    },
+    "design": {
+      "backgrounds": [
+        {
+          "count": 6,
+          "value": "#f2f0e3"
+        },
+        {
+          "count": 2,
+          "value": "#2e2e2e"
+        },
+        {
+          "count": 2,
+          "value": "#0000000d"
+        }
+      ],
+      "font_sizes": [
+        {
+          "count": 26,
+          "value": "14px"
+        },
+        {
+          "count": 25,
+          "value": "16px"
+        },
+        {
+          "count": 13,
+          "value": "18px"
+        },
+        {
+          "count": 2,
+          "value": "14.4px"
+        },
+        {
+          "count": 2,
+          "value": "60px"
+        }
+      ],
+      "font_weights": [
+        {
+          "count": 34,
+          "value": "400"
+        },
+        {
+          "count": 16,
+          "value": "700"
+        },
+        {
+          "count": 12,
+          "value": "500"
+        },
+        {
+          "count": 6,
+          "value": "600"
+        }
+      ],
+      "fonts": [
+        {
+          "count": 68,
+          "value": "\"Bricolage Grotesque\", sans-serif"
+        }
+      ],
+      "max_widths": [
+        {
+          "count": 3,
+          "value": "1280px"
+        },
+        {
+          "count": 1,
+          "value": "768px"
+        },
+        {
+          "count": 1,
+          "value": "576px"
+        },
+        {
+          "count": 1,
+          "value": "1024px"
+        }
+      ],
+      "radii": [
+        {
+          "count": 14,
+          "value": "6px"
+        },
+        {
+          "count": 3,
+          "value": "12px"
+        },
+        {
+          "count": 3,
+          "value": "9999px"
+        }
+      ],
+      "shadows": [
+        {
+          "count": 12,
+          "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "count": 1,
+          "value": "rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "count": 1,
+          "value": "rgba(0, 0, 0, 0.15) 0px 4px 6px -1px"
+        }
+      ],
+      "spacing": [
+        {
+          "count": 31,
+          "value": "8px"
+        },
+        {
+          "count": 26,
+          "value": "16px"
+        },
+        {
+          "count": 13,
+          "value": "4px"
+        },
+        {
+          "count": 8,
+          "value": "32px"
+        },
+        {
+          "count": 8,
+          "value": "6px"
+        },
+        {
+          "count": 6,
+          "value": "24px"
+        },
+        {
+          "count": 5,
+          "value": "40px"
+        },
+        {
+          "count": 5,
+          "value": "64px"
+        },
+        {
+          "count": 4,
+          "value": "10px"
+        },
+        {
+          "count": 4,
+          "value": "20px"
+        },
+        {
+          "count": 4,
+          "value": "12px"
+        },
+        {
+          "count": 4,
+          "value": "96px"
+        },
+        {
+          "count": 3,
+          "value": "48px"
+        },
+        {
+          "count": 1,
+          "value": "128px"
+        }
+      ],
+      "text_colors": [
+        {
+          "count": 23,
+          "value": "#2e2e2e"
+        },
+        {
+          "count": 13,
+          "value": "#2e2e2ecc"
+        },
+        {
+          "count": 12,
+          "value": "#99a1af"
+        },
+        {
+          "count": 10,
+          "value": "#f2f0e3d9"
+        },
+        {
+          "count": 8,
+          "value": "#f2f0e3"
+        },
+        {
+          "count": 1,
+          "value": "#2e2e2ed9"
+        },
+        {
+          "count": 1,
+          "value": "#f76f53"
+        }
+      ]
+    },
+    "files": [
+      "README.md",
+      "capture.json"
+    ],
+    "html_bytes": 0,
+    "output_directory": "C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\checks\\round-2\\routes/mods",
+    "own_browser": false,
+    "screenshots": [
+      {
+        "css_width": 1440,
+        "cut": false,
+        "file": "screenshot-1440.png",
+        "height": 2731,
+        "sha256": "8ee0d9c0537cec672d879434c7f9e19c8ee86b4bdf8cd2e34853478a2782a274",
+        "width": 1440
+      },
+      {
+        "css_width": 768,
+        "cut": false,
+        "file": "screenshot-768.png",
+        "height": 3094,
+        "sha256": "74a725438afdbe5e1fe0e8706e734030aac8c0b8fc0bfab6a4a20d73ea45e05d",
+        "width": 768
+      },
+      {
+        "css_width": 390,
+        "cut": false,
+        "file": "screenshot-390.png",
+        "height": 5610,
+        "sha256": "ae52598e625d33410c50dec28aeac82bd1dfb658429c116b7790ff983602d8ec",
+        "width": 390
+      }
+    ],
+    "sign_in_page": false,
+    "signed_in": false,
+    "signed_in_site": null,
+    "title": "Mods - Aura",
+    "url": "http://127.0.0.1:56035/mods"
+  },
+  "summary": "Captured http://127.0.0.1:56035/mods: 3 screenshot(s), 124 outline items, 17 headings, 12 images, 48 links, 1 forms → C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\checks\\round-2\\routes/mods.",
+  "confidence": "observed",
+  "authority": "our-run",
+  "environment": {
+    "clean_room": true,
+    "engine": "cdp",
+    "engine_version": "1.3",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "one_state",
+      "message": "One state of the page: menus, dialogs and content behind interactions are not opened."
+    },
+    {
+      "code": "visitor_view",
+      "message": "Clean room: only what a visitor sees was kept (screenshots, visible text, measured layout and styles); not the page's HTML, CSS rules, scripts, requests or errors."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 3,
+    "total": 3
+  },
+  "locations": [
+    {
+      "kind": "url",
+      "value": "http://127.0.0.1:56035/mods"
+    },
+    {
+      "kind": "path",
+      "value": "C:\\Users\\an06s\\OneDrive\\Documents\\Craft Anything\\zen-browser-app\\checks\\round-2\\routes/mods"
+    }
+  ],
+  "links": []
+}

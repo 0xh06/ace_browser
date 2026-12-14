@@ -1,0 +1,3062 @@
+{
+  "a11y": {
+    "images_without_alt": 0,
+    "landmarks": {
+      "banner": 1,
+      "contentinfo": 1,
+      "main": 1,
+      "navigation": 4
+    },
+    "lang": "en",
+    "unnamed_controls": 0,
+    "unnamed_examples": []
+  },
+  "assets": {
+    "images": [
+      {
+        "h": 150,
+        "w": 223
+      },
+      {
+        "h": 150,
+        "w": 223
+      },
+      {
+        "h": 150,
+        "w": 223
+      },
+      {
+        "h": 150,
+        "w": 223
+      },
+      {
+        "h": 150,
+        "w": 223
+      },
+      {
+        "h": 71,
+        "w": 300
+      },
+      {
+        "h": 62,
+        "w": 300
+      },
+      {
+        "h": 107,
+        "w": 300
+      },
+      {
+        "h": 150,
+        "w": 218
+      }
+    ]
+  },
+  "design": {
+    "backgrounds": [
+      {
+        "count": 5,
+        "value": "#f2f0e3"
+      },
+      {
+        "count": 3,
+        "value": "#2e2e2e"
+      },
+      {
+        "count": 3,
+        "value": "#0000000d"
+      }
+    ],
+    "font_sizes": [
+      {
+        "count": 31,
+        "value": "16px"
+      },
+      {
+        "count": 5,
+        "value": "14.4px"
+      },
+      {
+        "count": 4,
+        "value": "60px"
+      },
+      {
+        "count": 4,
+        "value": "24px"
+      },
+      {
+        "count": 3,
+        "value": "128px"
+      },
+      {
+        "count": 1,
+        "value": "18px"
+      }
+    ],
+    "font_weights": [
+      {
+        "count": 21,
+        "value": "500"
+      },
+      {
+        "count": 13,
+        "value": "400"
+      },
+      {
+        "count": 10,
+        "value": "700"
+      },
+      {
+        "count": 4,
+        "value": "600"
+      }
+    ],
+    "fonts": [
+      {
+        "count": 45,
+        "value": "\"Bricolage Grotesque\", sans-serif"
+      },
+      {
+        "count": 2,
+        "value": "Junicode, \"EB Garamond\", Georgia, serif"
+      },
+      {
+        "count": 1,
+        "value": "Junicode-Italic, Junicode, \"EB Garamond\", Georgia, serif"
+      }
+    ],
+    "max_widths": [
+      {
+        "count": 3,
+        "value": "1280px"
+      },
+      {
+        "count": 2,
+        "value": "576px"
+      },
+      {
+        "count": 2,
+        "value": "608px"
+      },
+      {
+        "count": 1,
+        "value": "920px"
+      },
+      {
+        "count": 1,
+        "value": "680px"
+      },
+      {
+        "count": 1,
+        "value": "1024px"
+      }
+    ],
+    "radii": [
+      {
+        "count": 10,
+        "value": "12px"
+      },
+      {
+        "count": 3,
+        "value": "24px"
+      }
+    ],
+    "shadows": [
+      {
+        "count": 2,
+        "value": "rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+      },
+      {
+        "count": 1,
+        "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 20px 25px -5px, rgba(0, 0, 0, 0.1) 0px 8px 10px -6px"
+      },
+      {
+        "count": 1,
+        "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 10px 15px -3px, rgba(0, 0, 0, 0.1) 0px 4px 6px -4px"
+      },
+      {
+        "count": 1,
+        "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+      },
+      {
+        "count": 1,
+        "value": "rgba(0, 0, 0, 0.15) 0px 4px 6px -1px"
+      }
+    ],
+    "spacing": [
+      {
+        "count": 33,
+        "value": "8px"
+      },
+      {
+        "count": 29,
+        "value": "16px"
+      },
+      {
+        "count": 15,
+        "value": "24px"
+      },
+      {
+        "count": 10,
+        "value": "32px"
+      },
+      {
+        "count": 10,
+        "value": "48px"
+      },
+      {
+        "count": 5,
+        "value": "4px"
+      },
+      {
+        "count": 4,
+        "value": "10px"
+      },
+      {
+        "count": 4,
+        "value": "6px"
+      },
+      {
+        "count": 4,
+        "value": "20px"
+      },
+      {
+        "count": 4,
+        "value": "144px"
+      },
+      {
+        "count": 4,
+        "value": "12px"
+      },
+      {
+        "count": 4,
+        "value": "96px"
+      },
+      {
+        "count": 4,
+        "value": "64px"
+      },
+      {
+        "count": 2,
+        "value": "128px"
+      },
+      {
+        "count": 2,
+        "value": "40px"
+      }
+    ],
+    "text_colors": [
+      {
+        "count": 18,
+        "value": "#2e2e2e"
+      },
+      {
+        "count": 10,
+        "value": "#f2f0e3d9"
+      },
+      {
+        "count": 9,
+        "value": "#f2f0e3"
+      },
+      {
+        "count": 4,
+        "value": "#2e2e2ed9"
+      },
+      {
+        "count": 4,
+        "value": "#2e2e2ecc"
+      },
+      {
+        "count": 3,
+        "value": "#f76f53"
+      }
+    ]
+  },
+  "forms": [],
+  "headings": [
+    {
+      "level": 1,
+      "text": "welcome to a calmer internet"
+    },
+    {
+      "level": 3,
+      "text": "Our Sponsors"
+    },
+    {
+      "level": 2,
+      "text": "Our Core Values"
+    },
+    {
+      "level": 2,
+      "text": "Follow Us"
+    },
+    {
+      "level": 2,
+      "text": "About Us"
+    },
+    {
+      "level": 2,
+      "text": "Get Started"
+    },
+    {
+      "level": 2,
+      "text": "Get Help"
+    }
+  ],
+  "lang": "en",
+  "layouts": [
+    {
+      "blocks": [
+        {
+          "background": "#f2f0e3",
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              32,
+              32
+            ],
+            "w": 1280,
+            "x": 73
+          },
+          "gap": 8,
+          "h": 102,
+          "pad": [
+            24,
+            32,
+            24,
+            32
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 1280,
+          "y": 0
+        },
+        {
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              32,
+              32
+            ],
+            "w": 1280,
+            "x": 73
+          },
+          "h": 4439,
+          "heading": "welcome to a calmer internet",
+          "pad": [
+            0,
+            32,
+            0,
+            32
+          ],
+          "per_row": 2,
+          "tag": "main",
+          "w": 1280,
+          "y": 102
+        },
+        {
+          "column": {
+            "max_w": 920,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 778,
+            "x": 323
+          },
+          "gap": 48,
+          "h": 1628,
+          "heading": "welcome to a calmer internet",
+          "pad": [
+            128,
+            0,
+            128,
+            0
+          ],
+          "per_row": 1,
+          "tag": "header",
+          "w": 1216,
+          "y": 102
+        },
+        {
+          "column": {
+            "max_w": 608,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 608,
+            "x": 105
+          },
+          "gap": 32,
+          "h": 1098,
+          "pad": [
+            144,
+            0,
+            144,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 1216,
+          "y": 1730
+        },
+        {
+          "column": {
+            "max_w": 680,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 680,
+            "x": 373
+          },
+          "gap": 16,
+          "h": 328,
+          "heading": "Our Sponsors",
+          "pad": [
+            48,
+            0,
+            48,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 1216,
+          "y": 2828
+        },
+        {
+          "column": {
+            "max_w": 608,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 608,
+            "x": 409
+          },
+          "gap": 24,
+          "h": 1386,
+          "heading": "Our Core Values",
+          "pad": [
+            144,
+            0,
+            144,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 1216,
+          "y": 3156
+        },
+        {
+          "background": "#2e2e2e",
+          "column": {
+            "max_w": 1280,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 1233,
+            "x": 96
+          },
+          "gap": 64,
+          "h": 770,
+          "heading": "Follow Us",
+          "pad": [
+            96,
+            96,
+            96,
+            96
+          ],
+          "per_row": 3,
+          "tag": "footer",
+          "w": 1425,
+          "y": 4541
+        },
+        {
+          "column": {
+            "max_w": 576,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 576,
+            "x": 96
+          },
+          "gap": 16,
+          "h": 128,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 576,
+          "y": 4637
+        },
+        {
+          "gap": 40,
+          "h": 54,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 1233,
+          "y": 4829
+        },
+        {
+          "column": {
+            "max_w": 1024,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 1024,
+            "x": 96
+          },
+          "gap": 48,
+          "h": 180,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 1024,
+          "y": 4947
+        },
+        {
+          "gap": 8,
+          "h": 60,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 309,
+          "y": 4947
+        },
+        {
+          "gap": 8,
+          "h": 88,
+          "heading": "About Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 309,
+          "y": 5039
+        },
+        {
+          "h": 56,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 309,
+          "y": 5071
+        },
+        {
+          "gap": 8,
+          "h": 180,
+          "heading": "Get Started",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 309,
+          "y": 4947
+        },
+        {
+          "gap": 8,
+          "h": 180,
+          "heading": "Get Help",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 309,
+          "y": 4947
+        },
+        {
+          "gap": 8,
+          "h": 24,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 1233,
+          "y": 5191
+        }
+      ],
+      "page_h": 5311,
+      "page_w": 1425,
+      "type": {
+        "body": 16,
+        "h1": 128,
+        "h2": 60,
+        "h3": 60
+      },
+      "width": 1440
+    },
+    {
+      "blocks": [
+        {
+          "background": "#f2f0e3",
+          "column": {
+            "max_w": 768,
+            "pad": [
+              24,
+              24
+            ],
+            "w": 753,
+            "x": 0
+          },
+          "gap": 8,
+          "h": 64,
+          "pad": [
+            12,
+            24,
+            12,
+            24
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 753,
+          "y": 0
+        },
+        {
+          "column": {
+            "max_w": 768,
+            "pad": [
+              24,
+              24
+            ],
+            "w": 753,
+            "x": 0
+          },
+          "h": 3220,
+          "heading": "welcome to a calmer internet",
+          "pad": [
+            0,
+            24,
+            0,
+            24
+          ],
+          "per_row": 2,
+          "tag": "main",
+          "w": 753,
+          "y": 64
+        },
+        {
+          "column": {
+            "max_w": 920,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 438,
+            "x": 158
+          },
+          "gap": 24,
+          "h": 972,
+          "heading": "welcome to a calmer internet",
+          "pad": [
+            64,
+            0,
+            64,
+            0
+          ],
+          "per_row": 2,
+          "tag": "header",
+          "w": 705,
+          "y": 64
+        },
+        {
+          "column": {
+            "max_w": 608,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 608,
+            "x": 24
+          },
+          "gap": 24,
+          "h": 885,
+          "pad": [
+            48,
+            0,
+            48,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 705,
+          "y": 1036
+        },
+        {
+          "column": {
+            "max_w": 680,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 680,
+            "x": 37
+          },
+          "gap": 16,
+          "h": 440,
+          "heading": "Our Sponsors",
+          "pad": [
+            48,
+            0,
+            48,
+            0
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 705,
+          "y": 1921
+        },
+        {
+          "column": {
+            "max_w": 608,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 608,
+            "x": 73
+          },
+          "gap": 24,
+          "h": 923,
+          "heading": "Our Core Values",
+          "pad": [
+            48,
+            0,
+            48,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 705,
+          "y": 2361
+        },
+        {
+          "background": "#2e2e2e",
+          "column": {
+            "max_w": 768,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 721,
+            "x": 16
+          },
+          "gap": 64,
+          "h": 674,
+          "heading": "Follow Us",
+          "pad": [
+            48,
+            16,
+            48,
+            16
+          ],
+          "per_row": 3,
+          "tag": "footer",
+          "w": 753,
+          "y": 3284
+        },
+        {
+          "column": {
+            "max_w": 576,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 576,
+            "x": 16
+          },
+          "gap": 16,
+          "h": 128,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 576,
+          "y": 3332
+        },
+        {
+          "gap": 40,
+          "h": 54,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 721,
+          "y": 3524
+        },
+        {
+          "column": {
+            "max_w": 1024,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 721,
+            "x": 16
+          },
+          "gap": 48,
+          "h": 180,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 721,
+          "y": 3642
+        },
+        {
+          "gap": 8,
+          "h": 60,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 208,
+          "y": 3642
+        },
+        {
+          "gap": 8,
+          "h": 88,
+          "heading": "About Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 208,
+          "y": 3734
+        },
+        {
+          "h": 56,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 208,
+          "y": 3766
+        },
+        {
+          "gap": 8,
+          "h": 180,
+          "heading": "Get Started",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 208,
+          "y": 3642
+        },
+        {
+          "gap": 8,
+          "h": 180,
+          "heading": "Get Help",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 208,
+          "y": 3642
+        },
+        {
+          "gap": 8,
+          "h": 24,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 721,
+          "y": 3886
+        }
+      ],
+      "page_h": 3958,
+      "page_w": 753,
+      "type": {
+        "body": 16,
+        "h1": 72,
+        "h2": 60,
+        "h3": 60
+      },
+      "width": 768
+    },
+    {
+      "blocks": [
+        {
+          "background": "#f2f0e3",
+          "column": {
+            "max_w": 768,
+            "pad": [
+              16,
+              16
+            ],
+            "w": 390,
+            "x": 0
+          },
+          "gap": 8,
+          "h": 64,
+          "pad": [
+            12,
+            16,
+            12,
+            16
+          ],
+          "per_row": 2,
+          "tag": "nav",
+          "w": 390,
+          "y": 0
+        },
+        {
+          "column": {
+            "max_w": 768,
+            "pad": [
+              16,
+              16
+            ],
+            "w": 390,
+            "x": 0
+          },
+          "h": 2795,
+          "heading": "welcome to a calmer internet",
+          "pad": [
+            0,
+            16,
+            0,
+            16
+          ],
+          "per_row": 4,
+          "tag": "main",
+          "w": 390,
+          "y": 64
+        },
+        {
+          "column": {
+            "max_w": 920,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 292,
+            "x": 49
+          },
+          "gap": 24,
+          "h": 787,
+          "heading": "welcome to a calmer internet",
+          "pad": [
+            64,
+            0,
+            64,
+            0
+          ],
+          "per_row": 1,
+          "tag": "header",
+          "w": 358,
+          "y": 64
+        },
+        {
+          "column": {
+            "max_w": 608,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 358,
+            "x": 16
+          },
+          "gap": 24,
+          "h": 715,
+          "pad": [
+            48,
+            0,
+            48,
+            0
+          ],
+          "per_row": 4,
+          "tag": "section",
+          "w": 358,
+          "y": 851
+        },
+        {
+          "column": {
+            "max_w": 680,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 358,
+            "x": 16
+          },
+          "gap": 16,
+          "h": 580,
+          "heading": "Our Sponsors",
+          "pad": [
+            48,
+            0,
+            48,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 1567
+        },
+        {
+          "column": {
+            "max_w": 608,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 358,
+            "x": 16
+          },
+          "gap": 24,
+          "h": 712,
+          "heading": "Our Core Values",
+          "pad": [
+            48,
+            0,
+            48,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 2147
+        },
+        {
+          "background": "#2e2e2e",
+          "column": {
+            "max_w": 576,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 358,
+            "x": 16
+          },
+          "gap": 64,
+          "h": 1088,
+          "heading": "Follow Us",
+          "pad": [
+            48,
+            16,
+            48,
+            16
+          ],
+          "per_row": 1,
+          "tag": "footer",
+          "w": 390,
+          "y": 2859
+        },
+        {
+          "column": {
+            "max_w": 576,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 358,
+            "x": 16
+          },
+          "gap": 16,
+          "h": 142,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 2907
+        },
+        {
+          "gap": 40,
+          "h": 54,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 3113
+        },
+        {
+          "column": {
+            "max_w": 1024,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 358,
+            "x": 16
+          },
+          "gap": 48,
+          "h": 580,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 3231
+        },
+        {
+          "gap": 8,
+          "h": 60,
+          "heading": "Follow Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 3231
+        },
+        {
+          "gap": 8,
+          "h": 88,
+          "heading": "About Us",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 3323
+        },
+        {
+          "h": 56,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 358,
+          "y": 3355
+        },
+        {
+          "gap": 8,
+          "h": 152,
+          "heading": "Get Started",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 358,
+          "y": 3459
+        },
+        {
+          "gap": 8,
+          "h": 152,
+          "heading": "Get Help",
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 358,
+          "y": 3659
+        },
+        {
+          "gap": 8,
+          "h": 24,
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "per_row": 1,
+          "tag": "section",
+          "w": 358,
+          "y": 3875
+        }
+      ],
+      "page_h": 3947,
+      "page_w": 390,
+      "type": {
+        "body": 16,
+        "h1": 48,
+        "h2": 36,
+        "h3": 36
+      },
+      "width": 390
+    }
+  ],
+  "links": [
+    {
+      "href": "http://127.0.0.1:56035/",
+      "text": "Aura Browser"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Explore Mods Customize your browsing experience with community mods."
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Notes Stay up to date with the latest features and improvements."
+    },
+    {
+      "href": "http://127.0.0.1:56035/",
+      "text": "Community Join our community channel to chat with other users!"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "About Us 🌟 Learn more about the team behind the project."
+    },
+    {
+      "href": "http://127.0.0.1:56035/",
+      "text": "Documentation Learn how to configure and customize with our guides."
+    },
+    {
+      "href": "http://127.0.0.1:56035/",
+      "text": "GitHub Contribute to development and explore the open repository."
+    },
+    {
+      "href": "http://127.0.0.1:56035/donate",
+      "text": "Donate"
+    },
+    {
+      "href": "http://127.0.0.1:56035/download",
+      "text": "Download"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Explore Mods"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Notes"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Community"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "About Us 🌟"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Documentation"
+    },
+    {
+      "href": "http://127.0.0.1:56035/",
+      "text": "GitHub"
+    },
+    {
+      "href": "http://127.0.0.1:56035/donate",
+      "text": "Donate"
+    },
+    {
+      "href": "http://127.0.0.1:56035/download",
+      "text": "Download"
+    },
+    {
+      "href": "http://127.0.0.1:56035/download",
+      "text": "Beta is now available!"
+    },
+    {
+      "href": "http://127.0.0.1:56035/donate",
+      "text": "Support Us ❤️"
+    },
+    {
+      "href": "http://127.0.0.1:56035/",
+      "text": "Visit on GitHub"
+    },
+    {
+      "href": "http://127.0.0.1:56035/",
+      "text": "Visit on X"
+    },
+    {
+      "href": "http://127.0.0.1:56035/",
+      "text": "Visit on Mastodon"
+    },
+    {
+      "href": "http://127.0.0.1:56035/",
+      "text": "Visit on Bluesky"
+    },
+    {
+      "href": "http://127.0.0.1:56035/",
+      "text": "Visit on Reddit"
+    },
+    {
+      "href": "http://127.0.0.1:56035/",
+      "text": "Visit on Discord"
+    },
+    {
+      "href": "http://127.0.0.1:56035/donate",
+      "text": "donating to us directly"
+    },
+    {
+      "href": "http://127.0.0.1:56035/donate",
+      "text": "Northwind"
+    },
+    {
+      "href": "http://127.0.0.1:56035/donate",
+      "text": "Lumina"
+    },
+    {
+      "href": "http://127.0.0.1:56035/donate",
+      "text": "Veridian"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Free and open-source"
+    },
+    {
+      "href": "http://127.0.0.1:56035/",
+      "text": "Aura Browser"
+    },
+    {
+      "href": "http://127.0.0.1:56035/download",
+      "text": "Download"
+    },
+    {
+      "href": "http://127.0.0.1:56035/",
+      "text": "Visit on GitHub"
+    },
+    {
+      "href": "http://127.0.0.1:56035/",
+      "text": "Visit on X"
+    },
+    {
+      "href": "http://127.0.0.1:56035/",
+      "text": "Visit on Mastodon"
+    },
+    {
+      "href": "http://127.0.0.1:56035/",
+      "text": "Visit on Bluesky"
+    },
+    {
+      "href": "http://127.0.0.1:56035/",
+      "text": "Visit on Reddit"
+    },
+    {
+      "href": "http://127.0.0.1:56035/",
+      "text": "Visit on Discord"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Team & Contributors"
+    },
+    {
+      "href": "http://127.0.0.1:56035/privacy-policy",
+      "text": "Privacy Policy"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Documentation"
+    },
+    {
+      "href": "http://127.0.0.1:56035/mods",
+      "text": "Explore Mods"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Release Notes"
+    },
+    {
+      "href": "http://127.0.0.1:56035/download",
+      "text": "Preview Build"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Community"
+    },
+    {
+      "href": "http://127.0.0.1:56035/release-notes",
+      "text": "Uptime Status"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Report an Issue"
+    },
+    {
+      "href": "http://127.0.0.1:56035/privacy-policy",
+      "text": "Security"
+    },
+    {
+      "href": "http://127.0.0.1:56035/about",
+      "text": "Aura Team"
+    }
+  ],
+  "outline": [
+    {
+      "background": "#f2f0e3",
+      "box": {
+        "h": 102,
+        "w": 1280,
+        "x": 73,
+        "y": 0
+      },
+      "color": "#2e2e2e",
+      "depth": 3,
+      "display": "grid",
+      "font": "16px 500",
+      "grid": "157.031px 853.969px 189px",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 157,
+        "x": 105,
+        "y": 35
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "font": "18px 700",
+      "href": "http://127.0.0.1:56035/",
+      "tag": "a",
+      "text": "Aura Browser"
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 32,
+        "x": 105,
+        "y": 35
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "18px 700",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 140,
+        "x": 518,
+        "y": 39
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "button",
+      "text": "Getting Started"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 642,
+        "y": 43
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 114,
+        "x": 682,
+        "y": 39
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "button",
+      "text": "Useful Links"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 780,
+        "y": 43
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 55,
+        "x": 820,
+        "y": 39
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/donate",
+      "tag": "a",
+      "text": "Donate"
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 32,
+        "x": 1132,
+        "y": 35
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "button"
+    },
+    {
+      "box": {
+        "h": 20,
+        "w": 20,
+        "x": 1138,
+        "y": 41
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "svg"
+    },
+    {
+      "background": "#2e2e2e",
+      "box": {
+        "h": 54,
+        "w": 141,
+        "x": 1180,
+        "y": 24
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "font": "14.4px 500",
+      "href": "http://127.0.0.1:56035/download",
+      "tag": "a",
+      "text": "Download"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 1280,
+        "y": 43
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "14.4px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 4439,
+        "w": 1280,
+        "x": 73,
+        "y": 102
+      },
+      "color": "#2e2e2e",
+      "depth": 3,
+      "display": "block",
+      "font": "16px 500",
+      "tag": "main"
+    },
+    {
+      "box": {
+        "h": 1628,
+        "w": 1216,
+        "x": 105,
+        "y": 102
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "header"
+    },
+    {
+      "box": {
+        "h": 256,
+        "w": 778,
+        "x": 323,
+        "y": 230
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "128px 400",
+      "tag": "h1",
+      "text": "welcome to a calmer internet"
+    },
+    {
+      "box": {
+        "h": 52,
+        "w": 576,
+        "x": 425,
+        "y": 502
+      },
+      "color": "#2e2e2ed9",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Beautifully designed, privacy-focused, and packed with features. We care about your experience, not your data."
+    },
+    {
+      "background": "#2e2e2e",
+      "box": {
+        "h": 54,
+        "w": 219,
+        "x": 517,
+        "y": 602
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "14.4px 500",
+      "href": "http://127.0.0.1:56035/download",
+      "tag": "a",
+      "text": "Beta is now available!"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 695,
+        "y": 621
+      },
+      "color": "#f2f0e3",
+      "depth": 7,
+      "font": "14.4px 500",
+      "tag": "svg"
+    },
+    {
+      "background": "#0000000d",
+      "box": {
+        "h": 54,
+        "w": 149,
+        "x": 759,
+        "y": 602
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "14.4px 500",
+      "href": "http://127.0.0.1:56035/donate",
+      "tag": "a",
+      "text": "Support Us ❤️"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 176,
+        "x": 625,
+        "y": 704
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 625,
+        "y": 705
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 625,
+        "y": 705
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 657,
+        "y": 705
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 657,
+        "y": 705
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 687,
+        "y": 705
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 687,
+        "y": 705
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 717,
+        "y": 705
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 717,
+        "y": 705
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 751,
+        "y": 705
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 751,
+        "y": 705
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 783,
+        "y": 705
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 783,
+        "y": 705
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "alt": "Product showcase preview",
+      "box": {
+        "h": 818,
+        "w": 1216,
+        "x": 105,
+        "y": 784
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "src": "http://127.0.0.1:56035/images/hero-showcase.svg",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 1098,
+        "w": 1216,
+        "x": 105,
+        "y": 1730
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 1216,
+        "x": 105,
+        "y": 1874
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "60px 700",
+      "tag": "p",
+      "text": "Productivity at its best"
+    },
+    {
+      "box": {
+        "h": 78,
+        "w": 608,
+        "x": 105,
+        "y": 1946
+      },
+      "color": "#2e2e2ed9",
+      "depth": 6,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Aura is packed with features that help you stay productive and focused. Browsers should be tools that help you get things done, not distractions that keep you from your work."
+    },
+    {
+      "box": {
+        "h": 620,
+        "w": 373,
+        "x": 105,
+        "y": 2064
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "role": "tablist",
+      "tag": "div",
+      "text": "Workspaces Organize your tabs into Workspaces to keep your projects separate and organized, and switch between them with ease. Compact Mode Aura's Compact Mode gives you more screen real estate by hid"
+    },
+    {
+      "background": "#0000000d",
+      "box": {
+        "h": 140,
+        "w": 373,
+        "x": 105,
+        "y": 2064
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "role": "tab",
+      "tag": "button",
+      "text": "Workspaces Organize your tabs into Workspaces to keep your projects separate and organized, and switch between them with ease."
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 341,
+        "x": 121,
+        "y": 2080
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "Workspaces"
+    },
+    {
+      "box": {
+        "h": 72,
+        "w": 341,
+        "x": 121,
+        "y": 2116
+      },
+      "color": "#2e2e2ecc",
+      "depth": 8,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Organize your tabs into Workspaces to keep your projects separate and organized, and switch between them with ease."
+    },
+    {
+      "box": {
+        "h": 164,
+        "w": 373,
+        "x": 105,
+        "y": 2216
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "role": "tab",
+      "tag": "button",
+      "text": "Compact Mode Aura's Compact Mode gives you more screen real estate by hiding the tab bar when you don't need it, and showing it when you do."
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 341,
+        "x": 121,
+        "y": 2232
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "Compact Mode"
+    },
+    {
+      "box": {
+        "h": 96,
+        "w": 341,
+        "x": 121,
+        "y": 2268
+      },
+      "color": "#2e2e2ecc",
+      "depth": 8,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Aura's Compact Mode gives you more screen real estate by hiding the tab bar when you don't need it, and showing it when you do."
+    },
+    {
+      "box": {
+        "h": 140,
+        "w": 373,
+        "x": 105,
+        "y": 2392
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "role": "tab",
+      "tag": "button",
+      "text": "Glance Glance allows you to quickly switch between your most used tabs, without having to scroll through your history."
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 341,
+        "x": 121,
+        "y": 2408
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "Glance"
+    },
+    {
+      "box": {
+        "h": 72,
+        "w": 341,
+        "x": 121,
+        "y": 2444
+      },
+      "color": "#2e2e2ecc",
+      "depth": 8,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Glance allows you to quickly switch between your most used tabs, without having to scroll through your history."
+    },
+    {
+      "box": {
+        "h": 140,
+        "w": 373,
+        "x": 105,
+        "y": 2544
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "role": "tab",
+      "tag": "button",
+      "text": "Split View Split View allows you to view two tabs side by side, making it easier to compare and switch between them."
+    },
+    {
+      "box": {
+        "h": 32,
+        "w": 341,
+        "x": 121,
+        "y": 2560
+      },
+      "color": "#2e2e2e",
+      "depth": 8,
+      "font": "24px 700",
+      "tag": "p",
+      "text": "Split View"
+    },
+    {
+      "box": {
+        "h": 72,
+        "w": 341,
+        "x": 121,
+        "y": 2596
+      },
+      "color": "#2e2e2ecc",
+      "depth": 8,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Split View allows you to view two tabs side by side, making it easier to compare and switch between them."
+    },
+    {
+      "alt": "Workspaces",
+      "box": {
+        "h": 535,
+        "w": 795,
+        "x": 526,
+        "y": 2106
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "http://127.0.0.1:56035/images/feature-workspaces.svg",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 328,
+        "w": 1216,
+        "x": 105,
+        "y": 2828
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 383,
+        "x": 521,
+        "y": 2876
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "60px 700",
+      "tag": "h3",
+      "text": "Our Sponsors"
+    },
+    {
+      "box": {
+        "h": 52,
+        "w": 680,
+        "x": 373,
+        "y": 2952
+      },
+      "color": "#2e2e2ed9",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "We are grateful to our sponsors for their support. They help us to keep the project alive. You can also be part of this journey by donating to us directly !"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 175,
+        "x": 770,
+        "y": 2981
+      },
+      "color": "#f76f53",
+      "depth": 6,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/donate",
+      "tag": "a",
+      "text": "donating to us directly"
+    },
+    {
+      "box": {
+        "h": 64,
+        "w": 272,
+        "x": 284,
+        "y": 3044
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/donate",
+      "tag": "a"
+    },
+    {
+      "alt": "Northwind",
+      "box": {
+        "h": 64,
+        "w": 272,
+        "x": 284,
+        "y": 3044
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "http://127.0.0.1:56035/images/sponsor-northwind.svg",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 64,
+        "w": 309,
+        "x": 604,
+        "y": 3044
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/donate",
+      "tag": "a"
+    },
+    {
+      "alt": "Lumina",
+      "box": {
+        "h": 64,
+        "w": 309,
+        "x": 604,
+        "y": 3044
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "http://127.0.0.1:56035/images/sponsor-lumina.svg",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 64,
+        "w": 180,
+        "x": 961,
+        "y": 3044
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/donate",
+      "tag": "a"
+    },
+    {
+      "alt": "Veridian",
+      "box": {
+        "h": 64,
+        "w": 180,
+        "x": 961,
+        "y": 3044
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "src": "http://127.0.0.1:56035/images/sponsor-veridian.svg",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 1386,
+        "w": 1216,
+        "x": 105,
+        "y": 3156
+      },
+      "color": "#2e2e2e",
+      "depth": 4,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 444,
+        "x": 490,
+        "y": 3300
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "60px 700",
+      "tag": "h2",
+      "text": "Our Core Values"
+    },
+    {
+      "box": {
+        "h": 52,
+        "w": 608,
+        "x": 409,
+        "y": 3384
+      },
+      "color": "#2e2e2ed9",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "We make it not only a priority, but a necessity to ensure that Aura always strikes the right balance between beauty, performance, and privacy."
+    },
+    {
+      "background": "#0000000d",
+      "box": {
+        "h": 54,
+        "w": 224,
+        "x": 354,
+        "y": 3468
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "14.4px 500",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Free and open-source"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 378,
+        "y": 3487
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "14.4px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 610,
+        "y": 3487
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 819,
+        "y": 3487
+      },
+      "color": "#2e2e2e",
+      "depth": 7,
+      "font": "16px 500",
+      "tag": "svg"
+    },
+    {
+      "alt": "Community",
+      "box": {
+        "h": 836,
+        "w": 1216,
+        "x": 105,
+        "y": 3562
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "16px 500",
+      "src": "http://127.0.0.1:56035/images/community.svg",
+      "tag": "img"
+    },
+    {
+      "background": "#2e2e2e",
+      "box": {
+        "h": 770,
+        "w": 1425,
+        "x": 0,
+        "y": 4541
+      },
+      "color": "#f2f0e3",
+      "depth": 2,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "role": "contentinfo",
+      "tag": "footer"
+    },
+    {
+      "box": {
+        "h": 128,
+        "w": 576,
+        "x": 96,
+        "y": 4637
+      },
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 576,
+        "x": 96,
+        "y": 4637
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/",
+      "tag": "a",
+      "text": "Aura Browser"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 576,
+        "x": 96,
+        "y": 4637
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "60px 700",
+      "tag": "p",
+      "text": "Aura Browser"
+    },
+    {
+      "box": {
+        "h": 52,
+        "w": 576,
+        "x": 96,
+        "y": 4713
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Beautifully designed, privacy-focused, and packed with features. We care about your experience, not your data."
+    },
+    {
+      "box": {
+        "h": 54,
+        "w": 1233,
+        "x": 96,
+        "y": 4829
+      },
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "background": "#f2f0e3",
+      "box": {
+        "h": 54,
+        "w": 141,
+        "x": 96,
+        "y": 4829
+      },
+      "color": "#2e2e2e",
+      "depth": 5,
+      "font": "14.4px 500",
+      "href": "http://127.0.0.1:56035/download",
+      "tag": "a",
+      "text": "Download"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 197,
+        "y": 4848
+      },
+      "color": "#2e2e2e",
+      "depth": 6,
+      "font": "14.4px 500",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 180,
+        "w": 1024,
+        "x": 96,
+        "y": 4947
+      },
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "grid",
+      "font": "16px 500",
+      "grid": "309.328px 309.328px 309.344px",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 60,
+        "w": 309,
+        "x": 96,
+        "y": 4947
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 309,
+        "x": 96,
+        "y": 4947
+      },
+      "color": "#f2f0e3",
+      "depth": 7,
+      "font": "16px 600",
+      "tag": "h2",
+      "text": "Follow Us"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 309,
+        "x": 96,
+        "y": 4983
+      },
+      "color": "#f2f0e3",
+      "depth": 7,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 96,
+        "y": 4984
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 96,
+        "y": 4984
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 128,
+        "y": 4984
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 128,
+        "y": 4984
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 158,
+        "y": 4984
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 14,
+        "x": 158,
+        "y": 4984
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 188,
+        "y": 4984
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 188,
+        "y": 4984
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 222,
+        "y": 4984
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 16,
+        "x": 222,
+        "y": 4984
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 254,
+        "y": 4984
+      },
+      "color": "#f2f0e3",
+      "depth": 9,
+      "font": "16px 500",
+      "href": "http://127.0.0.1:56035/",
+      "tag": "a"
+    },
+    {
+      "box": {
+        "h": 16,
+        "w": 18,
+        "x": 254,
+        "y": 4984
+      },
+      "color": "#f2f0e3",
+      "depth": 10,
+      "font": "16px 500",
+      "role": "img",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 88,
+        "w": 309,
+        "x": 96,
+        "y": 5039
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 309,
+        "x": 96,
+        "y": 5039
+      },
+      "color": "#f2f0e3",
+      "depth": 7,
+      "font": "16px 600",
+      "tag": "h2",
+      "text": "About Us"
+    },
+    {
+      "box": {
+        "h": 56,
+        "w": 309,
+        "x": 96,
+        "y": 5071
+      },
+      "color": "#f2f0e3",
+      "depth": 7,
+      "display": "block",
+      "font": "16px 500",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 56,
+        "w": 309,
+        "x": 96,
+        "y": 5071
+      },
+      "color": "#f2f0e3",
+      "depth": 8,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 156,
+        "x": 96,
+        "y": 5073
+      },
+      "color": "#f2f0e3d9",
+      "depth": 10,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Team & Contributors"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 105,
+        "x": 96,
+        "y": 5105
+      },
+      "color": "#f2f0e3d9",
+      "depth": 10,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/privacy-policy",
+      "tag": "a",
+      "text": "Privacy Policy"
+    },
+    {
+      "box": {
+        "h": 180,
+        "w": 309,
+        "x": 453,
+        "y": 4947
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 309,
+        "x": 453,
+        "y": 4947
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "16px 600",
+      "tag": "h2",
+      "text": "Get Started"
+    },
+    {
+      "box": {
+        "h": 120,
+        "w": 309,
+        "x": 453,
+        "y": 4979
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 116,
+        "x": 453,
+        "y": 4981
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Documentation"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 102,
+        "x": 453,
+        "y": 5013
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/mods",
+      "tag": "a",
+      "text": "Explore Mods"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 108,
+        "x": 453,
+        "y": 5045
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a",
+      "text": "Release Notes"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 101,
+        "x": 453,
+        "y": 5077
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/download",
+      "tag": "a",
+      "text": "Preview Build"
+    },
+    {
+      "box": {
+        "h": 180,
+        "w": 309,
+        "x": 811,
+        "y": 4947
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 309,
+        "x": 811,
+        "y": 4947
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "font": "16px 600",
+      "tag": "h2",
+      "text": "Get Help"
+    },
+    {
+      "box": {
+        "h": 120,
+        "w": 309,
+        "x": 811,
+        "y": 4979
+      },
+      "color": "#f2f0e3",
+      "depth": 6,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 500",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 87,
+        "x": 811,
+        "y": 4981
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Community"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 107,
+        "x": 811,
+        "y": 5013
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/release-notes",
+      "tag": "a",
+      "text": "Uptime Status"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 118,
+        "x": 811,
+        "y": 5045
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Report an Issue"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 63,
+        "x": 811,
+        "y": 5077
+      },
+      "color": "#f2f0e3d9",
+      "depth": 8,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:56035/privacy-policy",
+      "tag": "a",
+      "text": "Security"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 1233,
+        "x": 96,
+        "y": 5191
+      },
+      "color": "#f2f0e3",
+      "depth": 4,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 500",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 244,
+        "x": 96,
+        "y": 5191
+      },
+      "color": "#f2f0e3",
+      "depth": 5,
+      "font": "16px 500",
+      "tag": "p",
+      "text": "Made with ❤️ by the Aura Team"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 83,
+        "x": 258,
+        "y": 5193
+      },
+      "color": "#f76f53",
+      "depth": 6,
+      "font": "16px 700",
+      "href": "http://127.0.0.1:56035/about",
+      "tag": "a",
+      "text": "Aura Team"
+    },
+    {
+      "box": {
+        "h": 380,
+        "w": 380,
+        "x": 1141,
+        "y": 5027
+      },
+      "color": "#f2f0e3",
+      "depth": 3,
+      "font": "16px 500",
+      "tag": "svg"
+    }
+  ],
+  "own_browser": false,
+  "page": {
+    "h": 5311,
+    "w": 1425
+  },
+  "sign_in_page": false,
+  "signed_in": false,
+  "signed_in_site": null,
+  "text": "Aura Browser Getting Started Useful Links Donate Download welcome to a calmer internet Beautifully designed, privacy-focused, and packed with features. We care about your experience, not your data. Beta is now available! Support Us ❤️ Productivity at its best Aura is packed with features that help you stay productive and focused. Browsers should be tools that help you get things done, not distractions that keep you from your work. Workspaces Organize your tabs into Workspaces to keep your projects separate and organized, and switch between them with ease. Compact Mode Aura's Compact Mode gives you more screen real estate by hiding the tab bar when you don't need it, and showing it when you do. Glance Glance allows you to quickly switch between your most used tabs, without having to scroll through your history. Split View Split View allows you to view two tabs side by side, making it easier to compare and switch between them. Our Sponsors We are grateful to our sponsors for their support. They help us to keep the project alive. You can also be part of this journey by donating to us directly ! Our Core Values We make it not only a priority, but a necessity to ensure that Aura always strikes the right balance between beauty, performance, and privacy. Free and open-source Simple yet powerful Private and always up-to-date Aura Browser Beautifully designed, privacy-focused, and packed with features. We care about your experience, not your data. Download Follow Us About Us Team & Contributors Privacy Policy Get Started Documentation Explore Mods Release Notes Preview Build Get Help Community Uptime Status Report an Issue Security Made with ❤️ by the Aura Team",
+  "title": "Aura Browser",
+  "url": "http://127.0.0.1:56035/",
+  "viewport": {
+    "h": 900,
+    "w": 1440
+  }
+}

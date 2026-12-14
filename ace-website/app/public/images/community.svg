@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1216 835" fill="none">
+  <defs>
+    <linearGradient id="commBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ebe6d5"/>
+      <stop offset="55%" stop-color="#dcd4be"/>
+      <stop offset="100%" stop-color="#cfc5ab"/>
+    </linearGradient>
+  </defs>
+  <rect width="1216" height="835" fill="url(#commBg)"/>
+  <rect x="76" y="72" width="1064" height="691" rx="24" fill="#f8f5ec" stroke="#2e2e2e" stroke-opacity="0.1"/>
+  <circle cx="138" cy="134" r="20" fill="#f76f53" fill-opacity="0.22"/>
+  <circle cx="138" cy="134" r="8" fill="#f76f53"/>
+  <text x="174" y="140" fill="#2e2e2e" font-family="system-ui, sans-serif" font-size="22" font-weight="700">Community &amp; Open Ecosystem</text>
+  <rect x="936" y="114" width="152" height="38" rx="19" fill="#2e2e2e" fill-opacity="0.06"/>
+  <text x="1012" y="138" text-anchor="middle" fill="#2e2e2e" font-family="system-ui, sans-serif" font-size="14" font-weight="600">100% Transparent</text>
+
+  <rect x="118" y="250" width="228" height="196" rx="18" fill="#f2f0e3" stroke="#2e2e2e" stroke-opacity="0.06"/>
+  <text x="142" y="328" fill="#f76f53" font-family="system-ui, sans-serif" font-size="34" font-weight="700">Open</text>
+  <text x="142" y="366" fill="#2e2e2e" fill-opacity="0.72" font-family="system-ui, sans-serif" font-size="16">Public roadmap &amp;</text>
+  <text x="142" y="390" fill="#2e2e2e" fill-opacity="0.72" font-family="system-ui, sans-serif" font-size="16">community mods</text>
+
+  <rect x="368" y="250" width="228" height="196" rx="18" fill="#f2f0e3" stroke="#2e2e2e" stroke-opacity="0.06"/>
+  <text x="392" y="328" fill="#2e2e2e" font-family="system-ui, sans-serif" font-size="34" font-weight="700">Fast</text>
+  <text x="392" y="366" fill="#2e2e2e" fill-opacity="0.72" font-family="system-ui, sans-serif" font-size="16">Lightweight &amp;</text>
+  <text x="392" y="390" fill="#2e2e2e" fill-opacity="0.72" font-family="system-ui, sans-serif" font-size="16">responsive UI</text>
+
+  <rect x="618" y="250" width="228" height="196" rx="18" fill="#f2f0e3" stroke="#2e2e2e" stroke-opacity="0.06"/>
+  <text x="642" y="328" fill="#2e2e2e" font-family="system-ui, sans-serif" font-size="34" font-weight="700">Private</text>
+  <text x="642" y="366" fill="#2e2e2e" fill-opacity="0.72" font-family="system-ui, sans-serif" font-size="16">Zero tracking</text>
+  <text x="642" y="390" fill="#2e2e2e" fill-opacity="0.72" font-family="system-ui, sans-serif" font-size="16">by default</text>
+
+  <rect x="868" y="250" width="228" height="196" rx="18" fill="#f2f0e3" stroke="#2e2e2e" stroke-opacity="0.06"/>
+  <text x="892" y="328" fill="#6b8e78" font-family="system-ui, sans-serif" font-size="34" font-weight="700">Calm</text>
+  <text x="892" y="366" fill="#2e2e2e" fill-opacity="0.72" font-family="system-ui, sans-serif" font-size="16">Designed around</text>
+  <text x="892" y="390" fill="#2e2e2e" fill-opacity="0.72" font-family="system-ui, sans-serif" font-size="16">focus</text>
+
+  <circle cx="368" cy="640" r="20" fill="#f76f53" fill-opacity="0.28"/>
+  <circle cx="422" cy="640" r="20" fill="#6b8e78" fill-opacity="0.46"/>
+  <circle cx="476" cy="640" r="20" fill="#6c7ba8" fill-opacity="0.64"/>
+  <circle cx="530" cy="640" r="20" fill="#b87d52" fill-opacity="0.82"/>
+  <circle cx="584" cy="640" r="20" fill="#2e2e2e" fill-opacity="0.28"/>
+  <circle cx="638" cy="640" r="20" fill="#f76f53" fill-opacity="0.46"/>
+  <circle cx="692" cy="640" r="20" fill="#6b8e78" fill-opacity="0.64"/>
+  <circle cx="746" cy="640" r="20" fill="#6c7ba8" fill-opacity="0.82"/>
+  <circle cx="800" cy="640" r="20" fill="#b87d52" fill-opacity="0.28"/>
+  <circle cx="854" cy="640" r="20" fill="#2e2e2e" fill-opacity="0.46"/>
+</svg>

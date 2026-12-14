@@ -1,0 +1,45 @@
+{
+  "id": "ev_7cf1363403613b95c758eff2590bedf05c91ef1d8c9d16da4545d95dbdf629b6",
+  "subject": {
+    "kind": "pe",
+    "sha256": "f9fab54ea2db94c057213329abefb94a64a9b12a455faa35d4f38f09287b55fb",
+    "name": "zen.exe"
+  },
+  "operation": "native_function_pseudocode",
+  "params": {
+    "function": "0x1400429e0"
+  },
+  "result": {
+    "engine": "ghidra",
+    "entry": "0x1400429e0",
+    "function": "FUN_1400429e0",
+    "pseudo_code": "\r\nvoid FUN_1400429e0(undefined8 *param_1)\r\n\r\n{\r\n  size_t _Size;\r\n  DWORD dwEventID;\r\n  HANDLE hEventLog;\r\n  size_t _Size_00;\r\n  DWORD *_Dst;\r\n  undefined1 auStackY_1a8 [32];\r\n  undefined1 local_160 [24];\r\n  undefined1 local_148 [264];\r\n  ulonglong local_40;\r\n  \r\n  local_40 = DAT_140076040 ^ (ulonglong)auStackY_1a8;\r\n  FUN_14002ac60(local_148);\r\n  FUN_140042b10(local_148,local_160);\r\n  hEventLog = RegisterEventSourceW((LPCWSTR)0x0,L\"Zen Launcher\");\r\n  if (hEventLog != (HANDLE)0x0) {\r\n    _Size_00 = strlen((char *)*param_1);\r\n    _Size = _Size_00 + 8;\r\n    _Dst = (DWORD *)moz_xmalloc(_Size);\r\n    memset(_Dst,0,_Size);\r\n    dwEventID = *(DWORD *)((longlong)param_1 + 0xc);\r\n    *_Dst = dwEventID;\r\n    _Dst[1] = *(DWORD *)(param_1 + 1);\r\n    memcpy(_Dst + 2,(void *)*param_1,_Size_00);\r\n    ReportEventW(hEventLog,1,0,dwEventID,(PSID)0x0,0,(DWORD)_Size,(LPCWSTR *)0x0,_Dst);\r\n    free(_Dst);\r\n    DeregisterEventSource(hEventLog);\r\n  }\r\n  FUN_14002b460(local_148);\r\n  if (DAT_140076040 != (local_40 ^ (ulonglong)auStackY_1a8)) {\r\n                    /* WARNING: Subroutine does not return */\r\n    FUN_1400384c0(local_40 ^ (ulonglong)auStackY_1a8);\r\n  }\r\n  return;\r\n}\r\n\r\n",
+    "signature": "void FUN_1400429e0(undefined8 *param_1);"
+  },
+  "summary": "Pseudo-C for FUN_1400429e0 from the Deep engine (39 lines).",
+  "confidence": "derived",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "ghidra",
+    "engine_version": "12.2",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "deep_engine",
+      "message": "the pseudo-C comes from the external Deep engine (Ghidra), not the original source"
+    }
+  ],
+  "coverage": {
+    "status": "unknown"
+  },
+  "locations": [
+    {
+      "kind": "address",
+      "value": "0x1400429e0"
+    }
+  ],
+  "links": [],
+  "carries_target_content": true
+}
