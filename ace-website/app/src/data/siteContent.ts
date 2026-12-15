@@ -67,11 +67,6 @@ export const siteConfig = {
         href: '/mods',
       },
       {
-        label: 'Release Notes',
-        description: 'Stay up to date with the latest features and improvements.',
-        href: '/release-notes',
-      },
-      {
         label: 'Community',
         description: 'Join our community channel to chat with other users!',
         href: '#community',
@@ -236,13 +231,11 @@ export const siteConfig = {
     getStartedLinks: [
       { label: 'Documentation', href: '/about' },
       { label: 'Explore Mods', href: '/mods' },
-      { label: 'Release Notes', href: '/release-notes' },
       { label: 'Preview Build', href: '/download' },
     ],
     getHelpHeading: 'Get Help',
     getHelpLinks: [
       { label: 'Community', href: '/about' },
-      { label: 'Uptime Status', href: '/release-notes' },
       { label: 'Report an Issue', href: '/about' },
       { label: 'Security', href: '/privacy-policy' },
     ],
@@ -399,201 +392,11 @@ export const MODS_CATALOG: ModItem[] = Array.from({ length: 77 }, (_, index) => 
   };
 });
 
+// Release notes are hidden while the app is in beta.
 export const RELEASE_NOTES: ReleaseEntry[] = [
   {
-    version: 'v1.26',
-    date: 'December 8, 2026',
-    baseVersion: 'Core 162.0',
-    changes: [
-      { type: 'Security', text: 'Various stability and sandbox security updates.' },
-      { type: 'Fixed', text: 'Fixed workspace menus appearing empty on desktop full screen.' },
-      { type: 'Fixed', text: 'Improved floating search bar responsiveness under heavy tab loads.' },
-      { type: 'Fixed', text: 'Muted tabs now show a clear slashed audio indicator in compact mode.' },
-      { type: 'Fixed', text: 'Fixed loading indicator reacting to background tab updates.' },
-      { type: 'Fixed', text: 'Windows now restore reliably to saved coordinates across displays.' },
-      { type: 'Fixed', text: 'Fixed page jumping while typing in rich text editors.' },
-      { type: 'Fixed', text: 'More bug fixes and improvements.' },
-      { type: 'Added', text: 'Split views reworked with per-pane toolbars and quick layout switching.' },
-      { type: 'Added', text: 'Workspaces can now be locked with system biometrics or PIN.' },
-      { type: 'Added', text: 'Developer mode badge for local development servers with quick inspector access.' },
-    ],
-  },
-  {
-    version: 'v1.25.1',
-    date: 'December 4, 2026',
-    baseVersion: 'Core 161.0.1',
-    changes: [
-      { type: 'Fixed', text: 'Fixed helper window placement across desktop spaces.' },
-      { type: 'Fixed', text: 'Fixed compact address bar clipping on high-DPI displays.' },
-      { type: 'Fixed', text: 'Inactive spaces are no longer announced unnecessarily to screen readers.' },
-      { type: 'Fixed', text: 'Fixed insecure subresources not upgrading to HTTPS on select sites.' },
-      { type: 'Fixed', text: 'More bug fixes and rendering performance improvements.' },
-      { type: 'Added', text: 'Added customizable shortcut to open Preferences across desktop platforms.' },
-      { type: 'Added', text: 'System dialogs now match your configured interface language.' },
-    ],
-  },
-  {
-    version: 'v1.25',
-    date: 'November 27, 2026',
-    baseVersion: 'Core 161.0',
-    changes: [
-      { type: 'Security', text: 'Various security and privacy isolation fixes.' },
-      { type: 'Fixed', text: 'Improved recovery from session backups so pinned tabs stay intact.' },
-      { type: 'Fixed', text: 'Keyboard tab shortcuts now skip temporary preview overlays.' },
-      { type: 'Fixed', text: 'Switching spaces and moving tabs now uses significantly less CPU.' },
-      { type: 'Fixed', text: 'Fixed memory leaks when closing windows or theme editors.' },
-      { type: 'Added', text: 'Introducing Quick Window for lightweight link previews and instant lookups.' },
-      { type: 'Added', text: 'Dedicated redesigned settings window with instant search.' },
-      { type: 'Added', text: 'Links can now open directly into split view with Alt+click.' },
-      { type: 'Change', text: 'Quick preview now opens with Shift+click by default on fresh profiles.' },
-      { type: 'Change', text: 'Imported history preserves visit frequency for smarter address bar ranking.' },
-    ],
-  },
-  {
-    version: 'v1.24.3',
-    date: 'November 17, 2026',
-    baseVersion: 'Core 160.0.1',
-    changes: [
-      { type: 'Security', text: 'Various security fixes and dependency updates.' },
-      { type: 'Fixed', text: 'Fixed closed windows remaining referenced in background memory.' },
-      { type: 'Fixed', text: 'Smooth gradient transitions when switching between themed spaces.' },
-      { type: 'Fixed', text: 'Improved startup latency when opening new windows with mods enabled.' },
-      { type: 'Added', text: 'Copy link shortcut now supports copying all selected tabs at once.' },
-      { type: 'Change', text: 'Zoom level indicator now shows as a subtle toast when zooming.' },
-    ],
-  },
-  {
-    version: 'v1.24.2',
-    date: 'November 11, 2026',
-    baseVersion: 'Core 160.0',
-    changes: [
-      { type: 'Security', text: 'Various security fixes.' },
-      { type: 'Fixed', text: 'Fixed first typed character occasionally dropped in floating search bar.' },
-      { type: 'Fixed', text: 'Restored meaningful filenames when saving exported PDF documents.' },
-      { type: 'Added', text: 'Picture-in-Picture player now includes 0.25x to 2.0x playback speed controls.' },
-      { type: 'Added', text: 'Hardware-accelerated canvas rendering enabled for supported desktop GPUs.' },
-      { type: 'Change', text: 'Address bar context menu distinguishes search terms from web addresses.' },
-    ],
-  },
-  {
-    version: 'v1.24.1',
-    date: 'November 5, 2026',
-    baseVersion: 'Core 159.0.1',
-    changes: [
-      { type: 'Security', text: 'Various security fixes.' },
-      { type: 'Fixed', text: 'Fixed passkey sign-in across related domains.' },
-      { type: 'Fixed', text: 'Fixed color channel swap on select WebGL video call effects.' },
-      { type: 'Added', text: 'New texture grain options added to the workspace theme picker.' },
-      { type: 'Change', text: 'Redesigned About dialog with cleaner version diagnostics.' },
-    ],
-  },
-  {
-    version: 'v1.24',
-    date: 'October 28, 2026',
-    baseVersion: 'Core 159.0',
-    changes: [
-      { type: 'Security', text: 'Various security fixes.' },
-      { type: 'Fixed', text: 'Fixed expanded preview tabs appearing in the wrong workspace.' },
-      { type: 'Fixed', text: 'Reduced memory growth for long-running web conference tabs.' },
-      { type: 'Added', text: 'Import spaces and profiles seamlessly from other workspace browsers.' },
-      { type: 'Change', text: 'Keyboard shortcuts editor improved with conflict detection.' },
-    ],
-  },
-  {
-    version: 'v1.23.4',
-    date: 'October 20, 2026',
-    baseVersion: 'Core 158.0.1',
-    changes: [
-      { type: 'Security', text: 'Updated certificate revocation blocklists.' },
-      { type: 'Fixed', text: 'Fixed sidebar hiding unexpectedly while pointer hovers inside.' },
-      { type: 'Fixed', text: 'Fixed multi-monitor window placement restoring on secondary displays.' },
-      { type: 'Added', text: 'Added focus highlight mode to isolate key page sections.' },
-    ],
-  },
-  {
-    version: 'v1.23.3',
-    date: 'October 15, 2026',
-    baseVersion: 'Core 158.0',
-    changes: [
-      { type: 'Security', text: 'Various security fixes.' },
-      { type: 'Fixed', text: 'Improved animation smoothness across URL bar and sidebar transitions.' },
-      { type: 'Added', text: 'Command-line flag added to launch directly into a named workspace.' },
-      { type: 'Change', text: 'Sub-pixel scroll positioning enabled for smoother high-DPI scrolling.' },
-    ],
-  },
-  {
-    version: 'v1.23.2',
-    date: 'October 9, 2026',
-    changes: [
-      { type: 'Fixed', text: 'Session backup filenames now use local calendar dates.' },
-      { type: 'Fixed', text: 'Fixed minimum sidebar width when pinned to the right edge.' },
-      { type: 'Added', text: 'Added Open Library command to the quick command palette.' },
-    ],
-  },
-  {
-    version: 'v1.23.1',
-    date: 'October 6, 2026',
-    baseVersion: 'Core 157.0.1',
-    changes: [
-      { type: 'Security', text: 'Various security fixes.' },
-      { type: 'Fixed', text: 'Fixed translucent sidebar contrast on light wallpapers.' },
-      { type: 'Added', text: 'Added keyboard shortcut (Alt+Shift+L) to toggle Library view.' },
-    ],
-  },
-  {
-    version: 'v1.23',
-    date: 'October 1, 2026',
-    baseVersion: 'Core 157.0',
-    summary:
-      'Introducing Library! A calmer place to organize and access your history, media, downloads, and spaces.',
-    changes: [
-      { type: 'Security', text: 'Various security fixes.' },
-      { type: 'Fixed', text: 'Significant startup speedups with large tab collections.' },
-      { type: 'Added', text: 'Introducing Library for unified history, media, and download browsing.' },
-      { type: 'Added', text: 'Resize the sidebar smoothly even while auto-hide mode is enabled.' },
-      { type: 'Change', text: 'Subtle frosted glass blur applied to command bar and floating overlays.' },
-    ],
-  },
-  {
-    version: 'v1.22.3',
-    date: 'September 23, 2026',
-    baseVersion: 'Core 156.0.1',
-    changes: [
-      { type: 'Fixed', text: 'Fixed context menu actions on the floating address bar.' },
-      { type: 'Fixed', text: 'Fixed overflow extension ordering in single toolbar mode.' },
-      { type: 'Added', text: 'Command bar searches across open tabs and folders faster.' },
-    ],
-  },
-  {
-    version: 'v1.22.2',
-    date: 'September 16, 2026',
-    baseVersion: 'Core 156.0',
-    changes: [
-      { type: 'Security', text: 'Various security fixes.' },
-      { type: 'Fixed', text: 'Fixed subtitles positioning in Picture-in-Picture windows.' },
-      { type: 'Added', text: 'New quick actions added to the command bar for tab duplication.' },
-      { type: 'Change', text: 'Built-in PDF viewer starts up to 45% faster on large documents.' },
-    ],
-  },
-  {
-    version: 'v1.22.1',
-    date: 'September 12, 2026',
-    changes: [
-      { type: 'Fixed', text: 'Improved scroll energy efficiency and battery life during video playback.' },
-      { type: 'Added', text: 'Option to sync open tabs alongside Spaces and Folders across devices.' },
-    ],
-  },
-  {
-    version: 'v1.22',
-    date: 'September 3, 2026',
-    baseVersion: 'Core 155.0',
-    summary:
-      'Sync your Spaces across devices and enjoy a refreshed workspace chrome with smoother animations.',
-    changes: [
-      { type: 'Security', text: 'Various security fixes.' },
-      { type: 'Fixed', text: 'Fixed arrow-key scrolling on pages with nested embedded frames.' },
-      { type: 'Added', text: 'Cross-device sync for Spaces, Folders, and pinned tabs.' },
-      { type: 'Change', text: 'Increased sidebar label legibility across compact and expanded widths.' },
-    ],
+    version: 'v0.1.0 beta',
+    date: 'Beta',
+    changes: [],
   },
 ];
