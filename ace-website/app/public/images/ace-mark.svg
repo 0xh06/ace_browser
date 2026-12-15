@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 282 262" role="img" aria-labelledby="title">
+  <title id="title">Ace</title>
+  <rect width="282" height="262" rx="64" fill="#F97352"/>
+  <!-- Rounded, heavy A with an open triangular counter. -->
+  <g fill="none" stroke="#FFF3E8" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M68 218 121 69Q141 26 161 69l53 149"/>
+  </g>
+  <!-- Soft inset shadow below the crossbar. -->
+  <rect x="109" y="178" width="64" height="20" rx="10" fill="#3A3A3A" opacity=".6"/>
+  <path d="M99 171h84" fill="none" stroke="#FFF3E8" stroke-width="34" stroke-linecap="round"/>
+</svg>

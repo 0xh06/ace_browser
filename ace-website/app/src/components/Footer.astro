@@ -107,16 +107,11 @@ import { siteConfig } from '../data/siteContent';
     </section>
   </div>
 
-  <!-- Decorative bottom-right concentric rings watermark -->
-  <svg
-    class="hidden md:block pointer-events-none select-none absolute -bottom-24 -right-24 w-[380px] h-[380px] opacity-95"
-    viewBox="0 0 360 360"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
+  <!-- Oversized Ace emblem watermark, cropped into the footer corner -->
+  <img
+    src="/images/ace-footer-emblem.svg"
+    alt=""
     aria-hidden="true"
-  >
-    <circle cx="240" cy="240" r="190" stroke="#f2f0e3" stroke-width="26" />
-    <circle cx="240" cy="240" r="128" stroke="#f2f0e3" stroke-width="24" />
-    <circle cx="240" cy="240" r="68" stroke="#f2f0e3" stroke-width="22" />
-  </svg>
+    class="hidden md:block pointer-events-none select-none absolute -bottom-24 -right-24 w-[380px] h-auto opacity-95"
+  />
 </footer>
