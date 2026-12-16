@@ -146,6 +146,18 @@ impl Palette {
         v.widgets.inactive.bg_fill = self.card;
         v.widgets.hovered.bg_fill = self.hover;
         v.widgets.active.bg_fill = self.accent_soft;
+        let radius = egui::CornerRadius::same(6);
+        v.widgets.inactive.corner_radius = radius;
+        v.widgets.hovered.corner_radius = radius;
+        v.widgets.active.corner_radius = radius;
+        v.widgets.open.corner_radius = radius;
+        v.widgets.inactive.weak_bg_fill = self.card;
+        v.widgets.hovered.weak_bg_fill = self.hover;
+        v.widgets.active.weak_bg_fill = self.accent_soft;
+        v.widgets.inactive.bg_stroke = egui::Stroke::new(1.0_f32, self.border);
+        v.widgets.hovered.bg_stroke = egui::Stroke::new(1.0_f32, self.accent);
+        v.selection.bg_fill = self.accent_soft;
+        v.selection.stroke = egui::Stroke::new(1.0_f32, self.accent);
         v
     }
 }
@@ -636,7 +648,13 @@ impl App {
                     let fill = if active || hovered { p.panel_alt } else { p.panel };
                     ui.painter().rect(rect, 6.0, fill, egui::Stroke::NONE, egui::StrokeKind::Inside);
                     if active {
-                        ui.painter().rect(rect, 3.0, p.accent, egui::Stroke::NONE, egui::StrokeKind::Inside);
+                        ui.painter().rect(
+                            egui::Rect::from_min_size(rect.min + egui::vec2(0.0, 7.0), egui::vec2(3.0, rect.height() - 14.0)),
+                            1.5,
+                            p.accent,
+                            egui::Stroke::NONE,
+                            egui::StrokeKind::Inside,
+                        );
                     }
                     let letter = tab_title(&self.tabs[i])
                         .chars()
@@ -653,14 +671,14 @@ impl App {
                         p.accent,
                     );
                     ui.painter().text(
-                        rect.min + egui::vec2(36.0, 0.0),
+                        rect.left_center() + egui::vec2(36.0, 0.0),
                         egui::Align2::LEFT_CENTER,
-                        truncate(&tab_title(&self.tabs[i]), 22),
+                        truncate(&tab_title(&self.tabs[i]), (((rect.width() - 64.0) / 7.0) as usize).max(4)),
                         egui::FontId::proportional(13.0),
                         p.text,
                     );
-                    let close_rect = egui::Rect::from_min_size(
-                        rect.max - egui::vec2(22.0, 3.0),
+                    let close_rect = egui::Rect::from_center_size(
+                        rect.right_center() - egui::vec2(14.0, 0.0),
                         egui::vec2(18.0, 18.0),
                     );
                     close_rects.push(close_rect);
@@ -723,7 +741,7 @@ impl App {
             ui.spacing_mut().item_spacing.x = 2.0;
             for i in 0..self.tabs.len() {
                 let (rect, resp) = ui.allocate_exact_size(egui::vec2(tab_w, tab_h - 4.0), egui::Sense::click());
-                let label = truncate(&tab_title(&self.tabs[i]), 24);
+                let label = truncate(&tab_title(&self.tabs[i]), (((tab_w - 44.0) / 7.0) as usize).max(4));
                 let hovered = resp.hovered();
                 let active = i == self.active;
                 let fill = if active {
@@ -736,8 +754,11 @@ impl App {
                 ui.painter().rect(rect, 6.0, fill, egui::Stroke::NONE, egui::StrokeKind::Inside);
                 if active {
                     ui.painter().rect(
-                        rect.translate(egui::vec2(0.0, 1.0)),
-                        2.0,
+                        egui::Rect::from_min_max(
+                            egui::pos2(rect.min.x + 8.0, rect.max.y - 2.0),
+                            egui::pos2(rect.max.x - 8.0, rect.max.y),
+                        ),
+                        1.0,
                         p.accent,
                         egui::Stroke::NONE,
                         egui::StrokeKind::Inside,
@@ -745,16 +766,16 @@ impl App {
                 }
 
                 ui.painter().text(
-                    rect.min + egui::vec2(10.0, 2.0),
+                    rect.left_center() + egui::vec2(10.0, 0.0),
                     egui::Align2::LEFT_CENTER,
                     label,
                     egui::FontId::proportional(13.0),
                     p.text,
                 );
 
-                let close_rect = egui::Rect::from_min_size(
-                    rect.max - egui::vec2(24.0, 2.0),
-                    egui::vec2(20.0, 18.0),
+                let close_rect = egui::Rect::from_center_size(
+                    rect.right_center() - egui::vec2(14.0, 0.0),
+                    egui::vec2(18.0, 18.0),
                 );
                 close_rects.push(close_rect);
                 tab_rects.push(rect);
@@ -808,13 +829,13 @@ impl App {
             .unwrap_or(false);
 
         ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 1.0;
+            ui.spacing_mut().item_spacing.x = 4.0;
             self.icon_button(ui, Icon::Back, 32.0, can_back, Action::Back);
             self.icon_button(ui, Icon::Forward, 32.0, can_forward, Action::Forward);
             self.icon_button(ui, Icon::Reload, 32.0, true, Action::Reload);
             self.icon_button(ui, Icon::Home, 32.0, true, Action::Home);
 
-            let address_width = (ui.available_width() - 250.0).max(120.0);
+            let address_width = (ui.available_width() - 84.0).max(120.0);
             ui.allocate_ui(egui::vec2(address_width, 36.0), |ui| {
                 let mut draft = self.tabs[self.active].draft.clone();
                 let submit = text_field(
@@ -893,11 +914,8 @@ impl App {
             ui.painter()
                 .rect(rect, 6.0, p.panel_alt, egui::Stroke::NONE, egui::StrokeKind::Inside);
         }
-        if enabled {
-            let color = p.text;
-            let center = rect.center();
-            draw_icon(ui.painter(), icon, center, 13.0, color);
-        }
+        let color = if enabled { p.text } else { p.muted.gamma_multiply(0.45) };
+        draw_icon(ui.painter(), icon, rect.center(), 13.0, color);
         if resp.clicked() && enabled && !matches!(action, Action::Nothing) {
             self.act(action);
         }
@@ -1000,75 +1018,82 @@ impl App {
                 ui.label(egui::RichText::new("These choices are kept on this computer.").size(12.5).color(p.muted));
                 ui.add_space(16.0);
 
-                ui.label(egui::RichText::new("Appearance").size(14.0).strong().color(p.text));
-                ui.horizontal(|ui| {
-                    if ui.selectable_label(!self.store.dark, "Light").clicked() {
-                        self.act(Action::SetDark(false));
-                    }
-                    if ui.selectable_label(self.store.dark, "Dark").clicked() {
-                        self.act(Action::SetDark(true));
-                    }
+                settings_card(ui, &p, "Appearance", |ui| {
+                    ui.horizontal(|ui| {
+                        if ui.selectable_label(!self.store.dark, "Light").clicked() {
+                            self.act(Action::SetDark(false));
+                        }
+                        if ui.selectable_label(self.store.dark, "Dark").clicked() {
+                            self.act(Action::SetDark(true));
+                        }
+                    });
                 });
-                ui.add_space(12.0);
 
-                ui.label(egui::RichText::new("Zoom").size(14.0).strong().color(p.text));
-                ui.horizontal(|ui| {
-                    if ui.button("−").clicked() {
-                                            self.act(Action::SetZoom(m::zoom_apply(self.zoom, -1)));
-                                        }
-                                        ui.label(egui::RichText::new(format!("{}%", (self.zoom * 100.0).round() as i32)).size(14.0));
-                                        if ui.button("+").clicked() {
-                                            self.act(Action::SetZoom(m::zoom_apply(self.zoom, 1)));
-                                        }
-                                        if ui.button("Reset").clicked() {
-                                            self.act(Action::SetZoom(m::ZOOM_DEFAULT as f32));
-                                        }
+                settings_card(ui, &p, "Zoom", |ui| {
+                    ui.horizontal(|ui| {
+                        if ui.add_sized([30.0, 26.0], egui::Button::new("−")).clicked() {
+                            self.act(Action::SetZoom(m::zoom_apply(self.zoom, -1)));
+                        }
+                        ui.add_sized(
+                            [52.0, 26.0],
+                            egui::Label::new(
+                                egui::RichText::new(format!("{}%", (self.zoom * 100.0).round() as i32)).size(14.0),
+                            ),
+                        );
+                        if ui.add_sized([30.0, 26.0], egui::Button::new("+")).clicked() {
+                            self.act(Action::SetZoom(m::zoom_apply(self.zoom, 1)));
+                        }
+                        ui.add_space(6.0);
+                        if ui.button("Reset").clicked() {
+                            self.act(Action::SetZoom(m::ZOOM_DEFAULT as f32));
+                        }
+                    });
                 });
-                ui.add_space(12.0);
 
-                ui.label(egui::RichText::new("Tabs").size(14.0).strong().color(p.text));
-                ui.horizontal(|ui| {
-                    if ui.selectable_label(self.store.vertical_tabs, "Vertical tabs on the left").clicked() {
+                settings_card(ui, &p, "Tabs", |ui| {
+                    let mut vertical = self.store.vertical_tabs;
+                    if ui.checkbox(&mut vertical, "Vertical tabs on the left").changed() {
                         self.act(Action::ToggleVerticalTabs);
                     }
                 });
-                ui.add_space(12.0);
 
-                ui.label(egui::RichText::new("Saved on this computer").size(14.0).strong().color(p.text));
-                                ui.label(
-                                    egui::RichText::new(format!(
-                                        "{} history entries and {} bookmarks",
-                                        self.store.history.len(),
-                                        self.store.bookmarks.len()
-                                    ))
-                                    .size(12.5)
-                                    .color(p.muted),
-                                );
-                                ui.label(
-                                    egui::RichText::new(format!(
-                                        "History view: {} days · page limit: {} blocks / {} bytes · session history: {}",
-                                        m::HISTORY_FEED_DAYS,
-                                        m::PAGE_MAX_BLOCKS,
-                                        m::PAGE_MAX_BYTES,
-                                        m::SESSION_HISTORY_MAX_ENTRIES
-                                    ))
-                                    .size(11.5)
-                                    .color(p.muted),
-                                );
-                                ui.add_space(6.0);
-                                ui.horizontal(|ui| {
-                                    if ui.button("Clear history").clicked() {
-                                        self.store.clear_history();
-                                        store::save(&self.store);
-                                        self.status = "History cleared".to_string();
-                                    }
-                                    if ui.button("Clear bookmarks").clicked() {
-                                        self.store.clear_bookmarks();
-                                        store::save(&self.store);
-                                        self.status = "Bookmarks cleared".to_string();
-                                    }
-                                });
-                                ui.add_space(16.0);
+                settings_card(ui, &p, "Saved on this computer", |ui| {
+                    ui.label(
+                        egui::RichText::new(format!(
+                            "{} history entries and {} bookmarks",
+                            self.store.history.len(),
+                            self.store.bookmarks.len()
+                        ))
+                        .size(12.5)
+                        .color(p.muted),
+                    );
+                    ui.label(
+                        egui::RichText::new(format!(
+                            "History view: {} days · page limit: {} blocks / {} bytes · session history: {}",
+                            m::HISTORY_FEED_DAYS,
+                            m::PAGE_MAX_BLOCKS,
+                            m::PAGE_MAX_BYTES,
+                            m::SESSION_HISTORY_MAX_ENTRIES
+                        ))
+                        .size(11.5)
+                        .color(p.muted),
+                    );
+                    ui.add_space(8.0);
+                    ui.horizontal(|ui| {
+                        if ui.button("Clear history").clicked() {
+                            self.store.clear_history();
+                            store::save(&self.store);
+                            self.status = "History cleared".to_string();
+                        }
+                        if ui.button("Clear bookmarks").clicked() {
+                            self.store.clear_bookmarks();
+                            store::save(&self.store);
+                            self.status = "Bookmarks cleared".to_string();
+                        }
+                    });
+                });
+
+                ui.add_space(4.0);
                 if ui.button("Back to the page").clicked() {
                     self.act(Action::Home);
                 }
@@ -1079,9 +1104,9 @@ impl App {
         let index = self.active;
         match self.tabs[index].view {
             View::NewTab => self.draw_new_tab(ui),
-            View::History => self.draw_history(ui),
-            View::Bookmarks => self.draw_bookmarks(ui),
-                        View::Settings => self.draw_settings(ui),
+            View::History => centered_column(ui, 820.0, |ui| self.draw_history(ui)),
+            View::Bookmarks => centered_column(ui, 820.0, |ui| self.draw_bookmarks(ui)),
+            View::Settings => centered_column(ui, 640.0, |ui| self.draw_settings(ui)),
                         View::Browser => {
                 if self.tabs[index].loading {
                     self.draw_loading(ui);
@@ -1167,16 +1192,21 @@ impl App {
                             self.act(Action::Navigate(text));
                         }
 
-                        ui.add_space(10.0);
+                        ui.add_space(14.0);
+                        let link_w = 110.0;
+                        let link_gap = 8.0;
+                        let row_w = link_w * 3.0 + link_gap * 2.0;
                         ui.horizontal(|ui| {
-                            if ui.button("History").clicked() {
-                                self.act(Action::ShowHistory);
-                            }
-                            if ui.button("Bookmarks").clicked() {
-                                self.act(Action::ShowBookmarks);
-                            }
-                            if ui.button("Settings").clicked() {
-                                self.act(Action::ShowSettings);
+                            ui.add_space(((ui.available_width() - row_w) * 0.5).max(0.0));
+                            ui.spacing_mut().item_spacing.x = link_gap;
+                            for (label, action) in [
+                                ("History", Action::ShowHistory),
+                                ("Bookmarks", Action::ShowBookmarks),
+                                ("Settings", Action::ShowSettings),
+                            ] {
+                                if ui.add_sized([link_w, 30.0], egui::Button::new(label)).clicked() {
+                                    self.act(action);
+                                }
                             }
                         });
                         ui.add_space(12.0);
@@ -1187,9 +1217,11 @@ impl App {
             let gap = 10.0;
             let tile_w = ((field_width - gap * (columns - 1) as f32) / columns as f32).min(190.0);
             let tile_h = 78.0;
+            let grid_w = tile_w * columns as f32 + gap * (columns - 1) as f32;
             let rows = 2;
             for row in 0..rows {
                 ui.horizontal(|ui| {
+                    ui.add_space(((ui.available_width() - grid_w) * 0.5).max(0.0));
                     ui.spacing_mut().item_spacing.x = gap;
                     for col in 0..columns {
                         let index = row * columns + col;
@@ -1343,11 +1375,8 @@ fn draw_find_bar_ui(
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
             .show(ui, |ui| {
-                let avail = ui.available_width();
-                let content_w = avail.min(840.0).max(300.0);
-                let left = (avail - content_w) * 0.5;
-                ui.allocate_space(egui::vec2(left, 0.0));
-                ui.allocate_ui(egui::vec2(content_w, ui.available_height()), |ui| {
+                ui.add_space(8.0);
+                centered_column(ui, 840.0, |ui| {
                     // Header
                     ui.horizontal(|ui| {
                         let (rect, resp) = ui.allocate_exact_size(egui::vec2(30.0, 30.0), egui::Sense::hover());
@@ -1640,7 +1669,7 @@ fn draw_find_bar_ui(
                 ui.add_space(10.0);
             });
 
-            let field_width = (ui.available_width() - 150.0).max(220.0);
+            let field_width = (ui.available_width() - 136.0).max(220.0);
             ui.horizontal(|ui| {
                 let mut query = self.history_query.clone();
                 let _ = text_field(
@@ -1653,7 +1682,10 @@ fn draw_find_bar_ui(
                     &p,
                 );
                 self.history_query = query;
-                if ui.button("Clear history").clicked() {
+                if ui
+                    .add_sized([124.0, 32.0], egui::Button::new("Clear history"))
+                    .clicked()
+                {
                     self.act(Action::ClearHistory);
                 }
             });
@@ -1755,7 +1787,7 @@ fn draw_find_bar_ui(
                 ui.add_space(10.0);
             });
 
-            let field_width = (ui.available_width() - 260.0).max(220.0);
+            let field_width = (ui.available_width() - 292.0).max(220.0);
             ui.horizontal(|ui| {
                 let mut query = self.bookmark_query.clone();
                 let _ = text_field(
@@ -1768,7 +1800,10 @@ fn draw_find_bar_ui(
                     &p,
                 );
                 self.bookmark_query = query;
-                if ui.button("Add current page").clicked() {
+                if ui
+                    .add_sized([136.0, 32.0], egui::Button::new("Add current page"))
+                    .clicked()
+                {
                     let index = self.active;
                     let (url, title) = match &self.tabs[index].doc {
                         Some(doc) if !doc.url.is_empty() && !doc.url.starts_with("about:") => (
@@ -1791,7 +1826,10 @@ fn draw_find_bar_ui(
                         self.status = "Bookmark added".to_string();
                     }
                 }
-                if ui.button("Clear bookmarks").clicked() {
+                if ui
+                    .add_sized([136.0, 32.0], egui::Button::new("Clear bookmarks"))
+                    .clicked()
+                {
                     self.store.clear_bookmarks();
                     store::save(&self.store);
                     self.status = "Bookmarks cleared".to_string();
@@ -1993,6 +2031,36 @@ fn row_text<'a>(title: &'a str, url: &str) -> String {
     }
 }
 
+fn settings_card(ui: &mut egui::Ui, p: &Palette, title: &str, add: impl FnOnce(&mut egui::Ui)) {
+    egui::Frame::NONE
+        .fill(p.card)
+        .stroke((1.0, p.border))
+        .corner_radius(10.0)
+        .inner_margin(egui::Margin::same(14))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.label(egui::RichText::new(title).size(14.0).strong().color(p.text));
+            ui.add_space(6.0);
+            add(ui);
+        });
+    ui.add_space(10.0);
+}
+
+fn centered_column<R>(ui: &mut egui::Ui, max_width: f32, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    let avail = ui.available_width();
+    let width = (avail - 32.0).min(max_width).max(200.0);
+    let left = ((avail - width) * 0.5).max(0.0);
+    ui.horizontal_top(|ui| {
+        ui.add_space(left);
+        ui.vertical(|ui| {
+            ui.set_width(width);
+            add(ui)
+        })
+        .inner
+    })
+    .inner
+}
+
 fn hline(painter: &egui::Painter, rect: egui::Rect, color: Color32) {
     painter.hline(
         rect.min.x..=rect.max.x,
@@ -2107,12 +2175,19 @@ fn text_field(
     );
     let inner = rect.shrink2(egui::vec2(8.0, 4.0));
     let mut submitted = false;
-    ui.allocate_new_ui(egui::UiBuilder::new().max_rect(inner), |ui| {
+    {
+        let ui = &mut ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(inner)
+                .layout(egui::Layout::left_to_right(egui::Align::Center)),
+        );
         let previous = ui.style().visuals.extreme_bg_color;
         ui.style_mut().visuals.extreme_bg_color = Color32::TRANSPARENT;
         let edit = egui::TextEdit::singleline(draft)
             .id(id)
             .font(egui::FontId::proportional(font_size))
+            .desired_width(inner.width())
+            .frame(false)
             .text_color(p.text);
         let resp = edit.show(ui);
         ui.style_mut().visuals.extreme_bg_color = previous;
@@ -2133,7 +2208,7 @@ fn text_field(
                 p.muted,
             );
         }
-    });
+    }
     if resp.clicked() && !resp.has_focus() {
         ui.memory_mut(|m| m.request_focus(id));
     }
@@ -2171,11 +2246,12 @@ impl eframe::App for App {
 
         let p = self.palette();
         ctx.set_visuals(p.visuals());
+        ctx.style_mut(|s| s.spacing.button_padding = egui::vec2(10.0, 5.0));
 
         if self.vertical_tabs {
                     egui::SidePanel::left("tabs")
                         .exact_width(240.0)
-                        .frame(egui::Frame::NONE.fill(p.panel))
+                        .frame(egui::Frame::NONE.fill(p.panel).inner_margin(egui::Margin::symmetric(6, 4)))
                         .show(ctx, |ui| {
                             ui.add_space(4.0);
                             self.draw_tabs_vertical(ui);
@@ -2200,7 +2276,7 @@ impl eframe::App for App {
                 }
 
                 egui::TopBottomPanel::bottom("status")
-                    .frame(egui::Frame::NONE.fill(p.panel))
+                    .frame(egui::Frame::NONE.fill(p.panel).inner_margin(egui::Margin::symmetric(10, 0)))
                     .show(ctx, |ui| {
                         ui.add_space(2.0);
                         self.draw_status(ui);
