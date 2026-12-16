@@ -4,7 +4,9 @@ use crate::page::{self, Block, PageDoc, Span};
 use crate::store::{self, Store};
 use eframe::egui;
 use eframe::egui::Color32;
+use image::GenericImageView;
 use std::cell::RefCell;
+use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::{Receiver, Sender};
 
 pub(crate) const QUICK_LINKS: [(&str, &str); 6] = [
@@ -47,6 +49,7 @@ enum Action {
     ReopenClosed,
     ToggleBookmark,
     Reload,
+    Stop,
     Back,
     Forward,
     Home,
@@ -73,6 +76,16 @@ enum LoadMsg {
         request: u64,
         result: Result<PageDoc, String>,
     },
+    Image {
+        url: String,
+        result: Result<egui::ColorImage, String>,
+    },
+}
+
+enum ImageState {
+    Loading,
+    Ready(egui::TextureHandle, egui::Vec2),
+    Failed,
 }
 
 #[derive(Clone, Copy)]
@@ -182,7 +195,11 @@ pub struct App {
     screenshot: Option<String>,
     screenshot_sent: bool,
         screenshot_after: u32,
-            find: Option<FindBar>,
+    find: Option<FindBar>,
+    images: RefCell<HashMap<String, ImageState>>,
+    hovered_link: RefCell<Option<String>>,
+    suggest_pick: Option<usize>,
+    suggest_open: bool,
             history_query: String,
             bookmark_query: String,
         }
@@ -222,6 +239,35 @@ pub(crate) fn push_history(
     if stack.len() > max { let excess=stack.len()-max; stack.drain(0..excess); *index=(*index).saturating_sub(excess).min(stack.len().saturating_sub(1)); }
 }
 
+fn address_suggestions(store: &Store, query: &str, limit: usize) -> Vec<(String, String)> {
+    let query = query.trim().to_lowercase();
+    if query.is_empty() || limit == 0 {
+        return Vec::new();
+    }
+    let mut seen = HashSet::new();
+    let matches = |title: &str, url: &str| {
+        title.to_lowercase().contains(&query) || url.to_lowercase().contains(&query)
+    };
+    let mut suggestions = Vec::new();
+    for bookmark in &store.bookmarks {
+        if matches(&bookmark.title, &bookmark.url) && seen.insert(bookmark.url.clone()) {
+            suggestions.push((bookmark.title.clone(), bookmark.url.clone()));
+            if suggestions.len() == limit {
+                return suggestions;
+            }
+        }
+    }
+    for entry in &store.history {
+        if matches(&entry.title, &entry.url) && seen.insert(entry.url.clone()) {
+            suggestions.push((entry.title.clone(), entry.url.clone()));
+            if suggestions.len() == limit {
+                break;
+            }
+        }
+    }
+    suggestions
+}
+
 impl App {
     pub fn new(
         screenshot: Option<String>,
@@ -231,6 +277,7 @@ impl App {
             let store = store::load();
             let vertical_tabs = store.vertical_tabs;
             let (tx, rx) = std::sync::mpsc::channel();
+        let screenshot_after = if screenshot.is_some() && initial.is_some() { 600 } else { 120 };
         let mut app = Self {
             tabs: vec![Tab {
                 id: 1,
@@ -260,8 +307,12 @@ impl App {
             frames: 0,
             screenshot,
             screenshot_sent: false,
-            screenshot_after: 120,
+            screenshot_after,
             find: None,
+            images: RefCell::new(HashMap::new()),
+            hovered_link: RefCell::new(None),
+            suggest_pick: None,
+            suggest_open: false,
                         store,
                         history_query: String::new(),
                         bookmark_query: String::new(),
@@ -476,32 +527,107 @@ impl App {
         store::save(&self.store);
     }
 
-    fn drain_loads(&mut self) {
-        while let Ok(msg) = self.rx.try_recv() {
-            let LoadMsg::Done { tab, request, result } = msg;
-            let Some(index) = self.tabs.iter().position(|t| t.id == tab) else {
-                continue;
-            };
-            let tab = &mut self.tabs[index];
-            if tab.request != request {
-                continue;
+    fn request_image(&self, url: String, private: bool) {
+        let should_load = {
+            let mut images = self.images.borrow_mut();
+            if images.contains_key(&url)
+                || images.values().filter(|state| matches!(state, ImageState::Loading)).count() >= 6
+            {
+                false
+            } else {
+                if images.len() >= 300 {
+                    images.clear();
+                }
+                images.insert(url.clone(), ImageState::Loading);
+                true
             }
-            tab.loading = false;
-            match result {
-                Ok(doc) => {
-                    tab.error = None;
-                    tab.doc = Some(doc.clone());
-                    if self.tabs[index].private {
-                        self.status = format!("Private: {}", page::short_url(&doc.url));
+        };
+        if !should_load {
+            return;
+        }
+        let tx = self.tx.clone();
+        std::thread::spawn(move || {
+            let result = page::fetch_bytes(&url, private)
+                .and_then(|bytes| image::load_from_memory(&bytes).map_err(|e| e.to_string()))
+                .map(|image| {
+                    let (width, height) = image.dimensions();
+                    let image = if width > 1600 {
+                        let height = ((height as f32 * 1600.0 / width as f32).round() as u32).max(1);
+                        image.resize(1600, height, image::imageops::FilterType::Triangle)
                     } else {
-                        self.store.remember(doc.url.clone(), doc.title.clone());
-                        store::save(&self.store);
-                        self.status = format!("Loaded {}", page::short_url(&doc.url));
+                        image
+                    };
+                    let rgba = image.to_rgba8();
+                    egui::ColorImage::from_rgba_unmultiplied(
+                        [rgba.width() as usize, rgba.height() as usize],
+                        rgba.as_raw(),
+                    )
+                });
+            let _ = tx.send(LoadMsg::Image { url, result });
+        });
+    }
+
+    fn favicon(&self, doc_url: &str) -> Option<egui::TextureId> {
+        let mut url = url::Url::parse(doc_url).ok()?;
+        if !matches!(url.scheme(), "http" | "https") || url.host_str().is_none() {
+            return None;
+        }
+        url.set_path("/favicon.ico");
+        url.set_query(None);
+        url.set_fragment(None);
+        let key = url.to_string();
+        let private = self.tabs.iter()
+            .find(|tab| tab.doc.as_ref().is_some_and(|doc| doc.final_url == doc_url))
+            .map(|tab| tab.private)
+            .unwrap_or(self.tabs[self.active].private);
+        self.request_image(key.clone(), private);
+        let images = self.images.borrow();
+        match images.get(&key) {
+            Some(ImageState::Ready(texture, _)) => Some(texture.id()),
+            _ => None,
+        }
+    }
+
+    fn drain_loads(&mut self, ctx: &egui::Context) {
+        while let Ok(msg) = self.rx.try_recv() {
+            match msg {
+                LoadMsg::Done { tab, request, result } => {
+                    let Some(index) = self.tabs.iter().position(|t| t.id == tab) else {
+                        continue;
+                    };
+                    let tab = &mut self.tabs[index];
+                    if tab.request != request {
+                        continue;
+                    }
+                    tab.loading = false;
+                    match result {
+                        Ok(doc) => {
+                            tab.error = None;
+                            tab.doc = Some(doc.clone());
+                            if self.tabs[index].private {
+                                self.status = format!("Private: {}", page::short_url(&doc.url));
+                            } else {
+                                self.store.remember(doc.url.clone(), doc.title.clone());
+                                store::save(&self.store);
+                                self.status = format!("Loaded {}", page::short_url(&doc.url));
+                            }
+                        }
+                        Err(err) => {
+                            tab.doc = None;
+                            tab.error = Some(err);
+                        }
                     }
                 }
-                Err(err) => {
-                    tab.doc = None;
-                    tab.error = Some(err);
+                LoadMsg::Image { url, result } => {
+                    let state = match result {
+                        Ok(image) => {
+                            let size = egui::vec2(image.width() as f32, image.height() as f32);
+                            let texture = ctx.load_texture(url.clone(), image, Default::default());
+                            ImageState::Ready(texture, size)
+                        }
+                        Err(_) => ImageState::Failed,
+                    };
+                    self.images.borrow_mut().insert(url, state);
                 }
             }
         }
@@ -557,6 +683,14 @@ impl App {
             Action::ReopenClosed => self.reopen_closed(),
             Action::ToggleBookmark => self.toggle_bookmark(),
             Action::Reload => self.reload(),
+            Action::Stop => {
+                let tab = &mut self.tabs[self.active];
+                if tab.loading {
+                    tab.loading = false;
+                    tab.request += 1;
+                    self.status = "Stopped".to_string();
+                }
+            }
             Action::Back => self.go_back(),
             Action::Forward => self.go_forward(),
             Action::Home => {
@@ -635,6 +769,32 @@ impl App {
         let mut close_rects: Vec<egui::Rect> = Vec::new();
         let mut tab_rects: Vec<egui::Rect> = Vec::new();
 
+        let (rect, plus) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 32.0), egui::Sense::click());
+        if plus.hovered() {
+            ui.painter().rect(rect, 6.0, p.panel_alt, egui::Stroke::NONE, egui::StrokeKind::Inside);
+        }
+        let center = rect.min + egui::vec2(18.0, rect.height() * 0.5);
+        let color = if plus.hovered() { p.text } else { p.muted };
+        ui.painter().line_segment(
+            [center + egui::vec2(-6.0, 0.0), center + egui::vec2(6.0, 0.0)],
+            egui::Stroke::new(1.6_f32, color),
+        );
+        ui.painter().line_segment(
+            [center + egui::vec2(0.0, -6.0), center + egui::vec2(0.0, 6.0)],
+            egui::Stroke::new(1.6_f32, color),
+        );
+        ui.painter().text(
+            rect.min + egui::vec2(36.0, rect.height() * 0.5),
+            egui::Align2::LEFT_CENTER,
+            "New tab",
+            egui::FontId::proportional(13.0),
+            color,
+        );
+        if plus.clicked() {
+            self.act(Action::NewTab);
+        }
+
+        ui.add_space(4.0);
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
             .show(ui, |ui| {
@@ -662,14 +822,29 @@ impl App {
                         .unwrap_or(' ')
                         .to_ascii_uppercase();
                     let circle = rect.min + egui::vec2(18.0, rect.height() * 0.5);
-                    ui.painter().circle(circle, 11.0, p.accent_soft, egui::Stroke::NONE);
-                    ui.painter().text(
-                        circle,
-                        egui::Align2::CENTER_CENTER,
-                        letter,
-                        egui::FontId::proportional(12.0),
-                        p.accent,
-                    );
+                    if self.tabs[i].loading {
+                        ui.put(
+                            egui::Rect::from_center_size(circle, egui::vec2(16.0, 16.0)),
+                            egui::Spinner::new().size(12.0).color(p.accent),
+                        );
+                    } else {
+                        let doc_url = self.tabs[i].doc.as_ref().map(|doc| doc.final_url.clone());
+                        if let Some(favicon) = doc_url.as_deref().and_then(|url| self.favicon(url)) {
+                            let image_rect = egui::Rect::from_center_size(circle, egui::vec2(16.0, 16.0));
+                            ui.painter().image(favicon, image_rect, egui::Rect::from_min_max(
+                                egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0),
+                            ), Color32::WHITE);
+                        } else {
+                            ui.painter().circle(circle, 11.0, p.accent_soft, egui::Stroke::NONE);
+                            ui.painter().text(
+                                circle,
+                                egui::Align2::CENTER_CENTER,
+                                letter,
+                                egui::FontId::proportional(12.0),
+                                p.accent,
+                            );
+                        }
+                    }
                     ui.painter().text(
                         rect.left_center() + egui::vec2(36.0, 0.0),
                         egui::Align2::LEFT_CENTER,
@@ -690,25 +865,6 @@ impl App {
                     }
                 }
             });
-
-        ui.add_space(4.0);
-        let (rect, plus) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 32.0), egui::Sense::click());
-        if plus.hovered() {
-            ui.painter().rect(rect, 6.0, p.panel_alt, egui::Stroke::NONE, egui::StrokeKind::Inside);
-        }
-        let center = rect.center();
-        let color = if plus.hovered() { p.text } else { p.muted };
-        ui.painter().line_segment(
-            [center + egui::vec2(-7.0, 0.0), center + egui::vec2(7.0, 0.0)],
-            egui::Stroke::new(1.6_f32, color),
-        );
-        ui.painter().line_segment(
-            [center + egui::vec2(0.0, -7.0), center + egui::vec2(0.0, 7.0)],
-            egui::Stroke::new(1.6_f32, color),
-        );
-        if plus.clicked() {
-            self.act(Action::NewTab);
-        }
 
         let pointer = ui.ctx().pointer_hover_pos();
         if ui.input(|i| i.pointer.any_click()) {
@@ -769,10 +925,35 @@ impl App {
                     rect.right_center() - egui::vec2(14.0, 0.0),
                     egui::vec2(18.0, 18.0),
                 );
+                let icon_center = rect.left_center() + egui::vec2(14.0, 0.0);
+                if self.tabs[i].loading {
+                    ui.put(
+                        egui::Rect::from_center_size(icon_center, egui::vec2(16.0, 16.0)),
+                        egui::Spinner::new().size(12.0).color(p.accent),
+                    );
+                } else {
+                    let doc_url = self.tabs[i].doc.as_ref().map(|doc| doc.final_url.clone());
+                    if let Some(favicon) = doc_url.as_deref().and_then(|url| self.favicon(url)) {
+                        let image_rect = egui::Rect::from_center_size(icon_center, egui::vec2(16.0, 16.0));
+                        ui.painter().image(favicon, image_rect, egui::Rect::from_min_max(
+                            egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0),
+                        ), Color32::WHITE);
+                    } else {
+                        let letter = tab_title(&self.tabs[i]).chars().next().unwrap_or(' ').to_ascii_uppercase();
+                        ui.painter().circle(icon_center, 8.0, p.accent_soft, egui::Stroke::NONE);
+                        ui.painter().text(
+                            icon_center,
+                            egui::Align2::CENTER_CENTER,
+                            letter,
+                            egui::FontId::proportional(9.0),
+                            p.accent,
+                        );
+                    }
+                }
                 let mut label_clip = rect;
                 label_clip.max.x = close_rect.min.x - 2.0;
                 ui.painter().with_clip_rect(label_clip).text(
-                    rect.left_center() + egui::vec2(10.0, 0.0),
+                    rect.left_center() + egui::vec2(28.0, 0.0),
                     egui::Align2::LEFT_CENTER,
                     label,
                     egui::FontId::proportional(13.0),
@@ -821,6 +1002,7 @@ impl App {
 
     fn draw_toolbar(&mut self, ui: &mut egui::Ui) {
         let p = self.palette();
+        let toolbar_loading = self.tabs[self.active].loading;
         let can_back = self.tabs[self.active].index > 0;
         let can_forward = self.tabs[self.active].index + 1 < self.tabs[self.active].stack.len();
         let on_page = self.tabs[self.active].view == View::Browser && self.tabs[self.active].doc.is_some();
@@ -830,17 +1012,57 @@ impl App {
             .map(|d| self.store.bookmark(&d.url))
             .unwrap_or(false);
 
-        ui.horizontal(|ui| {
+        let toolbar_row = ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 4.0;
             self.icon_button(ui, Icon::Back, 32.0, can_back, Action::Back);
             self.icon_button(ui, Icon::Forward, 32.0, can_forward, Action::Forward);
-            self.icon_button(ui, Icon::Reload, 32.0, true, Action::Reload);
+            self.icon_button(
+                ui,
+                if toolbar_loading { Icon::Stop } else { Icon::Reload },
+                32.0,
+                true,
+                if toolbar_loading { Action::Stop } else { Action::Reload },
+            );
             self.icon_button(ui, Icon::Home, 32.0, true, Action::Home);
 
             let address_width = (ui.available_width() - 84.0).max(120.0);
             ui.allocate_ui(egui::vec2(address_width, 36.0), |ui| {
                 let mut draft = self.tabs[self.active].draft.clone();
-                let submit = text_field(
+                let previous_draft = draft.clone();
+                let previous_suggestions = address_suggestions(&self.store, &draft, 6);
+                let was_open = self.suggest_open;
+                let was_focused = ui.ctx().memory(|memory| memory.has_focus(egui::Id::new("address_bar")));
+                let mut dismissed = false;
+                if was_open {
+                    if ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::ArrowDown))
+                        && !previous_suggestions.is_empty()
+                    {
+                        self.suggest_pick = Some(self.suggest_pick
+                            .map_or(0, |pick| (pick + 1).min(previous_suggestions.len() - 1)));
+                    }
+                    if ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::ArrowUp))
+                        && !previous_suggestions.is_empty()
+                    {
+                        self.suggest_pick = Some(self.suggest_pick
+                            .map_or(previous_suggestions.len() - 1, |pick| pick.saturating_sub(1)));
+                    }
+                    if ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
+                        self.suggest_pick = None;
+                        dismissed = true;
+                    }
+                }
+                let address_icon = if self.tabs[self.active].view == View::Browser {
+                    self.tabs[self.active].doc.as_ref().and_then(|doc| {
+                        match url::Url::parse(&doc.final_url).ok()?.scheme() {
+                            "https" => Some((Icon::Lock, p.muted)),
+                            "http" => Some((Icon::Info, Color32::from_rgb(208, 155, 67))),
+                            _ => None,
+                        }
+                    })
+                } else {
+                    None
+                };
+                let field = text_field(
                     ui,
                     egui::vec2(address_width, 34.0),
                     &mut draft,
@@ -851,16 +1073,92 @@ impl App {
                         ""
                     },
                     14.0,
+                    address_icon,
                     &p,
                 );
-                if submit {
-                    let text = draft.clone();
-                    self.act(Action::Navigate(text));
+                let edited = draft != previous_draft;
+                if edited {
+                    self.suggest_pick = None;
                 }
-                self.tabs[self.active].draft = draft;
+                let suggestions = address_suggestions(&self.store, &draft, 6);
+                let matches_popup = field.has_focus
+                    && !draft.trim().is_empty()
+                    && draft != self.current_url()
+                    && !suggestions.is_empty();
+                self.suggest_open = !dismissed
+                    && matches_popup
+                    && (edited || !was_focused || was_open);
+                if !self.suggest_open {
+                    self.suggest_pick = None;
+                }
+                if field.submitted {
+                    let target = self.suggest_pick
+                        .and_then(|pick| suggestions.get(pick))
+                        .map(|(_, url)| url.clone())
+                        .unwrap_or_else(|| draft.clone());
+                    self.suggest_open = false;
+                    self.act(Action::Navigate(target));
+                }
+                if self.suggest_open {
+                    let popup_pos = egui::pos2(field.rect.left(), field.rect.bottom() + 4.0);
+                    egui::Area::new(egui::Id::new("address_suggestions"))
+                        .order(egui::Order::Foreground)
+                        .fixed_pos(popup_pos)
+                        .show(ui.ctx(), |ui| {
+                            ui.set_min_width(field.rect.width());
+                            ui.set_max_width(field.rect.width());
+                            egui::Frame::NONE
+                                .fill(p.panel)
+                                .stroke(egui::Stroke::new(1.0_f32, p.border))
+                                .corner_radius(8.0)
+                                .inner_margin(8.0)
+                                .show(ui, |ui| {
+                                    ui.set_min_width(field.rect.width() - 16.0);
+                                    ui.set_max_width(field.rect.width() - 16.0);
+                                    for (index, (title, url)) in suggestions.iter().enumerate() {
+                                        let (rect, response) = ui.allocate_exact_size(
+                                            egui::vec2(ui.available_width(), 42.0),
+                                            egui::Sense::click(),
+                                        );
+                                        if response.hovered() || self.suggest_pick == Some(index) {
+                                            ui.painter().rect(
+                                                rect,
+                                                4.0,
+                                                p.hover,
+                                                egui::Stroke::NONE,
+                                                egui::StrokeKind::Inside,
+                                            );
+                                        }
+                                        ui.painter().text(
+                                            rect.min + egui::vec2(8.0, 5.0),
+                                            egui::Align2::LEFT_TOP,
+                                            truncate(title, 100),
+                                            egui::FontId::proportional(13.0),
+                                            p.text,
+                                        );
+                                        ui.painter().text(
+                                            rect.min + egui::vec2(8.0, 23.0),
+                                            egui::Align2::LEFT_TOP,
+                                            truncate(url, 120),
+                                            egui::FontId::proportional(11.0),
+                                            p.muted,
+                                        );
+                                        if response.clicked() {
+                                            self.suggest_open = false;
+                                            self.suggest_pick = None;
+                                            self.act(Action::Navigate(url.clone()));
+                                        }
+                                    }
+                                });
+                        });
+                }
+                self.tabs[self.active].draft = draft.clone();
                 if self.focus_address {
                     self.focus_address = false;
                     ui.memory_mut(|m| m.request_focus(egui::Id::new("address_bar")));
+                    self.suggest_open = !draft.trim().is_empty()
+                        && draft != self.current_url()
+                        && !address_suggestions(&self.store, &draft, 6).is_empty();
                 }
             });
 
@@ -877,6 +1175,19 @@ impl App {
                 self.act(Action::Menu);
             }
         });
+        if toolbar_loading {
+            let rect = toolbar_row.response.rect;
+            let width = rect.width();
+            let segment_width = (width * 0.18).min(140.0);
+            let phase = (ui.input(|i| i.time) as f32 * 0.55) % 1.0;
+            let left = rect.left() + phase * (width - segment_width);
+            let segment = egui::Rect::from_min_size(
+                egui::pos2(left, rect.bottom() - 2.0),
+                egui::vec2(segment_width, 2.0),
+            );
+            ui.painter().with_clip_rect(rect).rect_filled(segment, 0.0, p.accent);
+            ui.ctx().request_repaint();
+        }
     }
 
     fn star_button(&mut self, ui: &mut egui::Ui, enabled: bool, bookmarked: bool) {
@@ -888,7 +1199,13 @@ impl App {
         }
         if enabled {
             let color = if bookmarked { p.accent } else { p.muted };
-            draw_icon(ui.painter(), Icon::Star, rect.center(), 14.0, color);
+            draw_icon(
+                ui.painter(),
+                if bookmarked { Icon::StarFilled } else { Icon::Star },
+                rect.center(),
+                14.0,
+                color,
+            );
         }
         if resp.clicked() && enabled {
             self.act(Action::ToggleBookmark);
@@ -898,7 +1215,8 @@ impl App {
     fn draw_status(&self, ui: &mut egui::Ui) {
         let p = self.palette();
         ui.horizontal(|ui| {
-            ui.label(egui::RichText::new(&self.status).size(11.5).color(p.muted));
+            let status = self.hovered_link.borrow().clone().unwrap_or_else(|| self.status.clone());
+            ui.label(egui::RichText::new(status).size(11.5).color(p.muted));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let tab = &self.tabs[self.active];
                 if tab.private {
@@ -1187,9 +1505,10 @@ impl App {
                 egui::Id::new("newtab_search"),
                 "Search or enter address",
                 16.0,
+                None,
                 &p,
             );
-            if submit {
+            if submit.submitted {
                             let text = draft.clone();
                             self.act(Action::Navigate(text));
                         }
@@ -1278,9 +1597,38 @@ fn block_text(block: &Block) -> String {
         | Block::ListItem(spans)
         | Block::Quote(spans) => spans.iter().map(|s| s.text.as_str()).collect(),
         Block::Code(text) => text.clone(),
-        Block::Image { alt } => alt.clone(),
+        Block::Image { alt, .. } => alt.clone(),
+        Block::Table { rows, .. } => rows.iter()
+            .flat_map(|row| row.iter())
+            .flat_map(|cell| cell.iter())
+            .map(|span| span.text.as_str())
+            .collect::<Vec<_>>()
+            .join(" "),
         Block::Line => String::new(),
     }
+}
+
+fn render_image_fallback(ui: &mut egui::Ui, alt: &str, p: &Palette) {
+    let text = format!("Image: {}", truncate(alt, 60));
+    let font = egui::FontId::proportional(12.0);
+    let text_width = ui.fonts(|fonts| fonts.layout(text.clone(), font.clone(), p.muted, f32::MAX).size().x);
+    let width = (text_width + 24.0).min(ui.available_width());
+    let rect = ui.allocate_exact_size(egui::vec2(width, 28.0), egui::Sense::hover()).0;
+    ui.painter().rect(
+        rect,
+        6.0,
+        p.code_bg,
+        egui::Stroke::new(1.0_f32, p.border),
+        egui::StrokeKind::Inside,
+    );
+    ui.painter().text(
+        rect.left_center() + egui::vec2(12.0, 0.0),
+        egui::Align2::LEFT_CENTER,
+        text,
+        font,
+        p.muted,
+    );
+    ui.add_space(6.0);
 }
 
 fn compute_hits(doc: &PageDoc, query: &str) -> Vec<(usize, usize)> {
@@ -1389,14 +1737,21 @@ fn draw_find_bar_ui(
                             .unwrap_or(' ')
                             .to_ascii_uppercase()
                             .to_string();
-                        ui.painter().circle(rect.center(), 14.0, p.accent_soft, egui::Stroke::NONE);
-                        ui.painter().text(
-                            rect.center(),
-                            egui::Align2::CENTER_CENTER,
-                            letter,
-                            egui::FontId::proportional(15.0),
-                            p.accent,
-                        );
+                        if let Some(favicon) = self.favicon(&doc.final_url) {
+                            let image_rect = egui::Rect::from_center_size(rect.center(), egui::vec2(22.0, 22.0));
+                            ui.painter().image(favicon, image_rect, egui::Rect::from_min_max(
+                                egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0),
+                            ), Color32::WHITE);
+                        } else {
+                            ui.painter().circle(rect.center(), 14.0, p.accent_soft, egui::Stroke::NONE);
+                            ui.painter().text(
+                                rect.center(),
+                                egui::Align2::CENTER_CENTER,
+                                letter,
+                                egui::FontId::proportional(15.0),
+                                p.accent,
+                            );
+                        }
                         let _ = resp;
                         ui.add_space(8.0);
                         ui.vertical(|ui| {
@@ -1554,23 +1909,114 @@ fn draw_find_bar_ui(
                 });
                 ui.add_space(6.0);
             }
-            Block::Image { alt } => {
-                ui.add_space(6.0);
-                let rect = ui.allocate_exact_size(
-                    egui::vec2(ui.available_width(), 120.0),
-                    egui::Sense::hover(),
-                )
-                .0;
-                ui.painter()
-                    .rect(rect, 6.0, p.code_bg, egui::Stroke::new(1.0_f32, p.border), egui::StrokeKind::Inside);
-                ui.painter().text(
-                    rect.center(),
-                    egui::Align2::CENTER_CENTER,
-                    format!("[ Image: {} ]", truncate(alt, 60)),
-                    egui::FontId::proportional(13.0),
-                    p.muted,
-                );
-                ui.add_space(6.0);
+            Block::Image { alt, src } => {
+                if let Some(url) = src {
+                    self.request_image(url.clone(), self.tabs[self.active].private);
+                    let ready = {
+                        let images = self.images.borrow();
+                        match images.get(url) {
+                            Some(ImageState::Ready(texture, size)) => Some((texture.clone(), *size)),
+                            _ => None,
+                        }
+                    };
+                    if let Some((texture, size)) = ready {
+                        let width = (size.x * zoom).min(ui.available_width());
+                        let height = width * size.y / size.x;
+                        if width < 4.0 || height < 4.0 {
+                            return;
+                        }
+                        ui.add_space(6.0);
+                        ui.add(egui::Image::new((texture.id(), egui::vec2(width, height))));
+                        ui.add_space(6.0);
+                        return;
+                    }
+                    let loading = self.images.borrow().get(url)
+                        .map_or(true, |state| matches!(state, ImageState::Loading));
+                    if !loading {
+                        Self::render_image_fallback(ui, alt, &p);
+                        return;
+                    }
+                    let rect = ui.allocate_exact_size(
+                        egui::vec2(ui.available_width(), 80.0),
+                        egui::Sense::hover(),
+                    ).0;
+                    ui.painter().rect(rect, 6.0, p.code_bg, egui::Stroke::new(1.0_f32, p.border), egui::StrokeKind::Inside);
+                    ui.painter().text(
+                        rect.center(),
+                        egui::Align2::CENTER_CENTER,
+                        "Loading image…",
+                        egui::FontId::proportional(13.0),
+                        p.muted,
+                    );
+                    ui.add_space(6.0);
+                } else {
+                    Self::render_image_fallback(ui, alt, &p);
+                }
+            }
+            Block::Table { rows, header } => {
+                if rows.is_empty() {
+                    return;
+                }
+                let columns = rows.iter().map(Vec::len).max().unwrap_or(0).max(1);
+                let column_width = (ui.available_width() / columns as f32).max(90.0);
+                ui.add_space(4.0);
+                egui::Frame::NONE
+                    .fill(p.card)
+                    .stroke(egui::Stroke::new(1.0_f32, p.border))
+                    .corner_radius(8.0)
+                    .inner_margin(8.0)
+                    .show(ui, |ui| {
+                        egui::ScrollArea::horizontal()
+                            .id_salt(block as *const Block)
+                            .auto_shrink([false, true])
+                            .show(ui, |ui| {
+                                for (row_index, row) in rows.iter().enumerate() {
+                                    let bg = ui.painter().add(egui::Shape::Noop);
+                                    let row_layout = ui.horizontal_top(|ui| {
+                                        for column in 0..columns {
+                                            ui.allocate_ui_with_layout(
+                                                egui::vec2(column_width, 0.0),
+                                                egui::Layout::top_down(egui::Align::Min),
+                                                |ui| {
+                                                    ui.set_width(column_width - 8.0);
+                                                    if let Some(cell) = row.get(column) {
+                                                        self.render_spans(
+                                                            ui,
+                                                            cell,
+                                                            12.5 * zoom,
+                                                            p.text,
+                                                            p.link,
+                                                            *header && row_index == 0,
+                                                        );
+                                                    }
+                                                },
+                                            );
+                                        }
+                                    });
+                                    let stripe = if *header && row_index == 0 {
+                                        Some(p.panel_alt)
+                                    } else if row_index % 2 == 1 {
+                                        Some(p.hover)
+                                    } else {
+                                        None
+                                    };
+                                    if let Some(stripe) = stripe {
+                                        ui.painter().set(
+                                            bg,
+                                            egui::Shape::rect_filled(
+                                                row_layout.response.rect.expand2(egui::vec2(4.0, 2.0)),
+                                                4.0,
+                                                stripe,
+                                            ),
+                                        );
+                                    }
+                                    if row_index + 1 < rows.len() {
+                                        ui.add_space(2.0);
+                                    }
+                                }
+                            });
+                    });
+                ui.add_space(8.0);
             }
             Block::Line => ui.add_space(6.0),
         }
@@ -1598,8 +2044,16 @@ fn draw_find_bar_ui(
                         egui::Label::new(rich(text, size, link, bold).underline())
                             .sense(egui::Sense::click()),
                     );
+                    if resp.hovered() {
+                        ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+                        *self.hovered_link.borrow_mut() = Some(href.clone());
+                    }
                     if resp.clicked() {
-                        self.act(Action::Navigate(href));
+                        if ui.input(|i| i.modifiers.command) || resp.middle_clicked() {
+                            self.act(Action::NavigateNewTab(href));
+                        } else {
+                            self.act(Action::Navigate(href));
+                        }
                     }
                 } else {
                     ui.label(rich(span.text.clone(), size, color, bold));
@@ -1681,6 +2135,7 @@ fn draw_find_bar_ui(
                     egui::Id::new("history_search"),
                     "Search history",
                     13.0,
+                    None,
                     &p,
                 );
                 self.history_query = query;
@@ -1799,6 +2254,7 @@ fn draw_find_bar_ui(
                     egui::Id::new("bookmark_search"),
                     "Search bookmarks",
                     13.0,
+                    None,
                     &p,
                 );
                 self.bookmark_query = query;
@@ -2086,14 +2542,38 @@ fn draw_icon(painter: &egui::Painter, icon: Icon, center: egui::Pos2, size: f32,
             painter.line_segment([egui::pos2(center.x + s * 0.2, center.y + s * 0.8), egui::pos2(center.x + s, center.y)], stroke);
         }
         Icon::Reload => {
-            painter.add(egui::Shape::Circle(egui::epaint::CircleShape {
-                center,
-                radius: s * 0.8,
+            let start = -std::f32::consts::FRAC_PI_4;
+            let end = start + std::f32::consts::TAU * (300.0 / 360.0);
+            let points: Vec<_> = (0..24)
+                .map(|i| {
+                    let angle = start + (end - start) * i as f32 / 23.0;
+                    egui::pos2(center.x + angle.cos() * s * 0.82, center.y + angle.sin() * s * 0.82)
+                })
+                .collect();
+            painter.add(egui::Shape::Path(egui::epaint::PathShape {
+                points,
+                closed: false,
                 fill: Color32::TRANSPARENT,
                 stroke: stroke.into(),
             }));
+            let angle = end;
+            let tip = egui::pos2(center.x + angle.cos() * s * 0.92, center.y + angle.sin() * s * 0.92);
+            let tangent = egui::vec2(-angle.sin(), angle.cos());
+            let normal = egui::vec2(angle.cos(), angle.sin());
+            let base = tip - tangent * (s * 0.55);
+            painter.add(egui::Shape::convex_polygon(
+                vec![tip, base + normal * (s * 0.38), base - normal * (s * 0.38)],
+                color,
+                egui::Stroke::NONE,
+            ));
+        }
+        Icon::Stop => {
             painter.line_segment(
-                [egui::pos2(center.x + s * 0.55, center.y - s * 0.55), egui::pos2(center.x + s, center.y - s * 0.15)],
+                [egui::pos2(center.x - s * 0.65, center.y - s * 0.65), egui::pos2(center.x + s * 0.65, center.y + s * 0.65)],
+                stroke,
+            );
+            painter.line_segment(
+                [egui::pos2(center.x - s * 0.65, center.y + s * 0.65), egui::pos2(center.x + s * 0.65, center.y - s * 0.65)],
                 stroke,
             );
         }
@@ -2119,19 +2599,54 @@ fn draw_icon(painter: &egui::Painter, icon: Icon, center: egui::Pos2, size: f32,
                 stroke,
             );
         }
-        Icon::Star => {
+        Icon::Star | Icon::StarFilled => {
             let mut points = Vec::new();
             for i in 0..10 {
                 let angle = -std::f32::consts::FRAC_PI_2 + i as f32 * std::f32::consts::PI / 5.0;
-                let r = if i % 2 == 0 { s * 1.1 } else { s * 0.45 };
+                let r = if i % 2 == 0 { s * 0.95 } else { s * 0.4 };
                 points.push(egui::pos2(center.x + angle.cos() * r, center.y + angle.sin() * r));
             }
             painter.add(egui::Shape::Path(egui::epaint::PathShape {
                 points,
                 closed: true,
-                fill: color,
+                fill: if matches!(icon, Icon::StarFilled) { color } else { Color32::TRANSPARENT },
                 stroke: stroke.into(),
             }));
+        }
+        Icon::Lock => {
+            let mut shackle = Vec::new();
+            for i in 0..13 {
+                let angle = std::f32::consts::PI + std::f32::consts::PI * i as f32 / 12.0;
+                shackle.push(egui::pos2(
+                    center.x + angle.cos() * s * 0.48,
+                    center.y + s * 0.16 + angle.sin() * s * 0.5,
+                ));
+            }
+            painter.add(egui::Shape::Path(egui::epaint::PathShape {
+                points: shackle,
+                closed: false,
+                fill: Color32::TRANSPARENT,
+                stroke: stroke.into(),
+            }));
+            let body = egui::Rect::from_center_size(
+                egui::pos2(center.x, center.y + s * 0.45),
+                egui::vec2(s * 1.1, s * 0.8),
+            );
+            painter.rect(
+                body,
+                2.0,
+                Color32::TRANSPARENT,
+                stroke,
+                egui::StrokeKind::Inside,
+            );
+        }
+        Icon::Info => {
+            painter.circle(center, s * 0.85, Color32::TRANSPARENT, stroke);
+            painter.line_segment(
+                [egui::pos2(center.x, center.y - s * 0.1), egui::pos2(center.x, center.y + s * 0.55)],
+                stroke,
+            );
+            painter.circle_filled(egui::pos2(center.x, center.y - s * 0.45), s * 0.1, color);
         }
         Icon::Menu => {
             let y = center.y;
@@ -2158,6 +2673,12 @@ fn draw_x(painter: &egui::Painter, center: egui::Pos2, color: Color32) {
     );
 }
 
+struct FieldOutput {
+    submitted: bool,
+    has_focus: bool,
+    rect: egui::Rect,
+}
+
 fn text_field(
     ui: &mut egui::Ui,
     size: egui::Vec2,
@@ -2165,9 +2686,10 @@ fn text_field(
     id: egui::Id,
     placeholder: &str,
     font_size: f32,
+    icon: Option<(Icon, Color32)>,
     p: &Palette,
-) -> bool {
-    let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click());
+) -> FieldOutput {
+    let (rect, outer) = ui.allocate_exact_size(size, egui::Sense::click());
     ui.painter().rect(
         rect,
         8.0,
@@ -2175,8 +2697,13 @@ fn text_field(
         egui::Stroke::new(1.0_f32, p.border),
         egui::StrokeKind::Inside,
     );
-    let inner = rect.shrink2(egui::vec2(8.0, 4.0));
+    let mut inner = rect.shrink2(egui::vec2(8.0, 4.0));
+    if let Some((icon, color)) = icon {
+        draw_icon(ui.painter(), icon, rect.left_center() + egui::vec2(16.0, 0.0), 11.0, color);
+        inner.min.x += 22.0;
+    }
     let mut submitted = false;
+    let mut has_focus;
     {
         let ui = &mut ui.new_child(
             egui::UiBuilder::new()
@@ -2191,19 +2718,20 @@ fn text_field(
             .desired_width(inner.width())
             .frame(false)
             .text_color(p.text);
-        let resp = edit.show(ui);
+        let edit_output = edit.show(ui);
         ui.style_mut().visuals.extreme_bg_color = previous;
-        if (resp.response.has_focus() || resp.response.lost_focus())
+        has_focus = edit_output.response.has_focus();
+        if (has_focus || edit_output.response.lost_focus())
             && ui.input(|i| i.key_pressed(egui::Key::Enter))
         {
             submitted = true;
         }
-        if !resp.response.has_focus()
+        if !has_focus
             && draft.is_empty()
             && !ui.ctx().wants_keyboard_input()
         {
             ui.painter().text(
-                rect.min + egui::vec2(16.0, rect.height() / 2.0),
+                rect.min + egui::vec2(if icon.is_some() { 38.0 } else { 16.0 }, rect.height() / 2.0),
                 egui::Align2::LEFT_CENTER,
                 placeholder,
                 egui::FontId::proportional(font_size),
@@ -2211,15 +2739,17 @@ fn text_field(
             );
         }
     }
-    if resp.clicked() && !resp.has_focus() {
+    if outer.clicked() && !has_focus {
         ui.memory_mut(|m| m.request_focus(id));
+        has_focus = true;
     }
-    submitted
+    FieldOutput { submitted, has_focus, rect }
 }
 
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.frames += 1;
+        *self.hovered_link.borrow_mut() = None;
 
         // Handle the reply to a screenshot request.
         let events: Vec<egui::Event> = ctx.input(|i| i.events.clone());
@@ -2233,8 +2763,10 @@ impl eframe::App for App {
         }
 
         // Finish any page loads that have come back.
-        self.drain_loads();
-        if self.tabs.iter().any(|t| t.loading) {
+        self.drain_loads(ctx);
+        if self.tabs.iter().any(|t| t.loading)
+            || self.images.borrow().values().any(|state| matches!(state, ImageState::Loading))
+        {
             ctx.request_repaint_after(std::time::Duration::from_millis(100));
         }
 
@@ -2337,6 +2869,9 @@ impl App {
     fn handle_shortcuts(&mut self, ctx: &egui::Context) {
         let command = ctx.input(|i| i.modifiers.command);
         let key = |k: egui::Key| ctx.input(|i| i.key_pressed(k));
+        if self.suggest_open && key(egui::Key::Escape) {
+            return;
+        }
 
         if command && key(egui::Key::F) {
             if self.find.is_some() {
@@ -2426,13 +2961,56 @@ enum Icon {
     Back,
     Forward,
     Reload,
+    Stop,
     Home,
     Star,
+    StarFilled,
+    Lock,
+    Info,
     Menu,
 }
 #[cfg(test)]
 mod tests {
-    use super::resolve_target;
+    use super::{address_suggestions, resolve_target};
+    use crate::store::{Bookmark, HistoryEntry, Store};
+
+    #[test]
+    fn address_suggestions_prioritize_bookmarks_and_dedupe_history() {
+        let mut store = Store::default();
+        store.bookmarks.push(Bookmark {
+            url: "https://example.com/rust".to_string(),
+            title: "Rust guide".to_string(),
+        });
+        store.history = vec![
+            HistoryEntry {
+                url: "https://example.com/rust".to_string(),
+                title: "Rust guide visited".to_string(),
+                time: 3,
+            },
+            HistoryEntry {
+                url: "https://example.com/RUST-history".to_string(),
+                title: "Recent Rust page".to_string(),
+                time: 2,
+            },
+            HistoryEntry {
+                url: "https://example.com/other".to_string(),
+                title: "Rust examples".to_string(),
+                time: 1,
+            },
+        ];
+
+        let suggestions = address_suggestions(&store, "rUsT", 6);
+        assert_eq!(
+            suggestions,
+            vec![
+                ("Rust guide".to_string(), "https://example.com/rust".to_string()),
+                ("Recent Rust page".to_string(), "https://example.com/RUST-history".to_string()),
+                ("Rust examples".to_string(), "https://example.com/other".to_string()),
+            ]
+        );
+        assert_eq!(address_suggestions(&store, "rust", 2).len(), 2);
+        assert!(address_suggestions(&store, "  ", 6).is_empty());
+    }
 
     #[test]
     fn host_with_path_opens_page() {

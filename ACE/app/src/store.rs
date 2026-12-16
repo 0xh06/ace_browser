@@ -1,7 +1,7 @@
 // Small persistent store: history, bookmarks and the appearance setting.
 use crate::mechanics as m;
 use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct HistoryEntry {
@@ -35,7 +35,7 @@ impl Default for Store {
     }
 }
 
-fn path() -> Option<PathBuf> {
+fn paths() -> Option<(PathBuf, PathBuf)> {
     let env_dir = |name: &str| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
     let dir = env_dir("APPDATA")
         .or_else(|| env_dir("XDG_DATA_HOME"))
@@ -47,28 +47,38 @@ fn path() -> Option<PathBuf> {
                 home.join(".local").join("share")
             })
         })?;
-    Some(dir.join("ZenRebuild"))
+    Some((dir.join("ace").join("store.json"), dir.join("ZenRebuild")))
 }
 
-pub fn load() -> Store {
-    let Some(p) = path() else {
-        return Store::default();
+fn load_from(path: &Path, legacy: &Path) -> Store {
+    let contents = match std::fs::read_to_string(path) {
+        Ok(contents) => Some(contents),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            std::fs::read_to_string(legacy).ok()
+        }
+        Err(_) => None,
     };
-    std::fs::read_to_string(p)
-        .ok()
-        .and_then(|s| serde_json::from_str(&s).ok())
+    contents
+        .and_then(|contents| serde_json::from_str(&contents).ok())
         .unwrap_or_default()
 }
 
+pub fn load() -> Store {
+    let Some((path, legacy)) = paths() else {
+        return Store::default();
+    };
+    load_from(&path, &legacy)
+}
+
 pub fn save(store: &Store) {
-    let Some(p) = path() else {
+    let Some((path, _)) = paths() else {
         return;
     };
-    if let Some(dir) = p.parent() {
+    if let Some(dir) = path.parent() {
         let _ = std::fs::create_dir_all(dir);
     }
     if let Ok(text) = serde_json::to_string_pretty(store) {
-        let _ = std::fs::write(p, text);
+        let _ = std::fs::write(path, text);
     }
 }
 
@@ -169,4 +179,66 @@ fn civil_from_days(z: i64) -> (i64, u32, u32) {
     let day = (doy - (153 * mp + 2) / 5 + 1) as u32;
     let month = if mp < 10 { mp + 3 } else { mp - 9 } as u32;
     (if month <= 2 { year + 1 } else { year }, month, day)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{load_from, Store};
+    use std::path::{Path, PathBuf};
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    static NEXT_TEMP_DIR: AtomicU64 = AtomicU64::new(0);
+
+    fn test_paths() -> (PathBuf, PathBuf, PathBuf) {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let dir = std::env::temp_dir().join(format!(
+            "ace-store-test-{}-{}-{nonce}",
+            std::process::id(),
+            NEXT_TEMP_DIR.fetch_add(1, Ordering::Relaxed)
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        (
+            dir.clone(),
+            dir.join("ace").join("store.json"),
+            dir.join("ZenRebuild"),
+        )
+    }
+
+    fn write_store(path: &Path, dark: bool) {
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let mut store = Store::default();
+        store.dark = dark;
+        std::fs::write(path, serde_json::to_vec(&store).unwrap()).unwrap();
+    }
+
+    #[test]
+    fn load_from_prefers_new_store_file() {
+        let (dir, path, legacy) = test_paths();
+        write_store(&path, false);
+        write_store(&legacy, true);
+        assert!(!load_from(&path, &legacy).dark);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn load_from_reads_legacy_when_new_file_is_missing() {
+        let (dir, path, legacy) = test_paths();
+        write_store(&legacy, false);
+        assert!(!load_from(&path, &legacy).dark);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn load_from_defaults_when_both_files_are_missing() {
+        let (dir, path, legacy) = test_paths();
+        let store = load_from(&path, &legacy);
+        assert!(store.dark);
+        assert!(store.vertical_tabs);
+        assert!(store.history.is_empty());
+        assert!(store.bookmarks.is_empty());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 }

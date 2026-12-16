@@ -3,6 +3,7 @@ use crate::mechanics as m;
 use ego_tree::NodeRef;
 use scraper::node::{Element, Node};
 use scraper::{ElementRef, Html};
+use std::io::Read;
 
 /// A pointer into the parsed document's tree.
 type NRef<'a> = NodeRef<'a, Node>;
@@ -23,7 +24,8 @@ pub enum Block {
     ListItem(Vec<Span>),
     Code(String),
     Quote(Vec<Span>),
-    Image { alt: String },
+    Image { alt: String, src: Option<String> },
+    Table { rows: Vec<Vec<Vec<Span>>>, header: bool },
     Line,
 }
 
@@ -58,6 +60,7 @@ impl PageDoc {
 
 const MAX_BLOCKS: usize = m::PAGE_MAX_BLOCKS;
 const MAX_BYTES: usize = m::PAGE_MAX_BYTES;
+const MAX_IMAGE_BYTES: usize = 8 * 1024 * 1024;
 
 fn client(private: bool) -> Result<&'static reqwest::blocking::Client, String> {
     static CLIENT: OnceLock<Result<reqwest::blocking::Client, String>> = OnceLock::new();
@@ -142,6 +145,31 @@ pub fn fetch(url: &str, private: bool) -> Result<PageDoc, String> {
         }]));
     }
     Ok(doc)
+}
+
+pub fn fetch_bytes(url: &str, private: bool) -> Result<Vec<u8>, String> {
+    let response = client(private)?
+        .get(url)
+        .send()
+        .map_err(|e| format!("Unable to load image: {e}"))?;
+    if !response.status().is_success() {
+        return Err(format!(
+            "The server responded with error {}.",
+            response.status().as_u16()
+        ));
+    }
+    if response.content_length().is_some_and(|len| len > MAX_IMAGE_BYTES as u64) {
+        return Err("Image is too large to show.".to_string());
+    }
+    let mut bytes = Vec::new();
+    response
+        .take((MAX_IMAGE_BYTES + 1) as u64)
+        .read_to_end(&mut bytes)
+        .map_err(|e| format!("Unable to load image: {e}"))?;
+    if bytes.len() > MAX_IMAGE_BYTES {
+        return Err("Image is too large to show.".to_string());
+    }
+    Ok(bytes)
 }
 
 pub fn is_search_url(url: &str) -> bool {
@@ -336,6 +364,8 @@ fn walk_blocks(node: &NRef<'_>, base: &Url, out: &mut Vec<Block>) {
                 let text = node_text(&child);
                 if !text.is_empty() {
                     out.push(Block::Para(vec![Span { text, href }]));
+                } else {
+                    walk_blocks(&child, base, out);
                 }
             }
             "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => {
@@ -370,6 +400,55 @@ fn walk_blocks(node: &NRef<'_>, base: &Url, out: &mut Vec<Block>) {
                     out.push(Block::Quote(spans));
                 }
             }
+            "table" => {
+                let nested_table = child.descendants().filter_map(|node| node.value().as_element())
+                    .any(|descendant| descendant.name() == "table" && !std::ptr::eq(descendant, el));
+                let rows: Vec<_> = child.descendants().filter(|row| {
+                    row.value().as_element().is_some_and(|row_el| row_el.name() == "tr")
+                        && row.ancestors()
+                            .filter_map(|ancestor| ancestor.value().as_element())
+                            .find(|ancestor| ancestor.name() == "table")
+                            .is_some_and(|ancestor| std::ptr::eq(ancestor, el))
+                }).collect();
+                let layout_table = nested_table || rows.iter().all(|row| {
+                    row.children().filter(|cell| {
+                        cell.value().as_element().is_some_and(|cell_el| {
+                            matches!(cell_el.name(), "th" | "td")
+                        })
+                    }).count() <= 1
+                });
+                if layout_table {
+                    walk_blocks(&child, base, out);
+                    continue;
+                }
+                let mut table_rows = Vec::new();
+                let mut header = false;
+                for row in rows {
+                    let cells: Vec<_> = row.children().filter(|cell| {
+                        cell.value().as_element().is_some_and(|cell_el| {
+                            matches!(cell_el.name(), "th" | "td")
+                        })
+                    }).take(12).collect();
+                    let spans: Vec<Vec<Span>> = cells.iter()
+                        .map(|cell| inline_spans(cell, base))
+                        .collect();
+                    if spans.iter().all(|cell| cell.iter().all(|span| span.text.trim().is_empty())) {
+                        continue;
+                    }
+                    if table_rows.is_empty() {
+                        header = cells.iter().all(|cell| {
+                            cell.value().as_element().is_some_and(|cell_el| cell_el.name() == "th")
+                        });
+                    }
+                    table_rows.push(spans);
+                    if table_rows.len() >= 200 {
+                        break;
+                    }
+                }
+                if !table_rows.is_empty() {
+                    out.push(Block::Table { rows: table_rows, header });
+                }
+            }
             "br" => out.push(Block::Line),
             "img" => {
                 let alt = el.attr("alt").unwrap_or("").trim();
@@ -379,6 +458,7 @@ fn walk_blocks(node: &NRef<'_>, base: &Url, out: &mut Vec<Block>) {
                     } else {
                         alt.to_string()
                     },
+                    src: resolve_image(el, base),
                 });
             }
             "tr" => {
@@ -404,6 +484,23 @@ fn walk_blocks(node: &NRef<'_>, base: &Url, out: &mut Vec<Block>) {
             _ => walk_blocks(&child, base, out),
         }
     }
+}
+
+fn resolve_image(el: &Element, base: &Url) -> Option<String> {
+    let src = el.attr("src").map(str::trim).filter(|src| !src.is_empty());
+    let srcset = el.attr("srcset").and_then(|srcset| {
+        srcset.split(',').next().and_then(|candidate| candidate.split_whitespace().next())
+    });
+    let candidates = [src, srcset, el.attr("data-src").map(str::trim)];
+    for candidate in candidates.into_iter().flatten() {
+        if candidate.is_empty() || candidate.get(..5).is_some_and(|scheme| scheme.eq_ignore_ascii_case("data:")) {
+            continue;
+        }
+        if let Ok(url) = base.join(candidate) {
+            return Some(url.to_string());
+        }
+    }
+    None
 }
 
 fn inline_spans(node: &NRef<'_>, base: &Url) -> Vec<Span> {
@@ -646,5 +743,69 @@ mod tests {
         );
         let text = format!("{:?}", doc.blocks);
         assert!(text.contains("one") && text.contains("two"));
+    }
+
+    #[test]
+    fn image_urls_resolve_and_data_uris_are_skipped() {
+        let doc = parse_page_html(
+            "<img src='/a.png' alt='A'><img src='data:image/gif;base64,AA=='><img srcset='/first.png 1x, /second.png 2x'><img data-src='/lazy.png'>",
+            "https://example.com/x",
+        );
+        assert!(matches!(
+            &doc.blocks[0],
+            Block::Image { src: Some(src), alt } if src == "https://example.com/a.png" && alt == "A"
+        ));
+        assert!(matches!(&doc.blocks[1], Block::Image { src: None, .. }));
+        assert!(matches!(
+            &doc.blocks[2],
+            Block::Image { src: Some(src), .. } if src == "https://example.com/first.png"
+        ));
+        assert!(matches!(
+            &doc.blocks[3],
+            Block::Image { src: Some(src), .. } if src == "https://example.com/lazy.png"
+        ));
+    }
+
+    #[test]
+    fn linked_images_are_kept() {
+        let doc = parse_page_html(
+            "<figure><a href='/file'><img src='//upload.example.org/a.jpg' alt='Photo'></a></figure>",
+            "https://example.com/",
+        );
+        assert!(matches!(
+            doc.blocks.first(),
+            Some(Block::Image { src: Some(src), .. }) if src == "https://upload.example.org/a.jpg"
+        ), "{:?}", doc.blocks);
+    }
+
+    #[test]
+    fn semantic_tables_keep_headers_and_bound_cells() {
+        let doc = parse_page_html(
+            "<table><thead><tr><th>Name</th><th>Type</th></tr></thead><tbody><tr><td>Rust</td><td>Systems</td></tr></tbody></table>",
+            "https://example.com/",
+        );
+        let table = doc.blocks.iter().find_map(|block| match block {
+            Block::Table { rows, header } => Some((rows, header)),
+            _ => None,
+        }).expect("semantic table");
+        assert!(*table.1);
+        assert_eq!(table.0.len(), 2);
+        assert!(table.0.iter().all(|row| row.len() == 2));
+    }
+
+    #[test]
+    fn nested_and_single_column_tables_are_layouts() {
+        let nested = parse_page_html(
+            "<table><tr><td>Outer<table><tr><td>Inner</td><td>text</td></tr></table></td></tr></table>",
+            "https://example.com/",
+        );
+        assert!(!nested.blocks.iter().any(|block| matches!(block, Block::Table { .. })));
+        assert!(format!("{:?}", nested.blocks).contains("Inner"));
+
+        let single = parse_page_html(
+            "<table><tr><td>One</td></tr><tr><td>Two</td></tr></table>",
+            "https://example.com/",
+        );
+        assert!(!single.blocks.iter().any(|block| matches!(block, Block::Table { .. })));
     }
 }
