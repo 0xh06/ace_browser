@@ -181,7 +181,36 @@ fn parse_html(html: &str, base: &str) -> PageDoc {
     let root = document.tree.root();
 
     let mut blocks = Vec::new();
-    walk_blocks(&root, &base_url, &mut blocks);
+    let select_all = |css: &str| {
+        scraper::Selector::parse(css)
+            .map(|selector| {
+                document
+                    .select(&selector)
+                    .filter(|el| {
+                        !is_page_chrome(el.value())
+                            && !el.ancestors().filter_map(|a| a.value().as_element()).any(|a| {
+                                matches!(a.name(), "nav" | "aside" | "footer" | "header")
+                                    || is_hidden_or_chrome_role(a)
+                            })
+                    })
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default()
+    };
+    let main = select_all("main, [role=main]").into_iter().next().or_else(|| {
+        let articles = select_all("article");
+        (articles.len() == 1)
+            .then(|| articles[0])
+            .filter(|article| {
+                std::iter::once(*article)
+                    .chain(article.ancestors().filter_map(ElementRef::wrap))
+                    .all(|el| matches!(el.value().name(), "html" | "body") || !has_chrome_words(el.value()))
+            })
+    });
+    match main {
+        Some(main) => walk_blocks(&main, &base_url, &mut blocks),
+        None => walk_blocks(&root, &base_url, &mut blocks),
+    }
     blocks.truncate(MAX_BLOCKS);
 
     PageDoc {
@@ -255,6 +284,36 @@ fn parse_search_results(
     Some(out)
 }
 
+fn is_hidden_or_chrome_role(el: &scraper::node::Element) -> bool {
+    el.attr("hidden").is_some()
+        || el.attr("aria-hidden") == Some("true")
+        || matches!(
+            el.attr("role"),
+            Some("navigation" | "banner" | "contentinfo" | "menu" | "menubar" | "search" | "dialog")
+        )
+}
+
+/// Menus, language pickers, tables of contents and hidden elements are site
+/// chrome, not article text.
+fn is_page_chrome(el: &scraper::node::Element) -> bool {
+    if is_hidden_or_chrome_role(el) {
+        return true;
+    }
+    !matches!(el.name(), "html" | "main" | "article" | "body") && has_chrome_words(el)
+}
+
+fn has_chrome_words(el: &scraper::node::Element) -> bool {
+    const WORDS: &[&str] = &[
+        "nav", "navbar", "navbox", "navigation", "menu", "dropdown", "sidebar", "footer", "toc",
+        "breadcrumb", "breadcrumbs", "portlet", "noprint", "editsection", "cookie", "skip",
+    ];
+    [el.attr("class"), el.attr("id")]
+        .into_iter()
+        .flatten()
+        .flat_map(|v| v.split(|c: char| c.is_whitespace() || c == '-' || c == '_'))
+        .any(|w| WORDS.contains(&w.to_ascii_lowercase().as_str()))
+}
+
 fn walk_blocks(node: &NRef<'_>, base: &Url, out: &mut Vec<Block>) {
     for child in node.children() {
         let Some(el) = child.value().as_element() else {
@@ -264,10 +323,14 @@ fn walk_blocks(node: &NRef<'_>, base: &Url, out: &mut Vec<Block>) {
             }
             continue;
         };
+        if is_page_chrome(el) {
+            continue;
+        }
         let name = el.name();
         match name {
             "script" | "style" | "noscript" | "template" | "svg" | "head" | "link" | "meta"
-            | "iframe" | "canvas" | "object" | "embed" => continue,
+            | "iframe" | "canvas" | "object" | "embed" | "nav" | "footer" | "aside" | "button"
+            | "select" => continue,
             "a" => {
                 let href = resolve_element(el, base);
                 let text = node_text(&child);
@@ -365,13 +428,18 @@ fn collect_inline(node: &NRef<'_>, base: &Url, out: &mut Vec<Span>) {
                     text: "\n".to_string(),
                     href: None,
                 }),
+                "p" | "div" | "li" | "blockquote" | "tr" | "td" | "th" | "dd" | "dt" => {
+                    let gap = || Span { text: " ".to_string(), href: None };
+                    out.push(gap());
+                    collect_inline(&child, base, out);
+                    out.push(gap());
+                }
                 _ => collect_inline(&child, base, out),
             },
             None => {
-                if child.value().is_text() {
-                    let text = node_text(&child);
+                if let Some(text) = child.value().as_text() {
                     if !text.is_empty() {
-                        out.push(Span { text, href: None });
+                        out.push(Span { text: text.to_string(), href: None });
                     }
                 }
             }
@@ -384,8 +452,19 @@ fn node_text(node: &NRef<'_>) -> String {
         if let Some(text) = n.value().as_text() {
             out.push_str(text);
         }
+        let block = match n.value().as_element().map(|el| el.name()) {
+            Some("script" | "style" | "noscript" | "template" | "svg") => return,
+            Some("li" | "div" | "p" | "br" | "tr" | "td" | "th" | "dd" | "dt") => true,
+            _ => false,
+        };
+        if block {
+            out.push(' ');
+        }
         for child in n.children() {
             walk(&child, out);
+        }
+        if block {
+            out.push(' ');
         }
     }
     let mut raw = String::new();
@@ -411,26 +490,48 @@ fn element_text(el: &ElementRef) -> String {
 }
 
 
+/// Collapse runs of whitespace to one space, keeping a single space at either
+/// edge so text stays separated from the links around it.
+fn collapse_ws(text: &str) -> String {
+    let body = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    if body.is_empty() {
+        return if text.is_empty() { String::new() } else { " ".to_string() };
+    }
+    let lead = if text.starts_with(char::is_whitespace) { " " } else { "" };
+    let trail = if text.ends_with(char::is_whitespace) { " " } else { "" };
+    format!("{lead}{body}{trail}")
+}
+
 fn normalize_spans(spans: Vec<Span>) -> Vec<Span> {
     let mut out: Vec<Span> = Vec::new();
     for span in spans {
-        let text = span
-            .text
-            .replace('\n', " ")
-            .split_whitespace()
-            .collect::<Vec<_>>()
-            .join(" ");
+        let mut text = if span.href.is_some() {
+            span.text.split_whitespace().collect::<Vec<_>>().join(" ")
+        } else {
+            collapse_ws(&span.text)
+        };
+        let ends_with_space = out.last().is_none_or(|last| last.text.ends_with(' '));
+        if ends_with_space {
+            text = text.trim_start().to_string();
+        }
         if text.is_empty() {
             continue;
         }
         if let Some(last) = out.last_mut() {
             if last.href == span.href {
-                last.text.push(' ');
                 last.text.push_str(&text);
                 continue;
             }
         }
         out.push(Span { text, href: span.href });
+    }
+    while let Some(last) = out.last_mut() {
+        let trimmed = last.text.trim_end().len();
+        last.text.truncate(trimmed);
+        if !last.text.is_empty() {
+            break;
+        }
+        out.pop();
     }
     out
 }
@@ -440,4 +541,110 @@ pub fn short_url(url: &str) -> String {
         .trim_start_matches("https://")
         .trim_start_matches("http://")
         .to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn links_keep_surrounding_spaces() {
+        let doc = parse_page_html(
+            "<p>Rust is a <a href='/x'>language</a>, <b>fast</b> and <a href='/y'>safe</a> .</p>",
+            "https://example.com/",
+        );
+        let Some(Block::Para(spans)) = doc.blocks.first() else {
+            panic!("expected a paragraph");
+        };
+        let text: String = spans.iter().map(|s| s.text.as_str()).collect();
+        assert_eq!(text, "Rust is a language, fast and safe .");
+        assert_eq!(spans[1].text, "language");
+    }
+
+    #[test]
+    fn skips_menus_and_inline_styles() {
+        let doc = parse_page_html(
+            "<main><div class='vector-dropdown'><a href='/fr'>Français</a></div>\
+             <table><tr><td><style>.x{}</style><ul><li>A</li><li>B</li></ul></td></tr></table></main>",
+            "https://example.com/",
+        );
+        let text = format!("{:?}", doc.blocks);
+        assert!(!text.contains("Français"));
+        assert!(!text.contains(".x{}"));
+        assert!(text.contains("A B"));
+    }
+
+    #[test]
+    fn nested_paragraphs_stay_separated() {
+        let doc = parse_page_html("<li><p>first</p><p>second</p></li>", "https://example.com/");
+        let Some(Block::ListItem(spans)) = doc.blocks.first() else {
+            panic!("expected a list item: {:?}", doc.blocks);
+        };
+        let text: String = spans.iter().map(|s| s.text.as_str()).collect();
+        assert_eq!(text, "first second");
+    }
+
+    #[test]
+    fn main_landmark_wins_and_article_lists_stay_whole() {
+        let doc = parse_page_html(
+            "<article><p>teaser</p></article><main><p>body</p></main>",
+            "https://example.com/",
+        );
+        let text = format!("{:?}", doc.blocks);
+        assert!(text.contains("body") && !text.contains("teaser"));
+
+        let doc = parse_page_html(
+            "<article><p>visible</p></article><main hidden><p>secret</p></main>",
+            "https://example.com/",
+        );
+        let text = format!("{:?}", doc.blocks);
+        assert!(text.contains("visible") && !text.contains("secret"));
+
+        let doc = parse_page_html(
+            "<div><p>story</p></div><aside><article class='sidebar'><p>teaser</p></article></aside>",
+            "https://example.com/",
+        );
+        let text = format!("{:?}", doc.blocks);
+        assert!(text.contains("story") && !text.contains("teaser"), "{text}");
+
+        let doc = parse_page_html(
+            "<html class='vector-toc-available'><body><div class='page-container'><main><p>wiki</p></main></div></body></html>",
+            "https://example.com/",
+        );
+        assert!(format!("{:?}", doc.blocks).contains("wiki"));
+
+        let doc = parse_page_html(
+            "<div class='sidebar-layout'><main><p>docs</p></main><div class='sidebar'>links</div></div>",
+            "https://example.com/",
+        );
+        let text = format!("{:?}", doc.blocks);
+        assert!(text.contains("docs") && !text.contains("links"), "{text}");
+
+        let doc = parse_page_html(
+            "<main><article class='cookie-policy'><p>terms</p></article></main>",
+            "https://example.com/",
+        );
+        assert!(format!("{:?}", doc.blocks).contains("terms"));
+
+        for html in [
+            "<article class='cookie-banner'><p>cookies</p></article><p>body text</p>",
+            "<div class='sidebar'><article><p>teaser</p></article></div><p>body text</p>",
+        ] {
+            let doc = parse_page_html(html, "https://example.com/");
+            assert!(format!("{:?}", doc.blocks).contains("body text"), "{html}");
+        }
+
+        let doc = parse_page_html(
+            "<main class='cookie-policy'><p>policy</p></main>",
+            "https://example.com/",
+        );
+        assert!(format!("{:?}", doc.blocks).contains("policy"));
+
+        let doc = parse_page_html(
+            "<article><p>one</p></article><article><p>two</p></article>",
+            "https://example.com/",
+        );
+        let text = format!("{:?}", doc.blocks);
+        assert!(text.contains("one") && text.contains("two"));
+    }
 }
