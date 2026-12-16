@@ -1,4 +1,4 @@
-// Constants and small pure helpers taken from the original Zen 1.26b engine.
+// Constants and small pure helpers used by the Ace browser implementation.
 //
 // Sources (see app/MECHANICS.md for addresses and evidence ids):
 //  - modules/HistoryController.sys.mjs: searchResultsLimit default 300, #fetchHistory
@@ -23,20 +23,12 @@ pub const ZOOM_MAX: f64 = 2.5;
 pub const ZOOM_DEFAULT: f64 = 1.0;
 
 pub const QUICK_LINKS: usize = 6;
-pub const DARK_THEME: bool = true;
 
-pub fn zoom_apply(zoom: f32, direction: i32) -> f32 {
-    let next = match direction {
-        1 => (zoom as f64 * ZOOM_STEP).min(ZOOM_MAX),
-        -1 => (zoom as f64 / ZOOM_STEP).max(ZOOM_MIN),
-        _ => zoom as f64,
-    };
-    next as f32
-}
-
+/// Drop the oldest entries while keeping the current session-history position valid.
 pub fn trim_session_history(stack: &mut Vec<String>, max: usize) {
-    if stack.len() > max {
-        let excess = stack.len() - max;
-        stack.drain(0..excess);
+    if stack.len() <= max {
+        return;
     }
+    let excess = stack.len() - max;
+    stack.drain(0..excess);
 }
