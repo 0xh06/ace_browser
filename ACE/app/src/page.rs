@@ -284,6 +284,9 @@ fn is_page_chrome(el: &scraper::node::Element) -> bool {
     ) {
         return true;
     }
+    if matches!(el.name(), "main" | "article" | "body") {
+        return false;
+    }
     const WORDS: &[&str] = &[
         "nav", "navbar", "navbox", "navigation", "menu", "dropdown", "sidebar", "footer", "toc",
         "breadcrumb", "breadcrumbs", "portlet", "noprint", "editsection", "cookie", "skip",
@@ -580,6 +583,12 @@ mod tests {
         );
         let text = format!("{:?}", doc.blocks);
         assert!(text.contains("visible") && !text.contains("secret"));
+
+        let doc = parse_page_html(
+            "<main class='cookie-policy'><p>policy</p></main>",
+            "https://example.com/",
+        );
+        assert!(format!("{:?}", doc.blocks).contains("policy"));
 
         let doc = parse_page_html(
             "<article><p>one</p></article><article><p>two</p></article>",
