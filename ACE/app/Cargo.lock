@@ -111,6 +111,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "ace"
+version = "0.1.0"
+dependencies = [
+ "eframe",
+ "ego-tree",
+ "image",
+ "reqwest",
+ "scraper",
+ "serde",
+ "serde_json",
+ "url",
+ "windows",
+]
+
+[[package]]
 name = "adler2"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4911,21 +4926,6 @@ dependencies = [
  "static_assertions",
  "zbus_names",
  "zvariant",
-]
-
-[[package]]
-name = "zen-rebuild"
-version = "0.1.0"
-dependencies = [
- "eframe",
- "ego-tree",
- "image",
- "reqwest",
- "scraper",
- "serde",
- "serde_json",
- "url",
- "windows",
 ]
 
 [[package]]
