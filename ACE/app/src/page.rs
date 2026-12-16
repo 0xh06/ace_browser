@@ -404,6 +404,12 @@ fn collect_inline(node: &NRef<'_>, base: &Url, out: &mut Vec<Span>) {
                     text: "\n".to_string(),
                     href: None,
                 }),
+                "p" | "div" | "li" | "blockquote" | "tr" | "td" | "th" | "dd" | "dt" => {
+                    let gap = || Span { text: " ".to_string(), href: None };
+                    out.push(gap());
+                    collect_inline(&child, base, out);
+                    out.push(gap());
+                }
                 _ => collect_inline(&child, base, out),
             },
             None => {
@@ -542,6 +548,16 @@ mod tests {
         assert!(!text.contains("Français"));
         assert!(!text.contains(".x{}"));
         assert!(text.contains("A B"));
+    }
+
+    #[test]
+    fn nested_paragraphs_stay_separated() {
+        let doc = parse_page_html("<li><p>first</p><p>second</p></li>", "https://example.com/");
+        let Some(Block::ListItem(spans)) = doc.blocks.first() else {
+            panic!("expected a list item: {:?}", doc.blocks);
+        };
+        let text: String = spans.iter().map(|s| s.text.as_str()).collect();
+        assert_eq!(text, "first second");
     }
 
     #[test]
