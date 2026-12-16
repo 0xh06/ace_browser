@@ -181,9 +181,15 @@ fn parse_html(html: &str, base: &str) -> PageDoc {
     let root = document.tree.root();
 
     let mut blocks = Vec::new();
-    let main = scraper::Selector::parse("main, [role=main], article")
-        .ok()
-        .and_then(|selector| document.select(&selector).next());
+    let select_all = |css: &str| {
+        scraper::Selector::parse(css)
+            .map(|selector| document.select(&selector).collect::<Vec<_>>())
+            .unwrap_or_default()
+    };
+    let main = select_all("main, [role=main]").into_iter().next().or_else(|| {
+        let articles = select_all("article");
+        (articles.len() == 1).then(|| articles[0])
+    });
     match main {
         Some(main) => walk_blocks(&main, &base_url, &mut blocks),
         None => walk_blocks(&root, &base_url, &mut blocks),
@@ -536,5 +542,22 @@ mod tests {
         assert!(!text.contains("Français"));
         assert!(!text.contains(".x{}"));
         assert!(text.contains("A B"));
+    }
+
+    #[test]
+    fn main_landmark_wins_and_article_lists_stay_whole() {
+        let doc = parse_page_html(
+            "<article><p>teaser</p></article><main><p>body</p></main>",
+            "https://example.com/",
+        );
+        let text = format!("{:?}", doc.blocks);
+        assert!(text.contains("body") && !text.contains("teaser"));
+
+        let doc = parse_page_html(
+            "<article><p>one</p></article><article><p>two</p></article>",
+            "https://example.com/",
+        );
+        let text = format!("{:?}", doc.blocks);
+        assert!(text.contains("one") && text.contains("two"));
     }
 }
