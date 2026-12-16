@@ -352,9 +352,10 @@ impl App {
             tab.request += 1;
             let request = tab.request;
             let id = tab.id;
+            let private = tab.private;
             let tx = self.tx.clone();
             std::thread::spawn(move || {
-                let result = page::fetch(&url);
+                let result = page::fetch(&url, private);
                 let _ = tx.send(LoadMsg::Done {
                     tab: id,
                     request,
@@ -374,9 +375,10 @@ impl App {
             tab.request += 1;
             let request = tab.request;
             let id = tab.id;
+            let private = tab.private;
             let tx = self.tx.clone();
             std::thread::spawn(move || {
-                let result = page::fetch(&url);
+                let result = page::fetch(&url, private);
                 let _ = tx.send(LoadMsg::Done {
                     tab: id,
                     request,
@@ -1931,7 +1933,10 @@ fn resolve_target(input: &str) -> Result<String, String> {
         if let Ok(ip) = text.parse::<std::net::Ipv6Addr>() { return Ok(format!("http://[{ip}]")); }
         return Ok(format!("http://{text}"));
     }
-    if looks_like_host(text) { return Ok(format!("https://{text}")); }
+    let host_end = text.find(['/', '?', '#']).unwrap_or(text.len());
+    if looks_like_host(&text[..host_end]) {
+        return Ok(format!("https://{text}"));
+    }
     Err(text.to_string())
 }
 
@@ -1943,21 +1948,26 @@ fn is_localhost_or_ip_target(text: &str) -> bool {
 }
 
 fn looks_like_host(text: &str) -> bool {
-    if text.is_empty() || text.contains(' ') || text.contains('/') || text.contains('@') {
-        return false;
-    }
-    let parts: Vec<&str> = text.split('.').collect();
-    if parts.len() < 2 || parts.len() > 4 {
-        return false;
-    }
-    let last = match parts.last() {
-        Some(p) => *p,
-        None => return false,
+    let host = match text.rsplit_once(':') {
+        Some((host, port)) if !port.is_empty() && port.chars().all(|c| c.is_ascii_digit()) => host,
+        _ => text,
     };
-    if last.is_empty() || last.len() > 3 || !last.chars().all(|c| c.is_ascii_alphanumeric()) {
+    if host.is_empty() || host.contains(' ') || host.contains('@') || host.contains(':') {
         return false;
     }
-    text.chars().any(|c| c.is_ascii_alphabetic())
+    let parts: Vec<&str> = host.split('.').collect();
+    if parts.len() < 2 || parts.iter().any(|p| p.is_empty()) {
+        return false;
+    }
+    if !parts
+        .iter()
+        .all(|p| p.chars().all(|c| c.is_alphanumeric() || c == '-'))
+    {
+        return false;
+    }
+    let tld = parts[parts.len() - 1];
+    let tld_ok = tld.chars().count() >= 2 && tld.chars().all(char::is_alphabetic);
+    tld_ok || tld.starts_with("xn--")
 }
 
 fn search_url(query: &str) -> String {
@@ -2106,7 +2116,9 @@ fn text_field(
             .text_color(p.text);
         let resp = edit.show(ui);
         ui.style_mut().visuals.extreme_bg_color = previous;
-        if resp.response.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+        if (resp.response.has_focus() || resp.response.lost_focus())
+            && ui.input(|i| i.key_pressed(egui::Key::Enter))
+        {
             submitted = true;
         }
         if !resp.response.has_focus()
@@ -2145,6 +2157,9 @@ impl eframe::App for App {
 
         // Finish any page loads that have come back.
         self.drain_loads();
+        if self.tabs.iter().any(|t| t.loading) {
+            ctx.request_repaint_after(std::time::Duration::from_millis(100));
+        }
 
         // Handle what the interface asked for.
         let action = self.pending.borrow_mut().take();
@@ -2336,4 +2351,37 @@ enum Icon {
     Home,
     Star,
     Menu,
+}
+#[cfg(test)]
+mod tests {
+    use super::resolve_target;
+
+    #[test]
+    fn host_with_path_opens_page() {
+        assert_eq!(resolve_target("example.com/page").as_deref(), Ok("https://example.com/page"));
+        assert_eq!(resolve_target("example.com?q=1").as_deref(), Ok("https://example.com?q=1"));
+        assert_eq!(resolve_target("example.com:8080/x").as_deref(), Ok("https://example.com:8080/x"));
+    }
+
+    #[test]
+    fn long_tlds_open_page() {
+        assert_eq!(resolve_target("shop.example.design").as_deref(), Ok("https://shop.example.design"));
+        assert_eq!(resolve_target("my.shop").as_deref(), Ok("https://my.shop"));
+        assert_eq!(resolve_target("a.b.c.d.example.com").as_deref(), Ok("https://a.b.c.d.example.com"));
+        assert_eq!(resolve_target("bücher.de").as_deref(), Ok("https://bücher.de"));
+    }
+
+    #[test]
+    fn text_is_searched() {
+        assert!(resolve_target("rust egui").is_err());
+        assert!(resolve_target("version 1.2").is_err());
+        assert!(resolve_target("hello").is_err());
+        assert!(resolve_target("what is a/b").is_err());
+    }
+
+    #[test]
+    fn local_targets_use_http() {
+        assert_eq!(resolve_target("localhost:3000").as_deref(), Ok("http://localhost:3000"));
+        assert_eq!(resolve_target("127.0.0.1").as_deref(), Ok("http://127.0.0.1"));
+    }
 }

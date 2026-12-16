@@ -36,8 +36,18 @@ impl Default for Store {
 }
 
 fn path() -> Option<PathBuf> {
-    let dir = std::env::var("APPDATA").ok()?;
-    Some(PathBuf::from(dir).join("ZenRebuild"))
+    let env_dir = |name: &str| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
+    let dir = env_dir("APPDATA")
+        .or_else(|| env_dir("XDG_DATA_HOME"))
+        .or_else(|| {
+            let home = env_dir("HOME")?;
+            Some(if cfg!(target_os = "macos") {
+                home.join("Library").join("Application Support")
+            } else {
+                home.join(".local").join("share")
+            })
+        })?;
+    Some(dir.join("ZenRebuild"))
 }
 
 pub fn load() -> Store {
