@@ -103,7 +103,10 @@ fn main() {
                             let text: String = spans.iter().map(|s| s.text.as_str()).collect();
                             println!("QUOTE: {}", text);
                         }
-                        page::Block::Image { alt } => println!("IMG: {}", alt),
+                        page::Block::Image { alt, src } => {
+                            println!("IMG: {} ({})", alt, src.as_deref().unwrap_or(""));
+                        }
+                        page::Block::Table { rows, .. } => println!("TABLE: {} rows", rows.len()),
                         page::Block::Line => println!("---"),
                     }
                     let _ = n;
@@ -118,7 +121,11 @@ fn main() {
     }
 
     let mut viewport = egui::ViewportBuilder::default()
-        .with_inner_size([1280.0, 820.0])
+        .with_inner_size(if screenshot.is_some() {
+            [1600.0, 1000.0]
+        } else {
+            [1280.0, 820.0]
+        })
         .with_min_inner_size([760.0, 480.0])
         .with_title("ace");
     if screenshot.is_some() {
