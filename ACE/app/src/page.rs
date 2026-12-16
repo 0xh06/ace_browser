@@ -293,7 +293,7 @@ fn is_page_chrome(el: &scraper::node::Element) -> bool {
     if is_hidden_or_chrome_role(el) {
         return true;
     }
-    if matches!(el.name(), "html" | "main" | "body") {
+    if matches!(el.name(), "html" | "main" | "article" | "body") {
         return false;
     }
     const WORDS: &[&str] = &[
@@ -612,6 +612,12 @@ mod tests {
         );
         let text = format!("{:?}", doc.blocks);
         assert!(text.contains("docs") && !text.contains("links"), "{text}");
+
+        let doc = parse_page_html(
+            "<main><article class='cookie-policy'><p>terms</p></article></main>",
+            "https://example.com/",
+        );
+        assert!(format!("{:?}", doc.blocks).contains("terms"));
 
         let doc = parse_page_html(
             "<main class='cookie-policy'><p>policy</p></main>",
