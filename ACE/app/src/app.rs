@@ -988,8 +988,7 @@ impl App {
         ui.add_space(4.0);
         ui.label(egui::RichText::new("A rebuilt browser, written in Rust with egui.").size(13.0).color(p.text));
         ui.add_space(8.0);
-        ui.label(egui::RichText::new("Version 1.0").size(12.0).color(p.muted));
-        ui.label(egui::RichText::new("Built after looking at Zen Browser 1.26b (Gecko 162).").size(12.0).color(p.muted));
+        ui.label(egui::RichText::new(format!("{} beta", env!("CARGO_PKG_VERSION"))).size(12.0).color(p.muted));
         ui.add_space(8.0);
         ui.label(egui::RichText::new("Tabs, history, bookmarks, search and private tabs").size(12.0).color(p.muted));
         ui.label(egui::RichText::new("are kept on this computer.").size(12.0).color(p.muted));
@@ -1939,27 +1938,35 @@ fn resolve_target(input: &str) -> Result<String, String> {
         }
     }
     if looks_like_host(text) {
-        return Ok(format!("https://{text}"));
+        let parsed = url::Url::parse(&format!("https://{text}")).expect("validated host URL");
+        let host = parsed.host_str().unwrap_or_default();
+        let scheme = if host.eq_ignore_ascii_case("localhost")
+            || host.parse::<std::net::IpAddr>().is_ok()
+        {
+            "http"
+        } else {
+            "https"
+        };
+        return Ok(format!("{scheme}://{text}"));
     }
     Err(text.to_string())
 }
 
 fn looks_like_host(text: &str) -> bool {
-    if text.is_empty() || text.contains(' ') || text.contains('/') || text.contains('@') {
+    if text.is_empty() || text.chars().any(char::is_whitespace) {
         return false;
     }
-    let parts: Vec<&str> = text.split('.').collect();
-    if parts.len() < 2 || parts.len() > 4 {
-        return false;
-    }
-    let last = match parts.last() {
-        Some(p) => *p,
+    let url = match url::Url::parse(&format!("https://{text}")) {
+        Ok(url) => url,
+        Err(_) => return false,
+    };
+    let host = match url.host_str() {
+        Some(host) => host,
         None => return false,
     };
-    if last.is_empty() || last.len() > 3 || !last.chars().all(|c| c.is_ascii_alphanumeric()) {
-        return false;
-    }
-    text.chars().any(|c| c.is_ascii_alphabetic())
+    host.eq_ignore_ascii_case("localhost")
+        || host.parse::<std::net::IpAddr>().is_ok()
+        || host.contains('.')
 }
 
 fn search_url(query: &str) -> String {
