@@ -1961,12 +1961,12 @@ fn looks_like_host(text: &str) -> bool {
     }
     if !parts
         .iter()
-        .all(|p| p.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'))
+        .all(|p| p.chars().all(|c| c.is_alphanumeric() || c == '-'))
     {
         return false;
     }
     let tld = parts[parts.len() - 1];
-    let tld_ok = tld.len() >= 2 && tld.chars().all(|c| c.is_ascii_alphabetic());
+    let tld_ok = tld.chars().count() >= 2 && tld.chars().all(char::is_alphabetic);
     tld_ok || tld.starts_with("xn--")
 }
 
@@ -2365,6 +2365,7 @@ mod tests {
         assert_eq!(resolve_target("shop.example.design").as_deref(), Ok("https://shop.example.design"));
         assert_eq!(resolve_target("my.shop").as_deref(), Ok("https://my.shop"));
         assert_eq!(resolve_target("a.b.c.d.example.com").as_deref(), Ok("https://a.b.c.d.example.com"));
+        assert_eq!(resolve_target("bücher.de").as_deref(), Ok("https://bücher.de"));
     }
 
     #[test]
