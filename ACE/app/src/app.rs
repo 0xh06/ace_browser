@@ -2157,6 +2157,9 @@ impl eframe::App for App {
 
         // Finish any page loads that have come back.
         self.drain_loads();
+        if self.tabs.iter().any(|t| t.loading) {
+            ctx.request_repaint_after(std::time::Duration::from_millis(100));
+        }
 
         // Handle what the interface asked for.
         let action = self.pending.borrow_mut().take();
