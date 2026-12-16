@@ -1,4 +1,4 @@
-// Constants and small pure helpers taken from the original Zen 1.26b engine.
+// Constants and small pure helpers used by the Ace browser implementation.
 //
 // Sources (see app/MECHANICS.md for addresses and evidence ids):
 //  - modules/HistoryController.sys.mjs: searchResultsLimit default 300, #fetchHistory
