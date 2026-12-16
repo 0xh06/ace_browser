@@ -190,7 +190,7 @@ fn parse_html(html: &str, base: &str) -> PageDoc {
                         !is_page_chrome(el.value())
                             && !el.ancestors().filter_map(|a| a.value().as_element()).any(|a| {
                                 matches!(a.name(), "nav" | "aside" | "footer" | "header")
-                                    || is_page_chrome(a)
+                                    || is_hidden_or_chrome_role(a)
                             })
                     })
                     .collect::<Vec<_>>()
@@ -278,19 +278,22 @@ fn parse_search_results(
     Some(out)
 }
 
+fn is_hidden_or_chrome_role(el: &scraper::node::Element) -> bool {
+    el.attr("hidden").is_some()
+        || el.attr("aria-hidden") == Some("true")
+        || matches!(
+            el.attr("role"),
+            Some("navigation" | "banner" | "contentinfo" | "menu" | "menubar" | "search" | "dialog")
+        )
+}
+
 /// Menus, language pickers, tables of contents and hidden elements are site
 /// chrome, not article text.
 fn is_page_chrome(el: &scraper::node::Element) -> bool {
-    if el.attr("hidden").is_some() || el.attr("aria-hidden") == Some("true") {
+    if is_hidden_or_chrome_role(el) {
         return true;
     }
-    if matches!(
-        el.attr("role"),
-        Some("navigation" | "banner" | "contentinfo" | "menu" | "menubar" | "search" | "dialog")
-    ) {
-        return true;
-    }
-    if matches!(el.name(), "main" | "body") {
+    if matches!(el.name(), "html" | "main" | "body") {
         return false;
     }
     const WORDS: &[&str] = &[
@@ -596,6 +599,19 @@ mod tests {
         );
         let text = format!("{:?}", doc.blocks);
         assert!(text.contains("story") && !text.contains("teaser"), "{text}");
+
+        let doc = parse_page_html(
+            "<html class='vector-toc-available'><body><div class='page-container'><main><p>wiki</p></main></div></body></html>",
+            "https://example.com/",
+        );
+        assert!(format!("{:?}", doc.blocks).contains("wiki"));
+
+        let doc = parse_page_html(
+            "<div class='sidebar-layout'><main><p>docs</p></main><div class='sidebar'>links</div></div>",
+            "https://example.com/",
+        );
+        let text = format!("{:?}", doc.blocks);
+        assert!(text.contains("docs") && !text.contains("links"), "{text}");
 
         let doc = parse_page_html(
             "<main class='cookie-policy'><p>policy</p></main>",
