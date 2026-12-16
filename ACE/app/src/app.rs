@@ -2114,7 +2114,9 @@ fn text_field(
             .text_color(p.text);
         let resp = edit.show(ui);
         ui.style_mut().visuals.extreme_bg_color = previous;
-        if resp.response.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+        if (resp.response.has_focus() || resp.response.lost_focus())
+            && ui.input(|i| i.key_pressed(egui::Key::Enter))
+        {
             submitted = true;
         }
         if !resp.response.has_focus()
