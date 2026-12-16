@@ -186,7 +186,13 @@ fn parse_html(html: &str, base: &str) -> PageDoc {
             .map(|selector| {
                 document
                     .select(&selector)
-                    .filter(|el| !is_page_chrome(el.value()))
+                    .filter(|el| {
+                        !is_page_chrome(el.value())
+                            && !el.ancestors().filter_map(|a| a.value().as_element()).any(|a| {
+                                matches!(a.name(), "nav" | "aside" | "footer" | "header")
+                                    || is_page_chrome(a)
+                            })
+                    })
                     .collect::<Vec<_>>()
             })
             .unwrap_or_default()
@@ -284,7 +290,7 @@ fn is_page_chrome(el: &scraper::node::Element) -> bool {
     ) {
         return true;
     }
-    if matches!(el.name(), "main" | "article" | "body") {
+    if matches!(el.name(), "main" | "body") {
         return false;
     }
     const WORDS: &[&str] = &[
@@ -583,6 +589,13 @@ mod tests {
         );
         let text = format!("{:?}", doc.blocks);
         assert!(text.contains("visible") && !text.contains("secret"));
+
+        let doc = parse_page_html(
+            "<div><p>story</p></div><aside><article class='sidebar'><p>teaser</p></article></aside>",
+            "https://example.com/",
+        );
+        let text = format!("{:?}", doc.blocks);
+        assert!(text.contains("story") && !text.contains("teaser"), "{text}");
 
         let doc = parse_page_html(
             "<main class='cookie-policy'><p>policy</p></main>",
