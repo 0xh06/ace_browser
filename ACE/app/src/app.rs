@@ -1608,6 +1608,29 @@ fn block_text(block: &Block) -> String {
     }
 }
 
+fn render_image_fallback(ui: &mut egui::Ui, alt: &str, p: &Palette) {
+    let text = format!("Image: {}", truncate(alt, 60));
+    let font = egui::FontId::proportional(12.0);
+    let text_width = ui.fonts(|fonts| fonts.layout(text.clone(), font.clone(), p.muted, f32::MAX).size().x);
+    let width = (text_width + 24.0).min(ui.available_width());
+    let rect = ui.allocate_exact_size(egui::vec2(width, 28.0), egui::Sense::hover()).0;
+    ui.painter().rect(
+        rect,
+        6.0,
+        p.code_bg,
+        egui::Stroke::new(1.0_f32, p.border),
+        egui::StrokeKind::Inside,
+    );
+    ui.painter().text(
+        rect.left_center() + egui::vec2(12.0, 0.0),
+        egui::Align2::LEFT_CENTER,
+        text,
+        font,
+        p.muted,
+    );
+    ui.add_space(6.0);
+}
+
 fn compute_hits(doc: &PageDoc, query: &str) -> Vec<(usize, usize)> {
     let q = query.to_lowercase();
     let mut out = Vec::new();
@@ -1909,34 +1932,25 @@ fn draw_find_bar_ui(
                     }
                     let loading = self.images.borrow().get(url)
                         .map_or(true, |state| matches!(state, ImageState::Loading));
-                    let height = if loading { 80.0 } else { 120.0 };
+                    if !loading {
+                        Self::render_image_fallback(ui, alt, &p);
+                        return;
+                    }
                     let rect = ui.allocate_exact_size(
-                        egui::vec2(ui.available_width(), height),
+                        egui::vec2(ui.available_width(), 80.0),
                         egui::Sense::hover(),
                     ).0;
                     ui.painter().rect(rect, 6.0, p.code_bg, egui::Stroke::new(1.0_f32, p.border), egui::StrokeKind::Inside);
                     ui.painter().text(
                         rect.center(),
                         egui::Align2::CENTER_CENTER,
-                        if loading { "Loading image…".to_string() } else { format!("[ Image: {} ]", truncate(alt, 60)) },
+                        "Loading image…",
                         egui::FontId::proportional(13.0),
                         p.muted,
                     );
                     ui.add_space(6.0);
                 } else {
-                    let rect = ui.allocate_exact_size(
-                        egui::vec2(ui.available_width(), 120.0),
-                        egui::Sense::hover(),
-                    ).0;
-                    ui.painter().rect(rect, 6.0, p.code_bg, egui::Stroke::new(1.0_f32, p.border), egui::StrokeKind::Inside);
-                    ui.painter().text(
-                        rect.center(),
-                        egui::Align2::CENTER_CENTER,
-                        format!("[ Image: {} ]", truncate(alt, 60)),
-                        egui::FontId::proportional(13.0),
-                        p.muted,
-                    );
-                    ui.add_space(6.0);
+                    Self::render_image_fallback(ui, alt, &p);
                 }
             }
             Block::Table { rows, header } => {
