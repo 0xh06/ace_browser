@@ -364,6 +364,8 @@ fn walk_blocks(node: &NRef<'_>, base: &Url, out: &mut Vec<Block>) {
                 let text = node_text(&child);
                 if !text.is_empty() {
                     out.push(Block::Para(vec![Span { text, href }]));
+                } else {
+                    walk_blocks(&child, base, out);
                 }
             }
             "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => {
@@ -762,6 +764,18 @@ mod tests {
             &doc.blocks[3],
             Block::Image { src: Some(src), .. } if src == "https://example.com/lazy.png"
         ));
+    }
+
+    #[test]
+    fn linked_images_are_kept() {
+        let doc = parse_page_html(
+            "<figure><a href='/file'><img src='//upload.example.org/a.jpg' alt='Photo'></a></figure>",
+            "https://example.com/",
+        );
+        assert!(matches!(
+            doc.blocks.first(),
+            Some(Block::Image { src: Some(src), .. }) if src == "https://upload.example.org/a.jpg"
+        ), "{:?}", doc.blocks);
     }
 
     #[test]
