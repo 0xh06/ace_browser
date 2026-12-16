@@ -6,6 +6,7 @@ use scraper::{ElementRef, Html};
 
 /// A pointer into the parsed document's tree.
 type NRef<'a> = NodeRef<'a, Node>;
+use std::sync::OnceLock;
 use std::time::Duration;
 use url::Url;
 
@@ -58,15 +59,24 @@ impl PageDoc {
 const MAX_BLOCKS: usize = m::PAGE_MAX_BLOCKS;
 const MAX_BYTES: usize = m::PAGE_MAX_BYTES;
 
-pub fn fetch(url: &str) -> Result<PageDoc, String> {
-    let client = reqwest::blocking::Client::builder()
-        .user_agent("Mozilla/5.0 (X11; Windows NT 10.0; Win64; x64) ace/1.0")
-        .timeout(Duration::from_secs(25))
-        .redirect(reqwest::redirect::Policy::limited(5))
-        .build()
-        .map_err(|_| format!("Invalid address: {url}"))?;
+fn client() -> Result<&'static reqwest::blocking::Client, String> {
+    static CLIENT: OnceLock<Result<reqwest::blocking::Client, String>> = OnceLock::new();
+    CLIENT
+        .get_or_init(|| {
+            reqwest::blocking::Client::builder()
+                .user_agent("Mozilla/5.0 (X11; Windows NT 10.0; Win64; x64) ace/1.0")
+                .timeout(Duration::from_secs(25))
+                .redirect(reqwest::redirect::Policy::limited(5))
+                .cookie_store(true)
+                .build()
+                .map_err(|e| format!("Unable to start the network client: {e}"))
+        })
+        .as_ref()
+        .map_err(Clone::clone)
+}
 
-    let response = client
+pub fn fetch(url: &str) -> Result<PageDoc, String> {
+    let response = client()?
         .get(url)
         .send().map_err(|e| {
         if e.is_timeout() { "This page is taking too long to respond.".to_string() }
