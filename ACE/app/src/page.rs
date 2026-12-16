@@ -64,12 +64,15 @@ pub fn fetch(url: &str) -> Result<PageDoc, String> {
         .timeout(Duration::from_secs(25))
         .redirect(reqwest::redirect::Policy::limited(5))
         .build()
-        .map_err(|e| format!("Could not start the browser engine: {e}"))?;
+        .map_err(|_| format!("Invalid address: {url}"))?;
 
     let response = client
         .get(url)
-        .send()
-        .map_err(|e| format!("Could not reach this page: {e}"))?;
+        .send().map_err(|e| {
+        if e.is_timeout() { "This page is taking too long to respond.".to_string() }
+        else if e.is_builder() { format!("Invalid address: {url}") }
+        else { format!("Unable to load this page: {e}") }
+    })?;
 
     let status = response.status();
     let final_url = response.url().to_string();
@@ -81,12 +84,15 @@ pub fn fetch(url: &str) -> Result<PageDoc, String> {
         .to_string();
 
     if !status.is_success() {
-        return Err(format!("The server answered with an error (HTTP {status})."));
+        return Err(format!("The server responded with error {}.", status.as_u16()));
     }
 
     let bytes = response
-        .bytes()
-        .map_err(|e| format!("Could not read the page: {e}"))?;
+        .bytes().map_err(|e| {
+        if e.is_timeout() { "This page is taking too long to respond.".to_string() }
+        else if e.is_builder() { format!("Invalid address: {url}") }
+        else { format!("Unable to load this page: {e}") }
+    })?;
 
     if bytes.len() > MAX_BYTES {
         return Err("This page is too large to show.".to_string());
@@ -139,12 +145,12 @@ pub fn parse_page_html(html: &str, base: &str) -> PageDoc {
 
 fn parse_html(html: &str, base: &str) -> PageDoc {
     let document = Html::parse_document(html);
-    let base_url = Url::parse(base).unwrap_or_else(|_| Url::parse("https://localhost/").unwrap());
-
-    let title = document
-        .select(&scraper::Selector::parse("title").expect("title selector"))
-        .next()
-        .map(|e| element_text(&e))
+    let base_url = Url::parse(base).ok().or_else(|| Url::parse("https://localhost/").ok());
+    let Some(base_url) = base_url else {
+        return PageDoc { url: base.to_string(), final_url: base.to_string(), title: short_url(base), ..Default::default() };
+    };
+    let title = scraper::Selector::parse("title").ok()
+        .and_then(|selector| document.select(&selector).next().map(|e| element_text(&e)))
         .unwrap_or_default();
 
     if is_search_url(base) {
@@ -241,6 +247,10 @@ fn parse_search_results(
 fn walk_blocks(node: &NRef<'_>, base: &Url, out: &mut Vec<Block>) {
     for child in node.children() {
         let Some(el) = child.value().as_element() else {
+            if child.value().is_text() {
+                let text = node_text(&child);
+                if !text.is_empty() { out.push(Block::Para(vec![Span { text, href: None }])); }
+            }
             continue;
         };
         let name = el.name();
@@ -255,7 +265,7 @@ fn walk_blocks(node: &NRef<'_>, base: &Url, out: &mut Vec<Block>) {
                 }
             }
             "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => {
-                let level = name[1..].parse::<u8>().unwrap_or(2);
+                let level = name.get(1..).and_then(|s| s.parse::<u8>().ok()).unwrap_or(2);
                 let spans = inline_spans(&child, base);
                 if !spans.is_empty() {
                     out.push(Block::Heading { level, spans });
@@ -374,9 +384,11 @@ fn node_text(node: &NRef<'_>) -> String {
 
 fn resolve_element(el: &Element, base: &Url) -> Option<String> {
     let href = el.attr("href")?;
-    if href.trim().is_empty() || href.starts_with("javascript:") || href.starts_with('#') {
-        return None;
-    }
+    let href = href.trim();
+    let blocked_scheme = href.split_once(':').map(|(scheme, _)|
+        ["javascript", "mailto", "tel", "data"].iter().any(|blocked| scheme.eq_ignore_ascii_case(blocked))
+    ).unwrap_or(false);
+    if href.is_empty() || href.starts_with('#') || blocked_scheme { return None; }
     base.join(href).ok().map(|u| u.to_string())
 }
 

@@ -197,25 +197,17 @@ pub(crate) fn push_history(
     push: bool,
     max: usize,
 ) {
-    if push {
-        if *index + 1 < stack.len() {
-            stack.truncate(*index + 1);
-        }
-        if stack.last().map(|s| s.as_str()) != Some(url) {
-            stack.push(url.to_string());
-            *index = stack.len() - 1;
-        }
-    } else if stack.is_empty() {
-        stack.push(url.to_string());
-        *index = 0;
-    } else if stack[*index] != url {
-        stack[*index] = url.to_string();
+    if max == 0 { stack.clear(); *index = 0; return; }
+    if stack.is_empty() { stack.push(url.to_string()); *index = 0; }
+    else {
+        *index = (*index).min(stack.len() - 1);
+        if push {
+            let keep = (*index).saturating_add(1).min(stack.len());
+            stack.truncate(keep);
+            if stack.last().map(|s| s.as_str()) != Some(url) { stack.push(url.to_string()); *index = stack.len()-1; }
+        } else if let Some(entry) = stack.get_mut(*index) { if entry != url { *entry = url.to_string(); } }
     }
-    if stack.len() > max {
-        let excess = stack.len() - max;
-        stack.drain(0..excess);
-        *index = index.saturating_sub(excess);
-    }
+    if stack.len() > max { let excess=stack.len()-max; stack.drain(0..excess); *index=(*index).saturating_sub(excess).min(stack.len().saturating_sub(1)); }
 }
 
 impl App {
@@ -372,12 +364,9 @@ impl App {
         }
 
         fn load_entry(&mut self, index: usize, position: usize) {
-            let tab = &mut self.tabs[index];
-            if position >= tab.stack.len() {
-                return;
-            }
+            let Some(tab) = self.tabs.get_mut(index) else { return; };
+            let Some(url) = tab.stack.get(position).cloned() else { return; };
             tab.index = position;
-            let url = tab.stack[position].clone();
             tab.draft = url.clone();
             tab.view = View::Browser;
             tab.loading = true;
@@ -988,8 +977,8 @@ impl App {
         ui.add_space(4.0);
         ui.label(egui::RichText::new("A rebuilt browser, written in Rust with egui.").size(13.0).color(p.text));
         ui.add_space(8.0);
-        ui.label(egui::RichText::new("Version 1.0").size(12.0).color(p.muted));
-        ui.label(egui::RichText::new("Built after looking at Zen Browser 1.26b (Gecko 162).").size(12.0).color(p.muted));
+        ui.label(egui::RichText::new(format!("ACE {} beta", env!("CARGO_PKG_VERSION"))).size(12.0).color(p.muted));
+        ui.label(egui::RichText::new("Built with Rust and egui.").size(12.0).color(p.muted));
         ui.add_space(8.0);
         ui.label(egui::RichText::new("Tabs, history, bookmarks, search and private tabs").size(12.0).color(p.muted));
         ui.label(egui::RichText::new("are kept on this computer.").size(12.0).color(p.muted));
@@ -1938,10 +1927,19 @@ fn resolve_target(input: &str) -> Result<String, String> {
             return Ok(text.to_string());
         }
     }
-    if looks_like_host(text) {
-        return Ok(format!("https://{text}"));
+    if is_localhost_or_ip_target(text) {
+        if let Ok(ip) = text.parse::<std::net::Ipv6Addr>() { return Ok(format!("http://[{ip}]")); }
+        return Ok(format!("http://{text}"));
     }
+    if looks_like_host(text) { return Ok(format!("https://{text}")); }
     Err(text.to_string())
+}
+
+fn is_localhost_or_ip_target(text: &str) -> bool {
+    if text.parse::<std::net::IpAddr>().is_ok() { return true; }
+    let Ok(url) = url::Url::parse(&format!("http://{text}")) else { return false; };
+    let Some(host) = url.host_str() else { return false; };
+    host.eq_ignore_ascii_case("localhost") || host.parse::<std::net::IpAddr>().is_ok()
 }
 
 fn looks_like_host(text: &str) -> bool {
