@@ -199,7 +199,13 @@ fn parse_html(html: &str, base: &str) -> PageDoc {
     };
     let main = select_all("main, [role=main]").into_iter().next().or_else(|| {
         let articles = select_all("article");
-        (articles.len() == 1).then(|| articles[0])
+        (articles.len() == 1)
+            .then(|| articles[0])
+            .filter(|article| {
+                std::iter::once(*article)
+                    .chain(article.ancestors().filter_map(ElementRef::wrap))
+                    .all(|el| matches!(el.value().name(), "html" | "body") || !has_chrome_words(el.value()))
+            })
     });
     match main {
         Some(main) => walk_blocks(&main, &base_url, &mut blocks),
@@ -293,9 +299,10 @@ fn is_page_chrome(el: &scraper::node::Element) -> bool {
     if is_hidden_or_chrome_role(el) {
         return true;
     }
-    if matches!(el.name(), "html" | "main" | "article" | "body") {
-        return false;
-    }
+    !matches!(el.name(), "html" | "main" | "article" | "body") && has_chrome_words(el)
+}
+
+fn has_chrome_words(el: &scraper::node::Element) -> bool {
     const WORDS: &[&str] = &[
         "nav", "navbar", "navbox", "navigation", "menu", "dropdown", "sidebar", "footer", "toc",
         "breadcrumb", "breadcrumbs", "portlet", "noprint", "editsection", "cookie", "skip",
@@ -618,6 +625,14 @@ mod tests {
             "https://example.com/",
         );
         assert!(format!("{:?}", doc.blocks).contains("terms"));
+
+        for html in [
+            "<article class='cookie-banner'><p>cookies</p></article><p>body text</p>",
+            "<div class='sidebar'><article><p>teaser</p></article></div><p>body text</p>",
+        ] {
+            let doc = parse_page_html(html, "https://example.com/");
+            assert!(format!("{:?}", doc.blocks).contains("body text"), "{html}");
+        }
 
         let doc = parse_page_html(
             "<main class='cookie-policy'><p>policy</p></main>",
