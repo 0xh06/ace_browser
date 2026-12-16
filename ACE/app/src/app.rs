@@ -1944,7 +1944,7 @@ fn draw_find_bar_ui(
                     return;
                 }
                 let columns = rows.iter().map(Vec::len).max().unwrap_or(0).max(1);
-                let column_width = (ui.available_width() / columns as f32).max(1.0);
+                let column_width = (ui.available_width() / columns as f32).max(90.0);
                 ui.add_space(4.0);
                 egui::Frame::NONE
                     .fill(p.card)
@@ -1956,14 +1956,15 @@ fn draw_find_bar_ui(
                             .id_salt(block as *const Block)
                             .auto_shrink([false, true])
                             .show(ui, |ui| {
-                                egui::Grid::new(ui.make_persistent_id(block as *const Block))
-                                    .num_columns(columns)
-                                    .striped(true)
-                                    .show(ui, |ui| {
-                                        for (row_index, row) in rows.iter().enumerate() {
-                                            for column in 0..columns {
-                                                ui.allocate_ui(egui::vec2(column_width, 0.0), |ui| {
-                                                    ui.set_max_width(column_width);
+                                for (row_index, row) in rows.iter().enumerate() {
+                                    let bg = ui.painter().add(egui::Shape::Noop);
+                                    let row_layout = ui.horizontal_top(|ui| {
+                                        for column in 0..columns {
+                                            ui.allocate_ui_with_layout(
+                                                egui::vec2(column_width, 0.0),
+                                                egui::Layout::top_down(egui::Align::Min),
+                                                |ui| {
+                                                    ui.set_width(column_width - 8.0);
                                                     if let Some(cell) = row.get(column) {
                                                         self.render_spans(
                                                             ui,
@@ -1974,11 +1975,31 @@ fn draw_find_bar_ui(
                                                             *header && row_index == 0,
                                                         );
                                                     }
-                                                });
-                                            }
-                                            ui.end_row();
+                                                },
+                                            );
                                         }
                                     });
+                                    let stripe = if *header && row_index == 0 {
+                                        Some(p.panel_alt)
+                                    } else if row_index % 2 == 1 {
+                                        Some(p.hover)
+                                    } else {
+                                        None
+                                    };
+                                    if let Some(stripe) = stripe {
+                                        ui.painter().set(
+                                            bg,
+                                            egui::Shape::rect_filled(
+                                                row_layout.response.rect.expand2(egui::vec2(4.0, 2.0)),
+                                                4.0,
+                                                stripe,
+                                            ),
+                                        );
+                                    }
+                                    if row_index + 1 < rows.len() {
+                                        ui.add_space(2.0);
+                                    }
+                                }
                             });
                     });
                 ui.add_space(8.0);
