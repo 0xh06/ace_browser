@@ -765,7 +765,13 @@ impl App {
                     );
                 }
 
-                ui.painter().text(
+                let close_rect = egui::Rect::from_center_size(
+                    rect.right_center() - egui::vec2(14.0, 0.0),
+                    egui::vec2(18.0, 18.0),
+                );
+                let mut label_clip = rect;
+                label_clip.max.x = close_rect.min.x - 2.0;
+                ui.painter().with_clip_rect(label_clip).text(
                     rect.left_center() + egui::vec2(10.0, 0.0),
                     egui::Align2::LEFT_CENTER,
                     label,
@@ -773,10 +779,6 @@ impl App {
                     p.text,
                 );
 
-                let close_rect = egui::Rect::from_center_size(
-                    rect.right_center() - egui::vec2(14.0, 0.0),
-                    egui::vec2(18.0, 18.0),
-                );
                 close_rects.push(close_rect);
                 tab_rects.push(rect);
                 let pointer = ui.ctx().pointer_hover_pos();
