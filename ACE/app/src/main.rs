@@ -79,7 +79,7 @@ fn main() {
     }
 
     if let Some(url) = fetch_mode {
-        match page::fetch(&url) {
+        match page::fetch(&url, false) {
             Ok(doc) => {
                 println!("Title: {}", doc.title);
                 println!("Final URL: {}", doc.final_url);

@@ -352,9 +352,10 @@ impl App {
             tab.request += 1;
             let request = tab.request;
             let id = tab.id;
+            let private = tab.private;
             let tx = self.tx.clone();
             std::thread::spawn(move || {
-                let result = page::fetch(&url);
+                let result = page::fetch(&url, private);
                 let _ = tx.send(LoadMsg::Done {
                     tab: id,
                     request,
@@ -374,9 +375,10 @@ impl App {
             tab.request += 1;
             let request = tab.request;
             let id = tab.id;
+            let private = tab.private;
             let tx = self.tx.clone();
             std::thread::spawn(move || {
-                let result = page::fetch(&url);
+                let result = page::fetch(&url, private);
                 let _ = tx.send(LoadMsg::Done {
                     tab: id,
                     request,
