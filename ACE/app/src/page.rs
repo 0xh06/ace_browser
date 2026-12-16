@@ -183,7 +183,12 @@ fn parse_html(html: &str, base: &str) -> PageDoc {
     let mut blocks = Vec::new();
     let select_all = |css: &str| {
         scraper::Selector::parse(css)
-            .map(|selector| document.select(&selector).collect::<Vec<_>>())
+            .map(|selector| {
+                document
+                    .select(&selector)
+                    .filter(|el| !is_page_chrome(el.value()))
+                    .collect::<Vec<_>>()
+            })
             .unwrap_or_default()
     };
     let main = select_all("main, [role=main]").into_iter().next().or_else(|| {
@@ -568,6 +573,13 @@ mod tests {
         );
         let text = format!("{:?}", doc.blocks);
         assert!(text.contains("body") && !text.contains("teaser"));
+
+        let doc = parse_page_html(
+            "<article><p>visible</p></article><main hidden><p>secret</p></main>",
+            "https://example.com/",
+        );
+        let text = format!("{:?}", doc.blocks);
+        assert!(text.contains("visible") && !text.contains("secret"));
 
         let doc = parse_page_html(
             "<article><p>one</p></article><article><p>two</p></article>",
