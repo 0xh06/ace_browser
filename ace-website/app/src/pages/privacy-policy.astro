@@ -1,18 +1,5 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { siteConfig } from '../data/siteContent';
+import Site from '../components/Site.astro';
 ---
 
-<BaseLayout title={`Privacy Policy - ${siteConfig.brand.shortName}`} description="Privacy policy and data practices.">
-  <main class="mx-auto max-w-[896px] px-4 md:px-6 lg:px-8 py-24 flex flex-col gap-6">
-    <h1 class="m-0 text-[48px] md:text-[60px] font-bold leading-none tracking-tight text-[var(--text-main)]">
-      Privacy Policy
-    </h1>
-    <p class="m-0 text-[16px] font-medium leading-relaxed text-[var(--text-main)]/85">
-      {siteConfig.brand.name} is designed around user privacy. We do not collect, sell, or share personal browsing history or telemetry without explicit opt-in consent.
-    </p>
-    <p class="m-0 text-[16px] font-medium leading-relaxed text-[var(--text-main)]/85">
-      Replace this page with your own organization's legal and privacy policy details before publishing.
-    </p>
-  </main>
-</BaseLayout>
+<Site route="privacy-policy" />

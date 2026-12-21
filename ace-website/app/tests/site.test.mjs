@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const routes = ['', 'about', 'download', 'release-notes', 'donate', 'mods', 'privacy-policy'];
+const read = (...parts) => readFileSync(join('dist', ...parts), 'utf8');
+
+for (const lang of ['fr', 'en']) {
+  const prefix = lang === 'fr' ? '' : 'en';
+  for (const route of routes) {
+    test(lang + ' /' + route + ' has metadata and valid local links', () => {
+      const html = read(prefix, route, 'index.html');
+      assert.ok(html.includes('<html lang="' + lang + '"'));
+      assert.match(html, /<title>[^<]+<\/title>/);
+      assert.match(html, /<meta name="description" content="[^"]+"/);
+      assert.equal(html.match(/<h1\b/g)?.length, 1);
+      assert.doesNotMatch(html, /\bZen Browser\b/i);
+      for (const [, link] of html.matchAll(/\s(?:href|src)="(\/[^"]*)"/g)) {
+        const { pathname } = new URL(link, 'https://example.org');
+        const target = join('dist', decodeURIComponent(pathname), pathname.endsWith('/') ? 'index.html' : '');
+        assert.ok(existsSync(target), 'Missing ' + target);
+      }
+    });
+  }
+
+  test(lang + ' offers verified downloads', () => {
+    const home = read(prefix, 'index.html');
+    const download = read(prefix, 'download', 'index.html');
+    const installer = home.match(/href="\/downloads\/(ACE-[\d.]+-x64\.msi)"/)?.[1];
+    assert.ok(installer);
+    const hashes = new Map(
+      read('downloads', 'SHA256.txt')
+        .trim()
+        .split(/\r?\n/)
+        .map((line) => {
+          const [hash, name] = line.trim().split(/\s+/);
+          return [name, hash.toLowerCase()];
+        }),
+    );
+    assert.ok(download.includes('href="/downloads/SHA256.txt"'));
+    for (const name of [installer, 'ACE.exe']) {
+      assert.ok(download.includes('href="/downloads/' + name + '"'));
+      const data = readFileSync(join('dist', 'downloads', name));
+      assert.equal(createHash('sha256').update(data).digest('hex'), hashes.get(name));
+    }
+  });
+}

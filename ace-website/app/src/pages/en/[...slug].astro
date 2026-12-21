@@ -1,0 +1,9 @@
+---
+import Site from '../../components/Site.astro';
+import { routes } from '../../data/siteContent';
+export function getStaticPaths() {
+  return routes.map((route) => ({ params: { slug: route || undefined }, props: { route } }));
+}
+---
+
+<Site lang="en" route={Astro.props.route} />

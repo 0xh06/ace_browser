@@ -1,23 +1,5 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import LogoMark from '../components/LogoMark.astro';
+import Site from '../components/Site.astro';
 ---
 
-<BaseLayout title="Download ACE for Windows" description="Get ACE 0.2.0 for Windows x64 as an installer or a standalone executable.">
-  <main class="mx-auto max-w-[768px] px-6 py-24 flex flex-col items-center text-center gap-6 text-[var(--text-main)]">
-    <LogoMark size={76} />
-    <h1 class="m-0 text-[48px] md:text-[60px] font-bold leading-none tracking-tight">
-      ACE for Windows
-    </h1>
-    <p class="m-0">Beta 0.2.0 · Windows 10 and 11 · x64</p>
-    <div class="flex flex-col sm:flex-row gap-4">
-      <a href="/downloads/ACE-0.2.0-x64.msi" download class="btn-primary">Download installer (.msi)</a>
-      <a href="/downloads/ACE.exe" download class="btn-secondary">Download standalone (.exe)</a>
-    </div>
-    <p class="m-0 max-w-[520px] text-[15px] leading-relaxed">
-      ACE requires Microsoft Edge WebView2. These beta builds are unsigned.
-      Windows may display a publisher warning.
-    </p>
-    <a href="/downloads/SHA256.txt" download class="underline">SHA-256 checksums</a>
-  </main>
-</BaseLayout>
+<Site route="download" />

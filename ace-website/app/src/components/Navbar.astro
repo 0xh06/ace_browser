@@ -1,317 +1,91 @@
 ---
+import { locale, repo } from '../data/siteContent';
 import LogoMark from './LogoMark.astro';
-import { siteConfig } from '../data/siteContent';
+import Icon from './Icon.astro';
+const { lang, route } = Astro.props;
+const { t, path } = locale(lang);
+const links = [
+  [t('Fonctionnalités', 'Features'), path() + '#features'],
+  [t('Nouveautés', 'What’s new'), path('release-notes')],
+  [t('À propos', 'About'), path('about')],
+  ['GitHub', repo],
+];
 ---
 
-<div class="sticky top-0 z-40 w-full bg-[var(--bg-page)] transition-colors duration-200">
-  <nav
-    aria-label="Primary navigation"
-    class="mx-auto max-w-[768px] lg:max-w-[1280px] h-[64px] lg:h-[102px] px-4 md:px-6 lg:px-8 py-3 lg:py-6 flex lg:grid lg:grid-cols-[auto_1fr_auto] items-center justify-between gap-2 bg-[var(--bg-page)]"
-  >
-    <!-- Brand -->
-    <a
-      href="/"
-      class="inline-flex items-center gap-2.5 text-[18px] font-bold tracking-tight text-[var(--text-main)] no-underline whitespace-nowrap"
-    >
-      <LogoMark size={32} />
-      <span>{siteConfig.brand.name}</span>
+<header class="top">
+  <div class="navwrap">
+    <a href={path()} class="logo">
+      <LogoMark size={38} />
+      ACE
     </a>
-
-    <!-- Desktop center nav links -->
-    <div class="hidden lg:flex items-center justify-center gap-6 relative">
-      <!-- Getting Started dropdown -->
-      <div class="relative nav-dropdown-group" data-dropdown="getting-started">
-        <button
-          type="button"
-          class="nav-dropdown-trigger inline-flex items-center gap-1.5 text-[16px] font-medium text-[var(--text-main)] hover:opacity-75 transition-opacity cursor-pointer bg-transparent border-0 p-0"
-          aria-expanded="false"
-          aria-controls="menu-getting-started"
-        >
-          <span>Getting Started</span>
-          <svg
-            class="chevron-icon w-4 h-4 transition-transform duration-150"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="m6 9 6 6 6-6" />
-          </svg>
-        </button>
-        <div
-          id="menu-getting-started"
-          class="nav-dropdown-panel hidden absolute left-1/2 -translate-x-1/2 top-full pt-3 w-[340px] z-50"
-        >
-          <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-2 shadow-xl">
-            {siteConfig.nav.gettingStarted.map((item) => (
-              <a
-                href={item.href}
-                class="block rounded-lg px-3.5 py-2.5 no-underline hover:bg-[var(--bg-muted)] transition-colors"
-              >
-                <div class="text-[15px] font-semibold text-[var(--text-main)]">{item.label}</div>
-                <div class="text-[13px] font-normal text-[var(--text-muted)] mt-0.5">{item.description}</div>
-              </a>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <!-- Useful Links dropdown -->
-      <div class="relative nav-dropdown-group" data-dropdown="useful-links">
-        <button
-          type="button"
-          class="nav-dropdown-trigger inline-flex items-center gap-1.5 text-[16px] font-medium text-[var(--text-main)] hover:opacity-75 transition-opacity cursor-pointer bg-transparent border-0 p-0"
-          aria-expanded="false"
-          aria-controls="menu-useful-links"
-        >
-          <span>Useful Links</span>
-          <svg
-            class="chevron-icon w-4 h-4 transition-transform duration-150"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="m6 9 6 6 6-6" />
-          </svg>
-        </button>
-        <div
-          id="menu-useful-links"
-          class="nav-dropdown-panel hidden absolute left-1/2 -translate-x-1/2 top-full pt-3 w-[340px] z-50"
-        >
-          <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-2 shadow-xl">
-            {siteConfig.nav.usefulLinks.map((item) => (
-              <a
-                href={item.href}
-                class="block rounded-lg px-3.5 py-2.5 no-underline hover:bg-[var(--bg-muted)] transition-colors"
-              >
-                <div class="text-[15px] font-semibold text-[var(--text-main)]">{item.label}</div>
-                <div class="text-[13px] font-normal text-[var(--text-muted)] mt-0.5">{item.description}</div>
-              </a>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <a
-        href="/donate"
-        class="text-[16px] font-medium text-[var(--text-main)] no-underline hover:opacity-75 transition-opacity"
-      >
-        Donate
-      </a>
-    </div>
-
-    <!-- Right actions -->
-    <div class="flex items-center gap-4">
-      <!-- Theme toggle -->
-      <button
-        type="button"
-        id="theme-toggle-btn"
-        aria-label="Toggle color theme"
-        class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-[var(--text-main)] hover:bg-[var(--bg-muted)] transition-colors cursor-pointer bg-transparent border-0"
-      >
-        <svg
-          class="theme-icon-moon w-5 h-5"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-          <path d="M19 3v4" />
-          <path d="M21 5h-4" />
-        </svg>
-        <svg
-          class="theme-icon-sun w-5 h-5 hidden"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2" />
-          <path d="M12 20v2" />
-          <path d="m4.93 4.93 1.41 1.41" />
-          <path d="m17.66 17.66 1.41 1.41" />
-          <path d="M2 12h2" />
-          <path d="M20 12h2" />
-          <path d="m6.34 17.66-1.41 1.41" />
-          <path d="m19.07 4.93-1.41 1.41" />
-        </svg>
-      </button>
-
-      <!-- Desktop Download CTA -->
-      <a href="/download" class="hidden lg:inline-flex btn-primary !w-[141px] !px-5">
-        <span>Download</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M5 12h14" />
-          <path d="m12 5 7 7-7 7" />
-        </svg>
-      </a>
-
-      <!-- Mobile / Tablet hamburger button -->
-      <button
-        type="button"
-        id="mobile-menu-toggle"
-        aria-label="Open navigation menu"
-        aria-expanded="false"
-        aria-controls="mobile-nav-drawer"
-        class="lg:hidden w-8 h-8 inline-flex items-center justify-center rounded-lg text-[var(--text-main)] hover:bg-[var(--bg-muted)] transition-colors cursor-pointer bg-transparent border-0"
-      >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="4" x2="20" y1="6" y2="6" />
-          <line x1="4" x2="20" y1="12" y2="12" />
-          <line x1="4" x2="20" y1="18" y2="18" />
-        </svg>
-      </button>
-    </div>
-  </nav>
-
-  <!-- Mobile / Tablet Navigation Drawer -->
-  <nav
-    id="mobile-nav-drawer"
-    aria-label="Mobile navigation"
-    class="lg:hidden invisible opacity-0 pointer-events-none transition-all duration-150 absolute right-4 md:right-6 top-[57px] w-[256px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-4 py-2 shadow-xl z-50"
-  >
-    <ul class="flex flex-col gap-1 list-none m-0 p-0">
-      <li><a href="/mods" class="block py-2 px-2 rounded-lg text-[15px] font-medium text-[var(--text-main)] no-underline hover:bg-[var(--bg-muted)]">Explore Mods</a></li>
-      <li><a href="/release-notes" class="block py-2 px-2 rounded-lg text-[15px] font-medium text-[var(--text-main)] no-underline hover:bg-[var(--bg-muted)]">Release Notes</a></li>
-      <li><a href="/about" class="block py-2 px-2 rounded-lg text-[15px] font-medium text-[var(--text-main)] no-underline hover:bg-[var(--bg-muted)]">Community</a></li>
-      <li><a href="/about" class="block py-2 px-2 rounded-lg text-[15px] font-medium text-[var(--text-main)] no-underline hover:bg-[var(--bg-muted)]">About Us 🌟</a></li>
-      <li><a href="/about" class="block py-2 px-2 rounded-lg text-[15px] font-medium text-[var(--text-main)] no-underline hover:bg-[var(--bg-muted)]">Documentation</a></li>
-      <li><a href="#github" class="block py-2 px-2 rounded-lg text-[15px] font-medium text-[var(--text-main)] no-underline hover:bg-[var(--bg-muted)]">GitHub</a></li>
-      <li><a href="/donate" class="block py-2 px-2 rounded-lg text-[15px] font-medium text-[var(--text-main)] no-underline hover:bg-[var(--bg-muted)]">Donate</a></li>
-      <li class="pt-2 pb-1">
-        <a href="/download" class="btn-primary w-full !h-[44px]">
-          <span>Download</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14" />
-            <path d="m12 5 7 7-7 7" />
-          </svg>
+    <nav id="navigation" aria-label={t('Navigation principale', 'Main navigation')}>
+      {links.map(([title, url]) => (
+        <a href={url} aria-current={url === path(route) ? 'page' : undefined}>
+          {title}
+          {url === repo && <Icon name="out" size={14} />}
         </a>
-      </li>
-    </ul>
-  </nav>
-</div>
-
+      ))}
+    </nav>
+    <div class="tools">
+      <a
+        class="lang"
+        href={path(route, t('en', 'fr') as 'en' | 'fr')}
+        aria-label={t('View in English', 'Voir en français')}
+        lang={t('en', 'fr')}
+      >
+        {t('EN', 'FR')}
+      </a>
+      <button
+        class="theme-toggle"
+        aria-label={t('Thème sombre', 'Dark theme')}
+        title={t('Changer de thème', 'Switch theme')}
+      >
+        <Icon name="moon" />
+        <Icon name="sun" />
+      </button>
+      <a class="btn compact" href={path('download')}>
+        {t('Télécharger', 'Download')} <Icon name="down" size={16} />
+      </a>
+      <button id="menu" aria-expanded="false" aria-controls="navigation" aria-label="Menu">
+        <Icon name="menu" />
+        <Icon name="close" />
+      </button>
+    </div>
+  </div>
+</header>
 <script>
-  const themeBtn = document.getElementById('theme-toggle-btn');
-  const moonIcon = themeBtn?.querySelector('.theme-icon-moon');
-  const sunIcon = themeBtn?.querySelector('.theme-icon-sun');
-
-  function syncThemeIcons() {
-    const isDark = document.documentElement.classList.contains('dark');
-    moonIcon?.classList.toggle('hidden', isDark);
-    sunIcon?.classList.toggle('hidden', !isDark);
-  }
-  syncThemeIcons();
-
-  themeBtn?.addEventListener('click', () => {
-    const isDark = document.documentElement.classList.toggle('dark');
+  const theme = document.querySelector('.theme-toggle')!;
+  const root = document.documentElement;
+  const sync = () => theme.setAttribute('aria-pressed', String(root.classList.contains('dark')));
+  sync();
+  theme.addEventListener('click', () => {
+    const dark = root.classList.toggle('dark');
+    sync();
     try {
-      localStorage.setItem('ace-theme', isDark ? 'dark' : 'light');
+      localStorage.setItem('ace-theme', dark ? 'dark' : 'light');
     } catch {}
-    syncThemeIcons();
   });
-
-  const dropdownGroups = Array.from(document.querySelectorAll('.nav-dropdown-group'));
-
-  function closeAllDropdowns() {
-    dropdownGroups.forEach((group) => {
-      const btn = group.querySelector('.nav-dropdown-trigger');
-      const panel = group.querySelector('.nav-dropdown-panel');
-      const chevron = group.querySelector('.chevron-icon');
-      btn?.setAttribute('aria-expanded', 'false');
-      panel?.classList.add('hidden');
-      chevron?.classList.remove('rotate-180');
-    });
+  const menu = document.querySelector('#menu')!;
+  const nav = document.querySelector('#navigation')!;
+  function open(value: boolean) {
+    nav.classList.toggle('open', value);
+    menu.setAttribute('aria-expanded', String(value));
   }
-
-  dropdownGroups.forEach((group) => {
-    const btn = group.querySelector('.nav-dropdown-trigger');
-    const panel = group.querySelector('.nav-dropdown-panel');
-    const chevron = group.querySelector('.chevron-icon');
-    let closeTimer: number | undefined;
-
-    const open = () => {
-      if (closeTimer) window.clearTimeout(closeTimer);
-      closeAllDropdowns();
-      btn?.setAttribute('aria-expanded', 'true');
-      panel?.classList.remove('hidden');
-      chevron?.classList.add('rotate-180');
-    };
-
-    const scheduleClose = () => {
-      closeTimer = window.setTimeout(() => {
-        btn?.setAttribute('aria-expanded', 'false');
-        panel?.classList.add('hidden');
-        chevron?.classList.remove('rotate-180');
-      }, 120);
-    };
-
-    btn?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const isOpen = btn.getAttribute('aria-expanded') === 'true';
-      if (isOpen) {
-        closeAllDropdowns();
-      } else {
-        open();
-      }
-    });
-
-    group.addEventListener('mouseenter', open);
-    group.addEventListener('mouseleave', scheduleClose);
+  menu.addEventListener('click', () => {
+    const active = !nav.classList.contains('open');
+    open(active);
+    if (active) nav.querySelector('a')?.focus({ preventScroll: true });
   });
-
-  const mobileToggle = document.getElementById('mobile-menu-toggle');
-  const mobileDrawer = document.getElementById('mobile-nav-drawer');
-
-  function setMobileDrawer(open: boolean) {
-    mobileDrawer?.classList.toggle('invisible', !open);
-    mobileDrawer?.classList.toggle('opacity-0', !open);
-    mobileDrawer?.classList.toggle('pointer-events-none', !open);
-    mobileDrawer?.classList.toggle('visible', open);
-    mobileDrawer?.classList.toggle('opacity-100', open);
-    mobileDrawer?.classList.toggle('pointer-events-auto', open);
-    mobileToggle?.setAttribute('aria-expanded', String(open));
-  }
-
-  mobileToggle?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const isOpen = mobileToggle.getAttribute('aria-expanded') === 'true';
-    setMobileDrawer(!isOpen);
+  document.addEventListener('click', (event) => {
+    if (!menu.contains(event.target as Node)) open(false);
   });
-
-  document.addEventListener('click', (e) => {
-    const target = e.target as HTMLElement | null;
-    if (!target?.closest('.nav-dropdown-group')) {
-      closeAllDropdowns();
-    }
-    if (
-      mobileToggle?.getAttribute('aria-expanded') === 'true' &&
-      !target?.closest('#mobile-nav-drawer') &&
-      !target?.closest('#mobile-menu-toggle')
-    ) {
-      setMobileDrawer(false);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && nav.classList.contains('open')) {
+      open(false);
+      (menu as HTMLElement).focus();
     }
   });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      closeAllDropdowns();
-      setMobileDrawer(false);
-    }
+  document.addEventListener('focusin', (event) => {
+    if (!event.target || (!nav.contains(event.target as Node) && event.target !== menu)) open(false);
   });
 </script>

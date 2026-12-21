@@ -1,0 +1,214 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { locale, repo, version, type Language, type Route } from '../data/siteContent';
+import Home from './Home.astro';
+import Download from './Download.astro';
+import Icon from './Icon.astro';
+interface Props {
+  lang?: Language;
+  route: Route;
+}
+const { route, lang = 'fr' } = Astro.props;
+const { t, path } = locale(lang);
+const pages = {
+  '': {
+    title: t('Un navigateur Windows pour vos projets', 'A Windows browser for your projects'),
+    description: t(
+      'Découvrez ACE pour Windows x64. Organisez vos onglets par projet, comparez deux pages côte à côte et personnalisez vos espaces de travail.',
+      'Discover ACE for Windows x64. Group tabs by project, compare pages side by side and customize your workspaces.',
+    ),
+  },
+  download: {
+    title: t('Télécharger ACE pour Windows', 'Download ACE for Windows'),
+    description: t(
+      'Téléchargez ACE pour Windows x64 avec le programme d’installation MSI ou ouvrez la version autonome EXE.',
+      'Get ACE for Windows x64 as an MSI installer or a standalone EXE.',
+    ),
+  },
+  about: {
+    title: t('À propos d’ACE', 'About ACE'),
+    description: t(
+      'ACE est un navigateur pour Windows, écrit en Rust. Son interface en français s’appuie sur Microsoft Edge WebView2 pour afficher les sites.',
+      'ACE is a Windows browser written in Rust. It has a French interface and uses Microsoft Edge WebView2 to render websites.',
+    ),
+    sections: [
+      [
+        t('Un espace par projet', 'A space for each project'),
+        t(
+          'Un itinéraire, quelques articles à lire, les outils de votre équipe… Créez un espace pour chaque activité. Chaque espace garde ses onglets et sa couleur. Les espaces standards partagent le même profil web.',
+          'Trip plans, reading lists, team tools… Give each activity a workspace with its own tabs and accent color. Standard spaces share a web profile.',
+        ),
+      ],
+      [
+        t('Participer à la bêta', 'Join the beta'),
+        t(
+          'La version actuelle est disponible sur Windows x64. Pour signaler un problème sur GitHub, précisez la version et les étapes qui permettent de le reproduire.',
+          'The current build is available on Windows x64. When reporting an issue on GitHub, include the version and the steps to reproduce it.',
+        ),
+      ],
+    ],
+    link: [repo, t('Consulter le projet sur GitHub', 'View the project on GitHub')],
+  },
+  'release-notes': {
+    title: t('Nouveautés', 'What’s new'),
+    description: 'ACE ' + version + ' · ' + t('Bêta pour Windows x64', 'Windows x64 beta'),
+    sections: [
+      [
+        t('Navigation avec WebView2', 'WebView2 browsing'),
+        t(
+          'ACE affiche les sites dans des vues WebView2. Les adresses sans protocole, comme exemple.fr/docs, s’ouvrent directement.',
+          'ACE renders websites using WebView2. Addresses like example.com/docs open directly without a protocol.',
+        ),
+      ],
+      [
+        t('Onglets et espaces', 'Tabs and spaces'),
+        t(
+          'Épinglez les onglets, regroupez-les dans des dossiers ou faites-les glisser pour changer leur ordre. Utilisez la vue partagée pour comparer deux sites du même espace.',
+          'Pin tabs, put them in folders or drag them to reorder them. Use split view to compare two sites from the same workspace.',
+        ),
+      ],
+      [
+        t('Commandes et personnalisation', 'Commands and customization'),
+        t(
+          'Ctrl+K ouvre la palette de commandes. Vous pouvez modifier vos six raccourcis d’accueil, la couleur de chaque espace et la position des onglets.',
+          'Ctrl+K opens the command palette. Change your six home shortcuts, workspace colors and tab position.',
+        ),
+      ],
+      [
+        t('Sessions et mise à jour', 'Sessions and updates'),
+        t(
+          'ACE peut restaurer les onglets standards au démarrage. Les onglets privés sont exclus. Pour mettre à jour ACE, fermez le navigateur puis lancez le nouvel installateur.',
+          'ACE can restore standard tabs on startup. Private tabs are excluded. To update, close ACE and run the new installer.',
+        ),
+      ],
+    ],
+    link: [path('download'), t('Télécharger ACE', 'Download ACE')],
+  },
+  'privacy-policy': {
+    title: t('Confidentialité', 'Privacy'),
+    description: t(
+      'Ce que le site et le navigateur ACE enregistrent sur votre appareil.',
+      'What the website and the ACE browser store on your device.',
+    ),
+    sections: [
+      [
+        t('Sur ce site', 'On this website'),
+        t(
+          'Le thème choisi est mémorisé dans le stockage local sous la clé ace-theme. Le site sert ses images et ses polices localement. Un lien GitHub vous emmène sur un service tiers.',
+          'Your theme choice is kept in local storage under ace-theme. Images and fonts are served locally. GitHub links take you to an external service.',
+        ),
+      ],
+      [
+        t('Dans le navigateur', 'In the browser'),
+        t(
+          'Le profil local conserve vos réglages, favoris, onglets standards et jusqu’à 300 adresses distinctes. La page Historique affiche les 60 derniers jours. Effacer cet historique ne supprime pas les données de sites gérées par WebView2.',
+          'The local profile stores preferences, bookmarks, standard tabs and up to 300 unique addresses. History shows the last 60 days. Clearing ACE history does not remove site data managed by WebView2.',
+        ),
+      ],
+      [
+        t('Onglets privés', 'Private tabs'),
+        t(
+          'Les onglets privés utilisent InPrivate. ACE ne les ajoute pas à l’historique, à la session sauvegardée ou à la liste des onglets à rouvrir. Les fichiers téléchargés restent sur le disque.',
+          'Private tabs use InPrivate. ACE excludes them from history, saved sessions and the recently closed list. Downloads remain on disk.',
+        ),
+      ],
+      [
+        t('Recherches', 'Searches'),
+        t(
+          'Les recherches sont envoyées au moteur sélectionné dans les paramètres du navigateur. Vous pouvez choisir DuckDuckGo, Google ou Bing.',
+          'Search queries go to the engine you select in browser settings. Choose DuckDuckGo, Google or Bing.',
+        ),
+      ],
+    ],
+    link: [path('about'), t('À propos d’ACE', 'About ACE')],
+  },
+  mods: {
+    title: t('Personnaliser ACE', 'Customize ACE'),
+    description: t(
+      'Les réglages intégrés à la bêta vous permettent d’adapter le navigateur à vos habitudes.',
+      'Use the built-in settings in the beta to adapt ACE to your workflow.',
+    ),
+    sections: [
+      [
+        t('Modifier l’accueil', 'Edit the home page'),
+        t(
+          'Dans un nouvel onglet, choisissez « Personnaliser ». Saisissez le nom et l’adresse complète de chaque raccourci, puis enregistrez.',
+          'On a new tab, select “Personnaliser”. Enter a name and a full URL for each shortcut, then save.',
+        ),
+      ],
+      [
+        t('Choisir un thème', 'Choose a theme'),
+        t(
+          'Dans Paramètres, choisissez le thème clair, sombre ou système. Vous pouvez aussi attribuer une couleur différente à chaque espace.',
+          'Open Paramètres for light, dark or system mode. You can give each workspace a different color.',
+        ),
+      ],
+      [
+        t('Déplacer les onglets', 'Move the tab bar'),
+        t(
+          'Dans Apparence, placez les onglets en haut ou sur le côté. Faites glisser le bord de la barre latérale pour ajuster sa largeur.',
+          'In Apparence, show tabs at the top or on the side. Drag the sidebar edge to adjust its width.',
+        ),
+      ],
+    ],
+    link: [path() + '#features', t('Essayer la démo', 'Try the demo')],
+  },
+  donate: {
+    title: t('Contribuer à ACE', 'Contribute to ACE'),
+    description: t(
+      'Votre retour sur la bêta peut aider à améliorer le navigateur.',
+      'Your feedback on the beta can help improve the browser.',
+    ),
+    sections: [
+      [
+        t('Signaler un problème', 'Report an issue'),
+        t(
+          'Vérifiez sur GitHub si le problème est déjà signalé. Décrivez le résultat attendu et les étapes pour reproduire le problème. Retirez les informations personnelles de vos captures avant de les partager.',
+          'Check for existing issues on GitHub. Describe the expected result and steps to reproduce the problem. Remove personal details from screenshots before sharing.',
+        ),
+      ],
+      [
+        t('Proposer un changement', 'Suggest a change'),
+        t(
+          'Le code du navigateur et du site se trouve dans le même dépôt. Vous pouvez y proposer une correction ou une amélioration de la documentation.',
+          'The browser and website share a repository where you can propose fixes or documentation improvements.',
+        ),
+      ],
+    ],
+    link: [repo + '/issues', t('Voir les discussions sur GitHub', 'View GitHub issues')],
+  },
+};
+const page = pages[route];
+---
+
+<BaseLayout
+  lang={lang}
+  route={route}
+  title={route === '' ? 'ACE — ' + page.title : page.title + ' · ACE'}
+  description={page.description}
+>
+  {route === '' ? (
+    <Home lang={lang} />
+  ) : route === 'download' ? (
+    <Download lang={lang} />
+  ) : (
+    'sections' in page && (
+      <article class="reading wrap">
+        <a href={path()} class="back">
+          <Icon name="arrow" size={16} /> {t('Accueil', 'Home')}
+        </a>
+        <h1>{page.title}</h1>
+        <p class="lead">{page.description}</p>
+        {page.sections.map(([title, text]) => (
+          <section>
+            <h2>{title}</h2>
+            <p>{text}</p>
+          </section>
+        ))}
+        <a class="btn primary" href={page.link[0]}>
+          {page.link[1]} <Icon name="arrow" size={16} />
+        </a>
+      </article>
+    )
+  )}
+</BaseLayout>

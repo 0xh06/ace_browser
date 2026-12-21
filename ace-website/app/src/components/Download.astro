@@ -1,0 +1,62 @@
+---
+import { locale, version, installer, portable } from '../data/siteContent';
+import Icon from './Icon.astro';
+import LogoMark from './LogoMark.astro';
+const { lang } = Astro.props;
+const { t, path } = locale(lang);
+const size = (bytes: number) =>
+  (bytes / 1e6).toLocaleString(lang, { maximumFractionDigits: 1 }) + t(' Mo', ' MB');
+---
+
+<div class="download">
+  <div class="landscape"></div>
+  <div class="download-body wrap">
+    <LogoMark size={68} />
+    <h1>ACE {t('pour', 'for')} Windows</h1>
+    <p>
+      {t('Bêta', 'Beta')} {version} · Windows 10 {t('et', 'and')} 11 · x64
+    </p>
+    <div class="builds">
+      <section>
+        <h2>{t('Installation classique', 'Standard installation')}</h2>
+        <p>
+          {t(
+            'Installe ACE pour votre compte et ajoute un raccourci sur le Bureau et dans le menu Démarrer.',
+            'Installs ACE for your account and adds shortcuts to the desktop and Start menu.',
+          )}
+        </p>
+        <a class="btn primary" href={installer.url} download>
+          <Icon name="windows" size={17} />
+          {t('Télécharger', 'Download')} .msi · {size(installer.bytes)}
+        </a>
+      </section>
+      <section>
+        <h2>{t('Sans installation', 'Standalone app')}</h2>
+        <p>
+          {t(
+            'Ouvrez ACE.exe directement. Vos préférences restent enregistrées dans votre profil Windows.',
+            'Open ACE.exe directly. Preferences are saved in your Windows profile.',
+          )}
+        </p>
+        <a class="btn outline" href={portable.url} download>
+          <Icon name="down" size={17} />
+          {t('Télécharger', 'Download')} .exe · {size(portable.bytes)}
+        </a>
+      </section>
+    </div>
+    <div class="notice">
+      <p>
+        {t(
+          'ACE utilise Microsoft Edge WebView2. Les fichiers de cette bêta ne sont pas signés. Windows peut afficher un avertissement sur l’éditeur.',
+          'ACE uses Microsoft Edge WebView2. These beta files are unsigned. Windows may show a publisher warning.',
+        )}
+      </p>
+      <div>
+        <a href="/downloads/SHA256.txt" download>
+          {t('Empreintes SHA-256', 'SHA-256 checksums')}
+        </a>
+        <a href={path('release-notes')}>{t('Notes de version', 'Release notes')}</a>
+      </div>
+    </div>
+  </div>
+</div>

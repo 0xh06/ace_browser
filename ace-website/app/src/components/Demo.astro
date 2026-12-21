@@ -1,0 +1,170 @@
+---
+import { locale } from '../data/siteContent';
+import Icon from './Icon.astro';
+const { t } = locale(Astro.props.lang);
+const items = [
+  {
+    icon: 'grid',
+    label: t('Espaces de travail', 'Workspaces'),
+    text: t(
+      'Passez du travail à vos projets personnels en changeant tout le groupe d’onglets.',
+      'Switch between work and personal projects with a different set of tabs for each.',
+    ),
+  },
+  {
+    icon: 'split',
+    label: t('Vue partagée', 'Split view'),
+    text: t(
+      'Comparez deux pages côte à côte. Dans ACE, ouvrez deux sites puis choisissez le second avec le bouton Vue partagée.',
+      'Compare two pages side by side. In ACE, open two sites and pick a second page with the split view button.',
+    ),
+  },
+  {
+    icon: 'theme',
+    label: t('Apparence', 'Appearance'),
+    text: t(
+      'Donnez une couleur à chaque espace et choisissez le thème qui vous convient.',
+      'Give each space a color and choose your preferred theme.',
+    ),
+  },
+];
+const colors = ['#f76f53', '#6397f6', '#56bf90', '#ac89fa', '#e8aa55', '#ea80ad', '#52c6cf', '#848ef3'];
+const names = t(
+  'Corail,Bleu,Vert,Violet,Ambre,Rose,Turquoise,Indigo',
+  'Coral,Blue,Green,Purple,Amber,Pink,Turquoise,Indigo',
+).split(',');
+---
+
+<section class="features wrap" id="features">
+  <div>
+    <h2>{t('Vos onglets, bien rangés.', 'Every tab in its place.')}</h2>
+    <div class="options">
+      {items.map(({ label, icon, text }, i) => (
+        <div class:list={['option', { chosen: i === 0 }]}>
+          <button aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={'feature-' + i}>
+            <Icon name={icon} size={22} />
+            {label}
+            <Icon name="arrow" size={20} />
+          </button>
+          <p id={'feature-' + i} hidden={i !== 0}>
+            {text}
+          </p>
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="stage" aria-label={t('Démonstration interactive', 'Interactive demo')}>
+    <div class="demo-controls">
+      <div data-control="0">
+        <button aria-pressed="true">{t('Personnel', 'Personal')}</button>
+        <button aria-pressed="false">{t('Travail', 'Work')}</button>
+      </div>
+      <div data-control="1" hidden>
+        <button aria-pressed="true">{t('Deux pages', 'Split')}</button>
+        <button aria-pressed="false">{t('Une page', 'Single')}</button>
+      </div>
+      <div data-control="2" hidden>
+        {colors.map((color, i) => (
+          <button
+            class="swatch"
+            style={'--swatch:' + color}
+            aria-label={names[i]}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+          ></button>
+        ))}
+      </div>
+    </div>
+    <div class="mini">
+      <div class="rail">
+        <strong>
+          <img src="/ace.svg" width="20" height="20" alt="" /> ACE
+        </strong>
+        <div class="group">
+          <b>
+            <Icon name="grid" size={15} />
+            {t('Personnel', 'Personal')}
+          </b>
+          <span>{t('Voyage', 'Trip')}</span>
+          <span>{t('Itinéraire', 'Itinerary')}</span>
+          <span>{t('Photos', 'Photos')}</span>
+        </div>
+        <div class="group" hidden>
+          <b>
+            <Icon name="grid" size={15} />
+            {t('Travail', 'Work')}
+          </b>
+          <span>{t('Portfolio', 'Portfolio')}</span>
+          <span>{t('Maquettes', 'Designs')}</span>
+          <span>{t('Agenda', 'Calendar')}</span>
+        </div>
+      </div>
+      <div class="mock-content">
+        <div class="mock-bar">
+          <Icon name="arrow" size={14} />
+          <span></span>
+          <Icon name="split" size={16} />
+        </div>
+        <div class="panes">
+          <div class="poster">
+            <small>{t('Carnet de voyage', 'Travel journal')}</small>
+            <b>{t('Les Alpes', 'The Alps')}</b>
+          </div>
+          <div class="poster night" hidden>
+            <small>{t('Photographie', 'Photography')}</small>
+            <b>{t('Nuit alpine', 'Alpine night')}</b>
+          </div>
+          <div class="notes" hidden>
+            <b>{t('Itinéraire', 'Itinerary')}</b>
+            {['Annecy', 'Chamonix', 'Aoste', 'Turin'].map((name, i) => (
+              <p>
+                0{i + 1}　{name}
+              </p>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  const options = Array.from(document.querySelectorAll<HTMLElement>('.option'));
+  const controls = Array.from(document.querySelectorAll<HTMLElement>('[data-control]'));
+  const groups = document.querySelectorAll<HTMLElement>('.group');
+  const posters = document.querySelectorAll<HTMLElement>('.poster');
+  function update(index: number) {
+    const value = Array.from(controls[index].children).findIndex(
+      (button) => button.getAttribute('aria-pressed') === 'true',
+    );
+    const work = index === 0 && value === 1;
+    const split = index === 1 && value === 0;
+    groups[0].hidden = posters[0].hidden = work;
+    groups[1].hidden = posters[1].hidden = !work;
+    document.querySelector<HTMLElement>('.notes')!.hidden = !split;
+    const color =
+      index === 2
+        ? getComputedStyle(controls[2].children[value]).getPropertyValue('--swatch')
+        : work
+          ? '#6397f6'
+          : '#f76f53';
+    document.querySelector<HTMLElement>('.mini')!.style.setProperty('--tone', color);
+  }
+  options.forEach((option, i) => {
+    option.querySelector('button')!.onclick = () => {
+      options.forEach((other, j) => {
+        other.classList.toggle('chosen', i === j);
+        other.querySelector('button')!.setAttribute('aria-expanded', String(i === j));
+        other.querySelector('p')!.hidden = controls[j].hidden = i !== j;
+      });
+      update(i);
+    };
+    controls[i].querySelectorAll('button').forEach(
+      (btn) =>
+        (btn.onclick = () => {
+          controls[i]
+            .querySelectorAll('button')
+            .forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          update(i);
+        }),
+    );
+  });
+</script>

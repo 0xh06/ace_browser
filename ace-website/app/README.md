@@ -1,25 +1,20 @@
-# Website Build Guide
+# Site d’ACE
 
-This is a static multi-page site built with Astro and Tailwind CSS.
+Le site statique utilise Astro. Les sept pages françaises sont à la racine et leurs versions anglaises sous `/en/`.
 
-## Customizing Your Logo & Descriptions
+## Développement
 
-- Logo mark: edit `src/components/LogoMark.astro` (replace the SVG with your own logo SVG or `<img>`).
-- Brand name, navigation links, hero text, feature tabs, mods catalog, release notes, and team descriptions: edit `src/data/siteContent.ts`.
+Dans `ace-website/app`, exécuter `npm ci`, puis `npm run dev`. Les textes sont dans `src/components/`, les routes et les informations de version dans `src/data/siteContent.ts` et les styles dans `src/styles/global.css`.
 
-## Build & Serve
+## Vérification et publication
 
-Run the following commands from inside `app/`:
+- `npm test` construit le site et vérifie les métadonnées, les liens internes et les téléchargements dans les deux langues.
+- `npm run preview` sert la dernière compilation en local.
+- Pour publier, définir la variable d’environnement `SITE_URL` avec l’adresse HTTPS publique du site, puis lancer `npm test`. Astro utilise cette adresse pour les liens canoniques, les variantes linguistiques et l’image de partage.
+- Héberger le contenu de `dist/` à la racine du domaine. Les liens et les ressources utilisent des chemins absolus à partir de la racine.
 
-```bash
-npm install
-npm run build
-```
+## Version Windows
 
-The static output is generated in `app/dist/` (`index.html` at the top, plus `/mods`, `/release-notes`, `/about`, `/donate`, `/download`, and `/privacy-policy`).
+Déposer l’installateur `ACE-X.Y.Z-x64.msi` et le fichier autonome `ACE.exe` dans `public/downloads/`. Mettre à jour `SHA256.txt` avec une ligne par fichier, composée de l’empreinte hexadécimale, de deux espaces et du nom de fichier. Retirer les anciens fichiers qui ne doivent plus être publiés. Astro copie tout le dossier public.
 
-Serve the built folder with any static web server (do not open `index.html` directly from disk):
-
-```bash
-npx serve dist
-```
+Le site sélectionne la version la plus récente de l’installateur présente dans le dossier et le manifeste. Il vérifie les empreintes des deux fichiers lors de la compilation. Mettre à jour les notes de version dans `src/components/Site.astro` avant publication.

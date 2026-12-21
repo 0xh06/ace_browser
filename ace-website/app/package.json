@@ -4,13 +4,12 @@
   "version": "1.0.0",
   "scripts": {
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "dev": "astro dev",
+    "test": "astro build && node --test tests/site.test.mjs"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "^5.3.2",
-    "@fontsource/eb-garamond": "^5.3.1",
-    "@tailwindcss/vite": "^4.1.0",
-    "astro": "^5.0.0",
-    "tailwindcss": "^4.1.0"
+    "astro": "^5.0.0"
   }
 }

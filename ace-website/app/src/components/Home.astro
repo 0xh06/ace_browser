@@ -1,0 +1,131 @@
+---
+import Icon from './Icon.astro';
+import Demo from './Demo.astro';
+import { locale, version, installer } from '../data/siteContent';
+const { lang } = Astro.props;
+const { t, path } = locale(lang);
+const faq = [
+  [
+    t('Sur quels appareils utiliser ACE ?', 'Where can I use ACE?'),
+    t(
+      'La bêta est disponible pour Windows 10 et 11 sur les ordinateurs x64. Elle utilise le moteur Microsoft Edge WebView2. L’interface du navigateur est en français.',
+      'The beta runs on Windows 10 and 11 on x64 computers. It uses Microsoft Edge WebView2. The browser interface is in French.',
+    ),
+  ],
+  [
+    t('Puis-je essayer ACE sans l’installer ?', 'Can I try ACE without installing it?'),
+    t(
+      'Oui. La page de téléchargement propose une version autonome. Ouvrez ACE.exe pour lancer le navigateur. Les préférences sont enregistrées sur votre PC.',
+      'Yes. Choose the standalone version on the download page and open ACE.exe. Preferences are saved on your computer.',
+    ),
+  ],
+  [
+    t('Comment retrouver mes onglets au démarrage ?', 'How do I restore my tabs?'),
+    t(
+      'Dans Paramètres, sélectionnez « Restaurer les onglets » dans la rubrique « Au démarrage ». Les onglets privés restent exclus de la session.',
+      'In Paramètres, choose “Restaurer les onglets” under “Au démarrage”. Private tabs are excluded from session restore.',
+    ),
+  ],
+  [
+    t('Que garde ACE après une session privée ?', 'What stays after a private session?'),
+    t(
+      'Les onglets privés ne figurent ni dans l’historique ACE ni dans la liste des onglets à rouvrir. Les fichiers téléchargés restent sur votre ordinateur.',
+      'Private tabs stay out of ACE history and the recently closed list. Downloaded files remain on your device.',
+    ),
+  ],
+];
+---
+
+<section class="hero">
+  <div class="landscape"></div>
+  <div class="intro wrap">
+    <a class="release" href={path('release-notes')}>
+      <i></i>ACE {version} {t('bêta', 'beta')}
+      <Icon name="arrow" size={15} />
+    </a>
+    <h1>{t('Le web à votre rythme', 'The web at your pace')}<span>.</span></h1>
+    <p>
+      {t(
+        'Un navigateur Windows pour organiser vos onglets, séparer vos projets et garder l’essentiel sous les yeux.',
+        'A Windows browser that keeps your tabs organized, your projects separate and the pages you need in sight.',
+      )}
+    </p>
+    <div class="actions">
+      <a class="btn primary" href={installer.url} download>
+        <Icon name="windows" size={18} />
+        <span>
+          {t('Télécharger', 'Download')}
+          <span class="os">{t(' pour Windows', ' for Windows')}</span>
+        </span>
+      </a>
+      <a class="btn outline" href="#features">
+        <Icon name="play" size={17} />
+        {t('Voir la démo', 'Try the demo')}
+      </a>
+    </div>
+    <a class="format" href={path('download')}>
+      {t('Windows 10 et 11', 'Windows 10 and 11')} · x64 · {t('Autres options', 'More options')}{' '}
+      <Icon name="arrow" size={13} />
+    </a>
+  </div>
+  <button
+    class="preview"
+    id="enlarge"
+    aria-label={t('Agrandir la capture d’écran d’ACE', 'Enlarge ACE screenshot')}
+    aria-haspopup="dialog"
+  >
+    <img
+      src="/images/ace.png"
+      width="1920"
+      height="1230"
+      alt={t(
+        'Accueil d’ACE avec barre d’onglets verticale et raccourcis',
+        'ACE home screen with vertical tabs and shortcuts',
+      )}
+      fetchpriority="high"
+    />
+    <span>
+      <Icon name="expand" size={19} />
+    </span>
+  </button>
+  <dialog aria-label={t('Capture d’écran d’ACE', 'ACE screenshot')}>
+    <button aria-label={t('Fermer', 'Close')}>
+      <Icon name="close" />
+    </button>
+    <img
+      src="/images/ace.png"
+      width="1920"
+      height="1230"
+      alt={t('Nouvel onglet dans ACE', 'New tab in ACE')}
+    />
+  </dialog>
+</section>
+<Demo lang={lang} />
+<section class="faq wrap">
+  <h2>{t('Questions fréquentes', 'Common questions')}</h2>
+  <div>
+    {faq.map(([q, a]) => (
+      <details>
+        <summary>
+          {q}
+          <Icon name="plus" />
+        </summary>
+        <p>{a}</p>
+      </details>
+    ))}
+  </div>
+</section>
+<section class="end">
+  <h2>{t('Essayez ACE', 'Try ACE')}</h2>
+  <a class="btn primary" href={path('download')}>
+    <Icon name="windows" size={18} />
+    {t('Télécharger pour Windows', 'Download for Windows')}
+  </a>
+</section>
+<script>
+  const modal = document.querySelector('dialog')!;
+  document.querySelector('#enlarge')!.addEventListener('click', () => modal.showModal());
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal || (e.target as Element).closest('button')) modal.close();
+  });
+</script>

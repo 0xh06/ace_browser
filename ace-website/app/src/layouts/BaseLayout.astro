@@ -2,39 +2,43 @@
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
-
-interface Props {
-  title: string;
-  description?: string;
-}
-
-const {
-  title,
-  description = 'Beautifully designed, privacy-focused, and packed with features.',
-} = Astro.props;
+import { locale } from '../data/siteContent';
+const { route, lang, title, description } = Astro.props;
+const { path, t } = locale(lang);
+const absolute = (pathname: string) => (Astro.site ? new URL(pathname, Astro.site).href : pathname);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/ace.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#fdf3e1" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={absolute('/images/ace.png')} />
+    <meta property="og:locale" content={t('fr_FR', 'en_US')} />
+    {Astro.site && <link rel="canonical" href={absolute(path(route))} />}
+    <link rel="alternate" hreflang="fr" href={absolute(path(route, 'fr'))} />
+    <link rel="alternate" hreflang="en" href={absolute(path(route, 'en'))} />
+    <link rel="icon" type="image/svg+xml" href="/ace.svg" />
     <script is:inline>
       try {
-        if (localStorage.getItem('ace-theme') === 'dark') {
-          document.documentElement.classList.add('dark');
-        }
+        document.documentElement.classList.toggle('dark', localStorage.getItem('ace-theme') === 'dark');
       } catch {}
     </script>
   </head>
-  <body class="min-h-screen flex flex-col">
-    <Navbar />
-    <div class="flex-1">
+  <body class={route ? 'inner' : 'front'}>
+    <a class="skip" href="#main">
+      {t('Aller au contenu', 'Skip to content')}
+    </a>
+    <Navbar lang={lang} route={route} />
+    <main id="main">
       <slot />
-    </div>
-    <Footer />
+    </main>
+    <Footer lang={lang} />
   </body>
 </html>
