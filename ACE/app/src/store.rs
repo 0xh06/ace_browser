@@ -5,6 +5,9 @@ use std::path::PathBuf;
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 pub fn root() -> Result<PathBuf> {
+    crate::profiles::root()
+}
+pub fn base() -> Result<PathBuf> {
     let dir = if let Some(path) = std::env::var_os("ACE_PROFILE") {
         PathBuf::from(path)
     } else {
@@ -19,7 +22,10 @@ pub struct Database(Connection);
 impl Database {
     pub fn open() -> Result<Self> {
         let db = Self::init(Connection::open(root()?.join("ace.sqlite"))?)?;
-        if db.load()?.is_null() && std::env::var_os("ACE_PROFILE").is_none() {
+        if db.load()?.is_null()
+            && std::env::var_os("ACE_PROFILE").is_none()
+            && crate::profiles::current().is_empty()
+        {
             if let Some(dir) = std::env::var_os("APPDATA") {
                 let legacy = PathBuf::from(dir).join("ACE/Settings/settings.json");
                 if legacy.is_file() {

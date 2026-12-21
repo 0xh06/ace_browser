@@ -5,8 +5,10 @@ mod app;
 mod assistant;
 mod desktop;
 mod engine;
+mod integrations;
 mod mechanics;
 mod page;
+mod profiles;
 mod search;
 mod self_test;
 mod sharing;
@@ -16,8 +18,8 @@ mod update;
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.first().is_some_and(|arg| arg == "--apply-ace-update") {
-        if update::apply().is_err() {
-            update::notify_failure();
+        if let Err(err) = update::apply() {
+            update::notify_failure("Installation", err.as_ref());
             std::process::exit(1);
         }
         return;

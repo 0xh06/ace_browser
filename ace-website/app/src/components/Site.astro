@@ -54,6 +54,41 @@ const pages = {
     description: 'ACE ' + version + ' · ' + t('Bêta pour Windows x64', 'Windows x64 beta'),
     sections: [
       [
+        t('Des profils indépendants', 'Separate profiles'),
+        t(
+          'Dans Profils, créez une fenêtre de travail avec ses propres comptes, favoris, extensions et réglages. Le profil principal conserve vos données existantes. Chaque profil peut contenir plusieurs espaces.',
+          'Open Profiles to create a work window with separate accounts, bookmarks, extensions and settings. Your main profile keeps your existing data. Each profile can contain several workspaces.',
+        ),
+      ],
+      [
+        t('Extensions et permissions', 'Extensions and permissions'),
+        t(
+          'Activez les extensions dans Paramètres, relancez le profil et sélectionnez le dossier d’une extension Manifest V3 compatible avec WebView2. Sur un site HTTPS, ouvrez Permissions du site pour bloquer ou réinitialiser la caméra, le micro, la position et les notifications.',
+          'Enable extensions in Settings, reopen the profile and select a compatible WebView2 Manifest V3 extension folder. On HTTPS sites, open Site permissions to block or reset camera, microphone, location and notification access.',
+        ),
+      ],
+      [
+        t('Moins d’onglets en double', 'Fewer duplicate tabs'),
+        t(
+          'Avec Ctrl+K, cherchez « Fermer les doublons » pour vérifier les onglets à fermer. Le mode économie d’énergie coupe les aperçus et suspend les onglets inactifs après deux minutes. Alt+V détache une vidéo sur les sites compatibles.',
+          'Press Ctrl+K and search for “Fermer les doublons” to review duplicate tabs. Energy saver turns off previews and suspends idle tabs after two minutes. Alt+V pops out a video on supported sites.',
+        ),
+      ],
+      [
+        t('Un accueil personnalisé', 'A personal start page'),
+        t(
+          'Le premier lancement propose un choix de thème et de moteur. Importez votre fond d’écran dans Personnaliser. Dans ACE AI, vous pouvez poser une question sur une page, corriger ou reformuler une sélection avec Ollama.',
+          'Choose a theme and search engine on first launch. Import your wallpaper from Customize. With Ollama, ACE AI can answer questions about a page or proofread and rewrite selected text.',
+        ),
+      ],
+      [
+        t('Installation sous Windows', 'Windows installation'),
+        t(
+          'La 0.6.0 distingue une demande de redémarrage de Windows et une erreur de relance. Elle réessaie si Windows Installer est occupé. Si la mise à jour depuis une ancienne version échoue, fermez ACE et lancez le dernier MSI sans désinstaller le navigateur.',
+          'Version 0.6.0 distinguishes a Windows reboot request from a browser relaunch failure. It retries when Windows Installer is busy. If an older version fails to update, close ACE and run the latest MSI without uninstalling the browser.',
+        ),
+      ],
+      [
         t('Lire sans perdre le fil', 'Keep your place while reading'),
         t(
           'Avec Alt+clic, ACE Peek ouvre un lien à côté de la page. Ctrl+M masque les barres pour lire en mode Focus et Échap les rétablit. Pour ouvrir un PDF de votre PC dans un onglet privé, appuyez sur Ctrl+O.',
@@ -159,6 +194,13 @@ const pages = {
         t(
           'Le profil local conserve vos réglages, favoris, onglets standards et jusqu’à 300 adresses distinctes. La page Historique affiche les 60 derniers jours. Effacer cet historique ne supprime pas les données de sites gérées par WebView2.',
           'The local profile stores preferences, bookmarks, standard tabs and up to 300 unique addresses. History shows the last 60 days. Clearing ACE history does not remove site data managed by WebView2.',
+        ),
+      ],
+      [
+        t('Profils locaux et extensions', 'Local profiles and extensions'),
+        t(
+          'Les profils séparent les données dans votre compte Windows. Toute personne utilisant ce compte peut ouvrir vos profils. ACE conserve une copie locale de votre fond d’écran importé. Les extensions sont désactivées par défaut. Une extension peut lire et modifier les sites visités selon ses autorisations.',
+          'Profiles keep data separate within your Windows account. Anyone using this account can open your profiles. ACE stores a local copy of imported wallpaper. Extensions are off by default. An extension may read or change pages you visit depending on its permissions.',
         ),
       ],
       [

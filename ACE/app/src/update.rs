@@ -19,9 +19,13 @@ use std::{
     process::{Command, Stdio},
     time::Duration,
 };
-use windows::Win32::{
-    Foundation::{CloseHandle, WAIT_OBJECT_0},
-    System::Threading::{OpenProcess, WaitForSingleObject, PROCESS_SYNCHRONIZE},
+use windows::{
+    core::HSTRING,
+    Win32::{
+        Foundation::{CloseHandle, WAIT_OBJECT_0},
+        System::Threading::{OpenProcess, WaitForSingleObject, PROCESS_SYNCHRONIZE},
+        UI::WindowsAndMessaging::{MessageBoxW, MB_ICONINFORMATION, MB_ICONWARNING},
+    },
 };
 
 const BASE: &str = "https://ace-browser-rho.vercel.app/downloads/";
@@ -191,7 +195,20 @@ struct Plan {
 }
 
 fn locked(path: &Path) -> Result<File> {
-    Ok(OpenOptions::new().read(true).share_mode(1).open(path)?)
+    Ok(retry_sharing(|| {
+        OpenOptions::new().read(true).share_mode(1).open(path)
+    })?)
+}
+fn retry_sharing<T>(mut attempt: impl FnMut() -> std::io::Result<T>) -> std::io::Result<T> {
+    for _ in 0..10 {
+        match attempt() {
+            Err(e) if matches!(e.raw_os_error(), Some(32 | 33)) => {
+                std::thread::sleep(Duration::from_millis(200));
+            }
+            result => return result,
+        }
+    }
+    attempt()
 }
 fn read(file: &File) -> Result<Vec<u8>> {
     let mut bytes = Vec::new();
@@ -259,6 +276,39 @@ fn replace_portable(target: &Path, bytes: &[u8]) -> Result<()> {
     Ok(())
 }
 
+#[derive(Debug, PartialEq)]
+enum Installation {
+    Complete,
+    Reboot,
+}
+
+fn run_installer(
+    mut run: impl FnMut() -> std::io::Result<i32>,
+    delay: Duration,
+) -> Result<Installation> {
+    for attempt in 0..=3 {
+        let code = run()?;
+        match code {
+            0 => return Ok(Installation::Complete),
+            3010 | 1641 => return Ok(Installation::Reboot),
+            1618 if attempt < 3 => std::thread::sleep(delay),
+            _ => {
+                let detail = match code {
+                    1602 => "Installation annulée.",
+                    1603 => "Windows a interrompu l’installation. Ferme les autres fenêtres ACE puis relance le MSI.",
+                    1618 => "Une autre installation est en cours. Attends sa fin puis réessaie.",
+                    1619 | 1620 => "Windows ne peut pas ouvrir le paquet. Télécharge le MSI depuis le site ACE.",
+                    1625 => "Une règle de ce PC interdit l’installation. Contacte son administrateur.",
+                    1638 => "Une autre version existe déjà. Vérifie la version dans À propos.",
+                    _ => "Vérifie le journal Application de Windows, source MsiInstaller.",
+                };
+                return Err(format!("Windows Installer (MSI {code}) · {detail}").into());
+            }
+        }
+    }
+    unreachable!()
+}
+
 pub fn apply() -> Result<()> {
     let plan: Plan = serde_json::from_reader(std::io::stdin().take(32768))?;
     let data = manifest(&plan.signed)?;
@@ -281,47 +331,69 @@ pub fn apply() -> Result<()> {
         return Err("Mise à jour incompatible".into());
     }
     wait_for_parent(plan.parent)?;
-    if read(&locked(&plan.target)?)? != fs::read(this)? {
+    let current = read(&locked(&plan.target)?)?;
+    // A second window may already have installed this exact signed release.
+    if data.exe.check(&current).is_ok() {
+        return Ok(());
+    }
+    if current != fs::read(this)? {
         return Err("Version locale modifiée".into());
     }
     let file = locked(&plan.package)?;
     let bytes = read(&file)?;
-    if installed(&plan.target) {
+    let installation = if installed(&plan.target) {
         data.msi.check(&bytes)?;
         let installer = PathBuf::from(env::var_os("SystemRoot").ok_or("Windows absent")?)
             .join("System32/msiexec.exe");
-        let status = Command::new(installer)
-            .arg("/i")
-            .arg(&plan.package)
-            .args([
-                "/passive",
-                "/norestart",
-                "MSIRESTARTMANAGERCONTROL=DisableShutdown",
-            ])
-            .status()?;
-        if !status.success() && status.code() != Some(3010) {
-            return Err("Installation interrompue".into());
-        }
+        let mut command = Command::new(installer);
+        command.arg("/i").arg(&plan.package).args([
+            "/passive",
+            "/norestart",
+            "MSIRESTARTMANAGERCONTROL=DisableShutdown",
+        ]);
+        run_installer(
+            || command.status().map(|s| s.code().unwrap_or(-1)),
+            Duration::from_secs(4),
+        )?
     } else {
         data.exe.check(&bytes)?;
         replace_portable(&plan.target, &bytes)?;
-    }
+        Installation::Complete
+    };
     drop(file);
     let _ = fs::remove_file(&plan.package);
+    if installation == Installation::Reboot {
+        notice("Windows doit redémarrer pour terminer la mise à jour d’ACE. Enregistre ton travail et redémarre le PC quand tu es prêt.",false);
+        return Ok(());
+    }
     let guard = locked(&plan.target)?;
-    data.exe.check(&read(&guard)?)?;
+    data.exe.check(&read(&guard)?).map_err(|_| "La version installée ne correspond pas à la version attendue. Réinstalle ACE depuis le site officiel.")?;
     if plan.restart {
-        Command::new(&plan.target).spawn()?;
+        if let Err(err) = retry_sharing(|| Command::new(&plan.target).spawn()) {
+            notice(&format!("ACE {} est installé. La relance automatique a échoué. Ouvre ACE manuellement.\n\n{err}",data.version),true);
+        }
     }
     Ok(())
 }
 
-pub fn notify_failure() {
+fn notice(text: &str, warning: bool) {
     unsafe {
-        windows::Win32::UI::WindowsAndMessaging::MessageBoxW(
-            None, windows::core::w!("La mise à jour n’a pas abouti. Ferme toutes les fenêtres ACE et réessaie depuis À propos, ou utilise le téléchargement manuel."),
-            windows::core::w!("Mise à jour ACE"), windows::Win32::UI::WindowsAndMessaging::MB_ICONWARNING);
+        MessageBoxW(
+            None,
+            &HSTRING::from(text),
+            windows::core::w!("Mise à jour ACE"),
+            if warning {
+                MB_ICONWARNING
+            } else {
+                MB_ICONINFORMATION
+            },
+        );
     }
+}
+
+pub fn notify_failure(stage: &str, error: &dyn std::error::Error) {
+    let text = format!("ACE {CURRENT} · {stage}\n\n{error}\n\nVérifie la version dans À propos. Téléchargement manuel sur https://ace-browser-rho.vercel.app/download/");
+    notice(&text, true);
 }
 
 #[cfg(test)]
@@ -362,6 +434,45 @@ mod tests {
         assert!(!newer("0.3.9", "0.4.0").unwrap());
         assert!(newer("0.10.0", "0.9.0").unwrap());
         assert!(newer("bad", "0.4.0").is_err());
+    }
+    #[test]
+    fn msi_success_reboot_and_transient_contention() {
+        for code in [3010, 1641] {
+            assert_eq!(
+                run_installer(|| Ok(code), Duration::ZERO).unwrap(),
+                Installation::Reboot
+            );
+        }
+        let mut codes = [1618, 1618, 0].into_iter();
+        assert_eq!(
+            run_installer(|| Ok(codes.next().unwrap()), Duration::ZERO).unwrap(),
+            Installation::Complete
+        );
+        assert_eq!(codes.len(), 0);
+    }
+    #[test]
+    fn msi_reports_exact_failure_and_bounds_retries() {
+        for code in [1602, 1603, 1618, 1619, 1620, 1625, 1638, 9999] {
+            let mut attempts = 0;
+            let err = run_installer(
+                || {
+                    attempts += 1;
+                    Ok(code)
+                },
+                Duration::ZERO,
+            )
+            .unwrap_err();
+            assert_eq!(attempts, if code == 1618 { 4 } else { 1 });
+            assert!(err.to_string().contains(&format!("MSI {code}")));
+        }
+    }
+    #[test]
+    fn sharing_failure_retries_only_transient_locks() {
+        let mut codes = [32, 33, 5].into_iter();
+        let err =
+            retry_sharing::<()>(|| Err(std::io::Error::from_raw_os_error(codes.next().unwrap())))
+                .unwrap_err();
+        assert_eq!(err.raw_os_error(), Some(5));
     }
     #[test]
     fn portable_atomic_upgrade() {

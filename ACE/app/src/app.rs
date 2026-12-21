@@ -12,7 +12,7 @@ use tao::{
 };
 use wry::{
     dpi::{LogicalPosition, LogicalSize as ViewSize},
-    Rect, WebContext, WebView, WebViewBuilder, WebViewBuilderExtWindows,
+    Rect, WebContext, WebView, WebViewBuilder, WebViewBuilderExtWindows, WebViewExtWindows,
 };
 
 pub enum Event {
@@ -37,6 +37,7 @@ fn html() -> String {
         .replace("/*MODEL*/", include_str!("../ui/model.js"))
         .replace("/*SEARCH*/", include_str!("../ui/search.js"))
         .replace("/*FEATURES*/", include_str!("../ui/features.js"))
+        .replace("/*WORKSPACE*/", include_str!("../ui/workspace.js"))
         .replace("/*DESIGN*/", include_str!("../ui/design.css"))
         .replace("/*APP*/", include_str!("../ui/app.js"))
         .replace("<!--MARK-->", include_str!("../assets/mark.svg"))
@@ -56,6 +57,9 @@ fn html() -> String {
 }
 
 struct Browser {
+    session: crate::profiles::Session,
+    manager: Option<WebView>,
+    extensions: bool,
     views: HashMap<u64, WebView>,
     shell: WebView,
     window: Window,
@@ -69,21 +73,83 @@ struct Browser {
     ready: Option<crate::update::Ready>,
 }
 impl Browser {
-    fn finish_update(&mut self, restart: bool) {
-        if (restart || self.automatic)
-            && self
-                .ready
-                .take()
-                .is_some_and(|u| u.launch(restart).is_err())
-        {
-            crate::update::notify_failure();
+    fn finish_update(&mut self, restart: bool) -> bool {
+        if !restart && !self.automatic {
+            return false;
         }
+        if self.ready.is_some() && crate::profiles::other_windows().unwrap_or(true) {
+            if restart {
+                send(
+                    &self.shell,
+                    &json!({"event":"error","message":"Ferme les autres profils ACE, puis relance la mise à jour."}),
+                );
+            }
+            return false;
+        }
+        let Some(ready) = self.ready.take() else {
+            return false;
+        };
+        if let Err(err) = ready.launch(restart) {
+            send(&self.shell, &json!({"event":"update","status":"error"}));
+            crate::update::notify_failure("Préparation", err.as_ref());
+            return false;
+        }
+        true
     }
     fn command(&mut self, msg: Value) -> Result<()> {
         let id = msg["id"].as_u64().unwrap_or_default();
         let url = msg["url"].as_str().unwrap_or_default();
         match msg["action"].as_str().unwrap_or_default() {
             "ready" => send(&self.shell, &self.initial),
+            "profiles" => send(&self.shell, &crate::profiles::info()?),
+            "wallpaper" => {
+                use base64::Engine;
+                use std::io::Write;
+                let image = msg["image"]
+                    .as_str()
+                    .and_then(|s| s.strip_prefix("data:image/jpeg;base64,"))
+                    .filter(|s| s.len() <= 4_000_000)
+                    .ok_or("Image invalide")?;
+                let data = base64::engine::general_purpose::STANDARD.decode(image)?;
+                if !data.starts_with(&[0xff, 0xd8, 0xff]) {
+                    return Err("Image invalide".into());
+                }
+                let dir = store::root()?;
+                let mut file = tempfile::NamedTempFile::new_in(&dir)?;
+                file.write_all(&data)?;
+                file.persist(dir.join("wallpaper.jpg"))?;
+            }
+            "launch-profile" => crate::profiles::launch(&msg)?,
+            "picture" => {
+                if let Some(view) = self.views.get(&id) {
+                    let p = self.proxy.clone();
+                    view.evaluate_script_with_callback(r#"(()=>{
+                        if(document.pictureInPictureElement){document.exitPictureInPicture().catch(()=>{});return true;}
+                        const v=[...document.querySelectorAll("video")].find(v=>!v.paused&&v.readyState>0&&!v.disablePictureInPicture);
+                        if(!v||!document.pictureInPictureEnabled)return false;
+                        v.requestPictureInPicture().catch(()=>{
+                            const b=document.createElement("button");
+                            b.textContent="Ouvrir en vidéo flottante";
+                            b.style.cssText="position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#222;color:white;border-radius:16px;padding:12px;cursor:pointer";
+                            b.onclick=()=>{v.requestPictureInPicture().catch(()=>{});b.remove()};
+                            document.body.appendChild(b);setTimeout(()=>b.remove(),7000);
+                        });
+                        return true;
+                    })()"#,move|raw|emit(&p,json!({"event":"picture","ok":raw=="true"})))?;
+                }
+            }
+            "permission" => {
+                if let Some(view) = self.views.get(&id) {
+                    crate::integrations::permission(view, &msg, self.proxy.clone())?;
+                }
+            }
+            "extensions" | "add-extension" | "remove-extension" if self.extensions => {
+                crate::integrations::extensions(
+                    self.manager.as_ref().ok_or("WebView2 indisponible")?,
+                    &msg,
+                    self.proxy.clone(),
+                )?;
+            }
             "update-mode" => {
                 self.automatic = msg["enable"] == true;
                 if !self.automatic {
@@ -104,8 +170,9 @@ impl Browser {
                 crate::update::start(self.proxy.clone());
             }
             "update-restart" if self.ready.is_some() => {
-                self.finish_update(true);
-                let _ = self.proxy.send_event(Event::Exit(0));
+                if self.finish_update(true) {
+                    let _ = self.proxy.send_event(Event::Exit(0));
+                }
             }
             "suggest" | "search" => {
                 crate::search::start(self.proxy.clone(), &msg, msg["action"] == "suggest")
@@ -147,7 +214,10 @@ impl Browser {
                     let _ = crate::desktop::thumbnail(view, id, self.proxy.clone());
                 }
             }
-            "clear-passwords" => crate::desktop::clear_passwords(&self.shell, self.proxy.clone())?,
+            "clear-passwords" => crate::desktop::clear_passwords(
+                self.manager.as_ref().unwrap_or(&self.shell),
+                self.proxy.clone(),
+            )?,
             "open-pdf" => {
                 if let Some(path) = rfd::FileDialog::new()
                     .add_filter("PDF", &["pdf"])
@@ -250,10 +320,25 @@ impl Browser {
 }
 
 pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>) -> Result<()> {
+    let session = crate::profiles::Session::open()?;
     let db = Database::open()?;
     let state = db.load()?;
+    let extensions = state["extensions"] == true;
     let automatic = state["auto_updates"] != false;
-    let initial = json!({"event":"init","state":state,"url":url,"view":view,"capture":screenshot.is_some(),"braveApi":crate::search::configured(),"updates":screenshot.is_none() && crate::update::available()});
+    use base64::Engine;
+    let path = store::root()?.join("wallpaper.jpg");
+    let wallpaper = if path.metadata().is_ok_and(|m| m.len() <= 3_000_000) {
+        std::fs::read(path).ok().map(|data| {
+            format!(
+                "data:image/jpeg;base64,{}",
+                base64::engine::general_purpose::STANDARD.encode(data)
+            )
+        })
+    } else {
+        None
+    };
+    let initial = json!({"event":"init","wallpaper":wallpaper,"state":state,"url":url,"view":view,"capture":screenshot.is_some(),"braveApi":crate::search::configured(),"updates":screenshot.is_none() && crate::update::available() && crate::profiles::current().is_empty(),
+        "profiles":crate::profiles::info()?,"extensions":extensions,"first":state.is_null() && url.is_none() && view.is_none() && screenshot.is_none(),"interrupted":session.interrupted});
     let events = EventLoopBuilder::<Event>::with_user_event().build();
     let proxy = events.create_proxy();
     let icon = image::load_from_memory(include_bytes!("../assets/icon.png"))?.into_rgba8();
@@ -272,7 +357,16 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
     let p = proxy.clone();
     let mut context = WebContext::new(Some(store::root()?.join("WebView2")));
     let bootstrap = std::cell::Cell::new(true);
-    let shell = WebViewBuilder::new_with_web_context(&mut context)
+    let builder = WebViewBuilder::new_with_web_context(&mut context);
+    // Extension code belongs to the browsing profile, never the privileged interface.
+    let builder = if extensions {
+        builder
+            .with_browser_extensions_enabled(true)
+            .with_profile_name("ACEInterface")
+    } else {
+        builder
+    };
+    let shell = builder
         .with_transparent(true)
         .with_browser_accelerator_keys(false)
         .with_hotkeys_zoom(false)
@@ -287,7 +381,22 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
         })
         .with_html(html())
         .build(&window)?;
+    let manager = if extensions {
+        Some(
+            WebViewBuilder::new()
+                .with_environment(shell.environment())
+                .with_visible(false)
+                .with_focused(false)
+                .with_url("about:blank")
+                .build_as_child(&window)?,
+        )
+    } else {
+        None
+    };
     let mut browser = Browser {
+        session,
+        manager,
+        extensions,
         views: HashMap::new(),
         shell,
         window,
@@ -352,6 +461,7 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
                 }
             }
             TaoEvent::UserEvent(Event::Exit(code)) => {
+                if code==0 { browser.session.finish(); }
                 if code==0 { browser.finish_update(false); }
                 *flow = ControlFlow::ExitWithCode(code);
             }
@@ -359,6 +469,7 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
                 event: WindowEvent::CloseRequested,
                 ..
             } => {
+                browser.session.finish();
                 browser.finish_update(false);
                 *flow = ControlFlow::Exit;
             }

@@ -6,7 +6,7 @@ Navigateur Windows x64 en Rust et WebView2, avec interface en français.
 
 ## Lancement
 
-Depuis la 0.4.0, ouvre **À propos** pour vérifier la mise à jour vers la 0.5.0. Depuis la 0.3.0 ou une version antérieure, ferme ACE et lance **ACE-0.5.0-x64.msi**. L’installateur met à niveau le compte Windows actuel. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
+Depuis la 0.4.0, ouvre **À propos** dans le profil principal pour vérifier la mise à jour vers la 0.6.0. Si une ancienne version affiche une erreur ou si tu utilises la 0.3.0 ou une version antérieure, ferme toutes les fenêtres ACE et lance **ACE-0.6.0-x64.msi** sans désinstaller l’ancienne version. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
 
 Le runtime Microsoft Edge WebView2 est nécessaire. Le MSI et l’exécutable ne portent pas de signature Authenticode. Windows peut afficher un avertissement lors de l’installation initiale.
 
@@ -35,7 +35,16 @@ Dans **Paramètres → Mises à jour**, tu peux désactiver les vérifications a
 | Ctrl+F | Chercher dans la page web qui a le focus |
 | F11 | Basculer en plein écran |
 
-### Nouveautés de la 0.5.0
+### Nouveautés de la 0.6.0
+
+- **Profils** ouvre une fenêtre par profil avec ses propres comptes, favoris, historique et réglages. Le profil principal conserve tes données. Tous les profils restent accessibles depuis ton compte Windows.
+- **Extensions** se règle dans Paramètres. Active la fonctionnalité, ferme puis rouvre le profil. Choisis le dossier d’une extension Manifest V3 compatible avec WebView2 et vérifie sa provenance. Garde ce dossier sur ton disque.
+- **Ctrl+K** permet de rechercher les doublons, de gérer les permissions des sites HTTPS et d’ouvrir les outils de développement. **Alt+V** active la vidéo flottante sur les sites compatibles.
+- **Économie d’énergie** suspend les onglets inactifs après deux minutes et désactive les miniatures. Dans **Personnaliser**, importe une image PNG, JPEG ou WebP de 12 Mo maximum comme fond d’écran.
+- **ACE AI** peut répondre à une question sur la page, corriger ou reformuler un texte avec Ollama. Pour limiter le contenu analysé, sélectionne le passage avant d’ouvrir ACE AI.
+- **Mises à jour** réessaie lorsque Windows Installer est occupé. Ferme les profils supplémentaires avant de redémarrer depuis le profil principal. Les nouvelles indications de diagnostic seront disponibles pour les mises à jour lancées par la 0.6.0.
+
+### Fonctions de la 0.5.0
 
 - **ACE Boost** affiche la mémoire des processus de rendu. Plusieurs onglets peuvent partager un processus. Les additionner compterait une partie de la mémoire plusieurs fois. Choisis le délai de mise en veille dans les paramètres.
 - **Personnaliser** donne accès aux fonds d’écran et aux raccourcis de l’accueil. Les paramètres proposent aussi la réduction automatique de la barre latérale, les miniatures et Mica sur les systèmes compatibles.

@@ -43,6 +43,7 @@ pub fn create(
     let (p1, p2, p3, p4) = (proxy.clone(), proxy.clone(), proxy.clone(), proxy.clone());
     let builder = WebViewBuilder::new()
         .with_environment(shell.environment())
+        .with_devtools(true)
         .with_incognito(private)
         .with_visible(false)
         .with_focused(false);
@@ -58,6 +59,12 @@ pub fn create(
             const link=e.target.closest?.('a[href]');
             if(link && /^https?:$/.test(link.protocol)){ e.preventDefault();e.stopImmediatePropagation();window.open(link.href,'_blank','noopener'); }
         },true)"#)
+        .with_initialization_script(r#"document.addEventListener('keydown',e=>{
+            if(!e.isTrusted||!e.altKey||e.ctrlKey||e.shiftKey||e.code!=='KeyV'||e.repeat)return;
+            const v=[...document.querySelectorAll('video')].find(v=>!v.paused&&v.readyState>0&&!v.disablePictureInPicture);
+            if(document.pictureInPictureElement)document.exitPictureInPicture().catch(()=>{});
+            else if(v&&document.pictureInPictureEnabled)v.requestPictureInPicture().catch(()=>{});
+        })"#)
         .with_navigation_handler(move |s| {
             if pdf {return s.split('#').next()==Some(source.as_str())}
             allowed(&s) || s == "about:blank" || (diagnostic && s.starts_with("data:text/html"))
@@ -255,6 +262,7 @@ pub fn control(view: &WebView, action: &str, scale: f64) -> Result<()> {
         "zoom" => view.zoom(scale.clamp(0.5, 2.5))?,
         "focus" => view.focus()?,
         "stop" => unsafe { view.webview().Stop()? },
+        "devtools"=>unsafe {view.webview().OpenDevToolsWindow()?},
         "downloads" => unsafe {
             view.webview()
                 .cast::<ICoreWebView2_9>()?

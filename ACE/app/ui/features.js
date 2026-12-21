@@ -9,6 +9,12 @@ let side = null,
   latestNotice = null;
 let previewTimer, noticeTimer;
 const toolsList = [
+  ["profiles", "Profils", "space"],
+  ["extensions", "Extensions", "panel"],
+  ["duplicates", "Fermer les doublons", "split"],
+  ["picture", "Vidéo flottante", "peek", "Alt+V"],
+  ["permissions", "Permissions du site", "lock"],
+  ["devtools", "Outils de développement", "document", "F12"],
   ["focus-mode", "ACE Focus", "full", "Ctrl+M"],
   ["boost", "ACE Boost", "pulse"],
   ["peek", "ACE Peek", "peek", "Alt+clic"],
@@ -28,8 +34,10 @@ function featureOptions() {
       waves: "Ondes",
       aurora: "Aurore",
       plain: "Uni",
+      ...(personalWall ? { custom: "Mon image" } : {}),
     }) +
     setting("Mica · Windows 11", "mica", toggle) +
+    setting("Barre latérale flottante", "floating", toggle) +
     setting(
       "Réduction automatique de la barre latérale",
       "auto_sidebar",
@@ -48,6 +56,8 @@ function featureOptions() {
       "sync",
     ) +
     "<h2>Lecture et ressources</h2>" +
+    setting("Économie d’énergie", "saver", toggle) +
+    '<p class="muted">Suspend les onglets inactifs après deux minutes et coupe les miniatures. Les lectures et les téléchargements restent actifs.</p>' +
     setting("Traduction automatique en français", "auto_translate", toggle) +
     '<p class="muted">Ollama et qwen3:4b sont nécessaires. Les pages en langue étrangère sont traduites dans le volet ACE AI. Le mode privé exclut la traduction automatique.</p>' +
     btn("assistant", "Configurer ACE AI", "spark") +
@@ -61,7 +71,13 @@ function featureOptions() {
   );
 }
 function featureAppearance() {
-  document.body.dataset.wall = s.wallpaper;
+  document.body.classList.toggle("floating", s.floating && s.vertical_tabs);
+  document.body.classList.toggle("saver", s.saver);
+  document.body.dataset.wall =
+    s.wallpaper === "custom" ? "alpine" : s.wallpaper;
+  if (s.wallpaper === "custom" && personalWall)
+    document.body.style.setProperty("--sky", 'url("' + personalWall + '")');
+  else document.body.style.removeProperty("--sky");
   document.body.classList.toggle(
     "auto-hide",
     !!s.auto_sidebar && s.vertical_tabs && !s.collapsed,
@@ -133,13 +149,16 @@ function assistantMenu() {
       (canRead
         ? btn("analyze", "Résumer", "document", "", "summary") +
           btn("analyze", "Expliquer", "spark", "", "explain") +
+          btn("ask-page", "Poser une question sur cette page", "search") +
+          btn("analyze", "Corriger le texte", "edit", "", "correct") +
+          btn("analyze", "Reformuler le texte", "edit", "", "rewrite") +
           btn("analyze", "Traduire en français", "globe", "", "translate")
         : "<p>Ouvre une page web pour lire son contenu.</p>") +
       '<p class="muted">Le texte sélectionné ou les 12 000 premiers caractères du contenu principal sont traités sur cet ordinateur. Vérifie les réponses importantes.</p>' +
       aiHelp(),
   );
 }
-function analyze(mode) {
+function analyze(mode, question) {
   const t = active();
   if (
     !t.url ||
@@ -158,7 +177,7 @@ function analyze(mode) {
     openSide("ACE AI", '<p class="reading">Analyse en cours…</p>');
   }
   t.aiRequest = ++aiSequence;
-  cmd("assistant", t, { mode, request: t.aiRequest, url: t.url });
+  cmd("assistant", t, { mode, question, request: t.aiRequest, url: t.url });
 }
 function answer(m) {
   const t = active();
@@ -182,7 +201,13 @@ function answer(m) {
   } else if (!side || side.preview) return;
   const title = m.excerpt
     ? "Extraits de la page"
-    : { summary: "Résumé", explain: "Explication" }[m.mode] || "Traduction";
+    : {
+        summary: "Résumé",
+        explain: "Explication",
+        ask: "Réponse",
+        correct: "Correction",
+        rewrite: "Reformulation",
+      }[m.mode] || "Traduction";
   openSide(
     title,
     '<article class="reading">' +
@@ -488,6 +513,12 @@ function featureAction(a, v) {
         "<h2>Protection de la navigation</h2><p>" +
           (t.blocked || 0) +
           " requête(s) bloquée(s) sur cette page.</p>" +
+          (t.private
+            ? ""
+            : "<p>" +
+              profileBlocked +
+              " requête(s) bloquée(s) dans les onglets standards depuis l’ouverture d’ACE.</p>") +
+          btn("permissions", "Permissions du site", "lock") +
           setting("Filtre publicitaire et anti-pistage", "block_ads", {
             true: "Activé",
             false: "Désactivé",
@@ -568,6 +599,7 @@ function featureMessage(m) {
       break;
     case "blocked":
       if (t) t.blocked = (t.blocked || 0) + 1;
+      if (t && !t.private) profileBlocked++;
       break;
     case "unsupported":
       toast(
@@ -631,7 +663,7 @@ function featureMessage(m) {
       }
       break;
     case "thumbnail":
-      if (t && !t.private && s.previews && t.url === m.url) {
+      if (t && !t.private && s.previews && !s.saver && t.url === m.url) {
         t.thumbnail = m.image;
         t.thumbnailAt = Date.now();
       }

@@ -45,6 +45,7 @@ function refreshSites(t) {
 }
 
 function customShortcuts() {
+  pendingWall = "";
   const rows = Array.from({ length: 6 }, (_, i) => {
     const [label, url] = s.shortcuts[i] || ["", ""];
     return (
@@ -66,6 +67,7 @@ function customShortcuts() {
       waves: "Ondes",
       aurora: "Aurore",
       plain: "Uni",
+      ...(personalWall ? { custom: "Mon image" } : {}),
     })
       .map(
         ([value, label]) =>
@@ -78,7 +80,7 @@ function customShortcuts() {
           "</option>",
       )
       .join("") +
-    '</select></label><label class="auto-sites"><input type="checkbox" name="automatic" ' +
+    '</select></label><button type="button" id="pick-wall">Importer une image</button><label class="auto-sites"><input type="checkbox" name="automatic" ' +
     (s.autoShortcuts ? "checked" : "") +
     "> Afficher les sites les plus visités</label>" +
     '<p class="muted">Les sites épinglés restent en premier. Laisse les lignes vides pour un accueil automatique. Les visites privées sont exclues.</p>' +
@@ -103,6 +105,11 @@ function saveShortcuts(form) {
   }
   s.shortcuts = pins;
   s.wallpaper = form.elements.background.value;
+  if (s.wallpaper === "custom" && pendingWall) {
+    personalWall = pendingWall;
+    pendingWall = "";
+    send("wallpaper", { image: personalWall });
+  }
   s.autoShortcuts = form.elements.automatic.checked;
   pruneIcons(s);
   return true;

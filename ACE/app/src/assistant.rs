@@ -94,7 +94,18 @@ pub fn run(view: &WebView, p: Proxy, msg: &Value) -> Result<()> {
     let id = msg["id"].as_u64().unwrap_or_default();
     let number = msg["request"].clone();
     let expected = msg["url"].clone();
+    let question = msg["question"]
+        .as_str()
+        .unwrap_or_default()
+        .trim()
+        .chars()
+        .take(500)
+        .collect::<String>();
+    let query=format!("Réponds à cette question à partir du document uniquement. Si la réponse manque, indique-le. Question : {question}");
     let prompt = match mode.as_str() {
+        "ask" if !question.is_empty()=>query.as_str(),
+        "correct"=>"Corrige l’orthographe et la grammaire du passage. Renvoie uniquement le texte corrigé.",
+        "rewrite"=>"Reformule le passage en français clair, sans ajouter de faits. Renvoie uniquement le texte reformulé.",
         "summary" => "Résume fidèlement les idées principales en cinq phrases maximum.",
         "explain" => {
             "Explique les idées simplement, avec un exemple. Signale les limites du texte."
@@ -104,6 +115,7 @@ pub fn run(view: &WebView, p: Proxy, msg: &Value) -> Result<()> {
         }
         _ => return Err("Commande inconnue".into()),
     };
+    let prompt = prompt.to_owned();
     view.evaluate_script_with_callback(EXTRACT, move |raw| {
         let doc: Value = serde_json::from_str(&raw).unwrap_or_default();
         let mut reply =
@@ -133,9 +145,10 @@ pub fn run(view: &WebView, p: Proxy, msg: &Value) -> Result<()> {
             return;
         }
         let mode = mode.clone();
+        let prompt = prompt.clone();
         let p = p.clone();
         std::thread::spawn(move || {
-            let result = generate("http://127.0.0.1:11434/api/generate", prompt, &text);
+            let result = generate("http://127.0.0.1:11434/api/generate", &prompt, &text);
             BUSY.store(false, Ordering::Release);
             match result {
                 Ok(answer) => reply["text"] = json!(answer),

@@ -19,6 +19,7 @@ function ui(t, initial = {}, braveApi = false, updates = false) {
     .replace("/*MODEL*/", () => read("ui/model.js"))
     .replace("/*SEARCH*/", () => read("ui/search.js"))
     .replace("/*FEATURES*/", () => read("ui/features.js"))
+    .replace("/*WORKSPACE*/", () => read("ui/workspace.js"))
     .replace("/*APP*/", () => read("ui/app.js"));
   const { window: w } = new JSDOM(html, {
     runScripts: "dangerously",
@@ -591,4 +592,55 @@ test("Synchronisation facultative limitée aux favoris", (t) => {
   });
   assert.equal(last().bookmarks.length, 3);
   assert.ok(last().bookmarks.some((b) => b.url === local.url));
+});
+test("Les doublons respectent les onglets actifs et épinglés", (t) => {
+  const { w, messages } = ui(t, {
+    space: "Personnel",
+    active: 1,
+    tabs: [1, 2, 3].map((id) => ({
+      id,
+      space: "Personnel",
+      url: "https://ace.test/",
+      title: "Page",
+      pin: id === 3,
+    })),
+  });
+  w.act("duplicates");
+  w.act("close-duplicates");
+  assert.deepEqual(
+    messages.filter((m) => m.action === "drop").map((m) => m.id),
+    [2],
+  );
+});
+test("Les profils restent distincts des espaces", (t) => {
+  const { w, messages, $ } = ui(t);
+  w.act("profiles");
+  w.aceReceive({
+    event: "profiles",
+    key: "",
+    items: [
+      { key: "", name: "Principal" },
+      { key: "p-test", name: "<Travail>" },
+    ],
+  });
+  assert.ok($("#dialog").textContent.includes("<Travail>"));
+  w.act("launch-profile", "p-test");
+  assert.equal(messages.at(-1).key, "p-test");
+});
+test("Économie d’énergie sans miniatures", (t) => {
+  const { w, $ } = ui(t, { saver: true });
+  assert.ok($("body").classList.contains("saver"));
+  w.act("extensions");
+  assert.equal($('[data-do="confirm-extension"]'), null);
+});
+test("Permission bornée au site actif et aux onglets standards", (t) => {
+  const { w, messages } = ui(t);
+  w.add(false, "https://example.org/path");
+  w.act("permissions");
+  w.act("deny-permission", "camera");
+  assert.equal(messages.at(-1).origin, "https://example.org");
+  assert.equal(messages.at(-1).deny, true);
+  w.add(true, "https://example.org/");
+  w.act("permissions");
+  assert.equal(messages.filter((x) => x.action === "permission").length, 1);
 });

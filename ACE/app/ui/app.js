@@ -228,7 +228,9 @@ function toolbar() {
   send("title", {
     title: t.private
       ? "Navigation privée — ACE"
-      : (t.title || "Nouvel onglet") + " — ACE",
+      : (t.title || "Nouvel onglet") +
+        " — ACE" +
+        (profiles.key ? " · " + profileName() : ""),
   });
 }
 function ensure(t) {
@@ -310,6 +312,7 @@ function switchTo(id) {
     previous &&
     previous.id !== id &&
     s.previews &&
+    !s.saver &&
     previous.live &&
     !previous.private &&
     !previous.asleep &&
@@ -462,6 +465,8 @@ let updatesEnabled = false,
   updateStatus = "idle",
   nextVersion = "";
 function updateOptions() {
+  if (profiles.key)
+    return "<p>Ferme les profils supplémentaires et vérifie les mises à jour dans le profil principal.</p>";
   if (!updatesEnabled)
     return '<p class="muted">Mises à jour disponibles dans la version distribuée sous le nom ACE.exe.</p>';
   return (
@@ -526,6 +531,10 @@ function autoCheck() {
 }
 function settings() {
   return (
+    "<h2>Mon profil</h2>" +
+    btn("profiles", profileName(), "space", "Gérer") +
+    btn("extensions", "Extensions", "panel") +
+    btn("welcome", "Configurer ACE", "spark") +
     "<h2>Apparence</h2>" +
     setting("Thème", "theme", {
       automatic: "Système",
@@ -786,7 +795,7 @@ function act(a, v = "") {
   const t = active(),
     other = byId(v),
     i = Number(v);
-  if (featureAction(a, v)) return;
+  if (workspaceAction(a, v) || featureAction(a, v)) return;
   switch (a) {
     case "update-check":
       if (updatesEnabled) send("update-check", { manual: true });
@@ -1172,6 +1181,21 @@ document.addEventListener("submit", (e) => {
   const f = e.target,
     inputs = Array.from(f.querySelectorAll("input")),
     val = inputs[0].value.trim();
+  if (f.id === "create-profile") {
+    if (val) {
+      dismiss();
+      save();
+      send("launch-profile", { name: val });
+    }
+    return;
+  }
+  if (f.id === "ask-page") {
+    if (val) {
+      dismiss();
+      analyze("ask", val);
+    }
+    return;
+  }
   if (f.id === "peek-form") {
     dismiss();
     peek(target(val, s.search_engine));
@@ -1235,7 +1259,8 @@ document.addEventListener("change", (e) => {
     send("policy", { passwords: s.passwords, block: s.block_ads });
     if (dialog) dismiss();
   }
-  if (k === "previews" && !s.previews)
+  if (k === "extensions") extensionMenu();
+  if ((k === "previews" && !s.previews) || (k === "saver" && s.saver))
     for (const t of s.tabs) delete t.thumbnail;
   if (k === "auto_updates") {
     send("update-mode", { enable: s.auto_updates });
@@ -1321,6 +1346,9 @@ window.aceReceive = (m) => {
   if (m.event === "init") {
     braveApi = !!m.braveApi;
     capture = m.capture;
+    personalWall = m.wallpaper || "";
+    if (m.profiles) profiles = m.profiles;
+    extensionsActive = !!m.extensions;
     updatesEnabled = !!m.updates && !capture;
     s = restore({ suspend: true, ...m.state });
     if (!braveApi && s.search_engine === "ace") s.search_engine = "brave";
@@ -1342,9 +1370,12 @@ window.aceReceive = (m) => {
       setInterval(autoCheck, 6 * 60 * 60 * 1000);
     }
     if (s.syncOn) syncNow();
+    if (m.first) welcome();
+    else if (m.interrupted && !capture && s.restore)
+      toast("Session récupérée après une fermeture inattendue.");
     return;
   }
-  if (featureMessage(m)) return;
+  if (workspaceMessage(m) || featureMessage(m)) return;
   if (m.event === "update") {
     updateStatus = m.status;
     nextVersion = m.version || "";
@@ -1429,9 +1460,15 @@ window.aceReceive = (m) => {
       remember(s, t);
       refreshSites(t);
       if (t === active() && !t.private) {
-        if (s.previews)
+        if (s.previews && !s.saver)
           setTimeout(() => {
-            if (byId(t.id) === t && t === active() && !dialog && s.previews)
+            if (
+              byId(t.id) === t &&
+              t === active() &&
+              !dialog &&
+              s.previews &&
+              !s.saver
+            )
               cmd("thumbnail", t);
           }, 750);
         if (s.auto_translate) analyze("automatic");
@@ -1468,7 +1505,7 @@ window.aceReceive = (m) => {
   }
 };
 setInterval(() => {
-  if (!s?.suspend) return;
+  if (!s || (!s.suspend && !s.saver)) return;
   for (const t of s.tabs)
     if (
       t.live &&
@@ -1479,7 +1516,7 @@ setInterval(() => {
       !t.pdf &&
       t.id !== s.active &&
       t.id !== secondary &&
-      Date.now() - t.used >= Number(s.sleep_minutes) * 60000
+      Date.now() - t.used >= (s.saver ? 2 : Number(s.sleep_minutes)) * 60000
     ) {
       cmd("sleep", t);
       t.asleep = true;
@@ -1493,6 +1530,7 @@ $("#brand").innerHTML = mark() + "<span>ACE</span>";
 $("#plus").innerHTML =
   icon("plus") + "<span>Nouvel onglet</span><kbd>Ctrl T</kbd>";
 $("nav").innerHTML =
+  btn("profiles", "Profils", "space") +
   btn("history", "Historique", "history") +
   btn("bookmarks", "Favoris", "star") +
   btn("settings", "Paramètres", "settings");
