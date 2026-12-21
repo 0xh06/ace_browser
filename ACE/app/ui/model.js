@@ -149,6 +149,14 @@ function restore(raw = {}) {
     search_engine: "brave",
     suggestions: "local",
     auto_updates: true,
+    block_ads: true,
+    passwords: false,
+    wallpaper: "alpine",
+    mica: true,
+    auto_sidebar: false,
+    auto_translate: false,
+    sleep_minutes: 10,
+    previews: true,
     restore: true,
     collapsed: false,
     shortcuts: [],
@@ -199,7 +207,7 @@ function restore(raw = {}) {
 }
 function snapshot(s) {
   const tabs = s.tabs
-    .filter((t) => !t.private && (s.restore || t.pin))
+    .filter((t) => !t.private && !t.pdf && (s.restore || t.pin))
     .map(({ id, title, url, space, pin, group, zoom }) => ({
       id,
       title,
@@ -219,7 +227,7 @@ function closeTab(s, id, closed, newId) {
   const i = s.tabs.findIndex((t) => t.id === id);
   if (i < 0) return;
   const [t] = s.tabs.splice(i, 1);
-  if (!t.private) {
+  if (!t.private && !t.pdf) {
     closed.unshift({
       url: t.url,
       title: t.title,

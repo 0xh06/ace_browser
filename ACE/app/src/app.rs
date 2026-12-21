@@ -30,14 +30,29 @@ fn send(shell: &WebView, data: &Value) {
     let _ = shell.evaluate_script(&format!("window.aceReceive({data})"));
 }
 fn html() -> String {
+    use base64::Engine;
     include_str!("../ui/index.html")
         .replace("/*SHORTCUTS*/", include_str!("../ui/shortcuts.js"))
         .replace("/*STYLE*/", include_str!("../ui/style.css"))
         .replace("/*MODEL*/", include_str!("../ui/model.js"))
         .replace("/*SEARCH*/", include_str!("../ui/search.js"))
+        .replace("/*FEATURES*/", include_str!("../ui/features.js"))
+        .replace("/*DESIGN*/", include_str!("../ui/design.css"))
         .replace("/*APP*/", include_str!("../ui/app.js"))
         .replace("<!--MARK-->", include_str!("../assets/mark.svg"))
         .replace("{{VERSION}}", env!("CARGO_PKG_VERSION"))
+        .replace(
+            "{{ALPES}}",
+            &base64::engine::general_purpose::STANDARD.encode(include_bytes!(
+                "../../../ace-website/app/public/images/alpes.webp"
+            )),
+        )
+        .replace(
+            "{{NUIT}}",
+            &base64::engine::general_purpose::STANDARD.encode(include_bytes!(
+                "../../../ace-website/app/public/images/alpes-night.webp"
+            )),
+        )
 }
 
 struct Browser {
@@ -47,6 +62,7 @@ struct Browser {
     db: Database,
     proxy: Proxy,
     initial: Value,
+    policy: crate::desktop::Policy,
     automatic: bool,
     checking: bool,
     discard_check: bool,
@@ -95,6 +111,76 @@ impl Browser {
                 crate::search::start(self.proxy.clone(), &msg, msg["action"] == "suggest")
             }
             "save" => self.db.save(&msg["state"])?,
+            "sync" | "sync-choose" | "sync-off" => {
+                if crate::sharing::command(&msg, self.proxy.clone()).is_err() {
+                    send(
+                        &self.shell,
+                        &json!({"event":"sync-error","generation":msg["generation"]}),
+                    );
+                }
+            }
+            "assistant" => {
+                if let Some(view) = self.views.get(&id) {
+                    crate::assistant::run(view, self.proxy.clone(), &msg)?;
+                }
+            }
+            "policy" => {
+                self.policy.block.set(msg["block"] != false);
+                self.policy.passwords = msg["passwords"] == true;
+                for view in self.views.values() {
+                    let _ = crate::desktop::preferences(view, &self.policy);
+                }
+            }
+            "mica" => {
+                let ok =
+                    crate::desktop::mica(&self.window, msg["enabled"] == true, msg["dark"] == true);
+                send(&self.shell, &json!({"event":"mica","available":ok}));
+            }
+            "memory" => crate::desktop::memory(&self.shell, &self.views, self.proxy.clone())?,
+            "sleep" => {
+                if let Some(view) = self.views.get(&id) {
+                    crate::engine::sleep(view, id, self.proxy.clone())?;
+                }
+            }
+            "thumbnail" => {
+                if let Some(view) = self.views.get(&id) {
+                    let _ = crate::desktop::thumbnail(view, id, self.proxy.clone());
+                }
+            }
+            "clear-passwords" => crate::desktop::clear_passwords(&self.shell, self.proxy.clone())?,
+            "open-pdf" => {
+                if let Some(path) = rfd::FileDialog::new()
+                    .add_filter("PDF", &["pdf"])
+                    .pick_file()
+                {
+                    if !path
+                        .extension()
+                        .is_some_and(|e| e.eq_ignore_ascii_case("pdf"))
+                    {
+                        return Err("Sélectionne un fichier PDF".into());
+                    }
+                    let src =
+                        url::Url::from_file_path(&path).map_err(|_| "Chemin PDF incorrect")?;
+                    let view = engine::create(
+                        &self.window,
+                        &self.shell,
+                        id,
+                        src.as_str(),
+                        self.proxy.clone(),
+                        engine::Options {
+                            private: true,
+                            diagnostic: false,
+                            policy: &self.policy,
+                            pdf: true,
+                        },
+                    )?;
+                    self.views.insert(id, view);
+                    send(
+                        &self.shell,
+                        &json!({"event":"pdf","id":id,"name":path.file_name().unwrap_or_default().to_string_lossy()}),
+                    );
+                }
+            }
             "open" => {
                 if !engine::allowed(url) {
                     return Err("Adresse non prise en charge".into());
@@ -107,9 +193,14 @@ impl Browser {
                         &self.shell,
                         id,
                         url,
-                        msg["private"] == true,
                         self.proxy.clone(),
-                        self.initial["view"] == "diagnostic" && self.initial["capture"] == true,
+                        engine::Options {
+                            private: msg["private"] == true,
+                            diagnostic: self.initial["view"] == "diagnostic"
+                                && self.initial["capture"] == true,
+                            policy: &self.policy,
+                            pdf: false,
+                        },
                     )?;
                     self.views.insert(id, view);
                 }
@@ -167,6 +258,7 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
     let proxy = events.create_proxy();
     let icon = image::load_from_memory(include_bytes!("../assets/icon.png"))?.into_rgba8();
     let window = WindowBuilder::new()
+        .with_transparent(true)
         .with_title("ACE")
         .with_inner_size(LogicalSize::new(1280., 820.))
         .with_min_inner_size(LogicalSize::new(760., 540.))
@@ -181,7 +273,7 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
     let mut context = WebContext::new(Some(store::root()?.join("WebView2")));
     let bootstrap = std::cell::Cell::new(true);
     let shell = WebViewBuilder::new_with_web_context(&mut context)
-        .with_background_color((24, 24, 27, 255))
+        .with_transparent(true)
         .with_browser_accelerator_keys(false)
         .with_hotkeys_zoom(false)
         .with_navigation_handler(move |url| {
@@ -201,6 +293,10 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
         window,
         db,
         proxy: proxy.clone(),
+        policy: crate::desktop::Policy {
+            block: std::rc::Rc::new(std::cell::Cell::new(state["block_ads"] != false)),
+            passwords: state["passwords"] == true,
+        },
         initial,
         automatic,
         checking: false,

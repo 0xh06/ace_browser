@@ -1,9 +1,10 @@
 [package]
 name = "ace"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2021"
 
 [dependencies]
+rfd = { version = "0.15", default-features = false }
 ring = "0.17.14"
 semver = "1"
 tempfile = "3"
@@ -20,7 +21,7 @@ url = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 windows = { version = "0.62", features = [
-    "Win32_Foundation",
+    "Win32_Foundation", "Win32_Graphics_Dwm", "Win32_System_ProcessStatus",
     "Win32_System_Threading",
     "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_System_Com",
     "Win32_UI_WindowsAndMessaging",

@@ -17,16 +17,27 @@ pub fn allowed(s: &str) -> bool {
     url::Url::parse(s).is_ok_and(|u| matches!(u.scheme(), "https" | "http") && u.host().is_some())
 }
 
+pub struct Options<'a> {
+    pub private: bool,
+    pub diagnostic: bool,
+    pub policy: &'a crate::desktop::Policy,
+    pub pdf: bool,
+}
 pub fn create(
     window: &Window,
     shell: &WebView,
     id: u64,
     url: &str,
-    private: bool,
     proxy: Proxy,
-    diagnostic: bool,
+    options: Options<'_>,
 ) -> Result<WebView> {
-    if !allowed(url) {
+    let Options {
+        private,
+        diagnostic,
+        policy,
+        pdf,
+    } = options;
+    if !(allowed(url) || pdf && url.starts_with("file:///")) {
         return Err("Adresse non prise en charge".into());
     }
     let (p1, p2, p3, p4) = (proxy.clone(), proxy.clone(), proxy.clone(), proxy.clone());
@@ -40,8 +51,15 @@ pub fn create(
     } else {
         builder.with_url(url)
     };
+    let source = url.to_string();
     let view = builder
+        .with_initialization_script(r#"document.addEventListener('click',e=>{
+            if (!e.isTrusted || !e.altKey || e.button!==0) return;
+            const link=e.target.closest?.('a[href]');
+            if(link && /^https?:$/.test(link.protocol)){ e.preventDefault();e.stopImmediatePropagation();window.open(link.href,'_blank','noopener'); }
+        },true)"#)
         .with_navigation_handler(move |s| {
+            if pdf {return s.split('#').next()==Some(source.as_str())}
             allowed(&s) || s == "about:blank" || (diagnostic && s.starts_with("data:text/html"))
         })
         .with_document_title_changed_handler(move |title| {
@@ -59,7 +77,8 @@ pub fn create(
         })
         .with_new_window_req_handler(move |url, _| {
             if allowed(&url) {
-                emit(&p3, json!({"event":"popup", "id":id, "url":url}));
+                let kind=if unsafe{GetKeyState(18)}<0 {"peek"} else {"popup"};
+                emit(&p3, json!({"event":kind, "id":id, "url":url}));
             }
             NewWindowResponse::Deny
         })
@@ -75,6 +94,9 @@ pub fn create(
             );
         })
         .build_as_child(window)?;
+    if !pdf && crate::desktop::attach(&view, id, policy, proxy.clone()).is_err() {
+        emit(&proxy, json!({"event":"unsupported","id":id}));
+    }
 
     // Keep COM calls on the WebView2 thread. Dispatch UI changes through Tao.
     unsafe {
@@ -165,6 +187,7 @@ pub fn create(
                         let alt = GetKeyState(18) < 0;
                         // Ctrl+F stays native, including the empty result case.
                         if key == 122
+                            || key == 27
                             || (ctrl
                                 && !alt
                                 && matches!(
@@ -178,6 +201,9 @@ pub fn create(
                                             | 75
                                             | 76
                                             | 78
+                                            | 79
+                                            | 69
+                                            | 77
                                             | 82
                                             | 84
                                             | 87
@@ -189,7 +215,9 @@ pub fn create(
                                             | 109
                                 ))
                         {
-                            args.SetHandled(true)?;
+                            if key != 27 {
+                                args.SetHandled(true)?;
+                            }
                             emit(
                                 &proxy,
                                 json!({"event":"key","code":key,"shift":shift,"id":id}),
@@ -205,6 +233,20 @@ pub fn create(
     Ok(view)
 }
 
+pub fn sleep(view: &WebView, id: u64, p: Proxy) -> Result<()> {
+    unsafe {
+        view.webview().cast::<ICoreWebView2_3>()?.TrySuspend(
+            &TrySuspendCompletedHandler::create(Box::new(move |status, suspended| {
+                emit(
+                    &p,
+                    json!({"event":"suspended","id":id,"ok":status.is_ok() && suspended}),
+                );
+                Ok(())
+            })),
+        )?;
+    }
+    Ok(())
+}
 pub fn control(view: &WebView, action: &str, scale: f64) -> Result<()> {
     match action {
         "back" => view.go_back()?,
@@ -218,12 +260,16 @@ pub fn control(view: &WebView, action: &str, scale: f64) -> Result<()> {
                 .cast::<ICoreWebView2_9>()?
                 .OpenDefaultDownloadDialog()?
         },
-        "sleep" => unsafe {
-            view.webview()
-                .cast::<ICoreWebView2_3>()?
-                .TrySuspend(&TrySuspendCompletedHandler::create(Box::new(|_, _| Ok(()))))?
+        "mute" | "unmute" => unsafe {view.webview().cast::<ICoreWebView2_8>()?.SetIsMuted(action=="mute")?},
+        "media-toggle"=>view.evaluate_script("for(const e of document.querySelectorAll('audio,video')){if(e.currentTime>0 && !e.ended){if(e.paused)e.play().catch(()=>{});else e.pause();break}}")?,
+        "print" => view.evaluate_script("window.print()")?,
+        "trim" => unsafe {
+            if let Ok(v)=view.webview().cast::<ICoreWebView2_19>(){let _=v.SetMemoryUsageTargetLevel(COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW);}
         },
-        "wake" => unsafe { view.webview().cast::<ICoreWebView2_3>()?.Resume()? },
+        "wake" => unsafe {
+          if let Ok(v)=view.webview().cast::<ICoreWebView2_19>(){let _=v.SetMemoryUsageTargetLevel(COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL);}
+          view.webview().cast::<ICoreWebView2_3>()?.Resume()?
+        },
         _ => {}
     }
     Ok(())

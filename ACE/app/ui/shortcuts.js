@@ -60,7 +60,25 @@ function customShortcuts() {
     );
   });
   return (
-    '<h2>Raccourcis de l’accueil</h2><form><label class="auto-sites"><input type="checkbox" name="automatic" ' +
+    '<h2>Personnaliser l’accueil</h2><form><label>Fond d’écran <select name="background">' +
+    Object.entries({
+      alpine: "Alpes",
+      waves: "Ondes",
+      aurora: "Aurore",
+      plain: "Uni",
+    })
+      .map(
+        ([value, label]) =>
+          '<option value="' +
+          value +
+          '"' +
+          (s.wallpaper === value ? " selected" : "") +
+          ">" +
+          label +
+          "</option>",
+      )
+      .join("") +
+    '</select></label><label class="auto-sites"><input type="checkbox" name="automatic" ' +
     (s.autoShortcuts ? "checked" : "") +
     "> Afficher les sites les plus visités</label>" +
     '<p class="muted">Les sites épinglés restent en premier. Laisse les lignes vides pour un accueil automatique. Les visites privées sont exclues.</p>' +
@@ -84,6 +102,7 @@ function saveShortcuts(form) {
     pins.push([label || new URL(url).hostname, url]);
   }
   s.shortcuts = pins;
+  s.wallpaper = form.elements.background.value;
   s.autoShortcuts = form.elements.automatic.checked;
   pruneIcons(s);
   return true;

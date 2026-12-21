@@ -2,11 +2,14 @@
 
 // ACE pour Windows
 mod app;
+mod assistant;
+mod desktop;
 mod engine;
 mod mechanics;
 mod page;
 mod search;
 mod self_test;
+mod sharing;
 mod store;
 mod update;
 

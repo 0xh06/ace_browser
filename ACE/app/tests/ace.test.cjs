@@ -18,6 +18,7 @@ function ui(t, initial = {}, braveApi = false, updates = false) {
     .replace("/*SHORTCUTS*/", () => read("ui/shortcuts.js"))
     .replace("/*MODEL*/", () => read("ui/model.js"))
     .replace("/*SEARCH*/", () => read("ui/search.js"))
+    .replace("/*FEATURES*/", () => read("ui/features.js"))
     .replace("/*APP*/", () => read("ui/app.js"));
   const { window: w } = new JSDOM(html, {
     runScripts: "dangerously",
@@ -462,4 +463,132 @@ test("La désactivation retire la mise à jour en attente", (t) => {
   assert.equal(messages.find((m) => m.action === "update-mode").enable, false);
   w.aceReceive({ event: "update", status: "idle" });
   assert.equal($("#update-banner").hidden, true);
+});
+
+test("Import HTML et JSON vérifié, dédoublonné et sans liens locaux", (t) => {
+  const { w, $ } = ui(t);
+  assert.equal(
+    w.importBookmarks(
+      '<a href="https://example.com">Nom</a><a href="file:///test">Fichier</a><a href="https://example.com/">Doublon</a>',
+      "html",
+    ),
+    1,
+  );
+  assert.equal(
+    w.importBookmarks(
+      JSON.stringify({
+        roots: {
+          bar: {
+            children: [
+              { name: "Favori", url: "https://site.fr/" },
+              { name: "privé", url: "https://abc:xyz@site.fr/" },
+            ],
+          },
+        },
+      }),
+      "json",
+    ),
+    1,
+  );
+  assert.equal(
+    w.importBookmarks(
+      JSON.stringify({
+        children: [{ title: "Firefox", uri: "https://mozilla.org/" }],
+      }),
+      "json",
+    ),
+    1,
+  );
+  w.act("bookmarks");
+  assert.match($("#list").textContent, /Firefox/);
+  assert.equal($("#list").querySelectorAll(".row").length, 3);
+});
+test("Focus, Peek et retour au site sans historiser l’aperçu", (t) => {
+  const { w, $, messages, last } = ui(t);
+  w.navigate("example.com");
+  w.aceReceive({ event: "peek", id: 1, url: "https://example.org/" });
+  assert.equal($("#sidecar").hidden, false);
+  assert.equal(messages.findLast((m) => m.action === "layout").panes.length, 2);
+  assert.equal(last().tabs.length, 1);
+  w.act("close-side");
+  assert.ok(messages.find((m) => m.action === "drop" && m.id === 2));
+  w.shortcut(77, false);
+  assert.ok($("body").classList.contains("focus-mode"));
+  w.shortcut(27, false);
+  assert.ok(!$("body").classList.contains("focus-mode"));
+});
+test("ACE AI ignore les réponses périmées et affiche le texte sans HTML", (t) => {
+  const { w, $, messages } = ui(t);
+  w.navigate("example.com");
+  w.act("analyze", "summary");
+  const m = messages.findLast((m) => m.action === "assistant");
+  w.aceReceive({ ...m, event: "assistant", request: 55, text: "Périmé" });
+  assert.doesNotMatch($("#sidecar").textContent, /Périmé/);
+  w.aceReceive({ ...m, event: "assistant", text: "<i>Résultat</i>" });
+  assert.equal($("#sidecar i"), null);
+  assert.match($("#sidecar").textContent, /Résultat/);
+});
+test("Pas de capture ni de traduction automatique en privé", (t) => {
+  const { w, messages } = ui(t, { auto_translate: true });
+  w.act("private");
+  w.navigate("example.org");
+  w.aceReceive({ event: "finish", id: 2, url: "https://example.org/" });
+  w.act("new");
+  assert.ok(
+    !messages.some((m) => ["thumbnail", "assistant"].includes(m.action)),
+  );
+});
+test("Island respecte le mode privé et signale les téléchargements", (t) => {
+  const { w, $ } = ui(t);
+  w.navigate("example.org");
+  w.aceReceive({ event: "audio", id: 1, playing: true });
+  w.aceReceive({ event: "progress", id: 1, percent: 42 });
+  assert.match($("#island").textContent, /42 %/);
+  w.act("private");
+  assert.ok($("#island").hidden);
+});
+test("Boost affiche les processus partagés et protège la lecture audio", (t) => {
+  const { w, $ } = ui(t);
+  w.navigate("example.org");
+  w.act("new");
+  w.navigate("example.com");
+  w.aceReceive({ event: "audio", id: 1, playing: true });
+  w.act("boost");
+  w.aceReceive({ event: "memory", rows: [{ ids: [1, 2], bytes: 31457280 }] });
+  assert.match($("#dialog").textContent, /30 Mo · partagés/);
+  assert.equal($('[data-do="snooze"]'), null);
+});
+test("Les PDF locaux restent hors de la session enregistrée", (t) => {
+  const { w, last, $, messages } = ui(t);
+  w.shortcut(79, false);
+  const m = messages.at(-1);
+  assert.equal(m.action, "open-pdf");
+  w.aceReceive({ event: "pdf", id: m.id, name: "privé.pdf" });
+  assert.equal($("#address").value, "ace://pdf");
+  assert.doesNotMatch(JSON.stringify(last()), /privé.pdf|ace:\/\/pdf/);
+});
+test("Synchronisation facultative limitée aux favoris", (t) => {
+  const local = { title: "Local", url: "https://local@example.org/" };
+  const { w, messages, last } = ui(t, {
+    bookmarks: [{ title: "Page", url: "https://page.org/" }, local],
+  });
+  assert.ok(!messages.some((m) => m.action === "sync"));
+  w.act("sync-choose");
+  const m = messages.at(-1);
+  assert.equal(m.action, "sync-choose");
+  assert.equal(m.items.length, 1);
+  assert.equal(m.items[0].title, "Page");
+  assert.deepEqual(Object.keys(m).sort(), [
+    "action",
+    "base",
+    "generation",
+    "items",
+  ]);
+  w.aceReceive({
+    event: "synced",
+    generation: m.generation,
+    items: [...m.items, { title: "Ajout", url: "https://autre.fr/" }],
+  });
+  assert.equal(last().bookmarks.length, 3);
+  assert.ok(last().bookmarks.some((b) => b.url === local.url));
 });

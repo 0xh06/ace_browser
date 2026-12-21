@@ -54,10 +54,45 @@ const pages = {
     description: 'ACE ' + version + ' · ' + t('Bêta pour Windows x64', 'Windows x64 beta'),
     sections: [
       [
+        t('Lire sans perdre le fil', 'Keep your place while reading'),
+        t(
+          'Avec Alt+clic, ACE Peek ouvre un lien à côté de la page. Ctrl+M masque les barres pour lire en mode Focus et Échap les rétablit. Pour ouvrir un PDF de votre PC dans un onglet privé, appuyez sur Ctrl+O.',
+          'Alt+click opens a link next to your page with ACE Peek. Ctrl+M hides the toolbars in Focus mode and Esc brings them back. Press Ctrl+O to read a local PDF in a private tab.',
+        ),
+      ],
+      [
+        t('Repérer les onglets gourmands', 'Find memory-heavy tabs'),
+        t(
+          'Ouvrez ACE Boost depuis Ctrl+K pour consulter la mémoire des onglets et mettre en veille ceux que vous laissez de côté. Les processus partagés sont signalés. ACE Island affiche la lecture audio et les téléchargements en cours.',
+          'Press Ctrl+K and open ACE Boost to see tab memory usage and put unused tabs to sleep. Shared processes are marked. ACE Island shows audio playback and active downloads.',
+        ),
+      ],
+      [
+        t('Retrouver vos favoris', 'Bring your bookmarks along'),
+        t(
+          'Importez un fichier HTML exporté depuis Chrome, Edge ou Firefox. Pour retrouver vos favoris sur plusieurs PC, sélectionnez le même dossier privé synchronisé sur chacun. Les ajouts et suppressions se propagent toutes les deux minutes.',
+          'Import an HTML file exported from Chrome, Edge or Firefox. To share bookmarks across PCs, select the same private synced folder on each one. ACE checks for additions and deletions every two minutes.',
+        ),
+      ],
+      [
+        t('ACE AI sur votre PC', 'ACE AI on your PC'),
+        t(
+          'La commande Résumer peut extraire les phrases clés hors ligne. Pour générer des résumés, expliquer un passage et traduire en français, installez Ollama et lancez « ollama pull qwen3:4b ». Le modèle est un téléchargement séparé. Activez la traduction automatique dans Paramètres pour lire le résultat dans le volet latéral.',
+          'The summary command can extract key sentences offline. For generated summaries, explanations and translations into French, install Ollama and run “ollama pull qwen3:4b”. The model downloads separately. Enable automatic translation in Settings to read translations in the side panel.',
+        ),
+      ],
+      [
+        t('Un espace à votre goût', 'Make ACE your own'),
+        t(
+          'Choisissez un fond d’écran depuis Personnaliser. Dans Paramètres, réglez les aperçus au survol, la réduction automatique de la barre latérale et l’effet Mica sur Windows 11. Le filtre de domaines publicitaires et la prévention stricte du suivi sont activés par défaut.',
+          'Choose a wallpaper from Home. Settings lets you control tab previews, automatic sidebar collapse and Mica on Windows 11. Ad domain filtering and strict tracking prevention are enabled by default.',
+        ),
+      ],
+      [
         t('Mises à jour automatiques', 'Automatic updates'),
         t(
-          'Installez la 0.4.0 ou une version ultérieure une fois manuellement. Ensuite, ACE télécharge les nouvelles versions, les vérifie et les installe à la fermeture. Dans « À propos », vous pouvez vérifier les mises à jour et redémarrer immédiatement.',
-          'Install 0.4.0 or later manually once. ACE then downloads new versions, verifies them and installs them when you close the browser. Open About to check for updates and restart right away.',
+          'Avec la 0.4.0 et les versions suivantes, ACE télécharge et vérifie les mises à jour puis les installe à la fermeture si cette option est activée. Ouvrez « À propos » pour vérifier maintenant. Depuis la 0.3.0 ou une version antérieure, installez la dernière version manuellement.',
+          'Starting with 0.4.0, ACE downloads and verifies updates and installs them when you close the browser if automatic updates are enabled. Open About to check now. From 0.3.0 or earlier, install the latest version manually.',
         ),
       ],
       [
@@ -124,6 +159,20 @@ const pages = {
         t(
           'Le profil local conserve vos réglages, favoris, onglets standards et jusqu’à 300 adresses distinctes. La page Historique affiche les 60 derniers jours. Effacer cet historique ne supprime pas les données de sites gérées par WebView2.',
           'The local profile stores preferences, bookmarks, standard tabs and up to 300 unique addresses. History shows the last 60 days. Clearing ACE history does not remove site data managed by WebView2.',
+        ),
+      ],
+      [
+        t('Favoris et mots de passe', 'Bookmarks and passwords'),
+        t(
+          'La synchronisation est facultative. Le fichier ACE-favoris-v1.json contient en clair les titres et adresses complètes des favoris, y compris les paramètres des liens. Toute personne ayant accès au dossier peut les lire ou les modifier. Déconnecter un appareil laisse le fichier en place. Si vous activez l’enregistrement des mots de passe, WebView2 les gère localement. ACE les exclut du fichier partagé.',
+          'Sync is optional. ACE-favoris-v1.json stores bookmark titles and full URLs, including query parameters, in plain text. Anyone with folder access can read or change them. Disconnecting a device leaves the file in place. If you enable password saving, WebView2 manages passwords locally. ACE excludes them from the shared file.',
+        ),
+      ],
+      [
+        t('Aperçus et ACE AI', 'Previews and ACE AI'),
+        t(
+          'ACE garde les miniatures des onglets standards en mémoire. ACE AI envoie jusqu’à 12 000 caractères de votre sélection ou du contenu principal à Ollama sur ce PC. La traduction automatique est désactivée par défaut et exclut les onglets privés. Une demande manuelle dans un onglet privé transmet également le texte au service local.',
+          'ACE keeps standard tab thumbnails in memory. ACE AI sends up to 12,000 characters of selected text or page content to Ollama on this PC. Automatic translation is off by default and excludes private tabs. Manual requests in private tabs also send text to the local service.',
         ),
       ],
       [

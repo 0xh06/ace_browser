@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
 <title>ACE</title>
-<style>/*STYLE*/</style>
+<style>/*STYLE*/ /*DESIGN*/</style>
 </head>
 <body>
 <template id="logo"><!--MARK--></template>
@@ -26,18 +26,24 @@
 <button data-do="home" data-icon="home" title="Accueil"></button>
 <form id="bar"><span id="protocol"></span><input aria-label="Adresse" id="address" spellcheck="false" autocomplete="off" placeholder="Rechercher ou saisir une adresse"><button type="button" data-do="star" title="Ajouter aux favoris · Ctrl+D"></button></form>
 <button data-do="split" data-icon="split" title="Vue partagée"></button>
+<button data-do="tools" data-icon="spark" title="Outils ACE · Ctrl+E"></button>
 <button data-do="downloads" data-icon="download" title="Téléchargements · Ctrl+J"></button>
 <button data-do="menu" data-icon="dots" title="Menu ACE"></button>
 </div>
 <div id="progress"></div>
 <div id="update-banner" role="status" hidden></div>
-<main></main>
+<section id="island" hidden aria-label="Activité"></section>
+<section id="work"><main></main><section id="sidecar" hidden></section></section>
+<button id="leaveFocus" hidden data-do="focus-mode" title="Quitter le mode Focus · Échap">Quitter Focus</button>
 </section>
 <div id="overlay" hidden><section id="dialog"></section></div>
 <div role="status" id="toast" hidden></div>
+<div id="tab-preview" hidden></div>
+<input id="import-file" hidden type="file" accept=".html,.htm,.json">
 <script>/*SHORTCUTS*/</script>
 <script>/*MODEL*/</script>
 <script>/*SEARCH*/</script>
+<script>/*FEATURES*/</script>
 <script>/*APP*/</script>
 </body>
 </html>

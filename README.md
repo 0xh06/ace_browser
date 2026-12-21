@@ -6,7 +6,7 @@ Navigateur Windows x64 en Rust et WebView2, avec interface en français.
 
 ## Lancement
 
-Pour passer de la 0.3.0 ou d’une version antérieure à la 0.4.0, ferme ACE et lance **ACE-0.4.0-x64.msi**. L’installateur met à niveau le compte Windows actuel. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
+Depuis la 0.4.0, ouvre **À propos** pour vérifier la mise à jour vers la 0.5.0. Depuis la 0.3.0 ou une version antérieure, ferme ACE et lance **ACE-0.5.0-x64.msi**. L’installateur met à niveau le compte Windows actuel. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
 
 Le runtime Microsoft Edge WebView2 est nécessaire. Le MSI et l’exécutable ne portent pas de signature Authenticode. Windows peut afficher un avertissement lors de l’installation initiale.
 
@@ -22,6 +22,9 @@ Dans **Paramètres → Mises à jour**, tu peux désactiver les vérifications a
 | --- | --- |
 | Ctrl+L | Saisir une adresse ou une recherche |
 | Ctrl+K | Chercher une commande |
+| Alt+clic sur un lien | Ouvrir un aperçu dans ACE Peek |
+| Ctrl+M · Échap | Activer ou quitter ACE Focus |
+| Ctrl+O | Choisir un PDF local à afficher dans un onglet privé |
 | Ctrl+T · Ctrl+W | Ouvrir ou fermer un onglet |
 | Ctrl+Maj+T | Rouvrir un onglet standard |
 | Ctrl+Maj+N | Ouvrir un onglet privé |
@@ -31,6 +34,14 @@ Dans **Paramètres → Mises à jour**, tu peux désactiver les vérifications a
 | Ctrl+J | Téléchargements |
 | Ctrl+F | Chercher dans la page web qui a le focus |
 | F11 | Basculer en plein écran |
+
+### Nouveautés de la 0.5.0
+
+- **ACE Boost** affiche la mémoire des processus de rendu. Plusieurs onglets peuvent partager un processus. Les additionner compterait une partie de la mémoire plusieurs fois. Choisis le délai de mise en veille dans les paramètres.
+- **Personnaliser** donne accès aux fonds d’écran et aux raccourcis de l’accueil. Les paramètres proposent aussi la réduction automatique de la barre latérale, les miniatures et Mica sur les systèmes compatibles.
+- **Favoris** importe un export HTML de Chrome, Edge ou Firefox et des fichiers JSON compatibles. Pour garder les favoris sur plusieurs PC, choisis le même dossier privé synchronisé sur chaque appareil. Le fichier `ACE-favoris-v1.json` contient en clair les titres et les URL, y compris leurs paramètres. Les suppressions se propagent. Déconnecter le PC laisse le fichier en place.
+- **Protection** active par défaut un filtre de domaines publicitaires et la prévention stricte du suivi. Le filtre reste partiel. Si un site fonctionne mal, désactive-le puis recharge la page. L’enregistrement des mots de passe par WebView2 est facultatif et local.
+- **ACE AI** extrait des phrases clés hors ligne. Pour générer des résumés, des explications et des traductions, installe [Ollama](https://ollama.com/download/windows), puis lance `ollama pull qwen3:4b`. ACE transmet à Ollama sur ce PC au maximum 12 000 caractères de la sélection ou du contenu principal. La traduction automatique en français se règle dans les paramètres et exclut les onglets privés.
 
 Fais un clic droit sur un onglet pour l’épingler, le dupliquer ou le classer dans un dossier. Glisse un onglet vers un autre pour le déplacer. Pour comparer deux pages, ouvre deux sites de même mode dans un espace puis choisis la vue partagée.
 
@@ -73,9 +84,10 @@ Pour régénérer les icônes Windows et le logo du site à partir de `assets/ma
 ## Publier une version Windows
 
 1. Incrémente la version dans Cargo et npm, mets à jour leurs fichiers de verrouillage et les notes de version. Ne réutilise jamais une version déjà publiée.
-2. Depuis `ACE/app`, utilise PowerShell 7 et le compte Windows de publication. Lance `./tools/package.ps1 -WixBin <dossier-des-outils-WiX-3.14.1>` avec Candle et Light. Le script prépare les fichiers de distribution et signe `release/update.json`.
-3. Lance `./tools/stage-site.ps1`. Le script copie le manifeste, les fichiers et la clé publique vers le site, recalcule les empreintes et lance les tests du site.
-4. Après validation, publie le site et les artefacts ensemble. Le déploiement de production GitHub/Vercel utilise `master` et la racine `ace-website/app`. Vérifie les téléchargements à l’adresse de production avant d’annoncer la version.
+2. Pour une distribution signée par Authenticode, indique l’empreinte du certificat de signature de code du magasin personnel dans `ACE_SIGNING_CERT`. Le script signe alors l’EXE puis le MSI avant de produire le manifeste.
+3. Depuis `ACE/app`, utilise PowerShell 7 et le compte Windows de publication. Lance `./tools/package.ps1 -WixBin <dossier-des-outils-WiX-3.14.1>` avec Candle et Light. Le script prépare les fichiers de distribution et signe `release/update.json`.
+4. Lance `./tools/stage-site.ps1`. Le script copie le manifeste, les fichiers et la clé publique vers le site, recalcule les empreintes et lance les tests du site.
+5. Après validation, publie le site et les artefacts ensemble. Le déploiement de production GitHub/Vercel utilise `master` et la racine `ace-website/app`. Vérifie les téléchargements à l’adresse de production avant d’annoncer la version.
 
 La clé privée non exportable `ACE.Browser.Update.v1` reste dans le magasin CNG du compte Windows qui l’a créée. Seule sa partie publique figure dans le dépôt. Conserve l’accès à ce compte sur cette machine. Avant de changer de machine ou de clé, publie une version de transition signée avec la clé actuelle qui reconnaît la nouvelle clé. Une perte de la clé impose une nouvelle installation manuelle pour rétablir les mises à jour.
 

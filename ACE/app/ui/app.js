@@ -14,6 +14,12 @@ let markId = 0;
 const mark = () =>
   $("#logo").innerHTML.replaceAll("aceCoral", "aceCoral" + ++markId);
 const paths = {
+  spark: "M10 3l2.6 7L20 13l-7.4 2.7L10 23l-2.8-7.3L1 13l6.2-3zM19 1v6m-3-3h6",
+  document: "M5 2h9l5 5v15H5zM14 2v6h5M8 12h8M8 16h6",
+  pulse: "M2 12h5l3-8 4 16 3-8h5",
+  music: "M9 17V6l11-3v12M9 17a3 3 0 1 1-3-3h3m11 1a3 3 0 1 1-3-3h3",
+  sync: "M21 11a9 9 0 0 0-16-5L3 9m0-6v6h6m-6 4a9 9 0 0 0 16 5l2-3m0 6v-6h-6",
+  peek: "M2 12Q12-3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
   panel: "M3 4h18v16H3z M9 4v16",
   back: "M20 12H4m7-7-7 7 7 7",
   forward: "M4 12h16m-7-7 7 7-7 7",
@@ -127,6 +133,7 @@ function appearance() {
     s.theme === "light" || (s.theme === "automatic" && pref.matches),
   );
   document.body.classList.toggle("horizontal", !s.vertical_tabs);
+  featureAppearance();
   document.body.classList.toggle("collapsed", s.collapsed && s.vertical_tabs);
   document.documentElement.style.setProperty("--width", s.sidebar_width + "px");
   document.documentElement.style.setProperty(
@@ -197,6 +204,7 @@ function strip() {
 }
 function toolbar() {
   const t = active();
+  island();
   address.placeholder = engineLabel() + " ou URL";
   document.body.classList.toggle("loading", !!t.loading);
   const current =
@@ -259,6 +267,8 @@ function layout() {
 }
 new ResizeObserver(layout).observe(main);
 function render(persist = true) {
+  if (side && side.tab !== s.active) closeSide();
+  $("#tab-preview").hidden = true;
   if (dialog === "suggest") dismiss();
   else cancelHints();
   const t = active();
@@ -295,6 +305,17 @@ function render(persist = true) {
 }
 function switchTo(id) {
   if (!byId(id)) return;
+  const previous = active();
+  if (
+    previous &&
+    previous.id !== id &&
+    s.previews &&
+    previous.live &&
+    !previous.private &&
+    !previous.asleep &&
+    (!previous.thumbnail || Date.now() - previous.thumbnailAt > 10000)
+  )
+    cmd("thumbnail", previous);
   address.blur();
   s.active = id;
   s.space = byId(id).space;
@@ -324,6 +345,8 @@ function closeTabById(id) {
 }
 function navigate(input) {
   if (!input.trim()) return;
+  if (side) closeSide();
+  if (active().pdf) add(true);
   const internal = input
     .trim()
     .match(
@@ -568,11 +591,12 @@ function settings() {
       false: "Accueil et onglets épinglés",
     }) +
     setting("Mettre en veille les onglets inactifs", "suspend", {
-      true: "Après 10 minutes",
+      true: "Activée",
       false: "Jamais",
     }) +
     btn("custom", "Modifier les raccourcis", "edit") +
     btn("clear", "Effacer l’historique ACE", "history") +
+    featureOptions() +
     "<h2>Mises à jour</h2>" +
     updateOptions() +
     btn("about", "À propos d’ACE", "globe")
@@ -668,7 +692,8 @@ function page(t) {
       '<input class="field" id="filter" aria-label="Filtrer" placeholder="Filtrer par titre ou adresse">' +
       (t.view === "history"
         ? btn("clear", "Effacer l’historique", "history")
-        : "") +
+        : btn("import", "Importer des favoris", "download") +
+          btn("sync-settings", "Synchroniser", "sync")) +
       '<div id="list">' +
       list(t.view) +
       "</div>";
@@ -707,6 +732,7 @@ function popup(type, html) {
   }
 }
 const actions = [
+  ["tools", "Outils ACE", "spark", "Ctrl+E"],
   ["new", "Nouvel onglet", "plus", "Ctrl+T"],
   ["private", "Onglet privé", "private", "Ctrl+Maj+N"],
   ["reopen", "Rouvrir le dernier onglet", "history", "Ctrl+Maj+T"],
@@ -721,7 +747,7 @@ const actions = [
   ["about", "À propos d’ACE", "globe"],
 ];
 function palette(q = "") {
-  return actions
+  return (dialog === "palette" || q ? actions.concat(toolsList) : actions)
     .filter((a) => a[1].toLowerCase().includes(q.toLowerCase()))
     .map((a) => btn(...a))
     .join("");
@@ -760,6 +786,7 @@ function act(a, v = "") {
   const t = active(),
     other = byId(v),
     i = Number(v);
+  if (featureAction(a, v)) return;
   switch (a) {
     case "update-check":
       if (updatesEnabled) send("update-check", { manual: true });
@@ -804,7 +831,8 @@ function act(a, v = "") {
       }
       break;
     case "duplicate":
-      if (other) add(other.private, other.url);
+      if (other?.pdf) act("open-pdf");
+      else if (other) add(other.private, other.url);
       break;
     case "group":
       if (other)
@@ -856,6 +884,7 @@ function act(a, v = "") {
         else s.bookmarks.unshift({ url: t.url, title: t.title });
         toolbar();
         save();
+        if (s.syncOn) syncNow();
       }
       break;
     case "menu":
@@ -938,6 +967,7 @@ function act(a, v = "") {
       if (t.view === "history") pruneIcons(s);
       $("#list").innerHTML = list(t.view, $("#filter").value);
       save();
+      if (t.view === "bookmarks" && s.syncOn) syncNow();
       break;
     case "visit":
       navigate(s[t.view][i].url);
@@ -1025,7 +1055,13 @@ function act(a, v = "") {
 
 function shortcut(k, shift) {
   const t = active();
+  if (k === 27) {
+    if (side) closeSide();
+    else if (document.body.classList.contains("focus-mode")) screenFocus(false);
+    return true;
+  }
   if (k === 76) {
+    screenFocus(false);
     dismiss();
     send("shell");
     address.focus();
@@ -1044,6 +1080,9 @@ function shortcut(k, shift) {
     return true;
   }
   const a = {
+    69: "tools",
+    77: "focus-mode",
+    79: "open-pdf",
     66: "bookmarks",
     68: "star",
     72: "history",
@@ -1070,6 +1109,10 @@ function shortcut(k, shift) {
 document.addEventListener("keydown", (e) => {
   if (!s || e.isComposing) return;
   if (e.key === "Escape") {
+    if (!dialog && (side || document.body.classList.contains("focus-mode"))) {
+      shortcut(27, false);
+      return;
+    }
     if (pendingHints) {
       dismiss();
       return;
@@ -1129,6 +1172,11 @@ document.addEventListener("submit", (e) => {
   const f = e.target,
     inputs = Array.from(f.querySelectorAll("input")),
     val = inputs[0].value.trim();
+  if (f.id === "peek-form") {
+    dismiss();
+    peek(target(val, s.search_engine));
+    return;
+  }
   if (f.id === "ace-search") {
     dismiss();
     runSearch(val, "ace");
@@ -1183,6 +1231,12 @@ document.addEventListener("change", (e) => {
           ? false
           : val;
   if (k === "vertical_tabs") s.collapsed = false;
+  if (k === "passwords" || k === "block_ads") {
+    send("policy", { passwords: s.passwords, block: s.block_ads });
+    if (dialog) dismiss();
+  }
+  if (k === "previews" && !s.previews)
+    for (const t of s.tabs) delete t.thumbnail;
   if (k === "auto_updates") {
     send("update-mode", { enable: s.auto_updates });
     if (s.auto_updates) autoCheck();
@@ -1287,8 +1341,10 @@ window.aceReceive = (m) => {
       autoCheck();
       setInterval(autoCheck, 6 * 60 * 60 * 1000);
     }
+    if (s.syncOn) syncNow();
     return;
   }
+  if (featureMessage(m)) return;
   if (m.event === "update") {
     updateStatus = m.status;
     nextVersion = m.version || "";
@@ -1358,6 +1414,10 @@ window.aceReceive = (m) => {
       save();
       break;
     case "start":
+      if (side?.tab === t.id) closeSide();
+      t.blocked = 0;
+      delete t.thumbnail;
+      t.playing = t.pausedByAce = false;
       t.url = m.url;
       t.loading = true;
       t.icon = "";
@@ -1368,6 +1428,14 @@ window.aceReceive = (m) => {
       t.loading = false;
       remember(s, t);
       refreshSites(t);
+      if (t === active() && !t.private) {
+        if (s.previews)
+          setTimeout(() => {
+            if (byId(t.id) === t && t === active() && !dialog && s.previews)
+              cmd("thumbnail", t);
+          }, 750);
+        if (s.auto_translate) analyze("automatic");
+      }
       strip();
       toolbar();
       save();
@@ -1387,6 +1455,13 @@ window.aceReceive = (m) => {
       strip();
       break;
     case "download":
+      delete t.progress;
+      activity(
+        m.ok
+          ? "Téléchargement terminé · " + m.name
+          : "Téléchargement interrompu",
+        t.private,
+      );
       downloads.unshift({ ...m, private: t.private });
       if (active().view === "downloads") render(false);
       break;
@@ -1399,9 +1474,12 @@ setInterval(() => {
       t.live &&
       !t.asleep &&
       !t.loading &&
+      !t.playing &&
+      t.progress == null &&
+      !t.pdf &&
       t.id !== s.active &&
       t.id !== secondary &&
-      Date.now() - t.used >= 600000
+      Date.now() - t.used >= Number(s.sleep_minutes) * 60000
     ) {
       cmd("sleep", t);
       t.asleep = true;
@@ -1418,4 +1496,5 @@ $("nav").innerHTML =
   btn("history", "Historique", "history") +
   btn("bookmarks", "Favoris", "star") +
   btn("settings", "Paramètres", "settings");
+setupFeatures();
 send("ready");
