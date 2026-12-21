@@ -51,12 +51,12 @@ export interface TeamMember {
  */
 export const siteConfig = {
   brand: {
-    name: 'Aura Browser',
-    shortName: 'Aura',
+    name: 'ACE',
+    shortName: 'ACE',
     tagline:
       'Beautifully designed, privacy-focused, and packed with features. We care about your experience, not your data.',
     madeByPrefix: 'Made with ❤️ by the',
-    teamLabel: 'Aura Team',
+    teamLabel: 'ACE Team',
   },
 
   nav: {
@@ -91,7 +91,7 @@ export const siteConfig = {
       {
         label: 'GitHub',
         description: 'Contribute to development and explore the open repository.',
-        href: '#github',
+        href: 'https://github.com/0xh06/ace_browser',
       },
     ] as NavDropdownItem[],
   },
@@ -104,13 +104,13 @@ export const siteConfig = {
       line2Suffix: ' internet',
       description:
         'Beautifully designed, privacy-focused, and packed with features. We care about your experience, not your data.',
-      primaryCta: { label: 'Beta is now available!', href: '/download' },
+      primaryCta: { label: 'Download ACE for Windows', href: '/download' },
       secondaryCta: { label: 'Support Us ❤️', href: '/donate' },
     },
     productivity: {
       heading: 'Productivity at its best',
       description:
-        'Aura is packed with features that help you stay productive and focused. Browsers should be tools that help you get things done, not distractions that keep you from your work.',
+        'ACE is packed with features that help you stay productive and focused. Browsers should be tools that help you get things done, not distractions that keep you from your work.',
       tabs: [
         {
           id: 'workspaces',
@@ -124,7 +124,7 @@ export const siteConfig = {
           id: 'compact-mode',
           title: 'Compact Mode',
           description:
-            "Aura's Compact Mode gives you more screen real estate by hiding the tab bar when you don't need it, and showing it when you do.",
+            "ACE's Compact Mode gives you more screen real estate by hiding the tab bar when you don't need it, and showing it when you do.",
           accent: '#6b8e78',
           badge: 'Full Canvas',
         },
@@ -161,7 +161,7 @@ export const siteConfig = {
     values: {
       heading: 'Our Core Values',
       description:
-        'We make it not only a priority, but a necessity to ensure that Aura always strikes the right balance between beauty, performance, and privacy.',
+        'We make it not only a priority, but a necessity to ensure that ACE always strikes the right balance between beauty, performance, and privacy.',
       pills: [
         { label: 'Free and open-source', href: '/about', highlight: true, icon: 'code' },
         { label: 'Simple yet powerful', highlight: false, icon: 'check' },
@@ -177,7 +177,7 @@ export const siteConfig = {
   },
 
   aboutPage: {
-    heading: 'About Aura',
+    heading: 'About ACE',
     description:
       'We are simply a group of developers and designers who care about your experience on the web. We believe that the internet should be a place where you can explore, learn, and connect without worrying about your data being collected.',
     ctaLabel: 'A little help?',

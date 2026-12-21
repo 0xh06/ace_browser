@@ -18,12 +18,13 @@ const {
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/ace.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <script is:inline>
       try {
-        if (localStorage.getItem('aura-theme') === 'dark') {
+        if (localStorage.getItem('ace-theme') === 'dark') {
           document.documentElement.classList.add('dark');
         }
       } catch {}

@@ -2,11 +2,13 @@
 
 Navigateur Windows x64 en Rust et WebView2, avec interface en français.
 
+[Télécharger ACE pour Windows x64](https://github.com/0xh06/ace_browser/raw/refs/heads/master/ace-website/app/public/downloads/ACE-0.2.0-x64.msi) · [Version sans installation](https://github.com/0xh06/ace_browser/raw/refs/heads/master/ace-website/app/public/downloads/ACE.exe) · [SHA-256](ace-website/app/public/downloads/SHA256.txt)
+
 ## Lancement
 
 Dans `ACE/app/release`, ouvre **ACE.exe** pour utiliser le navigateur sans installation. Le fichier **ACE-0.2.0-x64.msi** installe ACE pour le compte Windows actuel et ajoute des raccourcis sur le Bureau et dans le menu Démarrer. Pour une mise à jour, ferme ACE et ouvre le nouveau MSI. Aucune mise à jour automatique n’est configurée.
 
-Le runtime Microsoft Edge WebView2 est nécessaire. Le MSI et l’exécutable produits localement ne sont pas signés. Les fichiers de distribution sont générés localement et exclus de Git.
+Le runtime Microsoft Edge WebView2 est nécessaire. Le MSI et l’exécutable produits localement ne sont pas signés. Le site publie une copie des binaires dans `ace-website/app/public/downloads`.
 
 ## Utilisation
 

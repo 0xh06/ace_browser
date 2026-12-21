@@ -1,41 +1,23 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { siteConfig } from '../data/siteContent';
-
-const platforms = [
-  { name: 'macOS', detail: 'Universal (Apple Silicon & Intel)', cta: 'Download for macOS' },
-  { name: 'Windows', detail: 'Windows 10 / 11 (x64 & ARM64)', cta: 'Download for Windows' },
-  { name: 'Linux', detail: 'AppImage, Flatpak & Tarball', cta: 'Download for Linux' },
-];
+import LogoMark from '../components/LogoMark.astro';
 ---
 
-<BaseLayout title={`Download - ${siteConfig.brand.shortName}`} description={`Download ${siteConfig.brand.name} for desktop.`}>
-  <main class="mx-auto max-w-[1280px] px-4 md:px-6 lg:px-8 py-24 flex flex-col items-center text-center gap-12">
-    <header class="max-w-[768px] flex flex-col gap-4">
-      <h1 class="m-0 text-[48px] md:text-[60px] font-bold leading-none tracking-tight text-[var(--text-main)]">
-        Download {siteConfig.brand.shortName}
-      </h1>
-      <p class="m-0 text-[16px] font-medium leading-relaxed text-[var(--text-main)]/85">
-        {siteConfig.brand.tagline}
-      </p>
-    </header>
-
-    <section class="w-full max-w-[1024px] grid grid-cols-1 md:grid-cols-3 gap-6">
-      {platforms.map((platform) => (
-        <div class="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-8 flex flex-col items-center justify-between gap-6">
-          <div class="flex flex-col gap-2">
-            <h2 class="m-0 text-[28px] font-bold text-[var(--text-main)]">{platform.name}</h2>
-            <p class="m-0 text-[14px] text-[var(--text-main)]/75">{platform.detail}</p>
-          </div>
-          <a href="/release-notes" class="btn-primary w-full">
-            <span>{platform.cta}</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
-          </a>
-        </div>
-      ))}
-    </section>
+<BaseLayout title="Download ACE for Windows" description="Get ACE 0.2.0 for Windows x64 as an installer or a standalone executable.">
+  <main class="mx-auto max-w-[768px] px-6 py-24 flex flex-col items-center text-center gap-6 text-[var(--text-main)]">
+    <LogoMark size={76} />
+    <h1 class="m-0 text-[48px] md:text-[60px] font-bold leading-none tracking-tight">
+      ACE for Windows
+    </h1>
+    <p class="m-0">Beta 0.2.0 · Windows 10 and 11 · x64</p>
+    <div class="flex flex-col sm:flex-row gap-4">
+      <a href="/downloads/ACE-0.2.0-x64.msi" download class="btn-primary">Download installer (.msi)</a>
+      <a href="/downloads/ACE.exe" download class="btn-secondary">Download standalone (.exe)</a>
+    </div>
+    <p class="m-0 max-w-[520px] text-[15px] leading-relaxed">
+      ACE requires Microsoft Edge WebView2. These beta builds are unsigned.
+      Windows may display a publisher warning.
+    </p>
+    <a href="/downloads/SHA256.txt" download class="underline">SHA-256 checksums</a>
   </main>
 </BaseLayout>

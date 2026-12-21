@@ -221,7 +221,7 @@ import { siteConfig } from '../data/siteContent';
   themeBtn?.addEventListener('click', () => {
     const isDark = document.documentElement.classList.toggle('dark');
     try {
-      localStorage.setItem('aura-theme', isDark ? 'dark' : 'light');
+      localStorage.setItem('ace-theme', isDark ? 'dark' : 'light');
     } catch {}
     syncThemeIcons();
   });

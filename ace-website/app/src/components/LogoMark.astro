@@ -7,17 +7,4 @@ interface Props {
 const { size = 32, className = '' } = Astro.props;
 ---
 
-<!-- Replace this SVG with your own <img> or custom SVG logo if desired -->
-<svg
-  width={size}
-  height={size}
-  viewBox="0 0 36 36"
-  fill="none"
-  xmlns="http://www.w3.org/2000/svg"
-  class={className}
-  aria-hidden="true"
->
-  <circle cx="18" cy="18" r="15.5" stroke="#f76f53" stroke-width="2.5" />
-  <circle cx="18" cy="18" r="10" stroke="#f76f53" stroke-width="2.2" />
-  <circle cx="18" cy="18" r="4.5" stroke="#f76f53" stroke-width="2" />
-</svg>
+<img src="/ace.svg" alt="" width={size} height={size} class={className} />
