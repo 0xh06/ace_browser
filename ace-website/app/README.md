@@ -15,6 +15,6 @@ Dans `ace-website/app`, exécuter `npm ci`, puis `npm run dev`. Les textes sont 
 
 ## Version Windows
 
-Déposer l’installateur `ACE-X.Y.Z-x64.msi` et le fichier autonome `ACE.exe` dans `public/downloads/`. Mettre à jour `SHA256.txt` avec une ligne par fichier, composée de l’empreinte hexadécimale, de deux espaces et du nom de fichier. Retirer les anciens fichiers qui ne doivent plus être publiés. Astro copie tout le dossier public.
+Depuis `ACE/app`, produire la version signée avec `tools/package.ps1` puis exécuter `tools/stage-site.ps1`. Les étapes détaillées figurent dans le [guide de publication](../../README.md#publier-une-version-windows).
 
-Le site sélectionne la version la plus récente de l’installateur présente dans le dossier et le manifeste. Il vérifie les empreintes des deux fichiers lors de la compilation. Mettre à jour les notes de version dans `src/components/Site.astro` avant publication.
+Le site vérifie la signature de `public/downloads/update.json` avec la clé publique de `src/data/update-public.txt`. La version, la taille et les empreintes des deux fichiers doivent correspondre au manifeste signé et à `SHA256.txt`. Mettre à jour les notes de version dans `src/components/Site.astro` avant publication.

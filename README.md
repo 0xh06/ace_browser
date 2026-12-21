@@ -2,13 +2,19 @@
 
 Navigateur Windows x64 en Rust et WebView2, avec interface en français.
 
-[Télécharger ACE pour Windows x64](https://github.com/0xh06/ace_browser/raw/refs/heads/master/ace-website/app/public/downloads/ACE-0.3.0-x64.msi) · [Version sans installation](https://github.com/0xh06/ace_browser/raw/refs/heads/master/ace-website/app/public/downloads/ACE.exe) · [SHA-256](ace-website/app/public/downloads/SHA256.txt)
+[Télécharger ACE pour Windows x64](https://ace-browser-rho.vercel.app/download/) · [Version sans installation](https://ace-browser-rho.vercel.app/downloads/ACE.exe) · [SHA-256](ace-website/app/public/downloads/SHA256.txt)
 
 ## Lancement
 
-Dans `ACE/app/release`, ouvre **ACE.exe** pour utiliser le navigateur sans installation. Le fichier **ACE-0.3.0-x64.msi** installe ACE pour le compte Windows actuel et ajoute des raccourcis sur le Bureau et dans le menu Démarrer. Pour une mise à jour, ferme ACE et ouvre le nouveau MSI. Aucune mise à jour automatique n’est configurée.
+Pour passer de la 0.3.0 ou d’une version antérieure à la 0.4.0, ferme ACE et lance **ACE-0.4.0-x64.msi**. L’installateur met à niveau le compte Windows actuel. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
 
-Le runtime Microsoft Edge WebView2 est nécessaire. Le MSI et l’exécutable produits localement ne sont pas signés. Le site publie une copie des binaires dans `ace-website/app/public/downloads`.
+Le runtime Microsoft Edge WebView2 est nécessaire. Le MSI et l’exécutable ne portent pas de signature Authenticode. Windows peut afficher un avertissement lors de l’installation initiale.
+
+## Mises à jour automatiques
+
+À partir de la 0.4.0, les versions distribuées interrogent [le manifeste](https://ace-browser-rho.vercel.app/downloads/update.json) au lancement et toutes les six heures. Le navigateur vérifie sa signature ECDSA P-256, la version, la taille et l’empreinte SHA-256 du téléchargement. Une mise à jour prête s’installe à la fermeture ou au redémarrage demandé dans ACE. Les installations standard utilisent Windows Installer. La version portable remplace son exécutable. Le profil reste séparé.
+
+Dans **Paramètres → Mises à jour**, tu peux désactiver les vérifications automatiques. **À propos** propose une vérification manuelle. Aucun contrôle automatique ne se lance avec `ACE_PROFILE`, les captures d’écran ou les compilations de développement.
 
 ## Utilisation
 
@@ -64,6 +70,13 @@ Le mode `--fetch` conserve un lecteur de texte indépendant du moteur interactif
 
 Pour régénérer les icônes Windows et le logo du site à partir de `assets/mark.svg`, lance `npm run icons`.
 
-Pour produire le MSI et les empreintes SHA-256, exécute `./tools/package.ps1 -WixBin <dossier-des-outils-WiX-3.14.1>` depuis `ACE/app`. Le dossier doit contenir Candle et Light.
+## Publier une version Windows
+
+1. Incrémente la version dans Cargo et npm, mets à jour leurs fichiers de verrouillage et les notes de version. Ne réutilise jamais une version déjà publiée.
+2. Depuis `ACE/app`, utilise PowerShell 7 et le compte Windows de publication. Lance `./tools/package.ps1 -WixBin <dossier-des-outils-WiX-3.14.1>` avec Candle et Light. Le script prépare les fichiers de distribution et signe `release/update.json`.
+3. Lance `./tools/stage-site.ps1`. Le script copie le manifeste, les fichiers et la clé publique vers le site, recalcule les empreintes et lance les tests du site.
+4. Après validation, publie le site et les artefacts ensemble. Le déploiement de production GitHub/Vercel utilise `master` et la racine `ace-website/app`. Vérifie les téléchargements à l’adresse de production avant d’annoncer la version.
+
+La clé privée non exportable `ACE.Browser.Update.v1` reste dans le magasin CNG du compte Windows qui l’a créée. Seule sa partie publique figure dans le dépôt. Conserve l’accès à ce compte sur cette machine. Avant de changer de machine ou de clé, publie une version de transition signée avec la clé actuelle qui reconnaît la nouvelle clé. Une perte de la clé impose une nouvelle installation manuelle pour rétablir les mises à jour.
 
 Les archives locales antérieures à cette version se trouvent dans `ACE/.archives/avant-ace-0.2`. Elles sont exclues de la compilation, de Git et des distributions.

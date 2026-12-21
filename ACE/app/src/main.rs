@@ -8,9 +8,17 @@ mod page;
 mod search;
 mod self_test;
 mod store;
+mod update;
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.first().is_some_and(|arg| arg == "--apply-ace-update") {
+        if update::apply().is_err() {
+            update::notify_failure();
+            std::process::exit(1);
+        }
+        return;
+    }
     let mut screenshot: Option<String> = None;
     let mut initial: Option<String> = None;
     let mut fetch_mode: Option<String> = None;

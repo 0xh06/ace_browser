@@ -54,6 +54,13 @@ const pages = {
     description: 'ACE ' + version + ' · ' + t('Bêta pour Windows x64', 'Windows x64 beta'),
     sections: [
       [
+        t('Mises à jour automatiques', 'Automatic updates'),
+        t(
+          'Installez la 0.4.0 ou une version ultérieure une fois manuellement. Ensuite, ACE télécharge les nouvelles versions, les vérifie et les installe à la fermeture. Dans « À propos », vous pouvez vérifier les mises à jour et redémarrer immédiatement.',
+          'Install 0.4.0 or later manually once. ACE then downloads new versions, verifies them and installs them when you close the browser. Open About to check for updates and restart right away.',
+        ),
+      ],
+      [
         t('Un accueil qui apprend de vos visites', 'A home page shaped by your visits'),
         t(
           'Le nouvel accueil démarre sans sites prédéfinis. ACE affiche jusqu’à six sites fréquents avec leur icône. Dans « Personnaliser », vous pouvez épingler des adresses ou désactiver les raccourcis automatiques.',
@@ -89,10 +96,10 @@ const pages = {
         ),
       ],
       [
-        t('Sessions et mise à jour', 'Sessions and updates'),
+        t('Sessions', 'Sessions'),
         t(
-          'ACE peut restaurer les onglets standards au démarrage. Les onglets privés sont exclus. Pour mettre à jour ACE, fermez le navigateur puis lancez le nouvel installateur.',
-          'ACE can restore standard tabs on startup. Private tabs are excluded. To update, close ACE and run the new installer.',
+          'ACE peut restaurer les onglets standards au démarrage. Les onglets privés sont exclus.',
+          'ACE can restore standard tabs on startup. Private tabs are excluded.',
         ),
       ],
     ],
@@ -131,6 +138,13 @@ const pages = {
         t(
           'Les recherches sont envoyées au moteur choisi parmi Brave Search, Startpage, Google, Bing et DuckDuckGo. Avec une clé API personnelle, ACE Search peut aussi afficher les résultats fournis par Brave directement dans le navigateur.',
           'Searches go to your chosen engine among Brave Search, Startpage, Google, Bing and DuckDuckGo. With a personal API key, ACE Search can also display Brave results directly in the browser.',
+        ),
+      ],
+      [
+        t('Vérification des versions', 'Update checks'),
+        t(
+          'Par défaut, ACE contacte ace-browser-rho.vercel.app au démarrage et toutes les six heures pour vérifier les mises à jour. La requête ne contient ni historique ni identifiant de profil. L’hébergeur reçoit votre adresse IP. Ce contrôle peut être désactivé dans Paramètres.',
+          'By default, ACE contacts ace-browser-rho.vercel.app at startup and every six hours to check for updates. Requests contain neither browsing history nor a profile ID. The host receives your IP address. You can disable checks in Settings.',
         ),
       ],
       [

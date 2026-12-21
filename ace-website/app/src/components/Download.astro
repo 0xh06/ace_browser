@@ -21,8 +21,8 @@ const size = (bytes: number) =>
         <h2>{t('Installation classique', 'Standard installation')}</h2>
         <p>
           {t(
-            'Installe ACE pour votre compte Windows. Pour mettre à jour, fermez ACE et lancez le nouveau MSI sans désinstaller la version précédente.',
-            'Installs ACE for your Windows account. To update, close ACE and run the new MSI without uninstalling the previous version.',
+            'Installe ACE pour votre compte Windows. Depuis la 0.3.0 ou une version antérieure, fermez ACE et lancez ce MSI sans désinstaller la version précédente.',
+            'Installs ACE for your Windows account. From 0.3.0 or earlier, close ACE and run this MSI without uninstalling the previous version.',
           )}
         </p>
         <a class="btn primary" href={installer.url} download>
@@ -34,8 +34,8 @@ const size = (bytes: number) =>
         <h2>{t('Sans installation', 'Standalone app')}</h2>
         <p>
           {t(
-            'Ouvrez ACE.exe directement. Pour mettre à jour, fermez ACE et remplacez votre ancien fichier ACE.exe par le nouveau.',
-            'Open ACE.exe directly. To update, close ACE and replace your old ACE.exe with the new file.',
+            'Ouvrez ACE.exe directement ou remplacez l’ancien fichier après avoir fermé ACE. Gardez le nom ACE.exe dans un dossier où vous pouvez écrire.',
+            'Launch ACE.exe directly or replace your old copy after closing ACE. Keep the name ACE.exe in a folder you can write to.',
           )}
         </p>
         <a class="btn outline" href={portable.url} download>
@@ -47,14 +47,14 @@ const size = (bytes: number) =>
     <div class="notice">
       <p>
         {t(
-          'Les mises à jour sont manuelles. Vos favoris et préférences restent dans votre profil Windows.',
-          'Updates are manual. Your bookmarks and preferences stay in your Windows profile.',
+          'Dès la version 0.4.0, ACE télécharge les mises à jour en arrière-plan et les installe à la fermeture. Vous pouvez désactiver cette option dans Paramètres. Vos favoris et préférences restent dans votre profil Windows.',
+          'Starting with 0.4.0, ACE downloads updates in the background and installs them when you close the browser. You can disable this in Settings. Bookmarks and preferences stay in your Windows profile.',
         )}
       </p>
       <p>
         {t(
-          'ACE utilise Microsoft Edge WebView2. Les fichiers de cette bêta ne sont pas signés. Windows peut afficher un avertissement sur l’éditeur.',
-          'ACE uses Microsoft Edge WebView2. These beta files are unsigned. Windows may show a publisher warning.',
+          'ACE utilise Microsoft Edge WebView2. ACE vérifie la signature du manifeste de mise à jour. Les fichiers MSI et EXE de cette bêta n’ont pas de signature Authenticode. Windows peut afficher un avertissement sur l’éditeur.',
+          'ACE uses Microsoft Edge WebView2 and verifies the signed update manifest. The beta MSI and EXE have no Authenticode signature. Windows may display a publisher warning.',
         )}
       </p>
       <div>

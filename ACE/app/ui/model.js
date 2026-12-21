@@ -148,6 +148,7 @@ function restore(raw = {}) {
     accent: 0,
     search_engine: "brave",
     suggestions: "local",
+    auto_updates: true,
     restore: true,
     collapsed: false,
     shortcuts: [],

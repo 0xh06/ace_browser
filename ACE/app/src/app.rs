@@ -18,6 +18,7 @@ use wry::{
 pub enum Event {
     Command(Value),
     Notify(Value),
+    Checked(std::result::Result<Option<crate::update::Ready>, ()>),
     Capture,
     Exit(i32),
 }
@@ -46,13 +47,50 @@ struct Browser {
     db: Database,
     proxy: Proxy,
     initial: Value,
+    automatic: bool,
+    checking: bool,
+    discard_check: bool,
+    ready: Option<crate::update::Ready>,
 }
 impl Browser {
+    fn finish_update(&mut self, restart: bool) {
+        if (restart || self.automatic)
+            && self
+                .ready
+                .take()
+                .is_some_and(|u| u.launch(restart).is_err())
+        {
+            crate::update::notify_failure();
+        }
+    }
     fn command(&mut self, msg: Value) -> Result<()> {
         let id = msg["id"].as_u64().unwrap_or_default();
         let url = msg["url"].as_str().unwrap_or_default();
         match msg["action"].as_str().unwrap_or_default() {
             "ready" => send(&self.shell, &self.initial),
+            "update-mode" => {
+                self.automatic = msg["enable"] == true;
+                if !self.automatic {
+                    self.discard_check = self.checking;
+                    self.ready = None;
+                    send(&self.shell, &json!({"event":"update","status":"idle"}));
+                }
+            }
+            "update-check"
+                if self.initial["updates"] == true
+                    && !self.checking
+                    && self.ready.is_none()
+                    && (self.automatic || msg["manual"] == true) =>
+            {
+                self.checking = true;
+                self.discard_check = false;
+                send(&self.shell, &json!({"event":"update","status":"checking"}));
+                crate::update::start(self.proxy.clone());
+            }
+            "update-restart" if self.ready.is_some() => {
+                self.finish_update(true);
+                let _ = self.proxy.send_event(Event::Exit(0));
+            }
             "suggest" | "search" => {
                 crate::search::start(self.proxy.clone(), &msg, msg["action"] == "suggest")
             }
@@ -122,7 +160,9 @@ impl Browser {
 
 pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>) -> Result<()> {
     let db = Database::open()?;
-    let initial = json!({"event":"init","state":db.load()?,"url":url,"view":view,"capture":screenshot.is_some(),"braveApi":crate::search::configured()});
+    let state = db.load()?;
+    let automatic = state["auto_updates"] != false;
+    let initial = json!({"event":"init","state":state,"url":url,"view":view,"capture":screenshot.is_some(),"braveApi":crate::search::configured(),"updates":screenshot.is_none() && crate::update::available()});
     let events = EventLoopBuilder::<Event>::with_user_event().build();
     let proxy = events.create_proxy();
     let icon = image::load_from_memory(include_bytes!("../assets/icon.png"))?.into_rgba8();
@@ -162,6 +202,10 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
         db,
         proxy: proxy.clone(),
         initial,
+        automatic,
+        checking: false,
+        discard_check: false,
+        ready: None,
     };
     if screenshot.is_some() {
         std::thread::spawn(move || {
@@ -183,7 +227,26 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
                     );
                 }
             }
-            TaoEvent::UserEvent(Event::Notify(value)) => send(&browser.shell, &value),
+            TaoEvent::UserEvent(Event::Checked(result))=>{
+                browser.checking=false;
+                let status=if browser.discard_check {
+                    json!({"status":"idle"})
+                }else{
+                    match result {
+                        Ok(Some(ready))=>{
+                            let status=json!({"status":"ready","version":ready.version});
+                            browser.ready=Some(ready);
+                            status
+                        }
+                        Ok(None)=>json!({"status":"current"}),
+                        Err(())=>json!({"status":"error"}),
+                    }
+                };
+                send(&browser.shell,&json!({"event":"update","status":status["status"],"version":status["version"]}));
+            }
+            TaoEvent::UserEvent(Event::Notify(value)) => {
+                if !browser.discard_check || value["event"]!="update" { send(&browser.shell, &value); }
+            }
             TaoEvent::UserEvent(Event::Capture) => {
                 if let Some(path) = screenshot.as_deref() {
                     let view = browser.views.values().next().unwrap_or(&browser.shell);
@@ -192,11 +255,17 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
                     }
                 }
             }
-            TaoEvent::UserEvent(Event::Exit(code)) => *flow = ControlFlow::ExitWithCode(code),
+            TaoEvent::UserEvent(Event::Exit(code)) => {
+                if code==0 { browser.finish_update(false); }
+                *flow = ControlFlow::ExitWithCode(code);
+            }
             TaoEvent::WindowEvent {
                 event: WindowEvent::CloseRequested,
                 ..
-            } => *flow = ControlFlow::Exit,
+            } => {
+                browser.finish_update(false);
+                *flow = ControlFlow::Exit;
+            }
             _ => {}
         }
     })

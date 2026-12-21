@@ -600,6 +600,26 @@ main {
 [hidden] {
   display: none !important;
 }
+#update-banner {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--tint);
+  padding: 8px 16px;
+  font-size: 0.94rem;
+}
+#update-panel {
+  background: var(--side);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  margin: 16px 0;
+}
+#update-panel p {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
 #toast {
   position: fixed;
   bottom: 20px;

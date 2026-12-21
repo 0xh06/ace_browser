@@ -11,7 +11,7 @@ const {
 } = require("../ui/model.js");
 const { JSDOM } = require("jsdom");
 const read = (name) => require("fs").readFileSync(name, "utf8");
-function ui(t, initial = {}, braveApi = false) {
+function ui(t, initial = {}, braveApi = false, updates = false) {
   const messages = [];
   const html = read("ui/index.html")
     .replace("<!--MARK-->", read("assets/mark.svg"))
@@ -31,7 +31,7 @@ function ui(t, initial = {}, braveApi = false) {
     },
   });
   t.after(() => w.close());
-  w.aceReceive({ event: "init", state: initial, braveApi });
+  w.aceReceive({ event: "init", state: initial, braveApi, updates });
   return {
     w,
     messages,
@@ -424,4 +424,42 @@ test("Une seule épingle manuelle suffit et l’automatisation peut être coupé
   assert.equal($(".shortcut span").textContent, "example.org");
   assert.equal($(".shortcut").dataset.val, "https://example.org/path");
   assert.equal(last().shortcuts.length, 1);
+});
+
+test("Mise à jour au démarrage, notification et redémarrage confirmé", (t) => {
+  const { w, $, messages } = ui(t, {}, false, true);
+  assert.equal(messages.filter((m) => m.action === "update-check").length, 1);
+  w.aceReceive({ event: "update", status: "ready", version: "0.5.0" });
+  assert.equal($("#update-banner").hidden, false);
+  assert.match($("#update-banner").textContent, /0\.5\.0/);
+  $("#update-banner button").click();
+  assert.ok(!messages.some((m) => m.action === "update-restart"));
+  $("[data-do=update-confirm]").click();
+  assert.equal(messages.at(-1).action, "update-restart");
+});
+test("Vérification manuelle indépendante du mode automatique", (t) => {
+  const { w, $, messages, last } = ui(t, { auto_updates: false }, false, true);
+  assert.ok(!messages.some((m) => m.action === "update-check"));
+  w.act("about");
+  $("[data-do=update-check]").click();
+  assert.equal(messages.at(-1).manual, true);
+  w.aceReceive({ event: "update", status: "error" });
+  assert.match($("#update-panel").textContent, /impossible/);
+  const sel = $("[data-pref=auto_updates]");
+  sel.value = "true";
+  sel.dispatchEvent(new w.Event("change", { bubbles: true }));
+  assert.equal(last().auto_updates, true);
+  assert.equal(messages.filter((m) => m.action === "update-check").length, 2);
+});
+test("La désactivation retire la mise à jour en attente", (t) => {
+  const { w, $, messages, last } = ui(t, {}, false, true);
+  w.act("settings");
+  w.aceReceive({ event: "update", status: "ready", version: "0.5.0" });
+  const sel = $("[data-pref=auto_updates]");
+  sel.value = "false";
+  sel.dispatchEvent(new w.Event("change", { bubbles: true }));
+  assert.equal(last().auto_updates, false);
+  assert.equal(messages.find((m) => m.action === "update-mode").enable, false);
+  w.aceReceive({ event: "update", status: "idle" });
+  assert.equal($("#update-banner").hidden, true);
 });
