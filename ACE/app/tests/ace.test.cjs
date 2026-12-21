@@ -166,3 +166,10 @@ test("Plein écran et clavier", (t) => {
   w.shortcut(75, false);
   assert.ok(w.document.querySelector("#commands"));
 });
+test("Adresses IP locales sans protocole", () => {
+  assert.equal(
+    target("192.168.1.10:8080/docs"),
+    "http://192.168.1.10:8080/docs",
+  );
+  assert.equal(target("::1"), "http://[::1]/");
+});

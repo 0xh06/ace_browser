@@ -25,7 +25,8 @@ function target(value, engine = "duckduckgo") {
   if (web(s)) return new URL(s).href;
   if (!/\s/.test(s)) {
     try {
-      const u = new URL("https://" + s);
+      const bareIpv6 = /^[a-f0-9:]+$/i.test(s) && s.split(":").length > 2;
+      const u = new URL("https://" + (bareIpv6 ? "[" + s + "]" : s));
       if (
         !u.username &&
         (u.hostname.includes(".") ||
@@ -34,8 +35,8 @@ function target(value, engine = "duckduckgo") {
       ) {
         if (
           u.hostname === "localhost" ||
-          u.hostname === "127.0.0.1" ||
-          u.hostname === "[::1]"
+          /^\d+\.\d+\.\d+\.\d+$/.test(u.hostname) ||
+          u.hostname.startsWith("[")
         )
           u.protocol = "http:";
         return u.href;
