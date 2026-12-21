@@ -116,6 +116,9 @@ pub fn create(
             let p = proxy.clone();
             let on_icon = FaviconChangedEventHandler::create(Box::new(move |web, _| {
                 let Some(web) = web else { return Ok(()) };
+                let mut uri = windows::core::PWSTR::null();
+                web.Source(&mut uri)?;
+                let url = take_pwstr(uri);
                 let p = p.clone();
                 let read = GetFaviconCompletedHandler::create(Box::new(move |status, stream| {
                     if let (Ok(()), Some(stream)) = (status, stream) {
@@ -128,7 +131,7 @@ pub fn create(
                             let data = base64::engine::general_purpose::STANDARD
                                 .encode(&buf[..n as usize]);
                             let icon = format!("data:image/png;base64,{data}");
-                            emit(&p, json!({"event":"icon", "id":id, "icon":icon}));
+                            emit(&p, json!({"event":"icon", "id":id, "icon":icon, "url":url}));
                         }
                     }
                     Ok(())

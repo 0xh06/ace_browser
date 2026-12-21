@@ -1,13 +1,14 @@
 param([Parameter(Mandatory)][string]$WixBin)
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
-cargo build --release --locked
+# Keep packaging independent of a running development build.
+cargo build --release --locked --target-dir target/package
 if ($LASTEXITCODE) {throw 'Compilation interrompue'}
-$version = (Get-Item target/release/ace.exe).VersionInfo.ProductVersion
+$version = (Get-Item target/package/release/ace.exe).VersionInfo.ProductVersion
 if ($version -notmatch '^\d+\.\d+\.\d+') {throw "Version illisible $version"}
 $version = $Matches[0]
 New-Item -ItemType Directory -Force release | Out-Null
-Copy-Item -LiteralPath target/release/ace.exe -Destination release/ACE.exe
+Copy-Item -LiteralPath target/package/release/ace.exe -Destination release/ACE.exe
 & (Join-Path $WixBin 'candle.exe') -nologo -arch x64 "-dVersion=$version" -out target/ace.wixobj tools/ace.wxs
 if ($LASTEXITCODE) {throw 'Erreur WiX Candle'}
 & (Join-Path $WixBin 'light.exe') -nologo -sval -out "release/ACE-$version-x64.msi" -pdbout target/ace.wixpdb target/ace.wixobj

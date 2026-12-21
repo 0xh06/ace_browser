@@ -21,20 +21,6 @@ const frames = sizes.map((width, i) => {
   return png;
 });
 fs.writeFileSync("assets/ace.ico", Buffer.concat([header, ...frames]));
-const si = require("simple-icons");
-const icons = Object.fromEntries(
-  [
-    ["fr.wikipedia.org", si.siWikipedia],
-    ["github.com", si.siGithub],
-    ["www.youtube.com", si.siYoutube],
-    ["www.google.com", si.siGoogle],
-    ["www.reddit.com", si.siReddit],
-    ["developer.mozilla.org", si.siMdnwebdocs],
-  ].map(([host, i]) => [host, i.path]),
-);
-fs.writeFileSync(
-  "ui/shortcuts.js",
-  "// Pictogrammes Simple Icons 14.15.0 (CC0)\nconst brandPaths = " +
-    JSON.stringify(icons) +
-    ";\\n".replaceAll("\\n", "\n"),
-);
+fs.writeFileSync("assets/logo.svg", svg);
+if (fs.existsSync("../../ace-website/app/public"))
+  fs.writeFileSync("../../ace-website/app/public/ace.svg", svg);

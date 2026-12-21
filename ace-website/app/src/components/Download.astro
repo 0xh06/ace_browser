@@ -21,8 +21,8 @@ const size = (bytes: number) =>
         <h2>{t('Installation classique', 'Standard installation')}</h2>
         <p>
           {t(
-            'Installe ACE pour votre compte et ajoute un raccourci sur le Bureau et dans le menu Démarrer.',
-            'Installs ACE for your account and adds shortcuts to the desktop and Start menu.',
+            'Installe ACE pour votre compte Windows. Pour mettre à jour, fermez ACE et lancez le nouveau MSI sans désinstaller la version précédente.',
+            'Installs ACE for your Windows account. To update, close ACE and run the new MSI without uninstalling the previous version.',
           )}
         </p>
         <a class="btn primary" href={installer.url} download>
@@ -34,8 +34,8 @@ const size = (bytes: number) =>
         <h2>{t('Sans installation', 'Standalone app')}</h2>
         <p>
           {t(
-            'Ouvrez ACE.exe directement. Vos préférences restent enregistrées dans votre profil Windows.',
-            'Open ACE.exe directly. Preferences are saved in your Windows profile.',
+            'Ouvrez ACE.exe directement. Pour mettre à jour, fermez ACE et remplacez votre ancien fichier ACE.exe par le nouveau.',
+            'Open ACE.exe directly. To update, close ACE and replace your old ACE.exe with the new file.',
           )}
         </p>
         <a class="btn outline" href={portable.url} download>
@@ -45,6 +45,12 @@ const size = (bytes: number) =>
       </section>
     </div>
     <div class="notice">
+      <p>
+        {t(
+          'Les mises à jour sont manuelles. Vos favoris et préférences restent dans votre profil Windows.',
+          'Updates are manual. Your bookmarks and preferences stay in your Windows profile.',
+        )}
+      </p>
       <p>
         {t(
           'ACE utilise Microsoft Edge WebView2. Les fichiers de cette bêta ne sont pas signés. Windows peut afficher un avertissement sur l’éditeur.',

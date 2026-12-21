@@ -40,6 +40,7 @@ impl Database {
     pub fn init(conn: Connection) -> Result<Self> {
         conn.execute_batch("CREATE TABLE IF NOT EXISTS profile (id INTEGER PRIMARY KEY, state TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS history(url TEXT PRIMARY KEY,title TEXT NOT NULL, time INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS visit_counts(url TEXT PRIMARY KEY,visits INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS bookmarks(url TEXT PRIMARY KEY,title TEXT NOT NULL);")?;
         Ok(Self(conn))
     }
@@ -56,15 +57,19 @@ impl Database {
         for (key, sql) in [
             (
                 "history",
-                "SELECT url,title,time FROM history ORDER BY time DESC,rowid ASC LIMIT 300",
+                "SELECT h.url,h.title,h.time,coalesce(v.visits,1) FROM history h LEFT JOIN visit_counts v ON v.url=h.url ORDER BY h.time DESC,h.rowid ASC LIMIT 300",
             ),
             (
                 "bookmarks",
-                "SELECT url,title,0 FROM bookmarks ORDER BY rowid",
+                "SELECT url,title,0,0 FROM bookmarks ORDER BY rowid",
             ),
         ] {
             let mut statement = self.0.prepare(sql)?;
-            let rows=statement.query_map([],|r|Ok(json!({"url":r.get::<_,String>(0)?,"title":r.get::<_,String>(1)?,"time":r.get::<_,i64>(2)?})))?;
+            let rows = statement.query_map([], |r| {
+                let mut item=json!({"url":r.get::<_,String>(0)?,"title":r.get::<_,String>(1)?,"time":r.get::<_,i64>(2)?});
+                if key=="history" { item["visits"]=json!(r.get::<_,i64>(3)?); }
+                Ok(item)
+            })?;
             data[key] = Value::Array(rows.collect::<rusqlite::Result<Vec<_>>>()?);
         }
         Ok(data)
@@ -86,7 +91,12 @@ impl Database {
         ] {
             if let Some(Value::Array(rows)) = clean.remove(key) {
                 tx.execute(delete, [])?;
+                if key == "history" {
+                    tx.execute("DELETE FROM visit_counts", [])?;
+                }
                 let mut stmt = tx.prepare_cached(insert)?;
+                let mut counts =
+                    tx.prepare_cached("INSERT OR IGNORE INTO visit_counts VALUES (?1,?2)")?;
                 for row in rows
                     .iter()
                     .filter(|r| {
@@ -99,6 +109,10 @@ impl Database {
                     let title = row["title"].as_str().unwrap_or(url);
                     if key == "history" {
                         stmt.execute(params![url, title, row["time"].as_i64().unwrap_or(0)])?;
+                        let visits = row["visits"].as_i64().unwrap_or(1);
+                        if visits > 1 {
+                            counts.execute(params![url, visits])?;
+                        }
                     } else {
                         stmt.execute(params![url, title])?;
                     }

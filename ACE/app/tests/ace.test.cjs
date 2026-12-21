@@ -7,15 +7,17 @@ const {
   closeTab,
   snapshot,
   remember,
+  quickSites,
 } = require("../ui/model.js");
 const { JSDOM } = require("jsdom");
 const read = (name) => require("fs").readFileSync(name, "utf8");
-function ui(t, initial = {}) {
+function ui(t, initial = {}, braveApi = false) {
   const messages = [];
   const html = read("ui/index.html")
     .replace("<!--MARK-->", read("assets/mark.svg"))
-    .replace("/*BRANDS*/", () => read("ui/shortcuts.js"))
+    .replace("/*SHORTCUTS*/", () => read("ui/shortcuts.js"))
     .replace("/*MODEL*/", () => read("ui/model.js"))
+    .replace("/*SEARCH*/", () => read("ui/search.js"))
     .replace("/*APP*/", () => read("ui/app.js"));
   const { window: w } = new JSDOM(html, {
     runScripts: "dangerously",
@@ -29,7 +31,7 @@ function ui(t, initial = {}) {
     },
   });
   t.after(() => w.close());
-  w.aceReceive({ event: "init", state: initial });
+  w.aceReceive({ event: "init", state: initial, braveApi });
   return {
     w,
     messages,
@@ -71,9 +73,11 @@ test("Les pages en chargement sont relancées à la réouverture", (t) => {
   assert.equal(messages.filter((m) => m.action === "open").length, 2);
 });
 test("Raccourcis privés et fenêtres enfants restent privés", (t) => {
-  const { w, messages, last } = ui(t);
+  const { w, messages, last, $ } = ui(t, {
+    shortcuts: [["Exemple", "https://example.com/"]],
+  });
   w.act("private");
-  w.act("quick", 0);
+  $(".shortcut").click();
   const first = messages.find((m) => m.action === "open");
   assert.equal(first.private, true);
   w.aceReceive({ event: "popup", id: first.id, url: "https://example.org/" });
@@ -172,4 +176,252 @@ test("Adresses IP locales sans protocole", () => {
     "http://192.168.1.10:8080/docs",
   );
   assert.equal(target("::1"), "http://[::1]/");
+});
+
+function type(w, input, value) {
+  input.focus();
+  input.value = value;
+  input.dispatchEvent(new w.Event("input", { bubbles: true }));
+}
+function submit(w, form) {
+  form.dispatchEvent(
+    new w.Event("submit", { bubbles: true, cancelable: true }),
+  );
+}
+const delay = () => new Promise((r) => setTimeout(r, 375));
+
+test("Brave par défaut et respect des préférences existantes", () => {
+  assert.equal(restore().search_engine, "brave");
+  assert.equal(
+    restore({ search_engine: "duckduckgo" }).search_engine,
+    "duckduckgo",
+  );
+  assert.equal(restore({ search_engine: "unknown" }).search_engine, "brave");
+  assert.equal(
+    target(" été & + "),
+    "https://search.brave.com/search?q=%C3%A9t%C3%A9%20%26%20%2B",
+  );
+  assert.equal(
+    target("a=b", "startpage"),
+    "https://www.startpage.com/sp/search?query=a%3Db",
+  );
+  assert.equal(target("example.org", "startpage"), "https://example.org/");
+});
+test("Sélecteur de moteur, saisie et recherche depuis l'accueil", (t) => {
+  const { w, $, last, messages } = ui(t);
+  type(w, $("#search input"), "pomme");
+  $("[data-do=engines]").click();
+  assert.equal(w.document.querySelectorAll("[data-do=engine]").length, 5);
+  $("[data-do=engine][data-val=startpage]").click();
+  assert.equal(last().search_engine, "startpage");
+  assert.equal($("#search input").value, "pomme");
+  submit(w, $("#search"));
+  assert.equal(
+    messages.find((m) => m.action === "open").url,
+    "https://www.startpage.com/sp/search?query=pomme",
+  );
+});
+test("Adresses, identifiants et liens internes exclus des suggestions réseau", () => {
+  const { canSuggest } = require("../ui/model.js");
+  for (const q of [
+    "a",
+    "192.168.1.1",
+    "localhost",
+    "http://abc.fr",
+    "abc@abc.fr",
+    "ace://settings",
+    "example.org",
+    "123456",
+    "a".repeat(101),
+  ])
+    assert.equal(canSuggest(q), false);
+  assert.equal(canSuggest("météo à Paris"), true);
+});
+test("Suggestions locales dédoublonnées au clavier sans appel réseau", async (t) => {
+  const h = { title: "Exemple", url: "https://example.org/" };
+  const { w, $, messages } = ui(t, { history: [h], bookmarks: [h] });
+  type(w, $("#address"), "exemple");
+  assert.equal($("#dialog").children.length, 1);
+  await delay();
+  assert.ok(!messages.some((m) => m.action === "suggest"));
+  for (const key of ["ArrowDown", "Enter"])
+    $("#address").dispatchEvent(
+      new w.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
+    );
+  assert.equal(messages.find((m) => m.action === "open").url, h.url);
+});
+test("Réponses tardives ignorées et suggestions en ligne recherchées comme texte", async (t) => {
+  const { w, $, messages } = ui(t, {
+    suggestions: "online",
+    search_engine: "google",
+  });
+  const input = $("#search input");
+  type(w, input, "pari");
+  type(w, input, "paris");
+  await delay();
+  const requests = messages.filter((m) => m.action === "suggest");
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].query, "paris");
+  const reply = {
+    ...requests[0],
+    event: "suggestions",
+    items: ["paris", "example.org", "<b>Paris</b>"],
+  };
+  w.aceReceive(reply);
+  assert.equal($("#dialog").children.length, 2);
+  assert.equal($("#dialog b"), null);
+  type(w, input, "paris fr");
+  w.aceReceive(reply);
+  assert.ok($("#overlay").hidden);
+  await delay();
+  w.aceReceive({
+    ...reply,
+    request: messages.findLast((m) => m.action === "suggest").request,
+  });
+  $('#dialog button[data-val="example.org"]').click();
+  assert.equal(
+    messages.find((m) => m.action === "open").url,
+    "https://www.google.com/search?q=example.org",
+  );
+});
+test("Les onglets privés n'affichent et n'envoient aucune suggestion", async (t) => {
+  const { w, $, messages } = ui(t, {
+    suggestions: "online",
+    history: [{ title: "Paris", url: "https://example.org/" }],
+  });
+  type(w, $("#address"), "paris");
+  w.act("private");
+  type(w, $("#search input"), "paris");
+  await delay();
+  assert.ok($("#overlay").hidden);
+  assert.ok(!messages.some((m) => m.action === "suggest"));
+});
+test("Suggestions coupées dans les paramètres", async (t) => {
+  const { w, $, messages, last } = ui(t, {
+    suggestions: "online",
+    history: [{ title: "Paris", url: "https://example.org/" }],
+  });
+  w.act("settings");
+  const menu = $("[data-pref=suggestions]");
+  menu.value = "off";
+  menu.dispatchEvent(new w.Event("change", { bubbles: true }));
+  assert.equal(last().suggestions, "off");
+  type(w, $("#address"), "paris");
+  await delay();
+  assert.ok($("#overlay").hidden);
+  assert.ok(!messages.some((m) => m.action === "suggest"));
+});
+test("ACE Search sans clé ouvre Brave et propose les cinq moteurs", (t) => {
+  const { w, $, messages } = ui(t);
+  w.navigate("ace://search");
+  assert.equal(w.document.querySelectorAll(".providers button").length, 5);
+  type(w, $("#ace-search input"), "mon test");
+  submit(w, $("#ace-search"));
+  assert.equal(
+    messages.find((m) => m.action === "open").url,
+    target("mon test"),
+  );
+  assert.ok(!messages.some((m) => m.action === "search"));
+});
+test("ACE Search affiche le dernier résultat, garde les résultats hors session et gère les erreurs", (t) => {
+  const { w, $, messages, last } = ui(t, { search_engine: "ace" }, true);
+  w.navigate("premier essai");
+  const first = messages.find((m) => m.action === "search");
+  w.navigate("nouvel essai");
+  const second = messages.findLast((m) => m.action === "search");
+  const items = [
+    {
+      url: "https://example.org/",
+      title: "<i>Titre</i>",
+      description: "Contenu",
+    },
+    { url: "file:///abc", title: "ignoré" },
+  ];
+  w.aceReceive({ ...first, event: "results", items });
+  assert.equal($(".hit"), null);
+  w.aceReceive({ ...second, event: "results", items });
+  assert.equal($("#hits").children.length, 1);
+  assert.equal($(".hit strong").textContent, "<i>Titre</i>");
+  w.act("pin", 1);
+  assert.doesNotMatch(JSON.stringify(last()), /nouvel essai|Contenu/);
+  w.navigate("troisième essai");
+  w.aceReceive({
+    ...messages.findLast((m) => m.action === "search"),
+    event: "results",
+    items: null,
+  });
+  $("[data-do=fallback]").click();
+  assert.equal(
+    messages.find((m) => m.action === "open").url,
+    target("troisième essai"),
+  );
+});
+
+test("Aucun site imposé, migration des anciens raccourcis et conservation des choix", () => {
+  assert.deepEqual(quickSites(restore()), []);
+  const personal = ["Mon projet", "https://example.net/docs"];
+  const old = ["GitHub", "https://github.com/"];
+  const state = restore({ shortcuts: [old, personal] });
+  assert.deepEqual(quickSites(state), [personal]);
+  assert.deepEqual(
+    quickSites(restore({ shortcuts: [old], autoShortcuts: true })),
+    [old],
+  );
+});
+test("Six sites maximum, fréquence puis récence, sans chemins ni visites privées", () => {
+  const s = restore();
+  for (let i = 0; i < 8; i++)
+    remember(s, { url: "https://site" + i + ".example/page" });
+  remember(s, { url: "https://site0.example/page" });
+  remember(s, { url: "https://site0.example/autre?x=1" });
+  remember(s, { url: "https://secret.example/private", private: true });
+  assert.equal(quickSites(s).length, 6);
+  assert.deepEqual(quickSites(s)[0], [
+    "site0.example",
+    "https://site0.example/",
+  ]);
+  assert.equal(quickSites(s)[1][0], "site7.example");
+  assert.deepEqual(quickSites(s, true), []);
+  assert.equal(
+    quickSites(s).some(([name]) => name === "secret.example"),
+    false,
+  );
+  s.history[0].time = 1;
+  assert.equal(quickSites(s)[0][0], "site0.example");
+  s.autoShortcuts = false;
+  assert.deepEqual(quickSites(s), []);
+});
+test("Icônes locales, navigation, réouverture et suppression de l’historique", (t) => {
+  const { w, $, last } = ui(t);
+  assert.equal($(".shortcut"), null);
+  const url = "https://example.org/docs",
+    icon = "data:image/png;base64,AAAA";
+  w.navigate(url);
+  w.aceReceive({ event: "finish", id: 1, url });
+  const history = last().history;
+  w.aceReceive({ event: "icon", url: "https://wrong.example/", id: 1, icon });
+  assert.deepEqual(last().siteIcons, {});
+  w.aceReceive({ event: "icon", id: 1, url, icon });
+  w.act("new");
+  assert.equal($(".shortcut img").src, icon);
+  // SQLite retains history across saves where only the tab or icon changed.
+  const reloaded = ui(t, { ...last(), history });
+  assert.equal(reloaded.$(".shortcut img").src, icon);
+  $(".shortcut").click();
+  assert.equal($("#address").value, "https://example.org/");
+  w.act("confirm");
+  w.act("new");
+  assert.equal($(".shortcut"), null);
+  assert.deepEqual(last().siteIcons, {});
+});
+test("Une seule épingle manuelle suffit et l’automatisation peut être coupée", (t) => {
+  const { w, $, last } = ui(t);
+  w.act("custom");
+  $(".pin-row input[type=url]").value = "https://example.org/path";
+  $("[name=automatic]").checked = false;
+  submit(w, $("#dialog form"));
+  assert.equal(last().autoShortcuts, false);
+  assert.equal($(".shortcut span").textContent, "example.org");
+  assert.equal($(".shortcut").dataset.val, "https://example.org/path");
+  assert.equal(last().shortcuts.length, 1);
 });

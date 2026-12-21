@@ -1,5 +1,15 @@
 {
-"name":"ace-ui","private":true,"version":"0.2.0",
-"scripts":{"test":"node --test tests/*.test.cjs","icons":"node tools/icon.cjs","format":"prettier --write ui/*.js ui/style.css tests/*.cjs tools/*.cjs"},
-"devDependencies":{"jsdom":"31.3.0","@resvg/resvg-js":"2.6.2","prettier":"3.10.3","simple-icons":"14.15.0"}
+  "name": "ace-ui",
+  "private": true,
+  "version": "0.3.0",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "icons": "node tools/icon.cjs",
+    "format": "prettier --write ui/*.js ui/style.css tests/*.cjs tools/*.cjs"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "jsdom": "31.3.0",
+    "prettier": "3.10.3"
+  }
 }

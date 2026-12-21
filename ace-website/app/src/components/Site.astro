@@ -54,6 +54,20 @@ const pages = {
     description: 'ACE ' + version + ' · ' + t('Bêta pour Windows x64', 'Windows x64 beta'),
     sections: [
       [
+        t('Un accueil qui apprend de vos visites', 'A home page shaped by your visits'),
+        t(
+          'Le nouvel accueil démarre sans sites prédéfinis. ACE affiche jusqu’à six sites fréquents avec leur icône. Dans « Personnaliser », vous pouvez épingler des adresses ou désactiver les raccourcis automatiques.',
+          'Home starts without preset sites. ACE displays up to six frequently visited sites with their icons. Use “Personnaliser” to pin addresses or turn off automatic shortcuts.',
+        ),
+      ],
+      [
+        t('Brave Search et Startpage', 'Brave Search and Startpage'),
+        t(
+          'Les nouveaux profils utilisent Brave Search. Les profils existants conservent leur moteur. Ouvrez ACE Search pour choisir parmi cinq moteurs à chaque recherche.',
+          'New profiles use Brave Search. Existing profiles keep their search engine. Open ACE Search to choose from five engines for each query.',
+        ),
+      ],
+      [
         t('Navigation avec WebView2', 'WebView2 browsing'),
         t(
           'ACE affiche les sites dans des vues WebView2. Les adresses sans protocole, comme exemple.fr/docs, s’ouvrent directement.',
@@ -70,8 +84,8 @@ const pages = {
       [
         t('Commandes et personnalisation', 'Commands and customization'),
         t(
-          'Ctrl+K ouvre la palette de commandes. Vous pouvez modifier vos six raccourcis d’accueil, la couleur de chaque espace et la position des onglets.',
-          'Ctrl+K opens the command palette. Change your six home shortcuts, workspace colors and tab position.',
+          'Ctrl+K ouvre la palette de commandes. Vous pouvez modifier la couleur de chaque espace et la position des onglets.',
+          'Ctrl+K opens the command palette. Change workspace colors and tab position.',
         ),
       ],
       [
@@ -115,8 +129,15 @@ const pages = {
       [
         t('Recherches', 'Searches'),
         t(
-          'Les recherches sont envoyées au moteur sélectionné dans les paramètres du navigateur. Vous pouvez choisir DuckDuckGo, Google ou Bing.',
-          'Search queries go to the engine you select in browser settings. Choose DuckDuckGo, Google or Bing.',
+          'Les recherches sont envoyées au moteur choisi parmi Brave Search, Startpage, Google, Bing et DuckDuckGo. Avec une clé API personnelle, ACE Search peut aussi afficher les résultats fournis par Brave directement dans le navigateur.',
+          'Searches go to your chosen engine among Brave Search, Startpage, Google, Bing and DuckDuckGo. With a personal API key, ACE Search can also display Brave results directly in the browser.',
+        ),
+      ],
+      [
+        t('Suggestions et raccourcis', 'Suggestions and shortcuts'),
+        t(
+          'Les suggestions restent locales par défaut. Si vous activez « Locales et Startpage », les termes saisis sont envoyés à Startpage dès trois caractères après une courte pause, quel que soit le moteur choisi. Les visites et les icônes utilisées pour les raccourcis sont conservées sur votre appareil. Les onglets privés excluent les suggestions et les raccourcis automatiques.',
+          'Suggestions stay local by default. If you enable “Locales et Startpage”, search terms are sent to Startpage after three characters and a short pause, regardless of your search engine. Visit counts and shortcut icons stay on your device. Private tabs exclude suggestions and automatic shortcuts.',
         ),
       ],
     ],
@@ -132,8 +153,8 @@ const pages = {
       [
         t('Modifier l’accueil', 'Edit the home page'),
         t(
-          'Dans un nouvel onglet, choisissez « Personnaliser ». Saisissez le nom et l’adresse complète de chaque raccourci, puis enregistrez.',
-          'On a new tab, select “Personnaliser”. Enter a name and a full URL for each shortcut, then save.',
+          'Dans un nouvel onglet, choisissez « Personnaliser ». Laissez les champs vides pour un classement automatique ou saisissez les adresses à épingler en premier.',
+          'On a new tab, select “Personnaliser”. Leave the fields empty for automatic ranking or enter addresses to pin first.',
         ),
       ],
       [

@@ -11,7 +11,7 @@
     <Directory Id="LocalPrograms" Name="Programs">
      <Directory Id="INSTALLDIR" Name="ACE">
       <Component Id="App" Guid="{15D3828D-5D5F-4C77-A71A-63708201042E}" Win64="yes">
-       <File Id="Browser" Name="ACE.exe" Source="target\release\ace.exe" Checksum="yes"/>
+       <File Id="Browser" Name="ACE.exe" Source="release\ACE.exe" Checksum="yes"/>
        <RegistryValue Root="HKCU" Key="Software\ACE" Name="Version" Type="string" Value="[ProductVersion]" KeyPath="yes"/>
        <RemoveFolder Id="RemoveAceDir" On="uninstall"/>
        <Shortcut Id="Start" Name="ACE" Directory="ProgramMenuFolder" WorkingDirectory="INSTALLDIR" Target="[#Browser]" Icon="ACE.ico" Description="Navigateur ACE"/>

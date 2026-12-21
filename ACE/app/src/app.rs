@@ -30,9 +30,10 @@ fn send(shell: &WebView, data: &Value) {
 }
 fn html() -> String {
     include_str!("../ui/index.html")
-        .replace("/*BRANDS*/", include_str!("../ui/shortcuts.js"))
+        .replace("/*SHORTCUTS*/", include_str!("../ui/shortcuts.js"))
         .replace("/*STYLE*/", include_str!("../ui/style.css"))
         .replace("/*MODEL*/", include_str!("../ui/model.js"))
+        .replace("/*SEARCH*/", include_str!("../ui/search.js"))
         .replace("/*APP*/", include_str!("../ui/app.js"))
         .replace("<!--MARK-->", include_str!("../assets/mark.svg"))
         .replace("{{VERSION}}", env!("CARGO_PKG_VERSION"))
@@ -52,6 +53,9 @@ impl Browser {
         let url = msg["url"].as_str().unwrap_or_default();
         match msg["action"].as_str().unwrap_or_default() {
             "ready" => send(&self.shell, &self.initial),
+            "suggest" | "search" => {
+                crate::search::start(self.proxy.clone(), &msg, msg["action"] == "suggest")
+            }
             "save" => self.db.save(&msg["state"])?,
             "open" => {
                 if !engine::allowed(url) {
@@ -118,7 +122,7 @@ impl Browser {
 
 pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>) -> Result<()> {
     let db = Database::open()?;
-    let initial = json!({"event":"init","state":db.load()?,"url":url,"view":view,"capture":screenshot.is_some()});
+    let initial = json!({"event":"init","state":db.load()?,"url":url,"view":view,"capture":screenshot.is_some(),"braveApi":crate::search::configured()});
     let events = EventLoopBuilder::<Event>::with_user_event().build();
     let proxy = events.create_proxy();
     let icon = image::load_from_memory(include_bytes!("../assets/icon.png"))?.into_rgba8();

@@ -1,10 +1,20 @@
 "use strict";
 const engines = {
+  brave: "https://search.brave.com/search?q=",
+  startpage: "https://www.startpage.com/sp/search?query=",
   duckduckgo: "https://duckduckgo.com/?q=",
   google: "https://www.google.com/search?q=",
   bing: "https://www.bing.com/search?q=",
 };
-const defaults = [
+const engineNames = {
+  brave: "Brave Search",
+  startpage: "Startpage",
+  google: "Google",
+  bing: "Bing",
+  duckduckgo: "DuckDuckGo",
+};
+// Only used to remove the shortcuts bundled with profiles before 0.3.
+const legacyShortcuts = [
   ["Wikipédia", "https://fr.wikipedia.org/"],
   ["GitHub", "https://github.com/"],
   ["YouTube", "https://www.youtube.com/"],
@@ -12,6 +22,42 @@ const defaults = [
   ["Reddit", "https://www.reddit.com/"],
   ["MDN", "https://developer.mozilla.org/fr/"],
 ];
+function quickSites(s, priv = false) {
+  const pins = s.shortcuts.slice(0, 6);
+  if (priv || !s.autoShortcuts || pins.length === 6) return pins;
+  const siteKey = (url) => url.host.replace(/^www\./, "");
+  const pinned = new Set(pins.map(([, url]) => siteKey(new URL(url))));
+  const sites = new Map();
+  const cutoff = Date.now() / 1000 - 60 * 86400;
+  for (const h of s.history) {
+    if (h.private || !(h.time >= cutoff) || !web(h.url)) continue;
+    const u = new URL(h.url),
+      host = siteKey(u);
+    if (u.username || u.password || pinned.has(host)) continue;
+    const site = sites.get(host) || { url: u.origin + "/", count: 0, last: 0 };
+    site.count += Number(h.visits) || 1;
+    site.last = Math.max(site.last, h.time);
+    sites.set(host, site);
+  }
+  const ranked = [...sites].sort(
+    ([, a], [, b]) => b.count - a.count || b.last - a.last,
+  );
+  return pins.concat(
+    ranked.slice(0, 6 - pins.length).map(([host, site]) => [host, site.url]),
+  );
+}
+function pruneIcons(s) {
+  const origins = new Set(quickSites(s).map(([, url]) => new URL(url).origin));
+  s.siteIcons = Object.fromEntries(
+    Object.entries(s.siteIcons || {}).filter(
+      ([origin, img]) =>
+        origins.has(origin) &&
+        typeof img === "string" &&
+        img.length < 88000 &&
+        img.startsWith("data:image/png;base64,"),
+    ),
+  );
+}
 function web(s) {
   try {
     return ["http:", "https:"].includes(new URL(s).protocol);
@@ -19,7 +65,7 @@ function web(s) {
     return false;
   }
 }
-function target(value, engine = "duckduckgo") {
+function addressUrl(value) {
   const s = value.trim();
   if (!s) return "";
   if (web(s)) return new URL(s).href;
@@ -43,7 +89,42 @@ function target(value, engine = "duckduckgo") {
       }
     } catch {}
   }
-  return (engines[engine] || engines.duckduckgo) + encodeURIComponent(s);
+  return "";
+}
+function searchUrl(value, engine) {
+  return (
+    (Object.hasOwn(engines, engine) ? engines[engine] : engines.brave) +
+    encodeURIComponent(value.trim())
+  );
+}
+function target(value, engine = "brave") {
+  return addressUrl(value) || (value.trim() ? searchUrl(value, engine) : "");
+}
+function canSuggest(q) {
+  return (
+    q.length >= 3 &&
+    q.length <= 100 &&
+    !addressUrl(q) &&
+    !/^localhost\b/i.test(q) &&
+    /^[\p{L}\p{M}\d '’-]+$/u.test(q) &&
+    /\p{L}/u.test(q)
+  );
+}
+function localMatches(s, query) {
+  const q = query.toLocaleLowerCase();
+  const seen = new Set();
+  return [...s.bookmarks, ...s.history]
+    .filter((h) => {
+      if (
+        !web(h.url) ||
+        seen.has(h.url) ||
+        !(h.url + " " + h.title).toLocaleLowerCase().includes(q)
+      )
+        return false;
+      seen.add(h.url);
+      return true;
+    })
+    .slice(0, 6);
 }
 function fresh(id, space, priv = false) {
   return {
@@ -65,15 +146,39 @@ function restore(raw = {}) {
     sidebar_width: 244,
     font_size: "medium",
     accent: 0,
-    search_engine: "duckduckgo",
+    search_engine: "brave",
+    suggestions: "local",
     restore: true,
     collapsed: false,
-    shortcuts: defaults.slice(),
+    shortcuts: [],
+    autoShortcuts: true,
+    siteIcons: {},
     history: [],
     bookmarks: [],
     spaces: ["Personnel"],
     ...raw,
   };
+  if (!Object.hasOwn(engines, s.search_engine) && s.search_engine !== "ace")
+    s.search_engine = "brave";
+  if (!["off", "local", "online"].includes(s.suggestions))
+    s.suggestions = "local";
+  const legacy = raw.autoShortcuts === undefined;
+  s.shortcuts = (Array.isArray(s.shortcuts) ? s.shortcuts : [])
+    .filter(
+      (item) =>
+        Array.isArray(item) &&
+        typeof item[0] === "string" &&
+        item[0].trim() &&
+        web(item[1]) &&
+        !(
+          legacy &&
+          legacyShortcuts.some(
+            ([name, url]) => item[0] === name && item[1] === url,
+          )
+        ),
+    )
+    .slice(0, 6);
+  pruneIcons(s);
   s.space = s.spaces.includes(s.space) ? s.space : s.spaces[0];
   s.sidebar_width = Math.min(360, Math.max(190, s.sidebar_width));
   const tabs = (s.tabs || []).filter(
@@ -137,14 +242,22 @@ function closeTab(s, id, closed, newId) {
 }
 function remember(s, t) {
   if (t.private || !web(t.url)) return;
+  const prior = s.history.find((h) => h.url === t.url);
+  const time = Math.floor(Date.now() / 1000);
+  const visits =
+    prior && time - prior.time < 60 * 86400
+      ? (Number(prior.visits) || 1) + 1
+      : 1;
   s.history = [
-    { url: t.url, title: t.title, time: Math.floor(Date.now() / 1000) },
+    { url: t.url, title: t.title, time, visits },
     ...s.history.filter((h) => h.url !== t.url),
   ].slice(0, 300);
 }
 if (typeof module !== "undefined")
   module.exports = {
     web,
+    canSuggest,
+    quickSites,
     target,
     fresh,
     restore,

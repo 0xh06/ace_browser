@@ -373,12 +373,17 @@ main {
   padding: 9px;
 }
 .shortcuts {
-  margin: 30px auto 0;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  margin: 14px auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 6px;
 }
+.shortcuts:empty {
+  display: none;
+}
 .shortcut {
+  width: calc((100% - 30px) / 6);
   flex-direction: column;
   font-size: 0.9rem;
   padding: 10px 3px;
@@ -386,6 +391,38 @@ main {
 }
 .shortcut > span {
   max-width: 100%;
+}
+.auto-sites {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+}
+.auto-sites input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+.pin-row input:first-child {
+  flex: 0 0 34%;
+}
+.custom .muted {
+  line-height: 1.5;
+  margin: 5px 8px 12px;
+}
+.badge.initial {
+  color: hsl(var(--hue) 85% 82%);
+  background: hsl(var(--hue) 45% 26%);
+}
+.light .badge.initial {
+  color: hsl(var(--hue) 56% 31%);
+  background: hsl(var(--hue) 72% 91%);
+}
+.badge.has-icon {
+  background: #fff;
+  box-shadow:
+    0 2px 8px #0001,
+    inset 0 0 0 1px #0001;
 }
 .badge {
   display: grid;
@@ -396,11 +433,15 @@ main {
   background: var(--surface);
   border: 1px solid var(--line);
   font: 600 21px "Segoe UI";
+  transition: transform 0.16s;
 }
-.badge svg,
+.shortcut:hover .badge {
+  transform: translateY(-2px);
+}
 .badge img {
-  height: 24px;
-  width: 24px;
+  height: 28px;
+  width: 28px;
+  object-fit: contain;
 }
 .personalize {
   position: absolute;
@@ -411,8 +452,8 @@ main {
   font-size: 0.88rem;
 }
 @container (max-width:570px) {
-  .shortcuts {
-    grid-template-columns: repeat(3, 1fr);
+  .shortcut {
+    width: calc((100% - 12px) / 3);
   }
   .center {
     max-width: 390px;
@@ -423,6 +464,30 @@ main {
   .wordmark svg {
     width: 48px;
     height: 48px;
+  }
+}
+@media (max-height: 650px) {
+  .home {
+    padding: 14px 20px 52px;
+  }
+  .wordmark {
+    margin-bottom: 16px;
+  }
+  .search-tools,
+  .shortcuts {
+    margin-top: 6px;
+  }
+  .shortcut {
+    padding: 5px 2px;
+    gap: 5px;
+  }
+  .badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+  .personalize {
+    bottom: 8px;
   }
 }
 #overlay {
@@ -453,14 +518,84 @@ main {
   width: 298px;
 }
 #overlay.suggest {
+  pointer-events: none;
   background: transparent;
   padding: 0;
   display: block;
 }
 .suggest #dialog {
+  pointer-events: auto;
   position: absolute;
   padding: 6px;
   border-radius: 12px;
+}
+.suggest kbd {
+  max-width: 35%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.search-tools,
+.providers {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+  color: var(--mute);
+  font-size: 0.92rem;
+}
+.search-tools {
+  justify-content: center;
+}
+.search-tools svg {
+  width: 15px;
+  height: 15px;
+}
+.search-tools button:hover,
+.providers button:hover {
+  color: var(--ink);
+}
+.providers button {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 7px 14px;
+  border-radius: 20px;
+}
+.providers button:hover {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.results .muted {
+  font-size: 0.93rem;
+  line-height: 1.6;
+}
+.hit {
+  display: grid;
+  width: 100%;
+  justify-content: stretch;
+  gap: 6px;
+  padding: 18px;
+  margin-top: 10px;
+  text-align: left;
+  background: var(--side);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.hit strong {
+  font-size: 1.26rem;
+  font-weight: 600;
+}
+.hit small {
+  color: var(--mute);
+  font-size: 0.93rem;
+}
+.hit span {
+  white-space: normal;
+  line-height: 1.55;
+}
+.hit:hover strong {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
 }
 [hidden] {
   display: none !important;

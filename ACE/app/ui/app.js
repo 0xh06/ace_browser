@@ -10,9 +10,9 @@ const esc = (s) =>
         c
       ],
   );
-const mark = $("#logo")
-  .innerHTML.replace(/aria-labelledby="title"/g, 'aria-label="ACE"')
-  .replace(/id="title"/g, "");
+let markId = 0;
+const mark = () =>
+  $("#logo").innerHTML.replaceAll("aceCoral", "aceCoral" + ++markId);
 const paths = {
   panel: "M3 4h18v16H3z M9 4v16",
   back: "M20 12H4m7-7-7 7 7 7",
@@ -78,6 +78,7 @@ const colors = [
   "#848ef3",
 ];
 const views = {
+  search: "ACE Search",
   history: "Historique",
   bookmarks: "Favoris",
   settings: "Paramètres",
@@ -96,8 +97,7 @@ let s,
   capture = false,
   timeout,
   prevLayout = "",
-  selection = -1,
-  quickIcons = new Map();
+  selection = -1;
 const overlay = $("#overlay"),
   modal = $("#dialog"),
   main = $("main"),
@@ -147,7 +147,7 @@ function tab(t) {
       ? '<img alt="" src="' + esc(t.icon) + '">'
       : t.url
         ? icon("globe")
-        : mark;
+        : mark();
   return (
     '<div class="tab ' +
     (t.id === s.active ? "active " : "") +
@@ -188,7 +188,7 @@ function strip() {
   $("#strip").innerHTML = s.vertical_tabs
     ? ""
     : '<button data-do="spaces" title="Espaces">' +
-      mark +
+      mark() +
       "</button>" +
       rows +
       '<button data-do="new" title="Nouvel onglet">' +
@@ -197,6 +197,7 @@ function strip() {
 }
 function toolbar() {
   const t = active();
+  address.placeholder = engineLabel() + " ou URL";
   document.body.classList.toggle("loading", !!t.loading);
   const current =
     t.view === "web" ? t.url : t.view === "home" ? "" : "ace://" + t.view;
@@ -258,6 +259,8 @@ function layout() {
 }
 new ResizeObserver(layout).observe(main);
 function render(persist = true) {
+  if (dialog === "suggest") dismiss();
+  else cancelHints();
   const t = active();
   appearance();
   ensure(t);
@@ -324,14 +327,17 @@ function navigate(input) {
   const internal = input
     .trim()
     .match(
-      /^(?:ace|about):(?:\/\/)?(history|bookmarks|settings|downloads|about|newtab|home)$/,
+      /^(?:ace|about):(?:\/\/)?(history|bookmarks|settings|downloads|about|newtab|home|search)$/,
     );
   if (internal) {
     show(internal[1] === "newtab" ? "home" : internal[1]);
     return;
   }
+  if (s.search_engine === "ace" && !addressUrl(input))
+    return runSearch(input.trim(), "ace");
   const url = target(input, s.search_engine),
     t = active();
+  delete t.search;
   address.blur();
   t.title = new URL(url).hostname;
   t.url = url;
@@ -348,8 +354,10 @@ function show(view) {
   if (t.url) {
     add(t.private);
   }
+  delete active().search;
   Object.assign(active(), { view, title: views[view] });
   render();
+  if (view === "search") $("#ace-search input")?.focus();
 }
 function waves() {
   let lines = "";
@@ -380,7 +388,7 @@ function home(t) {
     '<div class="home">' +
     waves() +
     '<div class="center"><div class="wordmark">' +
-    mark +
+    mark() +
     "ACE</div>" +
     (t.private
       ? '<p style="text-align:center;color:var(--accent)">' +
@@ -389,31 +397,16 @@ function home(t) {
       : "") +
     '<form id="search" class="search">' +
     icon("search") +
-    '<input aria-label="Rechercher" autocomplete="off" placeholder="Rechercher ou saisir une adresse"><button title="Ouvrir">' +
+    '<input aria-label="Rechercher" autocomplete="off" spellcheck="false" placeholder="Rechercher avec ' +
+    engineLabel() +
+    '"><button title="Ouvrir">' +
     icon("forward") +
-    '</button></form><div class="shortcuts">' +
-    s.shortcuts
-      .map(([name, url], i) => {
-        const host = new URL(url).hostname,
-          img = quickIcons.get(host),
-          path = brandPaths[host];
-        return (
-          '<button data-do="quick" data-val="' +
-          i +
-          '" class="shortcut"><div class="badge">' +
-          (img
-            ? '<img src="' + esc(img) + '" alt="">'
-            : path
-              ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="' +
-                path +
-                '"/></svg>'
-              : esc(name[0].toUpperCase())) +
-          "</div><span>" +
-          esc(name) +
-          "</span></button>"
-        );
-      })
-      .join("") +
+    '</button></form><div class="search-tools"><button data-do="search">' +
+    icon("search") +
+    'ACE Search</button><button data-do="engines">' +
+    icon("settings") +
+    'Moteur de recherche</button></div><div class="shortcuts">' +
+    shortcutTiles(t) +
     '</div></div><button class="personalize" data-do="custom">' +
     icon("edit") +
     " Personnaliser</button></div>"
@@ -490,11 +483,20 @@ function settings() {
     s.sidebar_width +
     '" data-pref="sidebar_width"></label>' +
     "<h2>Navigation</h2>" +
-    setting("Moteur de recherche", "search_engine", {
-      duckduckgo: "DuckDuckGo",
-      google: "Google",
-      bing: "Bing",
+    setting(
+      "Moteur de recherche",
+      "search_engine",
+      braveApi
+        ? { ...engineNames, ace: "ACE Search (API Brave)" }
+        : engineNames,
+    ) +
+    setting("Suggestions de recherche", "suggestions", {
+      off: "Désactivées",
+      local: "Favoris et historique",
+      online: "Locales et Startpage",
     }) +
+    '<p class="muted">Avec « Locales et Startpage », ACE envoie les termes saisis à Startpage à partir de trois caractères, quel que soit le moteur choisi. Aucune suggestion en navigation privée.</p>' +
+    btn("search", "Ouvrir ACE Search", "search") +
     setting("Au démarrage", "restore", {
       true: "Restaurer les onglets",
       false: "Accueil et onglets épinglés",
@@ -564,6 +566,7 @@ function list(kind, query = "") {
 }
 function page(t) {
   if (t.view === "home") return home(t);
+  if (t.view === "search") return aceSearchPage(t);
   let html = "";
   if (t.view === "settings") html = settings();
   if (t.view === "about")
@@ -598,7 +601,7 @@ function page(t) {
       "</div>";
   return (
     '<div class="page"><h1>' +
-    mark +
+    mark() +
     esc(views[t.view]) +
     "</h1>" +
     html +
@@ -606,6 +609,9 @@ function page(t) {
   );
 }
 function dismiss() {
+  cancelHints();
+  modal.removeAttribute("role");
+  modal.removeAttribute("aria-label");
   dialog = "";
   overlay.hidden = true;
   modal.innerHTML = "";
@@ -613,6 +619,7 @@ function dismiss() {
   layout();
 }
 function popup(type, html) {
+  if (type !== "suggest") cancelHints();
   dialog = type;
   overlay.hidden = false;
   overlay.className = type;
@@ -623,12 +630,7 @@ function popup(type, html) {
     send("shell");
     modal.querySelector("input,button")?.focus({ preventScroll: true });
   } else {
-    const r = $("#bar").getBoundingClientRect();
-    Object.assign(modal.style, {
-      top: r.bottom + 6 + "px",
-      left: r.x + "px",
-      width: r.width + "px",
-    });
+    positionHints();
   }
 }
 const actions = [
@@ -636,6 +638,7 @@ const actions = [
   ["private", "Onglet privé", "private", "Ctrl+Maj+N"],
   ["reopen", "Rouvrir le dernier onglet", "history", "Ctrl+Maj+T"],
   ["spaces", "Espaces de travail", "space"],
+  ["search", "ACE Search", "search"],
   ["bookmarks", "Favoris", "star", "Ctrl+Maj+B"],
   ["history", "Historique", "history", "Ctrl+H"],
   ["downloads", "Téléchargements", "download", "Ctrl+J"],
@@ -649,23 +652,6 @@ function palette(q = "") {
     .filter((a) => a[1].toLowerCase().includes(q.toLowerCase()))
     .map((a) => btn(...a))
     .join("");
-}
-function suggestions() {
-  const q = address.value.toLowerCase();
-  const matches = [...s.bookmarks, ...s.history]
-    .filter((h) => (h.url + " " + h.title).toLowerCase().includes(q))
-    .slice(0, 6);
-  if (!q || !matches.length || active().private) {
-    if (dialog === "suggest") dismiss();
-    return;
-  }
-  selection = -1;
-  popup(
-    "suggest",
-    matches
-      .map((h) => btn("suggestion", h.title || h.url, "globe", "", h.url))
-      .join(""),
-  );
 }
 function context(t) {
   popup(
@@ -695,6 +681,8 @@ function zoom(delta) {
 }
 function act(a, v = "") {
   if (!s) return;
+  const searchEngine =
+    pendingHints?.input.form?.id === "ace-search" ? "ace" : s.search_engine;
   if (dialog) dismiss();
   const t = active(),
     other = byId(v),
@@ -752,6 +740,12 @@ function act(a, v = "") {
       else if (t.url) cmd(t.loading ? "stop" : "reload");
       else render(false);
       break;
+    case "search": {
+      const query = $("#search input")?.value || "";
+      show("search");
+      $("#ace-search input").value = query;
+      break;
+    }
     case "home":
     case "bookmarks":
     case "settings":
@@ -814,7 +808,7 @@ function act(a, v = "") {
       render();
       break;
     case "quick":
-      navigate(s.shortcuts[i][1]);
+      if (web(v)) navigate(v);
       break;
     case "spaces":
       popup(
@@ -844,10 +838,12 @@ function act(a, v = "") {
       break;
     case "confirm":
       s.history = [];
+      s.siteIcons = {};
       render();
       break;
     case "remove":
       s[t.view].splice(i, 1);
+      if (t.view === "history") pruneIcons(s);
       $("#list").innerHTML = list(t.view, $("#filter").value);
       save();
       break;
@@ -857,22 +853,54 @@ function act(a, v = "") {
     case "suggestion":
       navigate(v);
       break;
-    case "custom":
+    case "completion":
+      runSearch(v, searchEngine);
+      break;
+    case "provider": {
+      const input = $("#ace-search input");
+      if (input.value.trim()) runSearch(input.value.trim(), v);
+      else {
+        input.focus();
+        toast("Saisis une recherche avant de choisir le moteur.");
+      }
+      break;
+    }
+    case "fallback":
+      runSearch(v, "brave");
+      break;
+    case "result":
+      if (web(v)) add(t.private, v);
+      break;
+    case "engines":
       popup(
-        "custom",
-        "<h2>Raccourcis de l’accueil</h2><form>" +
-          s.shortcuts
-            .map(
-              ([label, url]) =>
-                '<div class="row"><input class="field" style="width:36%" required maxlength="24" aria-label="Nom" value="' +
-                esc(label) +
-                '"><input class="field" required type="url" pattern="https?://.+" aria-label="Adresse" value="' +
-                esc(url) +
-                '"></div>',
+        "engines",
+        "<h2>Moteur de recherche</h2>" +
+          Object.entries(
+            braveApi ? { ...engineNames, ace: "ACE Search" } : engineNames,
+          )
+            .map(([key, name]) =>
+              btn(
+                "engine",
+                name,
+                "search",
+                key === s.search_engine ? "Actuel" : "",
+                key,
+              ),
             )
-            .join("") +
-          '<button class="primary">Enregistrer</button></form>',
+            .join(""),
       );
+      break;
+    case "engine": {
+      const value = $("#search input").value;
+      s.search_engine = v;
+      render();
+      const input = $("#search input");
+      input.value = value;
+      input.focus();
+      break;
+    }
+    case "custom":
+      popup("custom", customShortcuts());
       break;
     case "split": {
       if (secondary) {
@@ -948,8 +976,12 @@ function shortcut(k, shift) {
   return false;
 }
 document.addEventListener("keydown", (e) => {
-  if (!s) return;
+  if (!s || e.isComposing) return;
   if (e.key === "Escape") {
+    if (pendingHints) {
+      dismiss();
+      return;
+    }
     if (dialog) dismiss();
     if (document.activeElement === address) {
       address.blur();
@@ -977,9 +1009,20 @@ document.addEventListener("keydown", (e) => {
     if (rows.length && ["ArrowUp", "ArrowDown"].includes(e.key)) {
       e.preventDefault();
       selection =
-        (selection + (e.key === "ArrowDown" ? 1 : -1) + rows.length) %
-        rows.length;
+        selection === -1 && e.key === "ArrowUp"
+          ? rows.length - 1
+          : (selection + (e.key === "ArrowDown" ? 1 : -1) + rows.length) %
+            rows.length;
       rows.forEach((r, i) => r.classList.toggle("selected", i === selection));
+      if (dialog === "suggest") {
+        rows.forEach((r, i) =>
+          r.setAttribute("aria-selected", String(i === selection)),
+        );
+        pendingHints.input.setAttribute(
+          "aria-activedescendant",
+          rows[selection].id,
+        );
+      }
       rows[selection].scrollIntoView({ block: "nearest" });
     }
     if (e.key === "Enter" && (selection >= 0 || dialog === "palette")) {
@@ -994,6 +1037,11 @@ document.addEventListener("submit", (e) => {
   const f = e.target,
     inputs = Array.from(f.querySelectorAll("input")),
     val = inputs[0].value.trim();
+  if (f.id === "ace-search") {
+    dismiss();
+    runSearch(val, "ace");
+    return;
+  }
   if (f.id === "search" || f.id === "bar") {
     dismiss();
     navigate(val);
@@ -1008,19 +1056,17 @@ document.addEventListener("submit", (e) => {
     dismiss();
     render();
   } else if (dialog === "custom") {
-    for (let i = 0; i < 6; i++)
-      if (!inputs[i * 2].value.trim() || !web(inputs[i * 2 + 1].value)) return;
-    s.shortcuts = s.shortcuts.map((_, i) => [
-      inputs[i * 2].value.trim(),
-      inputs[i * 2 + 1].value,
-    ]);
+    if (!saveShortcuts(f)) return;
     dismiss();
     render();
   }
 });
 document.addEventListener("input", (e) => {
   const el = e.target;
-  if (el === address) suggestions();
+  if (el === address || el.matches("#search input,#ace-search input")) {
+    if (e.isComposing) dismiss();
+    else suggestions(el);
+  }
   if (el.id === "filter") $("#list").innerHTML = list(active().view, el.value);
   if (dialog === "palette") {
     selection = -1;
@@ -1048,6 +1094,21 @@ document.addEventListener("change", (e) => {
   render();
 });
 address.onfocus = () => address.select();
+modal.addEventListener("mousedown", (e) => {
+  if (dialog === "suggest") e.preventDefault();
+});
+document.addEventListener("focusout", (e) => {
+  if (e.target === pendingHints?.input) {
+    if (dialog === "suggest") dismiss();
+    else cancelHints();
+  }
+});
+window.addEventListener("resize", () => {
+  if (dialog === "suggest") positionHints();
+});
+main.addEventListener("scroll", () => {
+  if (dialog === "suggest") dismiss();
+});
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-do]");
   if (el) {
@@ -1108,14 +1169,37 @@ $("#resize").onpointerdown = (e) => {
 };
 window.aceReceive = (m) => {
   if (m.event === "init") {
+    braveApi = !!m.braveApi;
     capture = m.capture;
     s = restore({ suspend: true, ...m.state });
+    if (!braveApi && s.search_engine === "ace") s.search_engine = "brave";
     seq = Math.max(0, ...s.tabs.map((t) => t.id));
     if (m.view === "diagnostic" && capture)
       add(true, "https://diagnostic.ace.invalid/");
-    else if (m.url) add(false, target(m.url, s.search_engine));
+    else if (
+      m.url &&
+      (m.url === "ace://search" ||
+        (s.search_engine === "ace" && !addressUrl(m.url)))
+    ) {
+      add();
+      navigate(m.url);
+    } else if (m.url) add(false, target(m.url, s.search_engine));
     else if (Object.hasOwn(views, m.view)) show(m.view);
     else render(false);
+    return;
+  }
+  if (m.event === "suggestions") {
+    if (
+      pendingHints &&
+      pendingHints.request === m.request &&
+      pendingHints.id === m.id &&
+      m.items?.length
+    )
+      displayHints(pendingHints, m.items);
+    return;
+  }
+  if (m.event === "results") {
+    receiveResults(byId(m.id), m);
     return;
   }
   if (m.event === "error") {
@@ -1176,14 +1260,23 @@ window.aceReceive = (m) => {
       t.url = m.url;
       t.loading = false;
       remember(s, t);
+      refreshSites(t);
       strip();
       toolbar();
       save();
       break;
     case "icon":
+      if (
+        !web(m.url) ||
+        !web(t.url) ||
+        new URL(m.url).origin !== new URL(t.url).origin
+      )
+        break;
       t.icon = m.icon;
-      if (!t.private && web(t.url))
-        quickIcons.set(new URL(t.url).hostname, m.icon);
+      if (!t.private) {
+        refreshSites(t);
+        save();
+      }
       strip();
       break;
     case "download":
@@ -1211,7 +1304,7 @@ setInterval(() => {
 document
   .querySelectorAll("[data-icon]")
   .forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
-$("#brand").innerHTML = mark + "<span>ACE</span>";
+$("#brand").innerHTML = mark() + "<span>ACE</span>";
 $("#plus").innerHTML =
   icon("plus") + "<span>Nouvel onglet</span><kbd>Ctrl T</kbd>";
 $("nav").innerHTML =

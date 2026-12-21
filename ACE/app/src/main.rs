@@ -5,6 +5,7 @@ mod app;
 mod engine;
 mod mechanics;
 mod page;
+mod search;
 mod self_test;
 mod store;
 

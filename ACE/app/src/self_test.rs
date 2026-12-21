@@ -84,9 +84,13 @@ fn verification_complete() {
 #[test]
 fn clear_history_preserves_bookmarks() {
     let db = Database::init(rusqlite::Connection::open_in_memory().unwrap()).unwrap();
-    db.save(&json!({"history":[{"url":"https://example.com/"}],"bookmarks":[{"url":"https://example.com/"}]})).unwrap();
+    db.save(&json!({"history":[{"url":"https://example.com/","visits":7}],"bookmarks":[{"url":"https://example.com/"}]})).unwrap();
+    assert_eq!(db.load().unwrap()["history"][0]["visits"], 7);
     db.save(&json!({"history":[]})).unwrap();
     let data = db.load().unwrap();
     assert_eq!(data["history"], json!([]));
     assert_eq!(data["bookmarks"][0]["url"], "https://example.com/");
+    db.save(&json!({"history":[{"url":"https://example.com/"}]}))
+        .unwrap();
+    assert_eq!(db.load().unwrap()["history"][0]["visits"], 1);
 }
