@@ -1,0 +1,246 @@
+use crate::app::{emit, Event, Proxy};
+use crate::store::Result;
+use base64::Engine;
+use serde_json::json;
+use tao::window::Window;
+use webview2_com::{Microsoft::Web::WebView2::Win32::*, *};
+use windows::{
+    core::{Interface, BOOL, HSTRING},
+    Win32::UI::{Input::KeyboardAndMouse::GetKeyState, Shell::SHCreateStreamOnFileEx},
+};
+use wry::{
+    NewWindowResponse, PageLoadEvent, WebView, WebViewBuilder, WebViewBuilderExtWindows,
+    WebViewExtWindows,
+};
+
+pub fn allowed(s: &str) -> bool {
+    url::Url::parse(s).is_ok_and(|u| matches!(u.scheme(), "https" | "http") && u.host().is_some())
+}
+
+pub fn create(
+    window: &Window,
+    shell: &WebView,
+    id: u64,
+    url: &str,
+    private: bool,
+    proxy: Proxy,
+    diagnostic: bool,
+) -> Result<WebView> {
+    if !allowed(url) {
+        return Err("Adresse non prise en charge".into());
+    }
+    let (p1, p2, p3, p4) = (proxy.clone(), proxy.clone(), proxy.clone(), proxy.clone());
+    let builder = WebViewBuilder::new()
+        .with_environment(shell.environment())
+        .with_incognito(private)
+        .with_visible(false)
+        .with_focused(false);
+    let builder = if diagnostic {
+        builder.with_html(include_str!("../tests/diagnostic.html"))
+    } else {
+        builder.with_url(url)
+    };
+    let view = builder
+        .with_navigation_handler(move |s| {
+            allowed(&s) || s == "about:blank" || (diagnostic && s.starts_with("data:text/html"))
+        })
+        .with_document_title_changed_handler(move |title| {
+            emit(&p1, json!({"event":"title", "id":id, "title":title}));
+        })
+        .with_on_page_load_handler(move |ev, url| {
+            if allowed(&url) {
+                let event = if matches!(ev, PageLoadEvent::Started) {
+                    "start"
+                } else {
+                    "finish"
+                };
+                emit(&p2, json!({"event":event, "id":id, "url":url}));
+            }
+        })
+        .with_new_window_req_handler(move |url, _| {
+            if allowed(&url) {
+                emit(&p3, json!({"event":"popup", "id":id, "url":url}));
+            }
+            NewWindowResponse::Deny
+        })
+        .with_download_completed_handler(move |_, path, ok| {
+            let name = path
+                .as_deref()
+                .and_then(|p| p.file_name())
+                .unwrap_or_default()
+                .to_string_lossy();
+            emit(
+                &p4,
+                json!({"event":"download", "id":id, "name":name, "ok":ok}),
+            );
+        })
+        .build_as_child(window)?;
+
+    // Keep COM calls on the WebView2 thread. Dispatch UI changes through Tao.
+    unsafe {
+        let core = view.webview();
+        let mut token = 0;
+        let p = proxy.clone();
+        view.controller().add_GotFocus(
+            &FocusChangedEventHandler::create(Box::new(move |_, _| {
+                emit(&p, json!({"event":"focused", "id":id}));
+                Ok(())
+            })),
+            &mut token,
+        )?;
+        let p = proxy.clone();
+        core.add_HistoryChanged(
+            &HistoryChangedEventHandler::create(Box::new(move |web, _| {
+                if let Some(web) = web {
+                    let (mut back, mut forward) = (BOOL::default(), BOOL::default());
+                    web.CanGoBack(&mut back)?;
+                    web.CanGoForward(&mut forward)?;
+                    let mut uri = windows::core::PWSTR::null();
+                    web.Source(&mut uri)?;
+                    let url = take_pwstr(uri);
+                    if allowed(&url) {
+                        emit(
+                            &p,
+                            json!({
+                                "event":"location","id":id,"url":url,
+                                "back":back.as_bool(),"forward":forward.as_bool()
+                            }),
+                        );
+                    }
+                }
+                Ok(())
+            })),
+            &mut token,
+        )?;
+        if let Ok(v) = core.cast::<ICoreWebView2_15>() {
+            let p = proxy.clone();
+            let on_icon = FaviconChangedEventHandler::create(Box::new(move |web, _| {
+                let Some(web) = web else { return Ok(()) };
+                let p = p.clone();
+                let read = GetFaviconCompletedHandler::create(Box::new(move |status, stream| {
+                    if let (Ok(()), Some(stream)) = (status, stream) {
+                        let mut buf = vec![0u8; 65536];
+                        let mut n = 0;
+                        stream
+                            .Read(buf.as_mut_ptr().cast(), buf.len() as u32, Some(&mut n))
+                            .ok()?;
+                        if n > 0 && n < 65536 {
+                            let data = base64::engine::general_purpose::STANDARD
+                                .encode(&buf[..n as usize]);
+                            let icon = format!("data:image/png;base64,{data}");
+                            emit(&p, json!({"event":"icon", "id":id, "icon":icon}));
+                        }
+                    }
+                    Ok(())
+                }));
+                web.cast::<ICoreWebView2_15>()?
+                    .GetFavicon(COREWEBVIEW2_FAVICON_IMAGE_FORMAT_PNG, &read)?;
+                Ok(())
+            }));
+            v.add_FaviconChanged(&on_icon, &mut token)?;
+        }
+        let p = proxy.clone();
+        core.add_WindowCloseRequested(
+            &WindowCloseRequestedEventHandler::create(Box::new(move |_, _| {
+                emit(&p, json!({"event":"close","id":id}));
+                Ok(())
+            })),
+            &mut token,
+        )?;
+        view.controller().add_AcceleratorKeyPressed(
+            &AcceleratorKeyPressedEventHandler::create(Box::new(move |_, args| {
+                if let Some(args) = args {
+                    let mut kind = COREWEBVIEW2_KEY_EVENT_KIND::default();
+                    args.KeyEventKind(&mut kind)?;
+                    if kind == COREWEBVIEW2_KEY_EVENT_KIND_KEY_DOWN
+                        || kind == COREWEBVIEW2_KEY_EVENT_KIND_SYSTEM_KEY_DOWN
+                    {
+                        let mut key = 0;
+                        args.VirtualKey(&mut key)?;
+                        let ctrl = GetKeyState(17) < 0;
+                        let shift = GetKeyState(16) < 0;
+                        let alt = GetKeyState(18) < 0;
+                        // Ctrl+F stays native, including the empty result case.
+                        if key == 122
+                            || (ctrl
+                                && !alt
+                                && matches!(
+                                    key,
+                                    9 | 49
+                                        ..=57
+                                            | 66
+                                            | 68
+                                            | 72
+                                            | 74
+                                            | 75
+                                            | 76
+                                            | 78
+                                            | 82
+                                            | 84
+                                            | 87
+                                            | 188
+                                            | 187
+                                            | 189
+                                            | 48
+                                            | 107
+                                            | 109
+                                ))
+                        {
+                            args.SetHandled(true)?;
+                            emit(
+                                &proxy,
+                                json!({"event":"key","code":key,"shift":shift,"id":id}),
+                            );
+                        }
+                    }
+                }
+                Ok(())
+            })),
+            &mut token,
+        )?;
+    }
+    Ok(view)
+}
+
+pub fn control(view: &WebView, action: &str, scale: f64) -> Result<()> {
+    match action {
+        "back" => view.go_back()?,
+        "forward" => view.go_forward()?,
+        "reload" => view.reload()?,
+        "zoom" => view.zoom(scale.clamp(0.5, 2.5))?,
+        "focus" => view.focus()?,
+        "stop" => unsafe { view.webview().Stop()? },
+        "downloads" => unsafe {
+            view.webview()
+                .cast::<ICoreWebView2_9>()?
+                .OpenDefaultDownloadDialog()?
+        },
+        "sleep" => unsafe {
+            view.webview()
+                .cast::<ICoreWebView2_3>()?
+                .TrySuspend(&TrySuspendCompletedHandler::create(Box::new(|_, _| Ok(()))))?
+        },
+        "wake" => unsafe { view.webview().cast::<ICoreWebView2_3>()?.Resume()? },
+        _ => {}
+    }
+    Ok(())
+}
+
+pub fn screenshot(view: &WebView, path: &str, proxy: Proxy) -> Result<()> {
+    let file = std::path::absolute(path)?;
+    if let Some(parent) = file.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    unsafe {
+        let stream = SHCreateStreamOnFileEx(&HSTRING::from(file.as_path()), 0x1011, 0, true, None)?;
+        view.webview().CapturePreview(
+            COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_PNG,
+            &stream,
+            &CapturePreviewCompletedHandler::create(Box::new(move |status| {
+                let _ = proxy.send_event(Event::Exit(if status.is_ok() { 0 } else { 1 }));
+                Ok(())
+            })),
+        )?;
+    }
+    Ok(())
+}

@@ -47,7 +47,7 @@ pub struct PageDoc {
     pub blocks: Vec<Block>,
     pub search: Option<Vec<SearchResult>>,
     pub binary: Option<BinaryInfo>,
-    }
+}
 
 impl PageDoc {
     pub fn is_empty(&self) -> bool {
@@ -60,7 +60,7 @@ const MAX_BYTES: usize = m::PAGE_MAX_BYTES;
 
 pub fn fetch(url: &str) -> Result<PageDoc, String> {
     let client = reqwest::blocking::Client::builder()
-        .user_agent("Mozilla/5.0 (X11; Windows NT 10.0; Win64; x64) ace/1.0")
+        .user_agent(concat!("ACE/", env!("CARGO_PKG_VERSION")))
         .timeout(Duration::from_secs(25))
         .redirect(reqwest::redirect::Policy::limited(5))
         .build()
@@ -81,11 +81,16 @@ pub fn fetch(url: &str) -> Result<PageDoc, String> {
         .to_string();
 
     if !status.is_success() {
-        return Err(format!("The server answered with an error (HTTP {status})."));
+        return Err(format!(
+            "The server answered with an error (HTTP {status})."
+        ));
     }
 
-    let bytes = response
-        .bytes()
+    use std::io::Read;
+    let mut bytes = Vec::new();
+    response
+        .take(MAX_BYTES as u64 + 1)
+        .read_to_end(&mut bytes)
         .map_err(|e| format!("Could not read the page: {e}"))?;
 
     if bytes.len() > MAX_BYTES {
@@ -131,6 +136,8 @@ pub fn is_search_url(url: &str) -> bool {
     url.contains("duckduckgo.com")
         || url.contains("html.duckduckgo.com")
         || url.contains("lite.duckduckgo.com")
+        || url.contains("google.com/search")
+        || url.contains("bing.com/search")
 }
 
 pub fn parse_page_html(html: &str, base: &str) -> PageDoc {
@@ -153,7 +160,11 @@ fn parse_html(html: &str, base: &str) -> PageDoc {
                 return PageDoc {
                     url: base.to_string(),
                     final_url: base.to_string(),
-                    title: if title.is_empty() { "Search".to_string() } else { title },
+                    title: if title.is_empty() {
+                        "Search".to_string()
+                    } else {
+                        title
+                    },
                     search: Some(results),
                     ..Default::default()
                 };
@@ -180,13 +191,13 @@ fn parse_html(html: &str, base: &str) -> PageDoc {
     }
 }
 
-fn parse_search_results(
-    document: &Html,
-    base_url: &Url,
-) -> Option<Vec<SearchResult>> {
-    let result_sel = scraper::Selector::parse(".result").ok()?;
+fn parse_search_results(document: &Html, base_url: &Url) -> Option<Vec<SearchResult>> {
+    let result_sel = scraper::Selector::parse(".result, .MjjYud, li.b_algo").ok()?;
     let link_sel = scraper::Selector::parse(".result__a, .result-link, h3 a").ok()?;
-    let snippet_sel = scraper::Selector::parse(".result__snippet, .result__snippet .lang, .b_caption p, .description").ok()?;
+    let snippet_sel = scraper::Selector::parse(
+        ".result__snippet, .result__snippet .lang, .b_caption p, .description, .VwiC3b, .IsZvec",
+    )
+    .ok()?;
 
     let mut out = Vec::new();
     for row in document.select(&result_sel) {
@@ -232,15 +243,27 @@ fn parse_search_results(
             snippet,
         });
         if out.len() >= m::SEARCH_RESULT_LIMIT {
-                    break;
-                }
+            break;
+        }
     }
     Some(out)
 }
 
 fn walk_blocks(node: &NRef<'_>, base: &Url, out: &mut Vec<Block>) {
     for child in node.children() {
+        if out.len() >= MAX_BLOCKS {
+            break;
+        }
         let Some(el) = child.value().as_element() else {
+            if let Some(text) = child.value().as_text() {
+                let text = text.trim();
+                if !text.is_empty() {
+                    out.push(Block::Para(vec![Span {
+                        text: text.into(),
+                        href: None,
+                    }]));
+                }
+            }
             continue;
         };
         let name = el.name();
@@ -387,7 +410,6 @@ fn element_text(el: &ElementRef) -> String {
         .join(" ")
 }
 
-
 fn normalize_spans(spans: Vec<Span>) -> Vec<Span> {
     let mut out: Vec<Span> = Vec::new();
     for span in spans {
@@ -407,7 +429,10 @@ fn normalize_spans(spans: Vec<Span>) -> Vec<Span> {
                 continue;
             }
         }
-        out.push(Span { text, href: span.href });
+        out.push(Span {
+            text,
+            href: span.href,
+        });
     }
     out
 }

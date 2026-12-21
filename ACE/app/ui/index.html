@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>ACE</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<template id="logo"><!--MARK--></template>
+<aside>
+<header><button data-do="home" id="brand" title="Accueil ACE"></button><button data-do="collapse" title="Réduire la barre latérale" data-icon="panel"></button></header>
+<button id="space" data-do="spaces"></button>
+<button data-do="new" id="plus" title="Nouvel onglet · Ctrl+T"></button>
+<div id="tabs"></div>
+<nav></nav><div id="resize"></div>
+</aside>
+<section id="main">
+<div id="strip"></div>
+<div id="toolbar">
+<button data-do="expand" data-icon="panel" title="Barre latérale"></button>
+<button data-do="back" data-icon="back" title="Précédent · Alt+←"></button>
+<button data-do="forward" data-icon="forward" title="Suivant · Alt+→"></button>
+<button data-do="reload" title="Actualiser · Ctrl+R"></button>
+<button data-do="home" data-icon="home" title="Accueil"></button>
+<form id="bar"><span id="protocol"></span><input aria-label="Adresse" id="address" spellcheck="false" autocomplete="off" placeholder="Rechercher ou saisir une adresse"><button type="button" data-do="star" title="Ajouter aux favoris · Ctrl+D"></button></form>
+<button data-do="split" data-icon="split" title="Vue partagée"></button>
+<button data-do="downloads" data-icon="download" title="Téléchargements · Ctrl+J"></button>
+<button data-do="menu" data-icon="dots" title="Menu ACE"></button>
+</div>
+<div id="progress"></div>
+<main></main>
+</section>
+<div id="overlay" hidden><section id="dialog"></section></div>
+<div role="status" id="toast" hidden></div>
+<script>/*BRANDS*/</script>
+<script>/*MODEL*/</script>
+<script>/*APP*/</script>
+</body>
+</html>

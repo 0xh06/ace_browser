@@ -1,12 +1,12 @@
-// ace — a rebuilt browser: window, tabs, pages, history and bookmarks.
+#![windows_subsystem = "windows"]
+
+// ACE pour Windows
 mod app;
+mod engine;
 mod mechanics;
 mod page;
 mod self_test;
 mod store;
-
-use app::App;
-use eframe::egui;
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -35,13 +35,11 @@ fn main() {
                 i += 2;
             }
             "--self-test" => {
-                self_test = Some(
-                    if i + 1 < args.len() && !args[i + 1].starts_with("--") {
-                        args[i + 1].clone()
-                    } else {
-                        "self-test.json".to_string()
-                    },
-                );
+                self_test = Some(if i + 1 < args.len() && !args[i + 1].starts_with("--") {
+                    args[i + 1].clone()
+                } else {
+                    "self-test.json".to_string()
+                });
                 i += if i + 1 < args.len() && !args[i + 1].starts_with("--") {
                     2
                 } else {
@@ -49,14 +47,16 @@ fn main() {
                 };
             }
             "--help" | "-h" => {
-                println!("ace — a rebuilt browser");
+                println!("ACE — navigateur Windows");
                 println!();
                 println!("Usage: ace [--screenshot <file.png>] [--url <address>]");
                 println!();
                 println!("  --screenshot <file.png>  Draw the window for a while, save a picture of it and exit.");
-                    println!("  --url <address>          Open this page when the window starts (also with --screenshot).");
+                println!("  --url <address>          Open this page when the window starts (also with --screenshot).");
                 println!("  --view <name>            Start on history, bookmarks or settings (also with --screenshot).");
-                println!("  --self-test <file.json>  Check the rebuild rules and write a JSON report, then exit.");
+                println!(
+                    "  --self-test <file.json>  Check ACE and write a JSON report, then exit."
+                );
                 println!();
                 return;
             }
@@ -84,7 +84,15 @@ fn main() {
                 println!("Title: {}", doc.title);
                 println!("Final URL: {}", doc.final_url);
                 println!("Blocks: {}", doc.blocks.len());
-                for (n, block) in doc.blocks.iter().take(40).enumerate() {
+                if let Some(results) = doc.search {
+                    for hit in results {
+                        println!("{} — {}\n{}", hit.title, hit.url, hit.snippet);
+                    }
+                }
+                if let Some(binary) = doc.binary {
+                    println!("{} · {} octets", binary.content_type, binary.len);
+                }
+                for block in doc.blocks.iter().take(40) {
                     match block {
                         page::Block::Heading { level, spans } => {
                             let text: String = spans.iter().map(|s| s.text.as_str()).collect();
@@ -106,7 +114,6 @@ fn main() {
                         page::Block::Image { alt } => println!("IMG: {}", alt),
                         page::Block::Line => println!("---"),
                     }
-                    let _ = n;
                 }
                 return;
             }
@@ -117,32 +124,19 @@ fn main() {
         }
     }
 
-    let mut viewport = egui::ViewportBuilder::default()
-        .with_inner_size([1280.0, 820.0])
-        .with_min_inner_size([760.0, 480.0])
-        .with_title("ace");
-    if screenshot.is_some() {
-        // A picture-taking window: it must not steal focus, and on Windows it
-        // stays behind the other windows while still drawing itself.
-        viewport = viewport.with_active(false);
-        #[cfg(target_os = "windows")]
-        {
-            viewport = viewport.with_window_level(egui::viewport::WindowLevel::AlwaysOnBottom);
+    if let Err(e) = app::run(initial, view, screenshot) {
+        eprintln!("ACE — {e}");
+        let message = windows::core::HSTRING::from(format!(
+            "Impossible de démarrer ACE. Vérifie WebView2 et le dossier du profil.\n{e}"
+        ));
+        unsafe {
+            windows::Win32::UI::WindowsAndMessaging::MessageBoxW(
+                None,
+                &message,
+                windows::core::w!("ACE"),
+                windows::Win32::UI::WindowsAndMessaging::MB_ICONERROR,
+            );
         }
-    }
-
-    let options = eframe::NativeOptions {
-        viewport,
-        #[cfg(target_os = "macos")]
-        event_loop_builder: Some(Box::new(|builder| {
-            builder.with_activate_ignoring_other_apps(false);
-        })),
-        ..Default::default()
-    };
-
-    let app = App::new(screenshot, initial, view.as_deref());
-    if let Err(err) = eframe::run_native("ace", options, Box::new(move |_cc| Ok(Box::new(app)))) {
-        eprintln!("window error: {err}");
         std::process::exit(1);
     }
 }

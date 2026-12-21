@@ -1,3 +1,10 @@
 /ACE/app/target/
 /ace-website/app/node_modules/
 /ACE/ghidra-xul/xul.dll
+
+/ACE/.archives/
+/ACE/app/release/
+/ACE/app/self-test.json
+/ACE/app/node_modules/
+*.log
+*.tmp

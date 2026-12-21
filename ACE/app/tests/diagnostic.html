@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>ACE · Diagnostic</title>
+<style>body{background:#18181b;color:#fff4e9;font:32px "Segoe UI";margin:4rem}strong{color:#f76f53}</style>
+<strong>ACE</strong>
+<p>JavaScript inactif</p>
+<form><input value="WebView2"></form>
+<script>
+const input=document.querySelector("input");
+const ok=getComputedStyle(document.querySelector("strong")).color==="rgb(247, 111, 83)";
+document.querySelector("p").textContent=input.value+" · JavaScript fonctionnel · CSS "+(ok?"OK":"absent")
+</script>

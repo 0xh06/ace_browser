@@ -1,0 +1,629 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --base: #18181b;
+  --side: #202023;
+  --surface: #29292d;
+  --raised: #323236;
+  --line: #ffffff17;
+  --ink: #f9f6f3;
+  --mute: #a7a6af;
+  --accent: #f76f53;
+  --width: 244px;
+  --tint: color-mix(in srgb, var(--accent) 14%, transparent);
+  font:
+    14px "Segoe UI Variable Text",
+    "Segoe UI",
+    sans-serif;
+}
+:root.light {
+  color-scheme: light;
+  --base: #faf9f7;
+  --side: #eeedeb;
+  --surface: white;
+  --raised: #e5e4e1;
+  --line: #00000019;
+  --ink: #222226;
+  --mute: #686873;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--base);
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  outline: none;
+  min-width: 0;
+}
+button,
+select {
+  cursor: pointer;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 9px;
+  white-space: nowrap;
+  transition:
+    background 0.14s,
+    color 0.14s;
+}
+button:hover:not(:disabled),
+button:focus-visible,
+.selected {
+  background: var(--raised);
+}
+button:focus-visible,
+select:focus-visible,
+input.field:focus {
+  outline: 2px solid var(--accent);
+}
+button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+button > span,
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+svg,
+img {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  vertical-align: middle;
+}
+small,
+.muted {
+  color: var(--mute);
+  font-size: 0.89rem;
+}
+aside {
+  width: var(--width);
+  position: relative;
+  background: var(--side);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 0 13px 12px;
+  border-right: 1px solid var(--line);
+}
+header {
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#brand {
+  font:
+    bold 20px "Segoe UI Variable Display",
+    "Segoe UI";
+  letter-spacing: -0.7px;
+  gap: 9px;
+  padding: 5px;
+}
+#brand svg {
+  width: 29px;
+  height: 29px;
+}
+#space,
+#plus,
+nav button {
+  justify-content: flex-start;
+  padding: 10px;
+}
+#space {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-weight: 550;
+}
+#space svg:first-child {
+  color: var(--accent);
+}
+#space span,
+.tab span,
+.grow {
+  flex: 1;
+}
+#plus {
+  color: var(--mute);
+  margin-top: 5px;
+}
+kbd {
+  font: 12px "Segoe UI";
+  color: var(--mute);
+  margin-left: auto;
+}
+#tabs,
+main,
+.scroll {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--raised) transparent;
+}
+#tabs {
+  flex: 1;
+}
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 39px;
+  border-radius: 10px;
+  margin-bottom: 4px;
+  cursor: pointer;
+  padding: 5px 7px 5px 11px;
+  position: relative;
+  min-width: 0;
+}
+.tab:hover,
+.tab:focus-visible {
+  background: var(--surface);
+}
+.tab.active {
+  background: var(--raised);
+  box-shadow: 0 1px 2px #0001;
+  font-weight: 550;
+}
+.tab.active:before {
+  content: "";
+  position: absolute;
+  width: 3px;
+  height: 17px;
+  left: 0;
+  border-radius: 5px;
+  background: var(--accent);
+}
+.tab button {
+  opacity: 0;
+  padding: 4px;
+}
+.tab:hover button,
+.tab.active button,
+.tab button:focus-visible {
+  opacity: 1;
+}
+.tab button:hover {
+  background: var(--line);
+}
+.tab button svg {
+  width: 14px;
+  height: 14px;
+}
+.tab.sleep {
+  opacity: 0.65;
+}
+.tab.private {
+  color: #bb9bff;
+}
+.label {
+  margin: 14px 9px 6px;
+  font-size: 0.85rem;
+  color: var(--mute);
+  font-weight: 600;
+}
+nav {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  display: grid;
+  gap: 2px;
+  color: var(--mute);
+}
+nav button:hover {
+  color: var(--ink);
+}
+#resize {
+  position: absolute;
+  right: -3px;
+  top: 0;
+  width: 6px;
+  height: 100%;
+  cursor: ew-resize;
+  z-index: 1;
+}
+#resize:hover {
+  background: var(--accent);
+}
+#main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+#strip,
+[data-do="expand"] {
+  display: none;
+}
+#toolbar {
+  height: 59px;
+  padding: 9px 13px;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+#bar,
+.search,
+.field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 0 12px;
+  border-radius: 12px;
+}
+#bar {
+  flex: 1;
+  min-width: 100px;
+  margin: 0 8px;
+  height: 37px;
+  padding-right: 3px;
+}
+#bar:focus-within,
+.search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+form input {
+  flex: 1;
+  height: 100%;
+}
+input::placeholder {
+  color: var(--mute);
+}
+#protocol,
+.search > svg {
+  color: var(--mute);
+}
+#protocol svg {
+  width: 16px;
+  height: 16px;
+}
+#progress {
+  position: relative;
+}
+.loading #progress:before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 0;
+  height: 2px;
+  width: 30%;
+  background: var(--accent);
+  animation: slide 1.4s ease-in-out infinite alternate;
+}
+@keyframes slide {
+  to {
+    left: 70%;
+  }
+}
+main {
+  flex: 1;
+  position: relative;
+  container-type: inline-size;
+}
+.home {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 42px 24px 90px;
+  position: relative;
+  overflow: hidden;
+}
+.waves {
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  height: clamp(100px, 24vh, 320px);
+  color: var(--accent);
+  pointer-events: none;
+  opacity: 0.46;
+}
+.center {
+  width: min(100%, 630px);
+  position: relative;
+  z-index: 1;
+}
+.wordmark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font:
+    700 56px/1 "Segoe UI Variable Display",
+    "Segoe UI";
+  letter-spacing: -2.6px;
+  margin: 0 auto 36px;
+}
+.wordmark svg {
+  width: 60px;
+  height: 60px;
+}
+.search {
+  height: 58px;
+  padding: 0 12px 0 20px;
+  border-radius: 18px;
+  font-size: 1.12rem;
+  box-shadow: 0 12px 36px #0001;
+}
+.search button {
+  background: var(--accent);
+  color: #201a19;
+  border-radius: 12px;
+  padding: 9px;
+}
+.shortcuts {
+  margin: 30px auto 0;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.shortcut {
+  flex-direction: column;
+  font-size: 0.9rem;
+  padding: 10px 3px;
+  gap: 11px;
+}
+.shortcut > span {
+  max-width: 100%;
+}
+.badge {
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  width: 50px;
+  height: 50px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font: 600 21px "Segoe UI";
+}
+.badge svg,
+.badge img {
+  height: 24px;
+  width: 24px;
+}
+.personalize {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  background: var(--base);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+@container (max-width:570px) {
+  .shortcuts {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .center {
+    max-width: 390px;
+  }
+  .wordmark {
+    font-size: 44px;
+  }
+  .wordmark svg {
+    width: 48px;
+    height: 48px;
+  }
+}
+#overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  background: #0005;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12vh 18px 16px;
+}
+#dialog {
+  width: min(485px, 100%);
+  background: var(--side);
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 16px 70px #0004;
+  max-height: 100%;
+  overflow: auto;
+}
+#overlay.menu {
+  justify-content: flex-end;
+  padding-top: 53px;
+}
+#overlay.menu #dialog {
+  width: 298px;
+}
+#overlay.suggest {
+  background: transparent;
+  padding: 0;
+  display: block;
+}
+.suggest #dialog {
+  position: absolute;
+  padding: 6px;
+  border-radius: 12px;
+}
+[hidden] {
+  display: none !important;
+}
+#toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 11px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+  z-index: 6;
+}
+.page {
+  width: min(740px, 92%);
+  margin: 40px auto 64px;
+}
+h1,
+h2 {
+  font-family: "Segoe UI Variable Display", "Segoe UI";
+  letter-spacing: -0.03em;
+  font-weight: 650;
+}
+h1 {
+  font-size: 2.1rem;
+  margin: 0 0 26px;
+}
+h1 svg {
+  width: 38px;
+  height: 38px;
+  margin-right: 15px;
+}
+h2 {
+  font-size: 1.17rem;
+  margin: 27px 0 12px;
+}
+#dialog h2 {
+  margin: 5px 9px 15px;
+}
+.row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 4px;
+  min-width: 0;
+}
+.row > span:first-child,
+.row > label:first-child {
+  flex: 1;
+}
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+.item {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  padding: 10px;
+  text-align: left;
+}
+.item span {
+  flex: 1;
+}
+.item small {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.field {
+  width: 100%;
+  height: 42px;
+  margin: 8px 0;
+}
+select {
+  background: var(--surface);
+  padding: 8px;
+  border-radius: 8px;
+}
+input {
+  accent-color: var(--accent);
+}
+.primary,
+.active-btn {
+  background: var(--accent);
+  color: #201817;
+  font-weight: 600;
+  padding: 10px 16px;
+}
+.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 85%, white);
+}
+.swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+.swatch.chosen {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.horizontal aside {
+  display: none;
+}
+.horizontal #strip {
+  display: flex;
+  gap: 5px;
+  background: var(--side);
+  padding: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  align-items: center;
+}
+.horizontal .tab {
+  min-width: 130px;
+  max-width: 220px;
+  flex: 1;
+  margin-bottom: 0;
+}
+.horizontal .label {
+  display: none;
+}
+.collapsed aside {
+  width: 60px;
+  padding: 0 8px;
+}
+.collapsed
+  aside
+  :is(
+    header button:last-child,
+    span,
+    kbd,
+    #resize,
+    .tab button,
+    .label,
+    #space svg:last-child
+  ) {
+  display: none;
+}
+.collapsed aside :is(#plus, #space, nav button, .tab, header) {
+  justify-content: center;
+}
+.collapsed [data-do="expand"],
+.horizontal [data-do="expand"] {
+  display: flex;
+}
+.panes {
+  display: flex;
+  height: 100%;
+  gap: 5px;
+}
+.pane {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  color: var(--mute);
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

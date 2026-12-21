@@ -1,0 +1,1221 @@
+"use strict";
+const $ = (q) => document.querySelector(q);
+const send = (action, args = {}) =>
+  window.ipc.postMessage(JSON.stringify({ action, ...args }));
+const esc = (s) =>
+  String(s ?? "").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+const mark = $("#logo")
+  .innerHTML.replace(/aria-labelledby="title"/g, 'aria-label="ACE"')
+  .replace(/id="title"/g, "");
+const paths = {
+  panel: "M3 4h18v16H3z M9 4v16",
+  back: "M20 12H4m7-7-7 7 7 7",
+  forward: "M4 12h16m-7-7 7 7-7 7",
+  reload: "M20 10a8 8 0 1 0 0 5M20 4v6h-6",
+  stop: "M5 5l14 14M5 19 19 5",
+  home: "M3 10l9-8 9 8v11h-6v-7H9v7H3z",
+  star: "M12 2l3 6.6 7 .9-5 5 1.2 7-6.2-3.4-6.2 3.4L7 14.5l-5-5 7-.9z",
+  split: "M2 4h8v16H2z M14 4h8v16h-8z",
+  download: "M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",
+  dots: "M4 12h.1M12 12h.1M20 12h.1",
+  plus: "M5 12h14M12 5v14",
+  down: "M6 9l6 6 6-6",
+  space: "M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z",
+  history: "M3 12a9 9 0 1 1 2 6 M3 5v7h6M12 7v5l4 2",
+  settings: "M3 6h4m4 0h10M3 17h10m4 0h4M7 4h4v4H7zM13 15h4v4h-4z",
+  search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6",
+  lock: "M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3",
+  globe:
+    "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M3 12h18M12 3q-7 9 0 18 7-9 0-18",
+  private: "M12 2l8 4v6q0 6-8 10-8-4-8-10V6z M9 12l2 2 5-5",
+  pin: "M8 3h8l-1 8 4 4H5l4-4zM12 15v7",
+  edit: "M4 16 17 3l4 4-13 13H4zM14 6l4 4",
+  full: "M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6",
+  folder: "M2 6h8l2 3h10v11H2z",
+  command:
+    "M8 8h8v8H8zM8 8a3 3 0 1 1 0-3v3m8 0a3 3 0 1 0 3-3h-3v3M8 16a3 3 0 1 0-3 3h3v-3m8 0a3 3 0 1 1 3 3h-3z",
+  minus: "M5 12h14",
+};
+const icon = (name, fill = false) =>
+  '<svg viewBox="0 0 24 24" aria-hidden="true" fill="' +
+  (fill ? "currentColor" : "none") +
+  '" stroke="currentColor" stroke-width="' +
+  (name === "dots" ? 3.5 : 1.7) +
+  '" stroke-linejoin="round" stroke-linecap="round"><path d="' +
+  paths[name] +
+  '"/></svg>';
+const btn = (act, label, symbol, key = "", val = "") =>
+  '<button class="item" data-do="' +
+  act +
+  '" data-val="' +
+  esc(val) +
+  '" title="' +
+  esc(label) +
+  '">' +
+  (symbol ? icon(symbol) : "") +
+  "<span>" +
+  esc(label) +
+  "</span>" +
+  (key ? "<kbd>" + esc(key) + "</kbd>" : "") +
+  "</button>";
+const byId = (id) => s.tabs.find((t) => t.id === Number(id));
+const active = () => byId(s.active);
+const local = () => s.tabs.filter((t) => t.space === s.space);
+const colors = [
+  "#f76f53",
+  "#6397f6",
+  "#56bf90",
+  "#ac89fa",
+  "#e8aa55",
+  "#ea80ad",
+  "#52c6cf",
+  "#848ef3",
+];
+const views = {
+  history: "Historique",
+  bookmarks: "Favoris",
+  settings: "Paramètres",
+  downloads: "Téléchargements",
+  about: "À propos",
+  home: "Nouvel onglet",
+};
+const pref = window.matchMedia("(prefers-color-scheme:light)");
+let s,
+  seq,
+  secondary = 0,
+  drag,
+  dialog = "",
+  closed = [],
+  downloads = [],
+  capture = false,
+  timeout,
+  prevLayout = "",
+  selection = -1,
+  quickIcons = new Map();
+const overlay = $("#overlay"),
+  modal = $("#dialog"),
+  main = $("main"),
+  address = $("#address");
+let saved = {};
+function save() {
+  if (capture) return;
+  const state = snapshot(s);
+  for (const key of ["history", "bookmarks"]) {
+    const content = JSON.stringify(state[key]);
+    if (saved[key] === content) delete state[key];
+    else saved[key] = content;
+  }
+  send("save", { state });
+}
+const cmd = (action, t = active(), args = {}) =>
+  send(action, { id: t.id, ...args });
+const toast = (text) => {
+  clearTimeout(timeout);
+  $("#toast").textContent = text;
+  $("#toast").hidden = false;
+  timeout = setTimeout(() => ($("#toast").hidden = true), 2800);
+};
+function appearance() {
+  document.documentElement.classList.toggle(
+    "light",
+    s.theme === "light" || (s.theme === "automatic" && pref.matches),
+  );
+  document.body.classList.toggle("horizontal", !s.vertical_tabs);
+  document.body.classList.toggle("collapsed", s.collapsed && s.vertical_tabs);
+  document.documentElement.style.setProperty("--width", s.sidebar_width + "px");
+  document.documentElement.style.setProperty(
+    "--accent",
+    active().private ? "#b594ff" : colors[s.accent] || colors[0],
+  );
+  document.documentElement.style.fontSize =
+    { small: 13, medium: 14, large: 16 }[s.font_size] + "px";
+}
+pref.onchange = () => {
+  if (s) appearance();
+};
+function tab(t) {
+  const label = t.private ? "Privé · " + t.title : t.title;
+  const glyph = t.private
+    ? icon("private")
+    : t.icon
+      ? '<img alt="" src="' + esc(t.icon) + '">'
+      : t.url
+        ? icon("globe")
+        : mark;
+  return (
+    '<div class="tab ' +
+    (t.id === s.active ? "active " : "") +
+    (t.private ? "private " : "") +
+    (t.asleep ? "sleep" : "") +
+    '" role="button" tabindex="0" draggable="true" data-id="' +
+    t.id +
+    '" data-do="select" title="' +
+    esc(label) +
+    '">' +
+    glyph +
+    "<span>" +
+    esc(label) +
+    "</span>" +
+    (t.pin ? icon("pin") : "") +
+    '<button data-do="close" title="Fermer">' +
+    icon("stop") +
+    "</button></div>"
+  );
+}
+function strip() {
+  $("#space").innerHTML =
+    icon("space") + "<span>" + esc(s.space) + "</span>" + icon("down");
+  const groups = new Map();
+  for (const t of local()) {
+    const group = t.pin ? "Épinglés" : t.group || "Onglets";
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(t);
+  }
+  const rows = Array.from(groups.entries())
+    .sort(([a], [b]) => Number(b === "Épinglés") - Number(a === "Épinglés"))
+    .map(
+      ([g, tabs]) =>
+        '<div class="label">' + esc(g) + "</div>" + tabs.map(tab).join(""),
+    )
+    .join("");
+  $("#tabs").innerHTML = s.vertical_tabs ? rows : "";
+  $("#strip").innerHTML = s.vertical_tabs
+    ? ""
+    : '<button data-do="spaces" title="Espaces">' +
+      mark +
+      "</button>" +
+      rows +
+      '<button data-do="new" title="Nouvel onglet">' +
+      icon("plus") +
+      "</button>";
+}
+function toolbar() {
+  const t = active();
+  document.body.classList.toggle("loading", !!t.loading);
+  const current =
+    t.view === "web" ? t.url : t.view === "home" ? "" : "ace://" + t.view;
+  if (document.activeElement !== address) address.value = current;
+  $("#protocol").innerHTML = t.private
+    ? icon("private")
+    : current.startsWith("https:")
+      ? icon("lock")
+      : icon("search");
+  for (const k of ["back", "forward"])
+    $("[data-do=" + k + "]").disabled = !t[k];
+  const star = $("#bar button");
+  star.disabled = !t.url || t.private;
+  star.innerHTML = icon(
+    "star",
+    s.bookmarks.some((b) => b.url === t.url),
+  );
+  $("[data-do=reload]").innerHTML = icon(t.loading ? "stop" : "reload");
+  $("[data-do=split]").classList.toggle("selected", !!secondary);
+  send("title", {
+    title: t.private
+      ? "Navigation privée — ACE"
+      : (t.title || "Nouvel onglet") + " — ACE",
+  });
+}
+function ensure(t) {
+  if (t.asleep) {
+    cmd("wake", t);
+    t.asleep = false;
+  }
+  if (t.url && !t.live) {
+    t.loading = true;
+    t.live = true;
+    cmd("open", t, { url: t.url, private: t.private });
+    if (t.zoom !== 1) cmd("zoom", t, { scale: t.zoom });
+    prevLayout = "";
+  }
+  t.used = Date.now();
+}
+function layout() {
+  if (!s) return;
+  const panes = dialog
+    ? []
+    : Array.from(document.querySelectorAll(".pane")).map((el) => {
+        const r = el.getBoundingClientRect();
+        return {
+          id: +el.dataset.pane,
+          x: r.x,
+          y: r.y,
+          w: r.width,
+          h: r.height,
+        };
+      });
+  const key = JSON.stringify(panes);
+  if (prevLayout !== key) {
+    prevLayout = key;
+    send("layout", { panes });
+  }
+}
+new ResizeObserver(layout).observe(main);
+function render(persist = true) {
+  const t = active();
+  appearance();
+  ensure(t);
+  let other = byId(secondary);
+  if (
+    !other ||
+    !other.url ||
+    !t.url ||
+    other.space !== s.space ||
+    t === other ||
+    t.private !== other.private
+  ) {
+    other = null;
+    secondary = 0;
+  }
+  if (other) ensure(other);
+  strip();
+  toolbar();
+  main.innerHTML = t.url
+    ? '<div class="panes">' +
+      [t, other]
+        .filter(Boolean)
+        .map(
+          (x) => '<div class="pane" data-pane="' + x.id + '">Chargement…</div>',
+        )
+        .join("") +
+      "</div>"
+    : page(t);
+  main.scrollTop = 0;
+  layout();
+  if (persist) save();
+}
+function switchTo(id) {
+  if (!byId(id)) return;
+  address.blur();
+  s.active = id;
+  s.space = byId(id).space;
+  secondary = 0;
+  render();
+  $(".tab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+function add(priv = false, url = "", extra = {}) {
+  const t = { ...fresh(++seq, s.space, priv), ...extra, url };
+  if (url) {
+    t.title = extra.title || new URL(url).hostname;
+    t.view = "web";
+  }
+  s.tabs.push(t);
+  switchTo(t.id);
+  if (!url) {
+    send("shell");
+    $("#search input")?.focus();
+  } else cmd("focus", t);
+}
+function closeTabById(id) {
+  if (!byId(id)) return;
+  send("drop", { id });
+  closeTab(s, id, closed, ++seq);
+  downloads = downloads.filter((d) => !d.private || d.id !== id);
+  render();
+}
+function navigate(input) {
+  if (!input.trim()) return;
+  const internal = input
+    .trim()
+    .match(
+      /^(?:ace|about):(?:\/\/)?(history|bookmarks|settings|downloads|about|newtab|home)$/,
+    );
+  if (internal) {
+    show(internal[1] === "newtab" ? "home" : internal[1]);
+    return;
+  }
+  const url = target(input, s.search_engine),
+    t = active();
+  address.blur();
+  t.title = new URL(url).hostname;
+  t.url = url;
+  t.view = "web";
+  t.icon = "";
+  t.loading = true;
+  if (t.live) cmd("open", t, { url, private: t.private });
+  render();
+  cmd("focus", t);
+}
+function show(view) {
+  const t = active();
+  address.blur();
+  if (t.url) {
+    add(t.private);
+  }
+  Object.assign(active(), { view, title: views[view] });
+  render();
+}
+function waves() {
+  let lines = "";
+  for (let i = 0; i < 39; i++) {
+    lines +=
+      '<path d="M-20 ' +
+      (90 + i * 4) +
+      " C240 " +
+      (245 - i * 3) +
+      " 380 " +
+      (30 + i * 7) +
+      " 650 " +
+      (146 + i * 2) +
+      " S1040 " +
+      (-65 + i * 6) +
+      " 1310 " +
+      (70 + i * 4) +
+      '"/>';
+  }
+  return (
+    '<svg class="waves" viewBox="0 0 1280 220" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width=".65" aria-hidden="true">' +
+    lines +
+    "</svg>"
+  );
+}
+function home(t) {
+  return (
+    '<div class="home">' +
+    waves() +
+    '<div class="center"><div class="wordmark">' +
+    mark +
+    "ACE</div>" +
+    (t.private
+      ? '<p style="text-align:center;color:var(--accent)">' +
+        icon("private") +
+        " Navigation privée · Cet onglet ne sera pas restauré.</p>"
+      : "") +
+    '<form id="search" class="search">' +
+    icon("search") +
+    '<input aria-label="Rechercher" autocomplete="off" placeholder="Rechercher ou saisir une adresse"><button title="Ouvrir">' +
+    icon("forward") +
+    '</button></form><div class="shortcuts">' +
+    s.shortcuts
+      .map(([name, url], i) => {
+        const host = new URL(url).hostname,
+          img = quickIcons.get(host),
+          path = brandPaths[host];
+        return (
+          '<button data-do="quick" data-val="' +
+          i +
+          '" class="shortcut"><div class="badge">' +
+          (img
+            ? '<img src="' + esc(img) + '" alt="">'
+            : path
+              ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="' +
+                path +
+                '"/></svg>'
+              : esc(name[0].toUpperCase())) +
+          "</div><span>" +
+          esc(name) +
+          "</span></button>"
+        );
+      })
+      .join("") +
+    '</div></div><button class="personalize" data-do="custom">' +
+    icon("edit") +
+    " Personnaliser</button></div>"
+  );
+}
+
+function setting(label, key, options) {
+  return (
+    '<label class="row"><span>' +
+    label +
+    '</span><select data-pref="' +
+    key +
+    '">' +
+    Object.entries(options)
+      .map(
+        ([v, n]) =>
+          '<option value="' +
+          v +
+          '" ' +
+          (String(s[key]) === v ? "selected" : "") +
+          ">" +
+          n +
+          "</option>",
+      )
+      .join("") +
+    "</select></label>"
+  );
+}
+function settings() {
+  return (
+    "<h2>Apparence</h2>" +
+    setting("Thème", "theme", {
+      automatic: "Système",
+      light: "Clair",
+      dark: "Sombre",
+    }) +
+    '<div class="row"><span>Couleur de l’espace</span>' +
+    colors
+      .map(
+        (c, i) =>
+          '<button class="swatch ' +
+          (s.accent === i ? "chosen" : "") +
+          '" style="background:' +
+          c +
+          '" title="' +
+          [
+            "Corail",
+            "Bleu",
+            "Vert",
+            "Violet",
+            "Ambre",
+            "Rose",
+            "Turquoise",
+            "Indigo",
+          ][i] +
+          '" data-do="accent" data-val="' +
+          i +
+          '"></button>',
+      )
+      .join("") +
+    "</div>" +
+    setting("Taille du texte", "font_size", {
+      small: "Petite",
+      medium: "Normale",
+      large: "Grande",
+    }) +
+    setting("Disposition des onglets", "vertical_tabs", {
+      true: "Sur le côté",
+      false: "En haut",
+    }) +
+    '<label class="row"><span>Largeur de la barre latérale</span><output>' +
+    s.sidebar_width +
+    ' px</output><input type="range" min="190" max="360" value="' +
+    s.sidebar_width +
+    '" data-pref="sidebar_width"></label>' +
+    "<h2>Navigation</h2>" +
+    setting("Moteur de recherche", "search_engine", {
+      duckduckgo: "DuckDuckGo",
+      google: "Google",
+      bing: "Bing",
+    }) +
+    setting("Au démarrage", "restore", {
+      true: "Restaurer les onglets",
+      false: "Accueil et onglets épinglés",
+    }) +
+    setting("Mettre en veille les onglets inactifs", "suspend", {
+      true: "Après 10 minutes",
+      false: "Jamais",
+    }) +
+    btn("custom", "Modifier les raccourcis", "edit") +
+    btn("clear", "Effacer l’historique ACE", "history") +
+    btn("about", "À propos d’ACE", "globe")
+  );
+}
+function list(kind, query = "") {
+  const data = kind === "history" ? s.history : s.bookmarks;
+  let day = "";
+  return (
+    data
+      .map((h, i) => {
+        if (
+          ![h.title, h.url]
+            .join(" ")
+            .toLocaleLowerCase()
+            .includes(query.toLocaleLowerCase())
+        )
+          return "";
+        let date = "",
+          time = "";
+        if (kind === "history") {
+          const d = new Date(h.time * 1000);
+          if (Date.now() - d.getTime() > 60 * 86400000) return "";
+          const label = d.toLocaleDateString("fr-FR", { dateStyle: "long" });
+          if (day !== label) {
+            date = "<h2>" + label + "</h2>";
+            day = label;
+          }
+          time = d.toLocaleTimeString("fr-FR", { timeStyle: "short" });
+        }
+        return (
+          date +
+          '<div class="row"><button class="item" data-do="visit" data-val="' +
+          i +
+          '">' +
+          icon("globe") +
+          "<span>" +
+          esc(h.title || h.url) +
+          "<small>" +
+          esc(h.url) +
+          "</small></span><small>" +
+          time +
+          '</small></button><button data-do="remove" data-val="' +
+          i +
+          '" title="Retirer">' +
+          icon("stop") +
+          "</button></div>"
+        );
+      })
+      .join("") ||
+    '<p class="muted">' +
+      (query
+        ? "Aucun résultat."
+        : kind === "history"
+          ? "Aucune visite au cours des 60 derniers jours."
+          : "Utilise l’étoile dans la barre d’adresse pour ajouter un favori.") +
+      "</p>"
+  );
+}
+function page(t) {
+  if (t.view === "home") return home(t);
+  let html = "";
+  if (t.view === "settings") html = settings();
+  if (t.view === "about")
+    html =
+      "<p>ACE · Version {{VERSION}}</p><p>Développé en Rust avec Microsoft Edge WebView2.</p><p>Les préférences, les favoris et la session sont enregistrés sur cet ordinateur. Les onglets privés sont exclus de la session et de l’historique ACE. Les fichiers téléchargés restent sur le disque.</p>" +
+      btn("settings", "Paramètres", "settings");
+  if (t.view === "downloads")
+    html =
+      "<p>Fichiers de cette session</p>" +
+      downloads
+        .filter((d) => d.private === t.private)
+        .map(
+          (d) =>
+            '<div class="row">' +
+            icon("download") +
+            "<span>" +
+            esc(d.name) +
+            "</span><small>" +
+            (d.ok ? "Terminé" : "Interrompu") +
+            "</small></div>",
+        )
+        .join("") +
+      '<p class="muted">Depuis un site, utilise Ctrl+J pour gérer les téléchargements en cours.</p>';
+  if (["history", "bookmarks"].includes(t.view))
+    html =
+      '<input class="field" id="filter" aria-label="Filtrer" placeholder="Filtrer par titre ou adresse">' +
+      (t.view === "history"
+        ? btn("clear", "Effacer l’historique", "history")
+        : "") +
+      '<div id="list">' +
+      list(t.view) +
+      "</div>";
+  return (
+    '<div class="page"><h1>' +
+    mark +
+    esc(views[t.view]) +
+    "</h1>" +
+    html +
+    "</div>"
+  );
+}
+function dismiss() {
+  dialog = "";
+  overlay.hidden = true;
+  modal.innerHTML = "";
+  selection = -1;
+  layout();
+}
+function popup(type, html) {
+  dialog = type;
+  overlay.hidden = false;
+  overlay.className = type;
+  modal.innerHTML = html;
+  modal.removeAttribute("style");
+  layout();
+  if (type !== "suggest") {
+    send("shell");
+    modal.querySelector("input,button")?.focus({ preventScroll: true });
+  } else {
+    const r = $("#bar").getBoundingClientRect();
+    Object.assign(modal.style, {
+      top: r.bottom + 6 + "px",
+      left: r.x + "px",
+      width: r.width + "px",
+    });
+  }
+}
+const actions = [
+  ["new", "Nouvel onglet", "plus", "Ctrl+T"],
+  ["private", "Onglet privé", "private", "Ctrl+Maj+N"],
+  ["reopen", "Rouvrir le dernier onglet", "history", "Ctrl+Maj+T"],
+  ["spaces", "Espaces de travail", "space"],
+  ["bookmarks", "Favoris", "star", "Ctrl+Maj+B"],
+  ["history", "Historique", "history", "Ctrl+H"],
+  ["downloads", "Téléchargements", "download", "Ctrl+J"],
+  ["split", "Vue partagée", "split"],
+  ["full", "Plein écran", "full", "F11"],
+  ["settings", "Paramètres", "settings", "Ctrl+,"],
+  ["about", "À propos d’ACE", "globe"],
+];
+function palette(q = "") {
+  return actions
+    .filter((a) => a[1].toLowerCase().includes(q.toLowerCase()))
+    .map((a) => btn(...a))
+    .join("");
+}
+function suggestions() {
+  const q = address.value.toLowerCase();
+  const matches = [...s.bookmarks, ...s.history]
+    .filter((h) => (h.url + " " + h.title).toLowerCase().includes(q))
+    .slice(0, 6);
+  if (!q || !matches.length || active().private) {
+    if (dialog === "suggest") dismiss();
+    return;
+  }
+  selection = -1;
+  popup(
+    "suggest",
+    matches
+      .map((h) => btn("suggestion", h.title || h.url, "globe", "", h.url))
+      .join(""),
+  );
+}
+function context(t) {
+  popup(
+    "context",
+    "<h2>" +
+      esc(t.title.slice(0, 48)) +
+      "</h2>" +
+      btn("pin", t.pin ? "Désépingler" : "Épingler", "pin", "", t.id) +
+      btn("group", "Classer dans un dossier", "folder", "", t.id) +
+      btn("duplicate", "Dupliquer", "plus", "", t.id) +
+      btn("close", "Fermer", "stop", "Ctrl+W", t.id),
+  );
+}
+function chooseSpace(i) {
+  s.space = s.spaces[i];
+  s.accent = s.accents?.[s.space] ?? 0;
+  const t = local()[0];
+  if (t) switchTo(t.id);
+  else add();
+}
+function zoom(delta) {
+  const t = active();
+  t.zoom =
+    delta === 0 ? 1 : Math.max(0.5, Math.min(2.5, t.zoom * 1.1 ** delta));
+  cmd("zoom", t, { scale: t.zoom });
+  save();
+}
+function act(a, v = "") {
+  if (!s) return;
+  if (dialog) dismiss();
+  const t = active(),
+    other = byId(v),
+    i = Number(v);
+  switch (a) {
+    case "new":
+      add(t.private);
+      break;
+    case "normal":
+      add();
+      break;
+    case "private":
+      add(true);
+      break;
+    case "close":
+      closeTabById(other?.id ?? t.id);
+      break;
+    case "select":
+      switchTo(i);
+      if (active().url) cmd("focus");
+      break;
+    case "pin":
+      if (other) {
+        other.pin = !other.pin;
+        strip();
+        save();
+      }
+      break;
+    case "duplicate":
+      if (other) add(other.private, other.url);
+      break;
+    case "group":
+      if (other)
+        popup(
+          "group",
+          '<h2>Dossier d’onglets</h2><form data-id="' +
+            i +
+            '"><input class="field" maxlength="40" placeholder="Laisser vide pour retirer du dossier" value="' +
+            esc(other.group) +
+            '"><button class="primary">Enregistrer</button></form>',
+        );
+      break;
+    case "reopen": {
+      const old = closed.shift();
+      if (old) add(false, old.url, old);
+      else toast("Aucun onglet à rouvrir.");
+      break;
+    }
+    case "back":
+    case "forward":
+      if (t[a]) cmd(a);
+      break;
+    case "reload":
+      if (t.url && !t.live) render(false);
+      else if (t.url) cmd(t.loading ? "stop" : "reload");
+      else render(false);
+      break;
+    case "home":
+    case "bookmarks":
+    case "settings":
+    case "history":
+    case "about":
+      show(a);
+      break;
+    case "downloads":
+      if (t.url) cmd("downloads");
+      else show(a);
+      break;
+    case "star":
+      if (t.url && !t.private) {
+        const j = s.bookmarks.findIndex((b) => b.url === t.url);
+        if (j >= 0) s.bookmarks.splice(j, 1);
+        else s.bookmarks.unshift({ url: t.url, title: t.title });
+        toolbar();
+        save();
+      }
+      break;
+    case "menu":
+      popup(
+        "menu",
+        '<div class="row"><span>Zoom</span><button data-do="minus" title="Réduire">' +
+          icon("minus") +
+          '</button><button data-do="reset">' +
+          Math.round(t.zoom * 100) +
+          ' %</button><button data-do="more" title="Agrandir">' +
+          icon("plus") +
+          "</button></div>" +
+          palette() +
+          (t.private ? btn("normal", "Onglet standard", "globe") : "") +
+          btn("palette", "Commandes", "command", "Ctrl+K"),
+      );
+      break;
+    case "palette":
+      popup(
+        "palette",
+        '<input class="field" placeholder="Rechercher une commande"><div id="commands">' +
+          palette() +
+          "</div>",
+      );
+      break;
+    case "minus":
+      zoom(-1);
+      break;
+    case "reset":
+      zoom(0);
+      break;
+    case "more":
+      zoom(1);
+      break;
+    case "full":
+      send("fullscreen");
+      break;
+    case "collapse":
+    case "expand":
+      s.vertical_tabs = true;
+      s.collapsed = a === "collapse";
+      render();
+      break;
+    case "quick":
+      navigate(s.shortcuts[i][1]);
+      break;
+    case "spaces":
+      popup(
+        "spaces",
+        "<h2>Espaces de travail</h2>" +
+          s.spaces
+            .map((name, i) =>
+              btn("space", name, "space", name === s.space ? "Actif" : "", i),
+            )
+            .join("") +
+          '<form><input class="field" maxlength="40" required placeholder="Nom du nouvel espace"><button class="primary">Créer un espace</button></form>',
+      );
+      break;
+    case "space":
+      chooseSpace(i);
+      break;
+    case "accent":
+      s.accent = i;
+      s.accents = { ...s.accents, [s.space]: i };
+      render();
+      break;
+    case "clear":
+      popup(
+        "clear",
+        '<h2>Effacer l’historique ACE ?</h2><p>Les favoris et les onglets ouverts seront conservés.</p><button data-do="cancel">Annuler</button> <button class="primary" data-do="confirm">Effacer</button>',
+      );
+      break;
+    case "confirm":
+      s.history = [];
+      render();
+      break;
+    case "remove":
+      s[t.view].splice(i, 1);
+      $("#list").innerHTML = list(t.view, $("#filter").value);
+      save();
+      break;
+    case "visit":
+      navigate(s[t.view][i].url);
+      break;
+    case "suggestion":
+      navigate(v);
+      break;
+    case "custom":
+      popup(
+        "custom",
+        "<h2>Raccourcis de l’accueil</h2><form>" +
+          s.shortcuts
+            .map(
+              ([label, url]) =>
+                '<div class="row"><input class="field" style="width:36%" required maxlength="24" aria-label="Nom" value="' +
+                esc(label) +
+                '"><input class="field" required type="url" pattern="https?://.+" aria-label="Adresse" value="' +
+                esc(url) +
+                '"></div>',
+            )
+            .join("") +
+          '<button class="primary">Enregistrer</button></form>',
+      );
+      break;
+    case "split": {
+      if (secondary) {
+        secondary = 0;
+        render(false);
+        break;
+      }
+      const pool = local().filter(
+        (x) => x.id !== t.id && x.url && x.private === t.private,
+      );
+      popup(
+        "split",
+        "<h2>Vue partagée</h2>" +
+          (!t.url
+            ? "<p>Ouvre un site pour commencer.</p>"
+            : pool.length
+              ? pool
+                  .map((x) => btn("pair", x.title, "split", "", x.id))
+                  .join("")
+              : "<p>Ouvre un second site dans cet espace.</p>"),
+      );
+      break;
+    }
+    case "pair":
+      secondary = i;
+      render(false);
+      break;
+  }
+}
+
+function shortcut(k, shift) {
+  const t = active();
+  if (k === 76) {
+    dismiss();
+    send("shell");
+    address.focus();
+    address.select();
+    return true;
+  }
+  if (k === 9) {
+    const tabs = local(),
+      at = tabs.indexOf(t);
+    switchTo(tabs[(at + (shift ? -1 : 1) + tabs.length) % tabs.length].id);
+    return true;
+  }
+  if (k >= 49 && k <= 57) {
+    const tab = k === 57 ? local().at(-1) : local()[k - 49];
+    if (tab) switchTo(tab.id);
+    return true;
+  }
+  const a = {
+    66: "bookmarks",
+    68: "star",
+    72: "history",
+    74: "downloads",
+    75: "palette",
+    78: shift ? "private" : "normal",
+    82: "reload",
+    84: shift ? "reopen" : "new",
+    87: "close",
+    188: "settings",
+    122: "full",
+    187: "more",
+    189: "minus",
+    48: "reset",
+    107: "more",
+    109: "minus",
+  }[k];
+  if (a) {
+    act(a);
+    return true;
+  }
+  return false;
+}
+document.addEventListener("keydown", (e) => {
+  if (!s) return;
+  if (e.key === "Escape") {
+    if (dialog) dismiss();
+    if (document.activeElement === address) {
+      address.blur();
+      toolbar();
+    }
+    return;
+  }
+  if (
+    (e.key === "F11" || (e.ctrlKey && !e.altKey)) &&
+    shortcut(e.keyCode, e.shiftKey)
+  ) {
+    e.preventDefault();
+    return;
+  }
+  if (e.key === "F5") {
+    e.preventDefault();
+    act("reload");
+  }
+  if (e.altKey && e.key.startsWith("Arrow")) {
+    act(e.key === "ArrowLeft" ? "back" : "forward");
+    e.preventDefault();
+  }
+  if (dialog === "suggest" || dialog === "palette") {
+    const rows = Array.from(modal.querySelectorAll("button"));
+    if (rows.length && ["ArrowUp", "ArrowDown"].includes(e.key)) {
+      e.preventDefault();
+      selection =
+        (selection + (e.key === "ArrowDown" ? 1 : -1) + rows.length) %
+        rows.length;
+      rows.forEach((r, i) => r.classList.toggle("selected", i === selection));
+      rows[selection].scrollIntoView({ block: "nearest" });
+    }
+    if (e.key === "Enter" && (selection >= 0 || dialog === "palette")) {
+      e.preventDefault();
+      rows[Math.max(0, selection)]?.click();
+    }
+  }
+  if (e.key === "Enter" && e.target.classList.contains("tab")) e.target.click();
+});
+document.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.target,
+    inputs = Array.from(f.querySelectorAll("input")),
+    val = inputs[0].value.trim();
+  if (f.id === "search" || f.id === "bar") {
+    dismiss();
+    navigate(val);
+    return;
+  }
+  if (dialog === "spaces" && val) {
+    if (!s.spaces.includes(val)) s.spaces.push(val);
+    dismiss();
+    chooseSpace(s.spaces.indexOf(val));
+  } else if (dialog === "group") {
+    byId(f.dataset.id).group = val;
+    dismiss();
+    render();
+  } else if (dialog === "custom") {
+    for (let i = 0; i < 6; i++)
+      if (!inputs[i * 2].value.trim() || !web(inputs[i * 2 + 1].value)) return;
+    s.shortcuts = s.shortcuts.map((_, i) => [
+      inputs[i * 2].value.trim(),
+      inputs[i * 2 + 1].value,
+    ]);
+    dismiss();
+    render();
+  }
+});
+document.addEventListener("input", (e) => {
+  const el = e.target;
+  if (el === address) suggestions();
+  if (el.id === "filter") $("#list").innerHTML = list(active().view, el.value);
+  if (dialog === "palette") {
+    selection = -1;
+    $("#commands").innerHTML = palette(el.value);
+  }
+  if (el.dataset.pref === "sidebar_width") {
+    s.sidebar_width = Number(el.value);
+    $("output").textContent = el.value + " px";
+    appearance();
+  }
+});
+document.addEventListener("change", (e) => {
+  const k = e.target.dataset.pref;
+  if (!k) return;
+  const val = e.target.value;
+  s[k] =
+    k === "sidebar_width"
+      ? Number(val)
+      : val === "true"
+        ? true
+        : val === "false"
+          ? false
+          : val;
+  if (k === "vertical_tabs") s.collapsed = false;
+  render();
+});
+address.onfocus = () => address.select();
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-do]");
+  if (el) {
+    act(el.dataset.do, el.dataset.val ?? el.closest("[data-id]")?.dataset.id);
+  } else if (e.target === overlay) dismiss();
+});
+document.addEventListener("auxclick", (e) => {
+  const tab = e.target.closest(".tab");
+  if (tab && e.button === 1) closeTabById(+tab.dataset.id);
+});
+document.addEventListener("contextmenu", (e) => {
+  const tab = e.target.closest(".tab");
+  if (tab) {
+    e.preventDefault();
+    context(byId(tab.dataset.id));
+  }
+});
+document.addEventListener("dragstart", (e) => {
+  const tab = e.target.closest(".tab");
+  if (tab) {
+    drag = byId(tab.dataset.id);
+    e.dataTransfer.setData("text/plain", String(drag.id));
+  }
+});
+document.addEventListener("dragover", (e) => {
+  if (drag && e.target.closest(".tab")) e.preventDefault();
+});
+document.addEventListener("dragend", () => (drag = null));
+document.addEventListener("drop", (e) => {
+  const tab = e.target.closest(".tab");
+  if (!tab || !drag) return;
+  e.preventDefault();
+  const dest = byId(tab.dataset.id),
+    i = s.tabs.indexOf(dest);
+  drag.group = dest.group;
+  drag.pin = dest.pin;
+  s.tabs.splice(s.tabs.indexOf(drag), 1);
+  s.tabs.splice(i, 0, drag);
+  drag = null;
+  strip();
+  save();
+});
+$("#resize").onpointerdown = (e) => {
+  const el = e.target;
+  el.setPointerCapture(e.pointerId);
+  el.onpointermove = (e) => {
+    s.sidebar_width = Math.round(Math.min(360, Math.max(190, e.clientX)));
+    appearance();
+    if ($("output")) {
+      $("output").textContent = s.sidebar_width + " px";
+      $("[type=range]").value = s.sidebar_width;
+    }
+  };
+  el.onlostpointercapture = () => {
+    el.onpointermove = null;
+    save();
+  };
+};
+window.aceReceive = (m) => {
+  if (m.event === "init") {
+    capture = m.capture;
+    s = restore({ suspend: true, ...m.state });
+    seq = Math.max(0, ...s.tabs.map((t) => t.id));
+    if (m.view === "diagnostic" && capture)
+      add(true, "https://diagnostic.ace.invalid/");
+    else if (m.url) add(false, target(m.url, s.search_engine));
+    else if (Object.hasOwn(views, m.view)) show(m.view);
+    else render(false);
+    return;
+  }
+  if (m.event === "error") {
+    saved = {};
+    const tab = byId(m.id);
+    if (tab) {
+      tab.loading = false;
+      toolbar();
+      const panel = document.querySelector('.pane[data-pane="' + tab.id + '"]');
+      if (panel) panel.textContent = m.message;
+    }
+    toast(m.message);
+    return;
+  }
+  const t = byId(m.id);
+  if (!t) return;
+  switch (m.event) {
+    case "focused":
+    case "key":
+      if (t.id === secondary) {
+        secondary = s.active;
+        s.active = t.id;
+        toolbar();
+        strip();
+        save();
+      }
+      if (m.event === "key") shortcut(m.code, m.shift);
+      break;
+    case "popup":
+      add(t.private, m.url);
+      break;
+    case "close":
+      closeTabById(t.id);
+      break;
+    case "title":
+      if (t.title === m.title) return;
+      t.title = m.title || t.url;
+      if (!t.private && s.history[0]?.url === t.url)
+        s.history[0].title = t.title;
+      strip();
+      toolbar();
+      save();
+      break;
+    case "location":
+      t.url = m.url;
+      t.back = m.back;
+      t.forward = m.forward;
+      toolbar();
+      save();
+      break;
+    case "start":
+      t.url = m.url;
+      t.loading = true;
+      t.icon = "";
+      toolbar();
+      break;
+    case "finish":
+      t.url = m.url;
+      t.loading = false;
+      remember(s, t);
+      strip();
+      toolbar();
+      save();
+      break;
+    case "icon":
+      t.icon = m.icon;
+      if (!t.private && web(t.url))
+        quickIcons.set(new URL(t.url).hostname, m.icon);
+      strip();
+      break;
+    case "download":
+      downloads.unshift({ ...m, private: t.private });
+      if (active().view === "downloads") render(false);
+      break;
+  }
+};
+setInterval(() => {
+  if (!s?.suspend) return;
+  for (const t of s.tabs)
+    if (
+      t.live &&
+      !t.asleep &&
+      !t.loading &&
+      t.id !== s.active &&
+      t.id !== secondary &&
+      Date.now() - t.used >= 600000
+    ) {
+      cmd("sleep", t);
+      t.asleep = true;
+      strip();
+    }
+}, 30000);
+document
+  .querySelectorAll("[data-icon]")
+  .forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
+$("#brand").innerHTML = mark + "<span>ACE</span>";
+$("#plus").innerHTML =
+  icon("plus") + "<span>Nouvel onglet</span><kbd>Ctrl T</kbd>";
+$("nav").innerHTML =
+  btn("history", "Historique", "history") +
+  btn("bookmarks", "Favoris", "star") +
+  btn("settings", "Paramètres", "settings");
+send("ready");
