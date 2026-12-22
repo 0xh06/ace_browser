@@ -54,10 +54,24 @@ const pages = {
     description: 'ACE ' + version + ' · ' + t('Bêta pour Windows x64', 'Windows x64 beta'),
     sections: [
       [
-        t('Des profils indépendants', 'Separate profiles'),
+        t('Une barre de recherche plus pratique', 'A more useful address bar'),
         t(
-          'Dans Profils, créez une fenêtre de travail avec ses propres comptes, favoris, extensions et réglages. Le profil principal conserve vos données existantes. Chaque profil peut contenir plusieurs espaces.',
-          'Open Profiles to create a work window with separate accounts, bookmarks, extensions and settings. Your main profile keeps your existing data. Each profile can contain several workspaces.',
+          'Avec Ctrl+L, recherchez une page ou retrouvez un onglet ouvert. Cliquez sur l’icône du moteur pour en changer sans perdre votre saisie. Le menu à trois points permet de déplacer les onglets en haut ou sur le côté.',
+          'Press Ctrl+L to search or switch to an open tab. Click the search engine icon to switch engines without losing your text. Use the three-dot menu to move tabs to the top or side.',
+        ),
+      ],
+      [
+        t('Vidéo en plein écran', 'Fullscreen video'),
+        t(
+          'Sur les lecteurs compatibles, la vidéo occupe tout l’écran. Appuyez sur Échap pour retrouver vos onglets et votre vue partagée. Le mode plein écran du navigateur reste indépendant avec F11.',
+          'On supported players, videos fill the screen. Press Esc to return to your tabs and split view. F11 still controls browser fullscreen separately.',
+        ),
+      ],
+      [
+        t('Un menu simplifié', 'A simpler menu'),
+        t(
+          'La création de profils a été retirée. Si vous utilisiez plusieurs profils, retrouvez-les dans Paramètres. Avec un seul profil, la vue partagée est accessible directement dans le menu.',
+          'Profile creation has been removed. Existing profiles remain available in Settings. With one profile, split view is available directly from the menu.',
         ),
       ],
       [
@@ -84,8 +98,8 @@ const pages = {
       [
         t('Installation sous Windows', 'Windows installation'),
         t(
-          'La 0.6.0 distingue une demande de redémarrage de Windows et une erreur de relance. Elle réessaie si Windows Installer est occupé. Si la mise à jour depuis une ancienne version échoue, fermez ACE et lancez le dernier MSI sans désinstaller le navigateur.',
-          'Version 0.6.0 distinguishes a Windows reboot request from a browser relaunch failure. It retries when Windows Installer is busy. If an older version fails to update, close ACE and run the latest MSI without uninstalling the browser.',
+          'À partir de la 0.6.4, ACE attend la fermeture de la dernière fenêtre et réessaie après une coupure réseau ou un verrouillage temporaire. Si une ancienne installation MSI reste bloquée, fermez ACE et lancez le dernier MSI sans désinstaller le navigateur.',
+          'Starting with 0.6.4, ACE waits for the last window to close and retries after a network outage or temporary file lock. If an older MSI installation cannot update, close ACE and run the latest MSI without uninstalling the browser.',
         ),
       ],
       [
@@ -234,8 +248,8 @@ const pages = {
       [
         t('Vérification des versions', 'Update checks'),
         t(
-          'Par défaut, ACE contacte ace-browser-rho.vercel.app au démarrage et toutes les six heures pour vérifier les mises à jour. La requête ne contient ni historique ni identifiant de profil. L’hébergeur reçoit votre adresse IP. Ce contrôle peut être désactivé dans Paramètres.',
-          'By default, ACE contacts ace-browser-rho.vercel.app at startup and every six hours to check for updates. Requests contain neither browsing history nor a profile ID. The host receives your IP address. You can disable checks in Settings.',
+          'Par défaut, ACE contacte ace-browser-rho.vercel.app au démarrage et toutes les six heures. En cas d’échec, ACE réessaie après une minute, puis cinq, puis toutes les trente minutes ou au retour du réseau. La requête ne contient ni historique ni identifiant de profil. L’hébergeur reçoit votre adresse IP. Ce contrôle peut être désactivé dans Paramètres.',
+          'By default, ACE contacts ace-browser-rho.vercel.app at startup and every six hours. Failed checks retry after one minute, then five, then every thirty minutes or when connectivity returns. Requests contain neither browsing history nor a profile ID. The host receives your IP address. You can disable checks in Settings.',
         ),
       ],
       [

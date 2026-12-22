@@ -1,0 +1,114 @@
+//! Exécution de Windows Installer et traitement des codes de retour.
+use crate::store::Result;
+use std::{
+    env,
+    path::{Path, PathBuf},
+    process::Command,
+    time::Duration,
+};
+
+#[derive(Debug, PartialEq)]
+pub(super) enum Installation {
+    Complete,
+    Reboot,
+}
+
+fn run_installer(
+    mut run: impl FnMut() -> std::io::Result<i32>,
+    delay: Duration,
+) -> Result<Installation> {
+    for attempt in 0..=3 {
+        let code = run()?;
+        match code {
+            0 => return Ok(Installation::Complete),
+            3010 | 1641 => return Ok(Installation::Reboot),
+            1618 if attempt < 3 => std::thread::sleep(delay * (1 << attempt)),
+            _ => {
+                let detail = match code {
+                    1602 => "Installation annulée.",
+                    1603 => "Windows a interrompu l’installation. Consulte le journal pour identifier la cause.",
+                    1618 => "Une autre installation est en cours. Attends sa fin puis réessaie.",
+                    1619 | 1620 => "Windows ne peut pas ouvrir le paquet. Télécharge le MSI depuis le site ACE.",
+                    1625 => "Une règle de ce PC interdit l’installation. Contacte son administrateur.",
+                    1638 => "Une autre version existe déjà. Vérifie la version dans À propos.",
+                    _ => "Vérifie le journal Application de Windows, source MsiInstaller.",
+                };
+                return Err(format!("Windows Installer (MSI {code}) · {detail}").into());
+            }
+        }
+    }
+    unreachable!()
+}
+
+pub(super) fn install_msi(package: &Path, cache: &Path) -> Result<Installation> {
+    let installer = PathBuf::from(env::var_os("SystemRoot").ok_or("Windows absent")?)
+        .join("System32/msiexec.exe");
+    let log = tempfile::Builder::new()
+        .prefix("ACE-install-")
+        .suffix(".log")
+        .tempfile_in(cache)?
+        .into_temp_path();
+    let mut command = Command::new(installer);
+    command
+        .arg("/i")
+        .arg(package)
+        .args([
+            "/qn",
+            "/norestart",
+            "MSIRESTARTMANAGERCONTROL=DisableShutdown",
+        ])
+        .arg("/L*v")
+        .arg(log.as_os_str());
+    match run_installer(
+        || command.status().map(|s| s.code().unwrap_or(-1)),
+        Duration::from_secs(5),
+    ) {
+        Ok(status) => Ok(status),
+        Err(err) => {
+            let detail = match log.keep() {
+                Ok(path) => format!("Journal local de Windows Installer\n{}", path.display()),
+                Err(_) => {
+                    "Consulte le journal Application de Windows, source MsiInstaller.".to_owned()
+                }
+            };
+            Err(format!("{err}\n\n{detail}").into())
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn msi_success_reboot_and_transient_contention() {
+        for code in [3010, 1641] {
+            assert_eq!(
+                run_installer(|| Ok(code), Duration::ZERO).unwrap(),
+                Installation::Reboot
+            );
+        }
+        let mut codes = [1618, 1618, 0].into_iter();
+        assert_eq!(
+            run_installer(|| Ok(codes.next().unwrap()), Duration::ZERO).unwrap(),
+            Installation::Complete
+        );
+        assert_eq!(codes.len(), 0);
+    }
+    #[test]
+    fn msi_reports_exact_failure_and_bounds_retries() {
+        for code in [1602, 1603, 1618, 1619, 1620, 1625, 1638, 9999] {
+            let mut attempts = 0;
+            let err = run_installer(
+                || {
+                    attempts += 1;
+                    Ok(code)
+                },
+                Duration::ZERO,
+            )
+            .unwrap_err();
+            assert_eq!(attempts, if code == 1618 { 4 } else { 1 });
+            assert!(err.to_string().contains(&format!("MSI {code}")));
+        }
+    }
+}

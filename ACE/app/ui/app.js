@@ -14,6 +14,18 @@ let markId = 0;
 const mark = () =>
   $("#logo").innerHTML.replaceAll("aceCoral", "aceCoral" + ++markId);
 const paths = {
+  window: "M4 5h11v4m4 4v7H4V5m15-3v7M15.5 5.5h7",
+  extension:
+    "M4 4h6a2.5 2.5 0 1 1 5 0h5v6a2.5 2.5 0 1 0 0 5v5h-6a2.5 2.5 0 1 0-5 0H4z",
+  trash: "M3 6h18M8 6V3h8v3M6 6l1 15h10l1-15M10 10v7m4-7v7",
+  exit: "M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5",
+  printer: "M7 8V3h10v5M6 17H3V8h18v9h-3M7 14h10v7H7zM16 11h1",
+  key: "M11 12a5 5 0 1 1-1-4h11v4h-3v3h-3v-3zM6 10h.1",
+  help: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3m0 3h.1",
+  chevron: "M9 5l7 7-7 7",
+  maximize: "M5 5h14v14H5z",
+  restore: "M5 8h11v11H5zM8 8V5h11v11h-3",
+  top: "M3 4h18v16H3z M3 10h18M10 4v6",
   spark: "M10 3l2.6 7L20 13l-7.4 2.7L10 23l-2.8-7.3L1 13l6.2-3zM19 1v6m-3-3h6",
   document: "M5 2h9l5 5v15H5zM14 2v6h5M8 12h8M8 16h6",
   pulse: "M2 12h5l3-8 4 16 3-8h5",
@@ -96,6 +108,9 @@ const pref = window.matchMedia("(prefers-color-scheme:light)");
 let s,
   seq,
   secondary = 0,
+  browserFullscreen = false,
+  installMode = "",
+  fullscreenOwner = 0,
   drag,
   dialog = "",
   closed = [],
@@ -194,30 +209,33 @@ function strip() {
   $("#tabs").innerHTML = s.vertical_tabs ? rows : "";
   $("#strip").innerHTML = s.vertical_tabs
     ? ""
-    : '<button data-do="spaces" title="Espaces">' +
+    : '<button data-do="tab-position" title="Placer les onglets sur le côté">' +
+      icon("panel") +
+      '</button><button data-do="spaces" title="Espaces">' +
       mark() +
-      "</button>" +
+      '</button><div id="top-tabs-list">' +
       rows +
-      '<button data-do="new" title="Nouvel onglet">' +
+      '</div><button data-do="new" title="Nouvel onglet · Ctrl+T">' +
       icon("plus") +
       "</button>";
+  if (!s.vertical_tabs)
+    $("#strip .tab.active")?.scrollIntoView({
+      block: "nearest",
+      inline: "nearest",
+    });
 }
 function toolbar() {
   const t = active();
   island();
-  address.placeholder = engineLabel() + " ou URL";
+  address.placeholder = addressHint();
   document.body.classList.toggle("loading", !!t.loading);
   const current =
     t.view === "web" ? t.url : t.view === "home" ? "" : "ace://" + t.view;
   if (document.activeElement !== address) address.value = current;
-  $("#protocol").innerHTML = t.private
-    ? icon("private")
-    : current.startsWith("https:")
-      ? icon("lock")
-      : icon("search");
+  refreshAddress();
   for (const k of ["back", "forward"])
     $("[data-do=" + k + "]").disabled = !t[k];
-  const star = $("#bar button");
+  const star = $('#bar [data-do="star"]');
   star.disabled = !t.url || t.private;
   star.innerHTML = icon(
     "star",
@@ -247,20 +265,65 @@ function ensure(t) {
   }
   t.used = Date.now();
 }
+// F11 and an HTML fullscreen element have distinct lifetimes. Keep the
+// normal DOM layout intact so split panes and Peek return at their old size.
+function setWebFullscreen(id, enabled, requestExit = false) {
+  if (enabled) {
+    if (fullscreenOwner === id) return;
+    if (
+      !id ||
+      fullscreenOwner ||
+      dialog ||
+      !document.querySelector('.pane[data-pane="' + id + '"]')
+    ) {
+      send("exit-web-fullscreen", { id });
+      return;
+    }
+    fullscreenOwner = id;
+  } else {
+    if (!fullscreenOwner || fullscreenOwner !== id) return;
+    fullscreenOwner = 0;
+    if (requestExit) send("exit-web-fullscreen", { id });
+  }
+  document.body.classList.toggle("web-fullscreen", enabled);
+  if (!browserFullscreen) send("fullscreen", { enabled });
+  prevLayout = "";
+  layout();
+  if (enabled) send("focus", { id });
+}
 function layout() {
   if (!s) return;
+  if (
+    fullscreenOwner &&
+    (dialog ||
+      !document.querySelector('.pane[data-pane="' + fullscreenOwner + '"]'))
+  ) {
+    setWebFullscreen(fullscreenOwner, false, true);
+    return;
+  }
   const panes = dialog
     ? []
-    : Array.from(document.querySelectorAll(".pane")).map((el) => {
-        const r = el.getBoundingClientRect();
-        return {
-          id: +el.dataset.pane,
-          x: r.x,
-          y: r.y,
-          w: r.width,
-          h: r.height,
-        };
-      });
+    : fullscreenOwner
+      ? [
+          {
+            id: fullscreenOwner,
+            fullscreen: true,
+            x: 0,
+            y: 0,
+            w: window.innerWidth,
+            h: window.innerHeight,
+          },
+        ]
+      : Array.from(document.querySelectorAll(".pane")).map((el) => {
+          const r = el.getBoundingClientRect();
+          return {
+            id: +el.dataset.pane,
+            x: r.x,
+            y: r.y,
+            w: r.width,
+            h: r.height,
+          };
+        });
   const key = JSON.stringify(panes);
   if (prevLayout !== key) {
     prevLayout = key;
@@ -307,6 +370,8 @@ function render(persist = true) {
 }
 function switchTo(id) {
   if (!byId(id)) return;
+  if (fullscreenOwner && id !== s.active)
+    setWebFullscreen(fullscreenOwner, false, true);
   const previous = active();
   if (
     previous &&
@@ -461,78 +526,12 @@ function setting(label, key, options) {
     "</select></label>"
   );
 }
-let updatesEnabled = false,
-  updateStatus = "idle",
-  nextVersion = "";
-function updateOptions() {
-  if (profiles.key)
-    return "<p>Ferme les profils supplémentaires et vérifie les mises à jour dans le profil principal.</p>";
-  if (!updatesEnabled)
-    return '<p class="muted">Mises à jour disponibles dans la version distribuée sous le nom ACE.exe.</p>';
-  return (
-    setting("Mises à jour automatiques", "auto_updates", {
-      true: "Activées",
-      false: "Désactivées",
-    }) +
-    '<p class="muted">ACE recherche une nouvelle version au démarrage puis toutes les six heures. Il la télécharge et vérifie sa signature avant de l’installer à la fermeture.</p>'
-  );
-}
-function updatePanel() {
-  const text = {
-    idle: "Vérifie si une nouvelle version est disponible.",
-    checking: "Recherche de mises à jour…",
-    downloading:
-      "Téléchargement et vérification de la version " + nextVersion + "…",
-    current: "ACE est à jour.",
-    error:
-      "Vérification impossible. Réessaie ou télécharge ACE depuis le site.",
-    ready:
-      "ACE " +
-      nextVersion +
-      " est prêt. " +
-      (s.auto_updates
-        ? "Installation à la fermeture."
-        : "Redémarre pour installer la mise à jour."),
-  };
-  const action =
-    updateStatus === "ready"
-      ? btn("update-restart", "Redémarrer et mettre à jour", "reload")
-      : ["checking", "downloading"].includes(updateStatus)
-        ? ""
-        : btn("update-check", "Vérifier les mises à jour", "reload");
-  return (
-    '<p role="status">' +
-    esc(text[updateStatus]) +
-    "</p>" +
-    action +
-    btn("update-site", "Téléchargement manuel", "download")
-  );
-}
-function updateNotice() {
-  const banner = $("#update-banner");
-  banner.hidden = updateStatus !== "ready";
-  banner.innerHTML = banner.hidden
-    ? ""
-    : "<span>ACE " +
-      esc(nextVersion) +
-      " est prêt." +
-      (s.auto_updates ? " Installation à la fermeture." : "") +
-      '</span><button class="primary" data-do="update-restart">Redémarrer</button>';
-  if ($("#update-panel")) $("#update-panel").innerHTML = updatePanel();
-  layout();
-}
-function autoCheck() {
-  if (
-    s?.auto_updates &&
-    updatesEnabled &&
-    !["ready", "downloading", "checking"].includes(updateStatus)
-  )
-    send("update-check");
-}
 function settings() {
   return (
-    "<h2>Mon profil</h2>" +
-    btn("profiles", profileName(), "space", "Gérer") +
+    "<h2>Général</h2>" +
+    (hasOtherProfiles()
+      ? btn("profiles", "Profils existants", "space", "Ctrl+N")
+      : "") +
     btn("extensions", "Extensions", "panel") +
     btn("welcome", "Configurer ACE", "spark") +
     "<h2>Apparence</h2>" +
@@ -673,6 +672,16 @@ function page(t) {
   if (t.view === "about")
     html =
       "<p>ACE · Version {{VERSION}}</p>" +
+      (installMode
+        ? "<p>" +
+          esc(installMode) +
+          "</p>" +
+          btn(
+            "show-executable",
+            "Afficher cette copie d’ACE dans son dossier",
+            "folder",
+          )
+        : "") +
       (updatesEnabled
         ? '<div id="update-panel">' + updatePanel() + "</div>"
         : "") +
@@ -716,6 +725,7 @@ function page(t) {
   );
 }
 function dismiss() {
+  $('[data-do="menu"]').setAttribute("aria-expanded", "false");
   cancelHints();
   modal.removeAttribute("role");
   modal.removeAttribute("aria-label");
@@ -789,32 +799,53 @@ function zoom(delta) {
 }
 function act(a, v = "") {
   if (!s) return;
+  if (dialog === "menu" && ["minus", "more", "reset"].includes(a)) {
+    zoom(a === "more" ? 1 : a === "minus" ? -1 : 0);
+    $("#menu-zoom").textContent = Math.round(active().zoom * 100) + " %";
+    return;
+  }
   const searchEngine =
     pendingHints?.input.form?.id === "ace-search" ? "ace" : s.search_engine;
   if (dialog) dismiss();
   const t = active(),
     other = byId(v),
     i = Number(v);
-  if (workspaceAction(a, v) || featureAction(a, v)) return;
+  if (workspaceAction(a, v) || featureAction(a, v) || updateAction(a, t))
+    return;
   switch (a) {
-    case "update-check":
-      if (updatesEnabled) send("update-check", { manual: true });
+    case "minimize":
+    case "maximize":
+      send(a);
       break;
-    case "update-site":
-      add(t.private, "https://ace-browser-rho.vercel.app/download/");
+    case "quit":
+      save();
+      send("quit");
       break;
-    case "update-restart":
-      if (updateStatus === "ready")
-        popup(
-          "restart",
-          '<h2>Redémarrer ACE ?</h2><p>Enregistre ton travail. Les onglets privés seront fermés et les téléchargements en cours peuvent être interrompus.</p><button data-do="cancel">Plus tard</button> <button class="primary" data-do="update-confirm">Redémarrer et installer</button>',
-        );
+    case "tab-position":
+      s.vertical_tabs = !s.vertical_tabs;
+      s.collapsed = false;
+      render();
       break;
-    case "update-confirm":
-      if (updateStatus === "ready") {
-        save();
-        send("update-restart");
-      }
+    case "bar-engines":
+      addressEngines();
+      break;
+    case "bar-engine": {
+      const draft = address.value;
+      s.search_engine = v;
+      render();
+      address.value = draft;
+      address.focus();
+      address.setSelectionRange(draft.length, draft.length);
+      refreshAddress();
+      break;
+    }
+    case "clear-address":
+      address.value = "";
+      address.focus();
+      refreshAddress();
+      break;
+    case "show-executable":
+      send("show-executable");
       break;
     case "new":
       add(t.private);
@@ -897,18 +928,31 @@ function act(a, v = "") {
       }
       break;
     case "menu":
+      aceMenu();
+      break;
+    case "menu-help":
       popup(
-        "menu",
-        '<div class="row"><span>Zoom</span><button data-do="minus" title="Réduire">' +
-          icon("minus") +
-          '</button><button data-do="reset">' +
-          Math.round(t.zoom * 100) +
-          ' %</button><button data-do="more" title="Agrandir">' +
-          icon("plus") +
-          "</button></div>" +
-          palette() +
-          (t.private ? btn("normal", "Onglet standard", "globe") : "") +
-          btn("palette", "Commandes", "command", "Ctrl+K"),
+        "help",
+        "<h2>Aide ACE</h2>" +
+          btn("about", "À propos et mises à jour", "help") +
+          btn("welcome", "Configurer ACE", "spark") +
+          btn("palette", "Toutes les commandes", "command", "Ctrl+K"),
+      );
+      break;
+    case "tab-groups":
+      popup(
+        "tab-groups",
+        "<h2>Organiser les onglets</h2>" +
+          btn(
+            "group",
+            "Classer cet onglet dans un dossier",
+            "folder",
+            "",
+            t.id,
+          ) +
+          btn("spaces", "Espaces de travail", "space") +
+          btn("duplicates", "Fermer les doublons", "split") +
+          btn("reopen", "Rouvrir le dernier onglet", "history", "Ctrl+Maj+T"),
       );
       break;
     case "palette":
@@ -929,7 +973,11 @@ function act(a, v = "") {
       zoom(1);
       break;
     case "full":
-      send("fullscreen");
+      if (fullscreenOwner) setWebFullscreen(fullscreenOwner, false, true);
+      else {
+        browserFullscreen = !browserFullscreen;
+        send("fullscreen", { enabled: browserFullscreen });
+      }
       break;
     case "collapse":
     case "expand":
@@ -1022,12 +1070,14 @@ function act(a, v = "") {
       );
       break;
     case "engine": {
-      const value = $("#search input").value;
+      const value = $("#search input")?.value || "";
       s.search_engine = v;
       render();
       const input = $("#search input");
-      input.value = value;
-      input.focus();
+      if (input) {
+        input.value = value;
+        input.focus();
+      } else address.focus();
       break;
     }
     case "custom":
@@ -1064,6 +1114,10 @@ function act(a, v = "") {
 
 function shortcut(k, shift) {
   const t = active();
+  if (fullscreenOwner && ![187, 189, 48, 107, 109].includes(k)) {
+    setWebFullscreen(fullscreenOwner, false, true);
+    if (k === 27 || k === 122) return true;
+  }
   if (k === 27) {
     if (side) closeSide();
     else if (document.body.classList.contains("focus-mode")) screenFocus(false);
@@ -1097,7 +1151,7 @@ function shortcut(k, shift) {
     72: "history",
     74: "downloads",
     75: "palette",
-    78: shift ? "private" : "normal",
+    78: shift ? "private" : hasOtherProfiles() ? "profiles" : "new",
     82: "reload",
     84: shift ? "reopen" : "new",
     87: "close",
@@ -1117,8 +1171,35 @@ function shortcut(k, shift) {
 }
 document.addEventListener("keydown", (e) => {
   if (!s || e.isComposing) return;
+  if (
+    dialog === "menu" &&
+    ["ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)
+  ) {
+    const items = Array.from(modal.querySelectorAll("button:not(:disabled)"));
+    const index = items.indexOf(document.activeElement),
+      n = items.length;
+    items[
+      e.key === "Home"
+        ? 0
+        : e.key === "End"
+          ? n - 1
+          : (index + (e.key === "ArrowDown" ? 1 : -1) + n) % n
+    ]?.focus();
+    e.preventDefault();
+    return;
+  }
+  if (dialog === "menu" && e.key === "Escape") {
+    dismiss();
+    $('[data-do="menu"]').focus();
+    return;
+  }
   if (e.key === "Escape") {
-    if (!dialog && (side || document.body.classList.contains("focus-mode"))) {
+    if (
+      !dialog &&
+      (fullscreenOwner ||
+        side ||
+        document.body.classList.contains("focus-mode"))
+    ) {
       shortcut(27, false);
       return;
     }
@@ -1181,14 +1262,6 @@ document.addEventListener("submit", (e) => {
   const f = e.target,
     inputs = Array.from(f.querySelectorAll("input")),
     val = inputs[0].value.trim();
-  if (f.id === "create-profile") {
-    if (val) {
-      dismiss();
-      save();
-      send("launch-profile", { name: val });
-    }
-    return;
-  }
   if (f.id === "ask-page") {
     if (val) {
       dismiss();
@@ -1228,6 +1301,7 @@ document.addEventListener("submit", (e) => {
 document.addEventListener("input", (e) => {
   const el = e.target;
   if (el === address || el.matches("#search input,#ace-search input")) {
+    if (el === address) refreshAddress();
     if (e.isComposing) dismiss();
     else suggestions(el);
   }
@@ -1268,7 +1342,15 @@ document.addEventListener("change", (e) => {
   }
   render();
 });
-address.onfocus = () => address.select();
+address.onfocus = () => {
+  address.select();
+  refreshAddress();
+};
+address.onblur = () => refreshAddress();
+$("#bar").addEventListener("mousedown", (e) => {
+  if (e.target.closest("button") && document.activeElement === address)
+    e.preventDefault();
+});
 modal.addEventListener("mousedown", (e) => {
   if (dialog === "suggest") e.preventDefault();
 });
@@ -1279,6 +1361,8 @@ document.addEventListener("focusout", (e) => {
   }
 });
 window.addEventListener("resize", () => {
+  if (s) address.placeholder = addressHint();
+  if (fullscreenOwner) layout();
   if (dialog === "suggest") positionHints();
 });
 main.addEventListener("scroll", () => {
@@ -1343,9 +1427,16 @@ $("#resize").onpointerdown = (e) => {
   };
 };
 window.aceReceive = (m) => {
+  if (m.event === "window-state") {
+    const b = $('#caption [data-do="maximize"]');
+    b.title = m.maximized ? "Restaurer" : "Agrandir";
+    b.innerHTML = icon(m.maximized ? "restore" : "maximize");
+    return;
+  }
   if (m.event === "init") {
     braveApi = !!m.braveApi;
     capture = m.capture;
+    installMode = m.installMode || "";
     personalWall = m.wallpaper || "";
     if (m.profiles) profiles = m.profiles;
     extensionsActive = !!m.extensions;
@@ -1365,21 +1456,26 @@ window.aceReceive = (m) => {
     } else if (m.url) add(false, target(m.url, s.search_engine));
     else if (Object.hasOwn(views, m.view)) show(m.view);
     else render(false);
-    if (updatesEnabled) {
-      autoCheck();
-      setInterval(autoCheck, 6 * 60 * 60 * 1000);
-    }
+    startUpdateChecks();
     if (s.syncOn) syncNow();
     if (m.first) welcome();
     else if (m.interrupted && !capture && s.restore)
       toast("Session récupérée après une fermeture inattendue.");
     return;
   }
+  if (m.event === "web-fullscreen") {
+    setWebFullscreen(m.id, m.enabled);
+    return;
+  }
+  if (
+    fullscreenOwner === m.id &&
+    (m.event === "start" || m.event === "close")
+  ) {
+    setWebFullscreen(m.id, false);
+  }
   if (workspaceMessage(m) || featureMessage(m)) return;
   if (m.event === "update") {
-    updateStatus = m.status;
-    nextVersion = m.version || "";
-    updateNotice();
+    updateMessage(m);
     return;
   }
   if (m.event === "suggestions") {
@@ -1530,7 +1626,6 @@ $("#brand").innerHTML = mark() + "<span>ACE</span>";
 $("#plus").innerHTML =
   icon("plus") + "<span>Nouvel onglet</span><kbd>Ctrl T</kbd>";
 $("nav").innerHTML =
-  btn("profiles", "Profils", "space") +
   btn("history", "Historique", "history") +
   btn("bookmarks", "Favoris", "star") +
   btn("settings", "Paramètres", "settings");

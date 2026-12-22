@@ -11,7 +11,7 @@ const {
 } = require("../ui/model.js");
 const { JSDOM } = require("jsdom");
 const read = (name) => require("fs").readFileSync(name, "utf8");
-function ui(t, initial = {}, braveApi = false, updates = false) {
+function ui(t, initial = {}, braveApi = false, updates = false, profiles) {
   const messages = [];
   const html = read("ui/index.html")
     .replace("<!--MARK-->", read("assets/mark.svg"))
@@ -20,6 +20,7 @@ function ui(t, initial = {}, braveApi = false, updates = false) {
     .replace("/*SEARCH*/", () => read("ui/search.js"))
     .replace("/*FEATURES*/", () => read("ui/features.js"))
     .replace("/*WORKSPACE*/", () => read("ui/workspace.js"))
+    .replace("/*UPDATES*/", () => read("ui/updates.js"))
     .replace("/*APP*/", () => read("ui/app.js"));
   const { window: w } = new JSDOM(html, {
     runScripts: "dangerously",
@@ -33,7 +34,7 @@ function ui(t, initial = {}, braveApi = false, updates = false) {
     },
   });
   t.after(() => w.close());
-  w.aceReceive({ event: "init", state: initial, braveApi, updates });
+  w.aceReceive({ event: "init", state: initial, braveApi, updates, profiles });
   return {
     w,
     messages,
@@ -453,6 +454,38 @@ test("Vérification manuelle indépendante du mode automatique", (t) => {
   assert.equal(last().auto_updates, true);
   assert.equal(messages.filter((m) => m.action === "update-check").length, 2);
 });
+test("ACE relance la mise à jour après une panne et annule la temporisation si elle aboutit", (t) => {
+  const { w, $, messages } = ui(t, {}, false, true);
+  w.act("about");
+  const timers = new Map();
+  w.setTimeout = (fn, delay) => {
+    timers.set(delay, fn);
+    return delay;
+  };
+  w.clearTimeout = (id) => timers.delete(id);
+  w.aceReceive({ event: "update", status: "error", detail: "Hors ligne <b>!" });
+  assert.equal($("#update-panel b"), null);
+  assert.match($("#update-panel").textContent, /Hors ligne/);
+  assert.ok(timers.has(60000));
+  w.dispatchEvent(new w.Event("online"));
+  assert.equal(messages.at(-1).action, "update-check");
+  w.aceReceive({ event: "update", status: "checking" });
+  assert.ok(!timers.has(60000));
+  w.aceReceive({ event: "update", status: "error" });
+  assert.ok(timers.has(300000));
+  timers.get(300000)();
+  assert.equal(messages.filter((m) => m.action === "update-check").length, 3);
+  w.aceReceive({ event: "update", status: "ready", version: "0.7.0" });
+  assert.ok(!timers.has(300000));
+  w.dispatchEvent(new w.Event("online"));
+  assert.equal(messages.filter((m) => m.action === "update-check").length, 3);
+});
+test("Une panne en mode manuel ne déclenche pas de vérification automatique", (t) => {
+  const { w, messages } = ui(t, { auto_updates: false }, false, true);
+  w.aceReceive({ event: "update", status: "error" });
+  w.dispatchEvent(new w.Event("online"));
+  assert.ok(!messages.some((m) => m.action === "update-check"));
+});
 test("La désactivation retire la mise à jour en attente", (t) => {
   const { w, $, messages, last } = ui(t, {}, false, true);
   w.act("settings");
@@ -612,20 +645,48 @@ test("Les doublons respectent les onglets actifs et épinglés", (t) => {
     [2],
   );
 });
-test("Les profils restent distincts des espaces", (t) => {
-  const { w, messages, $ } = ui(t);
-  w.act("profiles");
-  w.aceReceive({
-    event: "profiles",
+test("Les profils existants restent accessibles sans formulaire de création", (t) => {
+  const { w, messages, $ } = ui(t, {}, false, false, {
     key: "",
     items: [
       { key: "", name: "Principal" },
-      { key: "p-test", name: "<Travail>" },
+      { key: "p-test", name: "<b>Travail</b>" },
     ],
   });
-  assert.ok($("#dialog").textContent.includes("<Travail>"));
-  w.act("launch-profile", "p-test");
-  assert.equal(messages.at(-1).key, "p-test");
+  w.act("settings");
+  $("main [data-do=profiles]").click();
+  assert.ok($("#dialog").textContent.includes("<b>Travail</b>"));
+  assert.equal($("#dialog b, #dialog form, #dialog input"), null);
+  $("#dialog [data-do=launch-profile]").click();
+  assert.deepEqual(messages.at(-1), {
+    action: "launch-profile",
+    key: "p-test",
+  });
+  w.act("menu");
+  $(".menu-quick [data-do=profiles]").click();
+  assert.equal($("#overlay").className, "profiles");
+  assert.equal($("#dialog form"), null);
+});
+test("Un seul profil ne propose ni sélecteur ni création de profil", (t) => {
+  const { w, messages, $ } = ui(t, {}, false, false, {
+    key: "",
+    items: [{ key: "", name: "Principal" }],
+  });
+  for (const action of ["settings", "tools", "palette", "menu"]) {
+    w.act(action);
+    assert.equal(
+      $("[data-do=profiles], #create-profile, #profile-button"),
+      null,
+    );
+  }
+  w.shortcut(78, false);
+  assert.equal(w.document.querySelectorAll("#top-tabs-list .tab").length, 2);
+  w.shortcut(78, true);
+  assert.equal(
+    messages.findLast((m) => m.action === "title").title,
+    "Navigation privée — ACE",
+  );
+  assert.ok(!messages.some((m) => m.action.includes("profile")));
 });
 test("Économie d’énergie sans miniatures", (t) => {
   const { w, $ } = ui(t, { saver: true });
@@ -643,4 +704,135 @@ test("Permission bornée au site actif et aux onglets standards", (t) => {
   w.add(true, "https://example.org/");
   w.act("permissions");
   assert.equal(messages.filter((x) => x.action === "permission").length, 1);
+});
+test("Plein écran vidéo, redimensionnement et retour avec Échap", (t) => {
+  const { w, messages, $ } = ui(t);
+  w.navigate("example.org");
+  const frames = () =>
+    messages.filter((m) => m.action === "fullscreen").map((m) => m.enabled);
+  const panes = () => messages.findLast((m) => m.action === "layout").panes;
+  w.aceReceive({ event: "web-fullscreen", id: 1, enabled: true });
+  w.aceReceive({ event: "web-fullscreen", id: 1, enabled: true });
+  assert.deepEqual(frames(), [true]);
+  assert.deepEqual(panes(), [
+    { id: 1, fullscreen: true, x: 0, y: 0, w: w.innerWidth, h: w.innerHeight },
+  ]);
+  w.innerWidth = 1520;
+  w.dispatchEvent(new w.Event("resize"));
+  assert.equal(panes()[0].w, 1520);
+  w.aceReceive({ event: "key", id: 1, code: 27, shift: false });
+  w.aceReceive({ event: "web-fullscreen", id: 1, enabled: false });
+  assert.deepEqual(frames(), [true, false]);
+  assert.ok(
+    messages.some((m) => m.action === "exit-web-fullscreen" && m.id === 1),
+  );
+  assert.ok(!$("body").classList.contains("web-fullscreen"));
+});
+test("F11 reste indépendant du plein écran du lecteur", (t) => {
+  const { w, messages } = ui(t);
+  w.navigate("example.org");
+  w.shortcut(122, false);
+  w.aceReceive({ event: "web-fullscreen", id: 1, enabled: true });
+  w.aceReceive({ event: "web-fullscreen", id: 1, enabled: false });
+  assert.deepEqual(
+    messages.filter((m) => m.action === "fullscreen").map((m) => m.enabled),
+    [true],
+  );
+  w.shortcut(122, false);
+  assert.equal(messages.at(-1).enabled, false);
+});
+test("Le plein écran respecte la vue partagée et les onglets en arrière-plan", (t) => {
+  const { w, messages } = ui(t);
+  w.navigate("example.org");
+  w.add(false, "https://example.com/");
+  const panes = () => messages.findLast((m) => m.action === "layout").panes;
+  w.aceReceive({ event: "web-fullscreen", id: 1, enabled: true });
+  assert.equal(messages.at(-1).action, "exit-web-fullscreen");
+  w.act("pair", "1");
+  w.aceReceive({ event: "web-fullscreen", id: 1, enabled: true });
+  assert.deepEqual(
+    panes().map((p) => p.id),
+    [1],
+  );
+  w.aceReceive({ event: "web-fullscreen", id: 2, enabled: false });
+  assert.equal(panes().length, 1);
+  w.aceReceive({ event: "web-fullscreen", id: 1, enabled: false });
+  assert.deepEqual(
+    panes().map((p) => p.id),
+    [2, 1],
+  );
+});
+test("Peek et les onglets fermés libèrent le plein écran", (t) => {
+  const { w, $, messages } = ui(t);
+  w.navigate("example.org");
+  w.aceReceive({ event: "peek", id: 1, url: "https://example.com/" });
+  w.aceReceive({ event: "web-fullscreen", id: 2, enabled: true });
+  w.aceReceive({ event: "key", id: 2, code: 27, shift: false });
+  assert.equal($("#sidecar").hidden, false);
+  w.act("close-side");
+  w.aceReceive({ event: "web-fullscreen", id: 1, enabled: true });
+  w.aceReceive({ event: "close", id: 1 });
+  assert.ok(!$("body").classList.contains("web-fullscreen"));
+  assert.equal(
+    messages.findLast((m) => m.action === "fullscreen").enabled,
+    false,
+  );
+});
+test("Menu ACE, zoom et commandes de fenêtre", (t) => {
+  const { w, $, messages } = ui(t);
+  w.navigate("example.org");
+  w.act("menu");
+  assert.equal($("#overlay").className, "menu");
+  assert.equal($(".menu-quick").children.length, 3);
+  $(".menu-quick [data-do='split']").click();
+  assert.equal($("#overlay").className, "split");
+  w.act("menu");
+  $(".menu-zoom [data-do=more]").click();
+  assert.equal($("#menu-zoom").textContent, "110 %");
+  $("#menu-zoom").click();
+  assert.equal($("#menu-zoom").textContent, "100 %");
+  $(".menu-bottom [data-do=settings]").click();
+  assert.equal($("#address").value, "ace://settings");
+  w.aceReceive({ event: "window-state", maximized: true });
+  assert.equal($("#caption [data-do=maximize]").title, "Restaurer");
+  for (const action of ["minimize", "maximize", "quit"]) {
+    $("#caption [data-do=" + action + "]").click();
+    assert.equal(messages.at(-1).action, action);
+  }
+});
+test("Changer de moteur dans la barre conserve la saisie", (t) => {
+  const { w, $, last, messages } = ui(t);
+  type(w, $("#address"), "voyage en Italie");
+  $("#engine-switch").click();
+  $("#dialog [data-val=google]").click();
+  assert.equal($("#address").value, "voyage en Italie");
+  assert.equal(last().search_engine, "google");
+  assert.equal($("#engine-switch .provider-badge").textContent, "G");
+  $("#go-address").click();
+  assert.equal(
+    messages.findLast((m) => m.action === "open").url,
+    "https://www.google.com/search?q=voyage%20en%20Italie",
+  );
+});
+test("Sélection d’un onglet ouvert depuis la barre et disposition mémorisée", (t) => {
+  const { w, $, last, messages } = ui(t);
+  assert.ok($("body").classList.contains("horizontal"));
+  w.navigate("https://example.org/");
+  w.add();
+  type(w, $("#address"), "example");
+  $("#dialog [data-do=select]").click();
+  assert.equal($("#address").value, "https://example.org/");
+  assert.equal(messages.filter((m) => m.action === "open").length, 1);
+  w.act("tab-position");
+  assert.equal(last().vertical_tabs, true);
+  assert.ok($("#tabs .tab.active"));
+  w.act("tab-position");
+  assert.ok($("#top-tabs-list .tab.active"));
+});
+test("Le menu n’efface rien sans confirmation", (t) => {
+  const { w, $ } = ui(t);
+  w.act("menu");
+  $(".menu-group [data-do=clear]").click();
+  assert.equal($("#overlay").className, "clear");
+  assert.ok($("#dialog [data-do=confirm]"));
 });

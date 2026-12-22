@@ -60,49 +60,58 @@ fn list(base: &Path) -> Result<Vec<Value>> {
     }
     Ok(rows)
 }
-fn create(base: &Path, label: &str) -> Result<String> {
-    let label = label.trim();
-    if label.is_empty() || label.chars().count() > 32 || label.chars().any(char::is_control) {
-        return Err("Choisis un nom de 1 à 32 caractères.".into());
-    }
-    let rows = list(base)?;
-    if rows
-        .iter()
-        .any(|r| r["name"].as_str().unwrap_or_default().to_lowercase() == label.to_lowercase())
-    {
-        return Err("Ce profil existe déjà.".into());
-    }
-    let parent = base.join("Profiles");
-    fs::create_dir_all(&parent)?;
-    let tmp = tempfile::Builder::new()
-        .prefix("p-")
-        .rand_bytes(16)
-        .tempdir_in(&parent)?;
-    fs::write(tmp.path().join("name.txt"), label)?;
-    let dir = tmp.keep();
-    Ok(dir.file_name().unwrap().to_string_lossy().into_owned())
-}
 pub fn info() -> Result<Value> {
-    Ok(json!({"event":"profiles","key":current(),"items":list(&store::base()?)?}))
+    Ok(json!({"key":current(),"items":list(&store::base()?)?}))
 }
-pub fn other_windows() -> Result<bool> {
-    let base = store::base()?;
-    for item in list(&base)? {
-        let key = item["key"].as_str().unwrap_or_default();
-        if key != current() && lock_profile(&folder(&base, key)?).is_err() {
-            return Ok(true);
+pub fn busy_profile() -> Result<Option<String>> {
+    busy_in(&store::base()?, current())
+}
+// The updater runs after its parent exits. Block on the same locks as ACE,
+// including the main profile if the user has already opened it again.
+pub fn wait_for_windows() -> Result<Vec<File>> {
+    wait_in(&store::base()?)
+}
+fn wait_in(base: &Path) -> Result<Vec<File>> {
+    let mut locks = Vec::new();
+    // Take the main profile last so it can still reopen while an old window is active.
+    for item in list(base)?.into_iter().rev() {
+        let key = item["key"].as_str().ok_or("Profil inconnu")?;
+        if let Some(file) = session_file(base, key)? {
+            file.lock_shared()?;
+            locks.push(file);
         }
     }
-    Ok(false)
+    Ok(locks)
 }
-pub fn launch(msg: &Value) -> Result<()> {
-    let base = store::base()?;
-    let key = if let Some(label) = msg["name"].as_str() {
-        create(&base, label)?
-    } else {
-        msg["key"].as_str().ok_or("Profil inconnu")?.to_owned()
-    };
-    let path = folder(&base, &key)?;
+fn session_file(base: &Path, key: &str) -> Result<Option<File>> {
+    let path = folder(base, key)?.join("session.lock");
+    match File::options().read(true).write(true).open(path) {
+        Ok(file) => Ok(Some(file)),
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(err) => Err(err.into()),
+    }
+}
+fn busy_in(base: &Path, own: &str) -> Result<Option<String>> {
+    for item in list(base)? {
+        let key = item["key"].as_str().unwrap_or_default();
+        if key == own {
+            continue;
+        }
+        let Some(file) = session_file(base, key)? else {
+            continue;
+        };
+        match file.try_lock() {
+            Ok(()) => {}
+            Err(std::fs::TryLockError::WouldBlock) => {
+                return Ok(Some(item["name"].as_str().unwrap_or("ACE").to_string()))
+            }
+            Err(std::fs::TryLockError::Error(err)) => return Err(err.into()),
+        };
+    }
+    Ok(None)
+}
+pub fn launch(key: &str) -> Result<()> {
+    let path = folder(&store::base()?, key)?;
     let lock = lock_profile(&path)?;
     drop(lock);
     let mut cmd = Command::new(env::current_exe()?);
@@ -118,8 +127,13 @@ fn lock_profile(dir: &Path) -> Result<File> {
         .truncate(false)
         .write(true)
         .open(dir.join("session.lock"))?;
-    file.try_lock()
-        .map_err(|_| "Ce profil est déjà ouvert. Reviens dans sa fenêtre ACE.")?;
+    match file.try_lock() {
+        Ok(()) => {}
+        Err(std::fs::TryLockError::WouldBlock) => {
+            return Err("Ce profil est déjà ouvert. Reviens dans sa fenêtre ACE.".into())
+        }
+        Err(std::fs::TryLockError::Error(err)) => return Err(err.into()),
+    }
     Ok(file)
 }
 pub struct Session {
@@ -148,15 +162,36 @@ impl Session {
 fn separated_profiles_and_lock() {
     let dir = tempfile::tempdir().unwrap();
     let base = dir.path();
-    let key = create(base, "Études").unwrap();
-    let path = folder(base, &key).unwrap();
+    let key = "p-1234567890abcdef";
+    assert!(folder(base, key).is_err());
+    assert!(!base.join("Profiles").exists());
+    let legacy = base.join("Profiles").join(key);
+    fs::create_dir_all(&legacy).unwrap();
+    fs::write(legacy.join("name.txt"), "Études").unwrap();
+    let path = folder(base, key).unwrap();
     assert_ne!(base, path);
     assert_eq!(list(base).unwrap().len(), 2);
-    assert!(create(base, "études").is_err());
+    assert_eq!(list(base).unwrap()[1]["name"], "Études");
     assert!(folder(base, "../").is_err());
+    assert_eq!(busy_in(base, "").unwrap(), None);
     let held = lock_profile(&path).unwrap();
+    assert_eq!(busy_in(base, "").unwrap().as_deref(), Some("Études"));
+    assert_eq!(busy_in(base, key).unwrap(), None);
     assert!(lock_profile(&path).is_err());
     assert!(lock_profile(base).is_ok());
+    let root = base.to_owned();
+    let (tx, rx) = std::sync::mpsc::channel();
+    let waiter = std::thread::spawn(move || tx.send(wait_in(&root).unwrap()).unwrap());
+    assert!(rx
+        .recv_timeout(std::time::Duration::from_millis(100))
+        .is_err());
     drop(held);
+    let guards = rx.recv_timeout(std::time::Duration::from_secs(3)).unwrap();
+    waiter.join().unwrap();
+    assert_eq!(guards.len(), 2);
+    assert!(lock_profile(base).is_err());
+    assert!(lock_profile(&path).is_err());
+    drop(guards);
+    assert_eq!(busy_in(base, "").unwrap(), None);
     assert!(lock_profile(&path).is_ok());
 }

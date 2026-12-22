@@ -9,10 +9,14 @@ function profileName() {
     profiles.items.find((p) => p.key === profiles.key)?.name || "Principal"
   );
 }
+function hasOtherProfiles() {
+  return profiles.items.some((p) => p.key !== profiles.key);
+}
 function profileMenu() {
+  if (!hasOtherProfiles()) return;
   popup(
     "profiles",
-    '<h2>Profils sur ce PC</h2><p class="muted">Chaque profil a sa propre fenêtre, ses comptes, son historique et ses favoris.</p>' +
+    '<h2>Nouvelle fenêtre</h2><p class="muted">Choisis un profil existant. Chaque profil conserve ses comptes, ses favoris et son historique.</p>' +
       profiles.items
         .map((p) =>
           p.key === profiles.key
@@ -22,8 +26,7 @@ function profileMenu() {
               "<small>Actif</small></div>"
             : btn("launch-profile", p.name, "space", "Ouvrir", p.key),
         )
-        .join("") +
-      '<form id="create-profile"><input class="field" placeholder="Nom du nouveau profil" aria-label="Nom du nouveau profil" maxlength="32" required><button class="primary">Créer</button></form>',
+        .join(""),
   );
 }
 function duplicates() {
@@ -180,7 +183,7 @@ function workspaceAction(a, v) {
       $("#search input")?.focus();
       break;
     case "profiles":
-      send("profiles");
+      profileMenu();
       break;
     case "launch-profile":
       save();
@@ -248,10 +251,6 @@ function workspaceAction(a, v) {
 }
 function workspaceMessage(m) {
   switch (m.event) {
-    case "profiles":
-      profiles = m;
-      profileMenu();
-      break;
     case "permission":
       toast(
         m.ok
@@ -317,3 +316,92 @@ document.querySelector("#wall-file").addEventListener("change", async (e) => {
     toast("Impossible de lire cette image.");
   }
 });
+function aceMenu() {
+  const t = active();
+  const item = (action, label, symbol, key = "") =>
+    '<button class="item" data-do="' +
+    action +
+    '">' +
+    icon(symbol) +
+    "<span>" +
+    label +
+    "</span>" +
+    (key ? "<kbd>" + key + "</kbd>" : icon("chevron")) +
+    "</button>";
+  const quick = (action, label, symbol) =>
+    '<button data-do="' +
+    action +
+    '">' +
+    icon(symbol) +
+    "<span>" +
+    label +
+    "</span></button>";
+  popup(
+    "menu",
+    '<div class="menu-quick">' +
+      quick("new", "Nouvel onglet", "top") +
+      (hasOtherProfiles()
+        ? quick("profiles", "Nouvelle fenêtre", "window")
+        : quick(
+            "split",
+            secondary ? "Quitter la vue" : "Vue partagée",
+            "split",
+          )) +
+      quick(
+        t.private ? "normal" : "private",
+        t.private ? "Onglet standard" : "Navigation privée",
+        "private",
+      ) +
+      "</div>" +
+      '<h2>Votre ACE</h2><section class="menu-group">' +
+      item("passwords", "Mots de passe et saisie automatique", "key") +
+      item("history", "Historique", "history", "Ctrl+H") +
+      item("downloads", "Téléchargements", "download", "Ctrl+J") +
+      item("bookmarks", "Favoris", "star", "Ctrl+Maj+B") +
+      item("tab-groups", "Groupes d’onglets", "space") +
+      item("extensions", "Extensions", "extension") +
+      item("clear", "Effacer l’historique de navigation", "trash") +
+      "</section>" +
+      '<h2>Outils et actions</h2><section class="menu-group"><div class="menu-zoom">' +
+      icon("search") +
+      '<span>Zoom</span><button data-do="minus" title="Réduire">' +
+      icon("minus") +
+      '</button><button id="menu-zoom" title="Réinitialiser le zoom" data-do="reset">' +
+      Math.round(t.zoom * 100) +
+      ' %</button><button data-do="more" title="Agrandir">' +
+      icon("plus") +
+      '</button><button data-do="full" title="Plein écran · F11">' +
+      icon("full") +
+      "</button></div>" +
+      (t.url ? item("print", "Imprimer", "printer", "Ctrl+P") : "") +
+      item("assistant", "Demander à ACE AI", "spark") +
+      (web(t.url)
+        ? '<button class="item" data-do="analyze" data-val="translate">' +
+          icon("globe") +
+          "<span>Traduire en français</span></button>"
+        : "") +
+      item(
+        "tab-position",
+        s.vertical_tabs
+          ? "Placer les onglets en haut"
+          : "Placer les onglets sur le côté",
+        s.vertical_tabs ? "top" : "panel",
+      ) +
+      item("palette", "Rechercher une commande", "command", "Ctrl+K") +
+      item("tools", "Plus d’outils", "settings", "Ctrl+E") +
+      "</section>" +
+      '<div class="menu-bottom">' +
+      quick("quit", "Quitter", "exit") +
+      quick("settings", "Paramètres", "settings") +
+      quick("menu-help", "Aide", "help") +
+      "</div>",
+  );
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-label", "Menu ACE");
+  $('[data-do="menu"]').setAttribute("aria-expanded", "true");
+  overlay.style.setProperty(
+    "--menu-top",
+    Math.max(6, $("#toolbar").getBoundingClientRect().bottom + 4) + "px",
+  );
+  modal.scrollTop = 0;
+}

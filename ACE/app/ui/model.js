@@ -142,7 +142,7 @@ function fresh(id, space, priv = false) {
 function restore(raw = {}) {
   const s = {
     theme: "automatic",
-    vertical_tabs: true,
+    vertical_tabs: false,
     sidebar_width: 244,
     font_size: "medium",
     accent: 0,

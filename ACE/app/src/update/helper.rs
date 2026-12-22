@@ -1,0 +1,155 @@
+//! Transfert au processus auxiliaire et installation après la fermeture des fenêtres.
+use super::{
+    files::{
+        cache, installed, locked, persist_executable, read, replace_portable, retry_sharing,
+        worker_lock,
+    },
+    manifest::{newer, verify, Signed},
+    msi::{install_msi, Installation},
+    notice, Ready, CURRENT,
+};
+use crate::store::Result;
+use serde::{Deserialize, Serialize};
+use std::{
+    env,
+    fs::{self, File},
+    io::{Read, Write},
+    path::PathBuf,
+    process::{Command, Stdio},
+};
+use windows::Win32::{
+    Foundation::{CloseHandle, WAIT_OBJECT_0},
+    System::Threading::{OpenProcess, WaitForSingleObject, PROCESS_SYNCHRONIZE},
+};
+
+// The helper only accepts an authenticated upgrade of the exact ACE binary it was copied from.
+// Paths and restart choices are never accepted from a web page or from the release feed.
+#[derive(Serialize, Deserialize)]
+struct Plan {
+    signed: Signed,
+    target: PathBuf,
+    package: PathBuf,
+    parent: u32,
+    restart: bool,
+}
+
+impl Ready {
+    pub(super) fn launch(self, restart: bool) -> Result<()> {
+        let target = env::current_exe()?.canonicalize()?;
+        let dir = cache(&target)?;
+        if worker_lock(&dir)?.is_none() {
+            if restart {
+                return Err(
+                    "Une installation attend déjà la fermeture de la dernière fenêtre.".into(),
+                );
+            }
+            return Ok(());
+        }
+        let helper = dir.join("ACE-update.exe");
+        let mut staged = tempfile::NamedTempFile::new_in(&dir)?;
+        std::io::copy(&mut File::open(&target)?, &mut staged)?;
+        persist_executable(staged, &helper)?;
+        let guard = locked(&helper)?;
+        if read(&guard)? != fs::read(&target)? {
+            return Err("Assistant incorrect".into());
+        }
+        let package = self.file.path().to_owned();
+        let plan = Plan {
+            signed: self.signed,
+            target,
+            package,
+            parent: std::process::id(),
+            restart,
+        };
+        let mut child = Command::new(helper)
+            .current_dir(&dir)
+            .arg("--apply-ace-update")
+            .stdin(Stdio::piped())
+            .spawn()?;
+        let mut pipe = child.stdin.take().ok_or("Communication impossible")?;
+        serde_json::to_writer(&mut pipe, &plan)?;
+        pipe.flush()?;
+        let (file, _) = self.file.keep()?;
+        drop(file);
+        drop(pipe);
+        Ok(())
+    }
+}
+
+fn wait_for_parent(pid: u32) -> Result<()> {
+    unsafe {
+        if let Ok(handle) = OpenProcess(PROCESS_SYNCHRONIZE, false, pid) {
+            let result = WaitForSingleObject(handle, 30000);
+            CloseHandle(handle)?;
+            if result != WAIT_OBJECT_0 {
+                return Err(format!(
+                    "Le processus ACE n° {pid} n’a pas terminé son arrêt après 30 secondes."
+                )
+                .into());
+            }
+        }
+    }
+    Ok(())
+}
+
+pub fn apply() -> Result<()> {
+    let plan: Plan = serde_json::from_reader(std::io::stdin().take(32768))?;
+    let data = verify(&plan.signed)?;
+    let cache = cache(&plan.target)?;
+    let dir = cache.canonicalize()?;
+    let this = env::current_exe()?.canonicalize()?;
+    if !newer(&data.version, CURRENT)?
+        || this != dir.join("ACE-update.exe")
+        || plan.target.canonicalize()? != plan.target
+        || !plan
+            .target
+            .file_name()
+            .is_some_and(|s| s.eq_ignore_ascii_case("ACE.exe"))
+        || plan.package.canonicalize()?.parent() != Some(dir.as_path())
+        || plan.package.parent() != Some(cache.as_path())
+        || !plan
+            .package
+            .file_name()
+            .is_some_and(|s| s.to_string_lossy().starts_with("ace-"))
+    {
+        return Err("Mise à jour incompatible".into());
+    }
+    let Some(_worker) = worker_lock(&dir)? else {
+        return Ok(());
+    };
+    wait_for_parent(plan.parent)?;
+    let windows = crate::profiles::wait_for_windows()?;
+    let current = read(&locked(&plan.target)?)?;
+    // A second window may already have installed this exact signed release.
+    if data.exe.check(&current).is_ok() {
+        return Ok(());
+    }
+    if current != fs::read(this)? {
+        return Err("Version locale modifiée".into());
+    }
+    let file = locked(&plan.package)?;
+    let bytes = read(&file)?;
+    let installation = if installed(&plan.target) {
+        data.msi.check(&bytes)?;
+        install_msi(&plan.package, &cache)?
+    } else {
+        data.exe.check(&bytes)?;
+        replace_portable(&plan.target, &bytes)?;
+        Installation::Complete
+    };
+    drop(file);
+    let _ = fs::remove_file(&plan.package);
+    drop(windows);
+    if installation == Installation::Reboot {
+        notice("Windows doit redémarrer pour terminer la mise à jour d’ACE. Enregistre ton travail et redémarre le PC quand tu es prêt.",false);
+        return Ok(());
+    }
+    let guard = locked(&plan.target)?;
+    data.exe.check(&read(&guard)?).map_err(|_| "La version installée ne correspond pas à la version attendue. Réinstalle ACE depuis le site officiel.")?;
+    if plan.restart {
+        if let Err(err) = retry_sharing(|| Command::new(&plan.target).spawn()) {
+            notice(&format!("ACE {} est installé. La relance automatique a échoué. Ouvre ACE manuellement.\n\n{err}",data.version),true);
+        }
+    }
+    Ok(())
+}

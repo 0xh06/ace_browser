@@ -4,9 +4,23 @@ Navigateur Windows x64 en Rust et WebView2, avec interface en français.
 
 [Télécharger ACE pour Windows x64](https://ace-browser-rho.vercel.app/download/) · [Version sans installation](https://ace-browser-rho.vercel.app/downloads/ACE.exe) · [SHA-256](ace-website/app/public/downloads/SHA256.txt)
 
+## Où trouver les fichiers
+
+| Dossier | Contenu |
+| --- | --- |
+| [ACE/app/src](ACE/app/src) | Navigateur Windows en Rust |
+| [ACE/app/ui](ACE/app/ui) | Interface du navigateur |
+| [ACE/app/tests](ACE/app/tests) | Tests de l’interface et page de diagnostic |
+| [ACE/app/tools](ACE/app/tools) | Icônes, installateur Windows et préparation de la publication |
+| [ace-website/app](ace-website/app) | [Site Astro](ace-website/app/README.md) et téléchargements publics |
+
+Sur le PC de développement, les versions d’essai sont dans `ACE/app/release/local-<version>/`. Chaque dossier contient le MSI, la version portable et leurs empreintes. Les fichiers à la racine de `release/` servent à préparer la publication. Le site distribue les fichiers de [public/downloads](ace-website/app/public/downloads).
+
+Les captures, rapports et journaux de test locaux sont regroupés dans `ACE/app/target/qa/`. WiX place ses fichiers intermédiaires dans `ACE/app/target/wix/`. Le dossier `target/` est temporaire et peut être effacé par `cargo clean`.
+
 ## Lancement
 
-Depuis la 0.4.0, ouvre **À propos** dans le profil principal pour vérifier la mise à jour vers la 0.6.0. Si une ancienne version affiche une erreur ou si tu utilises la 0.3.0 ou une version antérieure, ferme toutes les fenêtres ACE et lance **ACE-0.6.0-x64.msi** sans désinstaller l’ancienne version. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
+Depuis la 0.4.0, ouvre **À propos** dans le profil principal pour vérifier la mise à jour vers la 0.6.4. Si une ancienne version affiche une erreur ou si tu utilises la 0.3.0 ou une version antérieure, ferme toutes les fenêtres ACE et lance **ACE-0.6.4-x64.msi** sans désinstaller l’ancienne version. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
 
 Le runtime Microsoft Edge WebView2 est nécessaire. Le MSI et l’exécutable ne portent pas de signature Authenticode. Windows peut afficher un avertissement lors de l’installation initiale.
 
@@ -15,6 +29,18 @@ Le runtime Microsoft Edge WebView2 est nécessaire. Le MSI et l’exécutable ne
 À partir de la 0.4.0, les versions distribuées interrogent [le manifeste](https://ace-browser-rho.vercel.app/downloads/update.json) au lancement et toutes les six heures. Le navigateur vérifie sa signature ECDSA P-256, la version, la taille et l’empreinte SHA-256 du téléchargement. Une mise à jour prête s’installe à la fermeture ou au redémarrage demandé dans ACE. Les installations standard utilisent Windows Installer. La version portable remplace son exécutable. Le profil reste séparé.
 
 Dans **Paramètres → Mises à jour**, tu peux désactiver les vérifications automatiques. **À propos** propose une vérification manuelle. Aucun contrôle automatique ne se lance avec `ACE_PROFILE`, les captures d’écran ou les compilations de développement.
+
+### Code des mises à jour
+
+[update.rs](ACE/app/src/update.rs) gère l’état de la mise à jour. [updates.js](ACE/app/ui/updates.js) gère les notifications, les commandes et les nouvelles tentatives.
+
+| Module Rust | Rôle |
+| --- | --- |
+| [download.rs](ACE/app/src/update/download.rs) | Interroger le serveur et télécharger le fichier adapté à l’installation |
+| [manifest.rs](ACE/app/src/update/manifest.rs) | Vérifier la signature, la version et les empreintes |
+| [helper.rs](ACE/app/src/update/helper.rs) | Attendre la fermeture des fenêtres, installer et relancer ACE |
+| [files.rs](ACE/app/src/update/files.rs) | Gérer les chemins, les verrous et le remplacement de la version portable |
+| [msi.rs](ACE/app/src/update/msi.rs) | Piloter Windows Installer, interpréter les erreurs et conserver le journal en cas d’échec |
 
 ## Utilisation
 
@@ -34,6 +60,13 @@ Dans **Paramètres → Mises à jour**, tu peux désactiver les vérifications a
 | Ctrl+J | Téléchargements |
 | Ctrl+F | Chercher dans la page web qui a le focus |
 | F11 | Basculer en plein écran |
+
+### Nouveautés de la 0.6.4
+
+- **Mises à jour** attend la dernière fenêtre et réessaie en cas de coupure réseau, de fichier temporairement verrouillé ou de Windows Installer occupé. En cas d’échec MSI, le message indique le code et le journal disponible.
+- **Vidéo** retrouve la disposition des onglets et la vue partagée à la sortie du plein écran avec Échap.
+- **Recherche et menu** permet de changer de moteur en conservant le texte saisi et de choisir la position des onglets depuis le menu à trois points.
+- **Profils** conserve les profils existants dans Paramètres. La création de profils a été retirée.
 
 ### Nouveautés de la 0.6.0
 
@@ -82,8 +115,9 @@ cargo fmt --check
 cargo clippy --locked --release --all-targets -- -D warnings
 cargo test --locked --release
 cargo build --locked --release
-cargo run --locked --release -- --self-test target/verification.json
-cargo run --locked --release -- --view diagnostic --screenshot target/diagnostic.png
+New-Item -ItemType Directory -Force target/qa/rapports, target/qa/captures | Out-Null
+cargo run --locked --release -- --self-test target/qa/rapports/verification.json
+cargo run --locked --release -- --view diagnostic --screenshot target/qa/captures/diagnostic.png
 ```
 
 Le mode `--fetch` conserve un lecteur de texte indépendant du moteur interactif. Le mode `--screenshot` capture la vue demandée, soit l’interface interne, soit la page web seule.
@@ -100,4 +134,4 @@ Pour régénérer les icônes Windows et le logo du site à partir de `assets/ma
 
 La clé privée non exportable `ACE.Browser.Update.v1` reste dans le magasin CNG du compte Windows qui l’a créée. Seule sa partie publique figure dans le dépôt. Conserve l’accès à ce compte sur cette machine. Avant de changer de machine ou de clé, publie une version de transition signée avec la clé actuelle qui reconnaît la nouvelle clé. Une perte de la clé impose une nouvelle installation manuelle pour rétablir les mises à jour.
 
-Les archives locales antérieures à cette version se trouvent dans `ACE/.archives/avant-ace-0.2`. Elles sont exclues de la compilation, de Git et des distributions.
+Les sources antérieures à la 0.2 sont dans `ACE/.archives/avant-ace-0.2/`. Ces archives restent hors de Git et des distributions.

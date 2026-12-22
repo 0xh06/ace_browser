@@ -9,7 +9,6 @@ let side = null,
   latestNotice = null;
 let previewTimer, noticeTimer;
 const toolsList = [
-  ["profiles", "Profils", "space"],
   ["extensions", "Extensions", "panel"],
   ["duplicates", "Fermer les doublons", "split"],
   ["picture", "Vidéo flottante", "peek", "Alt+V"],

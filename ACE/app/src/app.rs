@@ -8,6 +8,7 @@ use tao::{
     dpi::LogicalSize,
     event::{Event as TaoEvent, WindowEvent},
     event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy},
+    platform::windows::WindowBuilderExtWindows,
     window::{Fullscreen, Icon, Window, WindowBuilder},
 };
 use wry::{
@@ -18,7 +19,7 @@ use wry::{
 pub enum Event {
     Command(Value),
     Notify(Value),
-    Checked(std::result::Result<Option<crate::update::Ready>, ()>),
+    Checked(crate::update::CheckResult),
     Capture,
     Exit(i32),
 }
@@ -39,6 +40,7 @@ fn html() -> String {
         .replace("/*FEATURES*/", include_str!("../ui/features.js"))
         .replace("/*WORKSPACE*/", include_str!("../ui/workspace.js"))
         .replace("/*DESIGN*/", include_str!("../ui/design.css"))
+        .replace("/*UPDATES*/", include_str!("../ui/updates.js"))
         .replace("/*APP*/", include_str!("../ui/app.js"))
         .replace("<!--MARK-->", include_str!("../assets/mark.svg"))
         .replace("{{VERSION}}", env!("CARGO_PKG_VERSION"))
@@ -67,29 +69,29 @@ struct Browser {
     proxy: Proxy,
     initial: Value,
     policy: crate::desktop::Policy,
-    automatic: bool,
-    checking: bool,
-    discard_check: bool,
-    ready: Option<crate::update::Ready>,
+    updater: crate::update::Updater,
 }
 impl Browser {
     fn finish_update(&mut self, restart: bool) -> bool {
-        if !restart && !self.automatic {
+        if !self.updater.can_install(restart) {
             return false;
         }
-        if self.ready.is_some() && crate::profiles::other_windows().unwrap_or(true) {
-            if restart {
-                send(
-                    &self.shell,
-                    &json!({"event":"error","message":"Ferme les autres profils ACE, puis relance la mise à jour."}),
-                );
+        // Automatic installs wait outside ACE for the last window to exit.
+        // An explicit restart, however, must not leave the user waiting.
+        if restart {
+            let problem = match crate::profiles::busy_profile() {
+                Ok(None) => None,
+                Ok(Some(name)) => Some(format!(
+                    "Le profil « {name} » est ouvert. Ferme sa fenêtre avant de mettre à jour."
+                )),
+                Err(e) => Some(format!("Impossible de vérifier les profils ACE. {e}")),
+            };
+            if let Some(message) = problem {
+                send(&self.shell, &json!({"event":"error","message":message}));
+                return false;
             }
-            return false;
         }
-        let Some(ready) = self.ready.take() else {
-            return false;
-        };
-        if let Err(err) = ready.launch(restart) {
+        if let Err(err) = self.updater.launch(restart) {
             send(&self.shell, &json!({"event":"update","status":"error"}));
             crate::update::notify_failure("Préparation", err.as_ref());
             return false;
@@ -101,7 +103,20 @@ impl Browser {
         let url = msg["url"].as_str().unwrap_or_default();
         match msg["action"].as_str().unwrap_or_default() {
             "ready" => send(&self.shell, &self.initial),
-            "profiles" => send(&self.shell, &crate::profiles::info()?),
+            "minimize" => self.window.set_minimized(true),
+            "maximize" if self.window.fullscreen().is_none() => {
+                self.window.set_maximized(!self.window.is_maximized());
+            }
+            "show-executable" => {
+                let explorer = std::path::PathBuf::from(
+                    std::env::var_os("SystemRoot").ok_or("Windows absent")?,
+                )
+                .join("explorer.exe");
+                std::process::Command::new(explorer)
+                    .arg("/select,")
+                    .arg(std::env::current_exe()?)
+                    .spawn()?;
+            }
             "wallpaper" => {
                 use base64::Engine;
                 use std::io::Write;
@@ -119,7 +134,9 @@ impl Browser {
                 file.write_all(&data)?;
                 file.persist(dir.join("wallpaper.jpg"))?;
             }
-            "launch-profile" => crate::profiles::launch(&msg)?,
+            "launch-profile" => {
+                crate::profiles::launch(msg["key"].as_str().ok_or("Profil inconnu")?)?
+            }
             "picture" => {
                 if let Some(view) = self.views.get(&id) {
                     let p = self.proxy.clone();
@@ -151,25 +168,18 @@ impl Browser {
                 )?;
             }
             "update-mode" => {
-                self.automatic = msg["enable"] == true;
-                if !self.automatic {
-                    self.discard_check = self.checking;
-                    self.ready = None;
+                let enabled = msg["enable"] == true;
+                self.updater.set_automatic(enabled);
+                if !enabled {
                     send(&self.shell, &json!({"event":"update","status":"idle"}));
                 }
             }
-            "update-check"
-                if self.initial["updates"] == true
-                    && !self.checking
-                    && self.ready.is_none()
-                    && (self.automatic || msg["manual"] == true) =>
-            {
-                self.checking = true;
-                self.discard_check = false;
-                send(&self.shell, &json!({"event":"update","status":"checking"}));
-                crate::update::start(self.proxy.clone());
+            "update-check" if self.initial["updates"] == true => {
+                if self.updater.start(&self.proxy, msg["manual"] == true) {
+                    send(&self.shell, &json!({"event":"update","status":"checking"}));
+                }
             }
-            "update-restart" if self.ready.is_some() => {
+            "update-restart" => {
                 if self.finish_update(true) {
                     let _ = self.proxy.send_event(Event::Exit(0));
                 }
@@ -285,10 +295,19 @@ impl Browser {
                         .and_then(|panes| panes.iter().find(|r| r["id"] == key));
                     if let Some(r) = rect {
                         let n = |s: &str| r[s].as_f64().unwrap_or_default().round();
-                        view.set_bounds(Rect {
-                            position: LogicalPosition::new(n("x"), n("y")).into(),
-                            size: ViewSize::new(n("w").max(1.), n("h").max(1.)).into(),
-                        })?;
+                        let bounds = if r["fullscreen"] == true {
+                            // Avoid rounding the monitor size twice at fractional Windows DPI.
+                            Rect {
+                                position: LogicalPosition::new(0., 0.).into(),
+                                size: self.window.inner_size().into(),
+                            }
+                        } else {
+                            Rect {
+                                position: LogicalPosition::new(n("x"), n("y")).into(),
+                                size: ViewSize::new(n("w").max(1.), n("h").max(1.)).into(),
+                            }
+                        };
+                        view.set_bounds(bounds)?;
                         view.set_visible(true)?;
                     } else {
                         view.set_visible(false)?;
@@ -298,13 +317,13 @@ impl Browser {
             "title" => self
                 .window
                 .set_title(msg["title"].as_str().unwrap_or("ACE")),
-            "fullscreen" => self
-                .window
-                .set_fullscreen(if self.window.fullscreen().is_none() {
-                    Some(Fullscreen::Borderless(None))
-                } else {
-                    None
-                }),
+            "fullscreen" => {
+                let enabled = msg["enabled"] == true;
+                if self.window.fullscreen().is_some() != enabled {
+                    self.window
+                        .set_fullscreen(enabled.then_some(Fullscreen::Borderless(None)));
+                }
+            }
             "shell" => self.shell.focus()?,
             "quit" => {
                 let _ = self.proxy.send_event(Event::Exit(0));
@@ -337,13 +356,27 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
     } else {
         None
     };
-    let initial = json!({"event":"init","wallpaper":wallpaper,"state":state,"url":url,"view":view,"capture":screenshot.is_some(),"braveApi":crate::search::configured(),"updates":screenshot.is_none() && crate::update::available() && crate::profiles::current().is_empty(),
-        "profiles":crate::profiles::info()?,"extensions":extensions,"first":state.is_null() && url.is_none() && view.is_none() && screenshot.is_none(),"interrupted":session.interrupted});
+    let initial = json!({
+        "event": "init",
+        "wallpaper": wallpaper,
+        "state": state,
+        "url": url,
+        "view": view,
+        "capture": screenshot.is_some(),
+        "braveApi": crate::search::configured(),
+        "updates": screenshot.is_none() && crate::update::available() && crate::profiles::current().is_empty(),
+        "installMode": crate::update::install_mode(),
+        "profiles": crate::profiles::info()?,
+        "extensions": extensions,
+        "first": state.is_null() && url.is_none() && view.is_none() && screenshot.is_none(),
+        "interrupted": session.interrupted,
+    });
     let events = EventLoopBuilder::<Event>::with_user_event().build();
     let proxy = events.create_proxy();
     let icon = image::load_from_memory(include_bytes!("../assets/icon.png"))?.into_rgba8();
     let window = WindowBuilder::new()
-        .with_transparent(true)
+        .with_decorations(false)
+        .with_undecorated_shadow(true)
         .with_title("ACE")
         .with_inner_size(LogicalSize::new(1280., 820.))
         .with_min_inner_size(LogicalSize::new(760., 540.))
@@ -367,7 +400,11 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
         builder
     };
     let shell = builder
-        .with_transparent(true)
+        .with_background_color(if state["theme"] == "light" {
+            (225, 226, 231, 255)
+        } else {
+            (18, 19, 24, 255)
+        })
         .with_browser_accelerator_keys(false)
         .with_hotkeys_zoom(false)
         .with_navigation_handler(move |url| {
@@ -407,10 +444,7 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
             passwords: state["passwords"] == true,
         },
         initial,
-        automatic,
-        checking: false,
-        discard_check: false,
-        ready: None,
+        updater: crate::update::Updater::new(automatic),
     };
     if screenshot.is_some() {
         std::thread::spawn(move || {
@@ -432,25 +466,13 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
                     );
                 }
             }
-            TaoEvent::UserEvent(Event::Checked(result))=>{
-                browser.checking=false;
-                let status=if browser.discard_check {
-                    json!({"status":"idle"})
-                }else{
-                    match result {
-                        Ok(Some(ready))=>{
-                            let status=json!({"status":"ready","version":ready.version});
-                            browser.ready=Some(ready);
-                            status
-                        }
-                        Ok(None)=>json!({"status":"current"}),
-                        Err(())=>json!({"status":"error"}),
-                    }
-                };
-                send(&browser.shell,&json!({"event":"update","status":status["status"],"version":status["version"]}));
+            TaoEvent::UserEvent(Event::Checked(result)) => {
+                send(&browser.shell, &browser.updater.checked(result));
             }
             TaoEvent::UserEvent(Event::Notify(value)) => {
-                if !browser.discard_check || value["event"]!="update" { send(&browser.shell, &value); }
+                if !browser.updater.discarding() || value["event"] != "update" {
+                    send(&browser.shell, &value);
+                }
             }
             TaoEvent::UserEvent(Event::Capture) => {
                 if let Some(path) = screenshot.as_deref() {
@@ -461,9 +483,20 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
                 }
             }
             TaoEvent::UserEvent(Event::Exit(code)) => {
-                if code==0 { browser.session.finish(); }
-                if code==0 { browser.finish_update(false); }
+                if code == 0 {
+                    browser.session.finish();
+                    browser.finish_update(false);
+                }
                 *flow = ControlFlow::ExitWithCode(code);
+            }
+            TaoEvent::WindowEvent {
+                event: WindowEvent::Resized(_),
+                ..
+            } => {
+                send(
+                    &browser.shell,
+                    &json!({"event":"window-state","maximized":browser.window.is_maximized()}),
+                );
             }
             TaoEvent::WindowEvent {
                 event: WindowEvent::CloseRequested,

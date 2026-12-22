@@ -20,9 +20,10 @@ $version = $Matches[0]
 New-Item -ItemType Directory -Force release | Out-Null
 Copy-Item -LiteralPath target/package/release/ace.exe -Destination release/ACE.exe
 Set-AceSignature 'release/ACE.exe'
-& (Join-Path $WixBin 'candle.exe') -nologo -arch x64 "-dVersion=$version" -out target/ace.wixobj tools/ace.wxs
+New-Item -ItemType Directory -Force target/wix | Out-Null
+& (Join-Path $WixBin 'candle.exe') -nologo -arch x64 "-dVersion=$version" -out target/wix/ace.wixobj tools/ace.wxs
 if ($LASTEXITCODE) {throw 'Erreur WiX Candle'}
-& (Join-Path $WixBin 'light.exe') -nologo -sval -out "release/ACE-$version-x64.msi" -pdbout target/ace.wixpdb target/ace.wixobj
+& (Join-Path $WixBin 'light.exe') -nologo -sval -out "release/ACE-$version-x64.msi" -pdbout target/wix/ace.wixpdb target/wix/ace.wixobj
 if ($LASTEXITCODE) {throw 'Erreur WiX Light'}
 Set-AceSignature "release/ACE-$version-x64.msi"
 & "$PSScriptRoot/sign-update.ps1"

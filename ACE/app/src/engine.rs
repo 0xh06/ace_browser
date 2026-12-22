@@ -108,7 +108,27 @@ pub fn create(
     // Keep COM calls on the WebView2 thread. Dispatch UI changes through Tao.
     unsafe {
         let core = view.webview();
+        if let Ok(settings) = core.Settings()?.cast::<ICoreWebView2Settings9>() {
+            settings.SetIsNonClientRegionSupportEnabled(false)?;
+        }
         let mut token = 0;
+        // WebView2 expands the HTML element inside its child view. The host
+        // still owns the monitor, window and sibling panes, including Peek.
+        let p = proxy.clone();
+        core.add_ContainsFullScreenElementChanged(
+            &ContainsFullScreenElementChangedEventHandler::create(Box::new(move |web, _| {
+                if let Some(web) = web {
+                    let mut enabled = BOOL::default();
+                    web.ContainsFullScreenElement(&mut enabled)?;
+                    emit(
+                        &p,
+                        json!({"event":"web-fullscreen","id":id,"enabled":enabled.as_bool()}),
+                    );
+                }
+                Ok(())
+            })),
+            &mut token,
+        )?;
         let p = proxy.clone();
         view.controller().add_GotFocus(
             &FocusChangedEventHandler::create(Box::new(move |_, _| {
@@ -261,6 +281,9 @@ pub fn control(view: &WebView, action: &str, scale: f64) -> Result<()> {
         "reload" => view.reload()?,
         "zoom" => view.zoom(scale.clamp(0.5, 2.5))?,
         "focus" => view.focus()?,
+        "exit-web-fullscreen" => view.evaluate_script(
+            "if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});",
+        )?,
         "stop" => unsafe { view.webview().Stop()? },
         "devtools"=>unsafe {view.webview().OpenDevToolsWindow()?},
         "downloads" => unsafe {

@@ -4,6 +4,77 @@ let braveApi = false,
 function engineLabel() {
   return engineNames[s.search_engine] || "ACE Search";
 }
+function addressHint() {
+  if (innerWidth < 960 && s.vertical_tabs && !s.collapsed)
+    return "Rechercher ou saisir une adresse";
+  return "Rechercher avec " + engineLabel() + " ou saisir une adresse";
+}
+function providerBadge(key) {
+  const name = engineNames[key] || "ACE Search";
+  return (
+    '<span class="provider-badge" data-provider="' +
+    esc(key) +
+    '" aria-hidden="true">' +
+    name[0] +
+    "</span>"
+  );
+}
+function refreshAddress() {
+  const t = active(),
+    editing = document.activeElement === address;
+  const value = address.value.trim(),
+    typed = editing && !!value;
+  const button = $("#engine-switch");
+  button.title = engineLabel() + " · Changer de moteur";
+  button.innerHTML = providerBadge(s.search_engine) + icon("down");
+  const status = $("#protocol");
+  status.innerHTML = t.private
+    ? icon("private")
+    : !editing && t.url.startsWith("https:")
+      ? icon("lock")
+      : "";
+  status.title = t.private
+    ? "Navigation privée"
+    : status.innerHTML
+      ? "Connexion HTTPS"
+      : "";
+  $("#address-key").hidden = editing || !!value;
+  $("#clear-address").hidden = !typed;
+  $("#go-address").hidden = !typed;
+  $("#go-address").title = addressUrl(value)
+    ? "Ouvrir cette adresse"
+    : "Rechercher avec " + engineLabel();
+  $('#bar [data-do="star"]').hidden = typed || !t.url || t.private;
+}
+function addressEngines() {
+  const engines = braveApi
+    ? { ...engineNames, ace: "ACE Search" }
+    : engineNames;
+  const list = Object.entries(engines)
+    .map(
+      ([key, name]) =>
+        '<button class="item" data-do="bar-engine" data-val="' +
+        key +
+        '" aria-pressed="' +
+        (key === s.search_engine) +
+        '">' +
+        providerBadge(key) +
+        "<span>" +
+        esc(name) +
+        "</span>" +
+        (key === s.search_engine ? "<small>Actuel</small>" : "") +
+        "</button>",
+    )
+    .join("");
+  popup("bar-engines", list);
+  const r = $("#bar").getBoundingClientRect();
+  Object.assign(modal.style, {
+    left: Math.max(8, Math.min(r.left, innerWidth - 280)) + "px",
+    top: r.bottom + 7 + "px",
+  });
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-label", "Choisir le moteur de recherche");
+}
 
 function aceSearchPage(t) {
   const query = t.search?.query || "";
@@ -132,15 +203,35 @@ function displayHints(hints, remote = []) {
     selection >= 0
   )
     return;
-  const options = hints.local.map((h) =>
-    btn(
+  const options = hints.local.map((h) => {
+    const bookmark = s.bookmarks.some((b) => b.url === h.url);
+    return btn(
       "suggestion",
       h.title || h.url,
-      "globe",
-      new URL(h.url).hostname,
+      bookmark ? "star" : "history",
+      new URL(h.url).host,
       h.url,
-    ),
-  );
+    );
+  });
+  if (hints.input === address) {
+    const open = s.tabs.filter(
+      (t) =>
+        t !== active() &&
+        !t.private &&
+        t.space === s.space &&
+        web(t.url) &&
+        (t.title + " " + t.url)
+          .toLocaleLowerCase()
+          .includes(hints.query.toLocaleLowerCase()),
+    );
+    options.unshift(
+      ...open
+        .slice(0, 3)
+        .map((t) =>
+          btn("select", t.title || t.url, "top", "Onglet ouvert", t.id),
+        ),
+    );
+  }
   for (const q of new Set(remote)) {
     if (
       typeof q === "string" &&
@@ -148,6 +239,21 @@ function displayHints(hints, remote = []) {
       q.toLowerCase() !== hints.query.toLowerCase()
     )
       options.push(btn("completion", q, "search", "Startpage", q));
+  }
+  if (!options.length && hints.input === address) {
+    const url = addressUrl(hints.query);
+    if (!hints.query.startsWith("ace://"))
+      options.push(
+        url
+          ? btn("suggestion", url, "globe", "Ouvrir", url)
+          : btn(
+              "completion",
+              hints.query,
+              "search",
+              engineLabel(),
+              hints.query,
+            ),
+      );
   }
   if (!options.length) return;
   popup("suggest", options.slice(0, 8).join(""));

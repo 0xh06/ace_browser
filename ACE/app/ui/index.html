@@ -10,13 +10,19 @@
 <body>
 <template id="logo"><!--MARK--></template>
 <aside>
-<header><button data-do="home" id="brand" title="Accueil ACE"></button><button data-do="collapse" title="Réduire la barre latérale" data-icon="panel"></button></header>
+<header><button data-do="home" id="brand" title="Accueil ACE"></button><button data-do="tab-position" id="top-tabs" title="Placer les onglets en haut" data-icon="top"></button><button data-do="collapse" id="collapse" title="Réduire la barre latérale" data-icon="panel"></button></header>
 <button id="space" data-do="spaces"></button>
 <button data-do="new" id="plus" title="Nouvel onglet · Ctrl+T"></button>
 <div id="tabs"></div>
 <nav></nav><div id="resize"></div>
 </aside>
 <section id="main">
+<div id="caption">
+<button id="ask-ace" data-do="assistant" title="Demander à ACE AI"><span aria-hidden="true">✦</span>Demander à ACE</button>
+<button data-do="minimize" title="Réduire" data-icon="minus"></button>
+<button data-do="maximize" title="Agrandir" data-icon="maximize"></button>
+<button data-do="quit" title="Fermer ACE" data-icon="stop"></button>
+</div>
 <div id="strip"></div>
 <div id="toolbar">
 <button data-do="expand" data-icon="panel" title="Barre latérale"></button>
@@ -24,11 +30,20 @@
 <button data-do="forward" data-icon="forward" title="Suivant · Alt+→"></button>
 <button data-do="reload" title="Actualiser · Ctrl+R"></button>
 <button data-do="home" data-icon="home" title="Accueil"></button>
-<form id="bar"><span id="protocol"></span><input aria-label="Adresse" id="address" spellcheck="false" autocomplete="off" placeholder="Rechercher ou saisir une adresse"><button type="button" data-do="star" title="Ajouter aux favoris · Ctrl+D"></button></form>
+<form id="bar" role="search">
+<button type="button" id="engine-switch" data-do="bar-engines" aria-haspopup="dialog"></button>
+<span id="protocol"></span>
+<input aria-label="Rechercher ou saisir une adresse" id="address" spellcheck="false" autocomplete="off" placeholder="Rechercher ou saisir une adresse">
+<kbd id="address-key">Ctrl L</kbd>
+<button type="button" id="clear-address" data-do="clear-address" title="Effacer la saisie" data-icon="stop" hidden></button>
+<button type="submit" id="go-address" title="Ouvrir" data-icon="forward" hidden></button>
+<button type="button" data-do="star" title="Ajouter aux favoris · Ctrl+D"></button>
+</form>
 <button data-do="split" data-icon="split" title="Vue partagée"></button>
 <button data-do="tools" data-icon="spark" title="Outils ACE · Ctrl+E"></button>
+<button data-do="extensions" data-icon="extension" title="Extensions"></button>
 <button data-do="downloads" data-icon="download" title="Téléchargements · Ctrl+J"></button>
-<button data-do="menu" data-icon="dots" title="Menu ACE"></button>
+<button data-do="menu" data-icon="dots" title="Menu ACE" aria-haspopup="dialog" aria-expanded="false"></button>
 </div>
 <div id="progress"></div>
 <div id="update-banner" role="status" hidden></div>
@@ -46,6 +61,7 @@
 <script>/*SEARCH*/</script>
 <script>/*FEATURES*/</script>
 <script>/*WORKSPACE*/</script>
+<script>/*UPDATES*/</script>
 <script>/*APP*/</script>
 </body>
 </html>
