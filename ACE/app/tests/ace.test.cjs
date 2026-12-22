@@ -511,7 +511,10 @@ test("Mise à jour au démarrage, notification et redémarrage confirmé", (t) =
   assert.equal(messages.at(-1).action, "update-restart");
 });
 test("Le diagnostic distingue une vérification réussie du dernier échec MSI et exclut les données personnelles", async (t) => {
-  const { w, $ } = ui(t, {}, false, true);
+  const { w, $ } = ui(t, {}, false, true, undefined, {
+    webviewVersion: "142.0.100.20",
+    executable: "C:\\Users\\secret\\ACE.exe",
+  });
   let copy;
   Object.defineProperty(w.navigator, "clipboard", {
     value: {
@@ -548,7 +551,13 @@ test("Le diagnostic distingue une vérification réussie du dernier échec MSI e
   $("[data-do=update-journal]").click();
   assert.match($("#dialog").textContent, /autre installation/);
   $("#dialog [data-do=update-copy]").click();
+  assert.equal(copy, undefined);
+  assert.match($(".install-path").textContent, /secret/);
+  const preview = $("#diagnostic-preview").value;
+  assert.match(preview, /WebView2 · 142\.0\.100\.20/);
+  $("#dialog [data-do=update-copy-confirm]").click();
   await Promise.resolve();
+  assert.equal(copy, preview);
   assert.match(copy, /0\.6\.4 → 0\.6\.5 · Échec de l’installation · MSI 1618/);
   assert.doesNotMatch(copy, /secret|http|<img/);
 });
@@ -587,7 +596,9 @@ test("Un journal endommagé reste consultable et le texte peut être copié à l
   w.act("about");
   w.aceReceive({ event: "update", status: "idle", journal: null });
   w.act("update-copy");
+  w.act("update-copy-confirm");
   await Promise.resolve();
+  assert.match($("#diagnostic-status").textContent, /Ctrl\+C/);
   assert.match($("#dialog textarea").value, /Journal indisponible/);
 });
 test("Vérification manuelle indépendante du mode automatique", (t) => {

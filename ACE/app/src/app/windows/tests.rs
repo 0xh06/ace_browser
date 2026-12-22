@@ -41,12 +41,16 @@ fn three_windows_ten_transfers() {
     let mut error = None;
     events.run_return(|event, target, flow| {
         *flow = ControlFlow::WaitUntil(limit);
-        if std::time::Instant::now() >= limit {
+        // Tao can drain queued saves after Exit. Never issue an eleventh move.
+        if finished || error.is_some() || std::time::Instant::now() >= limit {
             *flow = ControlFlow::Exit;
             return;
         }
         if let TaoEvent::UserEvent((id, event)) = event {
             let save = matches!(&event,Event::Command(m) if m["action"]=="save");
+            let received = matches!(&event,Event::Command(m) if id == owner && m["state"]["tabs"].as_array().is_some_and(|tabs|
+                tabs.iter().any(|t| t["url"] == "https://diagnostic.ace.invalid/")
+            ));
             let result = match event {
                 Event::Command(msg) => desktop.command(id, msg, target, flow),
                 event => desktop.handle(id, event, target, flow, None),
@@ -74,7 +78,7 @@ fn three_windows_ten_transfers() {
                 }
                 return;
             }
-            if started.len() != 3 {
+            if started.len() != 3 || !received {
                 return;
             }
             let views: Vec<u64> = desktop
@@ -116,6 +120,8 @@ fn three_windows_ten_transfers() {
         "Windows: {started:?}, moves: {moves}, error: {error:?}"
     );
     assert_eq!(desktop.open[&owner].routes.len(), 1);
+    assert_eq!(moves, 10);
+    assert_eq!(owner, 2);
     assert_eq!(
         desktop.db.load().unwrap()["bookmarks"]
             .as_array()

@@ -807,6 +807,7 @@ function zoom(delta) {
 }
 function act(a, v = "") {
   if (!s) return;
+  if (a === "update-copy-confirm") return copyDiagnostic();
   if (dialog === "menu" && ["minus", "more", "reset"].includes(a)) {
     zoom(a === "more" ? 1 : a === "minus" ? -1 : 0);
     $("#menu-zoom").textContent = Math.round(active().zoom * 100) + " %";
@@ -1461,6 +1462,10 @@ window.aceReceive = (m) => {
     braveApi = !!m.braveApi;
     capture = m.capture;
     installMode = m.installMode || "";
+    webviewVersion = /^\d+(?:\.\d+){3}$/.test(m.webviewVersion)
+      ? m.webviewVersion
+      : "Indisponible";
+    executablePath = m.executable || "";
     updateJournal = m.updateJournal === undefined ? [] : m.updateJournal;
     personalWall = m.wallpaper || "";
     if (m.profiles) profiles = m.profiles;

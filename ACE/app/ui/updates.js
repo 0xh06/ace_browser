@@ -1,6 +1,8 @@
 "use strict";
 
 let updatesEnabled = false,
+  webviewVersion = "Indisponible",
+  executablePath = "",
   updateJournal = [],
   updateStatus = "idle",
   updateDetail = "",
@@ -88,6 +90,7 @@ function diagnostics() {
     ["Version active", "{{VERSION}}"],
     ["Version publiée", published],
     ["Installation", mode],
+    ["WebView2", webviewVersion],
   ];
   return { rows, empty, fields };
 }
@@ -115,13 +118,18 @@ function aboutDiagnostics() {
       )
       .join("") +
     "</div>" +
+    (executablePath
+      ? '<div class="update-result"><small>Emplacement de cette copie</small><div class="install-path">' +
+        esc(executablePath) +
+        "</div></div>"
+      : "") +
     summary(rows[0], "Dernier résultat") +
     (install && install !== rows[0]
       ? summary(install, "Dernière installation")
       : "") +
     '<div class="diagnostic-actions">' +
     btn("update-journal", "Ouvrir le journal", "history") +
-    btn("update-copy", "Copier le diagnostic", "document") +
+    btn("update-copy", "Aperçu du diagnostic", "document") +
     "</div>"
   );
 }
@@ -144,12 +152,12 @@ function showJournal() {
         )
         .join("") || "<p>" + empty + "</p>") +
       '<div class="diagnostic-actions">' +
-      btn("update-copy", "Copier le diagnostic", "document") +
+      btn("update-copy", "Aperçu du diagnostic", "document") +
       btn("cancel", "Fermer", "stop") +
       "</div>",
   );
 }
-async function copyDiagnostic() {
+function previewDiagnostic() {
   const { rows, fields, empty } = diagnostics();
   const text = [
     "ACE",
@@ -160,25 +168,30 @@ async function copyDiagnostic() {
         )
       : [empty]),
   ].join("\n");
+  popup(
+    "journal",
+    '<h2>Aperçu du diagnostic</h2><p class="muted">Seul ce texte sera copié. Aucun envoi automatique.</p>' +
+      '<textarea id="diagnostic-preview" aria-label="Diagnostic" readonly></textarea>' +
+      '<p role="status" id="diagnostic-status"></p><div class="diagnostic-actions">' +
+      btn("update-copy-confirm", "Copier le diagnostic", "document") +
+      btn("cancel", "Fermer", "stop") +
+      "</div>",
+  );
+  $("#diagnostic-preview").value = text;
+}
+async function copyDiagnostic() {
+  const area = $("#diagnostic-preview");
+  if (!area) return;
   try {
-    await navigator.clipboard.writeText(text);
+    await navigator.clipboard.writeText(area.value);
+    if (area.isConnected) dismiss();
+    toast("Diagnostic copié");
   } catch {
-    popup(
-      "journal",
-      '<h2>Copier le diagnostic</h2><p>Appuie sur Ctrl+C pour copier le texte sélectionné.</p><textarea aria-label="Diagnostic" readonly></textarea>' +
-        btn("cancel", "Fermer", "stop"),
-    );
-    const area = $("#dialog textarea");
-    area.value = text;
+    if (!area.isConnected) return;
     area.select();
-    try {
-      if (!document.execCommand("copy")) return;
-    } catch {
-      return;
-    }
-    dismiss();
+    $("#diagnostic-status").textContent =
+      "Appuie sur Ctrl+C pour copier le texte sélectionné.";
   }
-  toast("Diagnostic copié");
 }
 
 function updateOptions() {
@@ -278,7 +291,7 @@ function updateAction(action, t) {
       showJournal();
       break;
     case "update-copy":
-      copyDiagnostic();
+      previewDiagnostic();
       break;
     case "update-check":
       if (updatesEnabled) send("update-check", { manual: true });

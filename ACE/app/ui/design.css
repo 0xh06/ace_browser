@@ -26,6 +26,18 @@
 .version-grid strong {
   font-size: 1.08rem;
 }
+.install-path {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+#diagnostic-preview {
+  min-height: min(32vh, 260px);
+  resize: vertical;
+  line-height: 1.55;
+}
+#diagnostic-status:empty {
+  display: none;
+}
 .update-result,
 .diagnostic-actions {
   border-top: 1px solid var(--line);

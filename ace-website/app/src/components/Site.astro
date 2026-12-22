@@ -40,7 +40,7 @@ const pages = {
         ),
       ],
       [
-        t('Participer à la bêta', 'Join the beta'),
+        t('Signaler un problème', 'Report an issue'),
         t(
           'La version actuelle est disponible sur Windows x64. Pour signaler un problème sur GitHub, précisez la version et les étapes qui permettent de le reproduire.',
           'The current build is available on Windows x64. When reporting an issue on GitHub, include the version and the steps to reproduce it.',
@@ -51,8 +51,22 @@ const pages = {
   },
   'release-notes': {
     title: t('Nouveautés', 'What’s new'),
-    description: 'ACE ' + version + ' · ' + t('Bêta pour Windows x64', 'Windows x64 beta'),
+    description: 'ACE ' + version + ' · Windows x64',
     sections: [
+      [
+        t('Retrouver ses données après la mise à jour', 'Keep your data when upgrading'),
+        t(
+          'Au premier démarrage de la 1.0.0 avec des données existantes, ACE vérifie une copie locale avant de modifier la base. Si la migration échoue, conservez le dossier indiqué, vérifiez l’espace disque et les droits d’écriture, puis relancez ACE. Une migration réussie supprime la copie temporaire.',
+          'When 1.0.0 first opens an existing database, ACE verifies a local backup before making changes. If migration fails, keep the folder shown in the error, check disk space and write permissions, then restart ACE. A successful migration removes the temporary copy.',
+        ),
+      ],
+      [
+        t('Vérifier la version active', 'Check the running version'),
+        t(
+          'Ouvrez « À propos » pour retrouver le chemin du navigateur, la version de WebView2 et le journal des mises à jour. Cliquez sur « Aperçu du diagnostic » pour relire le texte avant de le copier. Le chemin personnel et les sites visités sont exclus.',
+          'Open “À propos” to see the browser path, WebView2 version and update log. Choose “Aperçu du diagnostic” to review the text before copying it. Your personal path and browsing history are excluded.',
+        ),
+      ],
       [
         t('Plusieurs fenêtres, les mêmes favoris', 'Multiple windows, shared bookmarks'),
         t(
@@ -182,8 +196,8 @@ const pages = {
       [
         t('Brave Search et Startpage', 'Brave Search and Startpage'),
         t(
-          'Les nouveaux profils utilisent Brave Search. Les profils existants conservent leur moteur. Ouvrez ACE Search pour choisir parmi cinq moteurs à chaque recherche.',
-          'New profiles use Brave Search. Existing profiles keep their search engine. Open ACE Search to choose from five engines for each query.',
+          'Brave Search est le moteur par défaut. ACE conserve votre choix lors des mises à jour. Ouvrez ACE Search pour choisir parmi cinq moteurs à chaque recherche.',
+          'Brave Search is the default. Updates preserve your chosen search engine. Open ACE Search to choose from five engines for each query.',
         ),
       ],
       [
@@ -293,8 +307,8 @@ const pages = {
   mods: {
     title: t('Personnaliser ACE', 'Customize ACE'),
     description: t(
-      'Les réglages intégrés à la bêta vous permettent d’adapter le navigateur à vos habitudes.',
-      'Use the built-in settings in the beta to adapt ACE to your workflow.',
+      'Adaptez le navigateur à vos habitudes avec les réglages intégrés.',
+      'Use the built-in settings to adapt ACE to your workflow.',
     ),
     sections: [
       [
@@ -324,8 +338,8 @@ const pages = {
   donate: {
     title: t('Contribuer à ACE', 'Contribute to ACE'),
     description: t(
-      'Votre retour sur la bêta peut aider à améliorer le navigateur.',
-      'Your feedback on the beta can help improve the browser.',
+      'Vos retours aident à améliorer le navigateur.',
+      'Your feedback helps improve the browser.',
     ),
     sections: [
       [

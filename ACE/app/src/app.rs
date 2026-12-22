@@ -462,6 +462,8 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
         "braveApi": crate::search::configured(),
         "updates": screenshot.is_none() && crate::update::available() && crate::profiles::current().is_empty(),
         "installMode": crate::update::install_mode(),
+        "webviewVersion": wry::webview_version().ok(),
+        "executable": if screenshot.is_none() { std::env::current_exe().ok() } else { None },
         "updateJournal": if screenshot.is_some() { json!([]) } else { crate::update::snapshot() },
         "profiles": crate::profiles::info()?,
         "first": state.is_null() && url.is_none() && view.is_none() && screenshot.is_none(),

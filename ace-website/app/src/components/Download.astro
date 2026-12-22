@@ -14,7 +14,7 @@ const size = (bytes: number) =>
     <LogoMark size={68} />
     <h1>ACE {t('pour', 'for')} Windows</h1>
     <p>
-      {t('Bêta', 'Beta')} {version} · Windows 10 {t('et', 'and')} 11 · x64
+      ACE {version} · Windows 10 {t('et', 'and')} 11 · x64
     </p>
     <div class="builds">
       <section>
@@ -53,8 +53,14 @@ const size = (bytes: number) =>
       </p>
       <p>
         {t(
-          'ACE utilise Microsoft Edge WebView2. ACE vérifie la signature du manifeste de mise à jour. Les fichiers MSI et EXE de cette bêta n’ont pas de signature Authenticode. Windows peut afficher un avertissement sur l’éditeur.',
-          'ACE uses Microsoft Edge WebView2 and verifies the signed update manifest. The beta MSI and EXE have no Authenticode signature. Windows may display a publisher warning.',
+          'Dans « À propos », vérifiez le chemin de la copie ouverte et consultez le journal des mises à jour. L’aperçu du diagnostic vous montre exactement ce que vous pouvez copier pour demander de l’aide.',
+          'In “À propos”, check the path of the running copy and open the update log. The diagnostic preview shows exactly what you can copy when requesting help.',
+        )}
+      </p>
+      <p>
+        {t(
+          'ACE utilise Microsoft Edge WebView2 et vérifie la signature du manifeste de mise à jour. Les fichiers MSI et EXE n’ont pas de signature Authenticode. Windows peut afficher un avertissement sur l’éditeur.',
+          'ACE uses Microsoft Edge WebView2 and verifies the signed update manifest. The MSI and EXE have no Authenticode signature. Windows may display a publisher warning.',
         )}
       </p>
       <div>

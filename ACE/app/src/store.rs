@@ -19,9 +19,15 @@ pub fn base() -> Result<PathBuf> {
     Ok(dir)
 }
 pub struct Database(Connection);
+#[cfg(test)]
+mod tests;
 impl Database {
     pub fn open() -> Result<Self> {
-        let db = Self::init(Connection::open(root()?.join("ace.sqlite"))?)?;
+        let path = root()?.join("ace.sqlite");
+        let db = Self::init(Connection::open(&path)?).map_err(|e| format!(
+            "Impossible de préparer les données dans {}.\n{e}\nConserve le dossier du profil. Vérifie l’espace libre et les droits d’écriture, puis relance ACE. Si le problème persiste, conserve une copie du dossier avant de demander de l’aide.",
+            path.display()
+        ))?;
         if db.load()?.is_null()
             && std::env::var_os("ACE_PROFILE").is_none()
             && crate::profiles::current().is_empty()
@@ -44,11 +50,70 @@ impl Database {
         Ok(db)
     }
     pub fn init(conn: Connection) -> Result<Self> {
-        conn.execute_batch("CREATE TABLE IF NOT EXISTS profile (id INTEGER PRIMARY KEY, state TEXT NOT NULL);
+        let db = Self(conn);
+        let version: i64 =
+            db.0.pragma_query_value(None, "user_version", |row| row.get(0))?;
+        match version {
+            1 => return Ok(db),
+            0 => (),
+            _ => return Err("Ce profil exige une version plus récente d’ACE.".into()),
+        }
+        let backup = db.backup_before_upgrade()?;
+        if let Err(error) = db.migrate() {
+            if let Some(file) = backup {
+                let path = file.keep()?;
+                return Err(format!(
+                    "{error}\nMigration annulée. Copie vérifiée dans {}.",
+                    path.display()
+                )
+                .into());
+            }
+            return Err(error);
+        }
+        // Drop the temporary copy after commit so cleared history cannot resurface.
+        Ok(db)
+    }
+    fn backup_before_upgrade(&self) -> Result<Option<tempfile::TempPath>> {
+        let existing: bool = self.0.query_row(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE type='table')",
+            [],
+            |r| r.get(0),
+        )?;
+        if !existing {
+            return Ok(None);
+        }
+        let path = self
+            .0
+            .path()
+            .filter(|s| !s.is_empty())
+            .ok_or("Chemin du profil absent")?;
+        let dir = std::path::Path::new(path)
+            .parent()
+            .ok_or("Dossier du profil absent")?;
+        let file = tempfile::Builder::new()
+            .prefix("ace-avant-migration-")
+            .suffix(".sqlite")
+            .tempfile_in(dir)?
+            .into_temp_path();
+        self.0
+            .execute("VACUUM INTO ?1", [file.to_str().ok_or("Chemin illisible")?])?;
+        let copy = Connection::open_with_flags(&file, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+        let check: String = copy.pragma_query_value(None, "integrity_check", |r| r.get(0))?;
+        if check != "ok" {
+            return Err("Copie du profil endommagée. Migration annulée.".into());
+        }
+        Ok(Some(file))
+    }
+    fn migrate(&self) -> Result<()> {
+        let tx = self.0.unchecked_transaction()?;
+        tx.execute_batch("CREATE TABLE IF NOT EXISTS profile (id INTEGER PRIMARY KEY, state TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS history(url TEXT PRIMARY KEY,title TEXT NOT NULL, time INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS visit_counts(url TEXT PRIMARY KEY,visits INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS bookmarks(url TEXT PRIMARY KEY,title TEXT NOT NULL);")?;
-        Ok(Self(conn))
+        tx.pragma_update(None, "user_version", 1)?;
+        self.load()?;
+        tx.commit()?;
+        Ok(())
     }
     pub fn load(&self) -> Result<Value> {
         use rusqlite::OptionalExtension;
@@ -60,6 +125,9 @@ impl Database {
             return Ok(Value::Null);
         };
         let mut data: Value = serde_json::from_str(&raw)?;
+        if !data.is_object() {
+            return Err("Données du profil illisibles.".into());
+        }
         for (key, sql) in [
             (
                 "history",
