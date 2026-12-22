@@ -132,7 +132,7 @@ function save() {
     if (saved[key] === content) delete state[key];
     else saved[key] = content;
   }
-  send("save", { state });
+  send("save", { state, ...windowChanges(state) });
 }
 const cmd = (action, t = active(), args = {}) =>
   send(action, { id: t.id, ...args });
@@ -247,7 +247,8 @@ function toolbar() {
       ? "Navigation privée — ACE"
       : (t.title || "Nouvel onglet") +
         " — ACE" +
-        (profiles.key ? " · " + profileName() : ""),
+        (profiles.key ? " · " + profileName() : "") +
+        (windowIds.length > 1 ? " · Fenêtre " + windowId : ""),
   });
 }
 function ensure(t) {
@@ -528,9 +529,7 @@ function setting(label, key, options) {
 function settings() {
   return (
     "<h2>Général</h2>" +
-    (hasOtherProfiles()
-      ? btn("profiles", "Profils existants", "space", "Ctrl+N")
-      : "") +
+    (hasOtherProfiles() ? btn("profiles", "Profils existants", "space") : "") +
     btn("extensions", "Extensions", "panel") +
     btn("welcome", "Configurer ACE", "spark") +
     "<h2>Apparence</h2>" +
@@ -752,6 +751,7 @@ function popup(type, html) {
 const actions = [
   ["tools", "Outils ACE", "spark", "Ctrl+E"],
   ["new", "Nouvel onglet", "plus", "Ctrl+T"],
+  ["new-window", "Nouvelle fenêtre", "window", "Ctrl+N"],
   ["private", "Onglet privé", "private", "Ctrl+Maj+N"],
   ["reopen", "Rouvrir le dernier onglet", "history", "Ctrl+Maj+T"],
   ["spaces", "Espaces de travail", "space"],
@@ -779,6 +779,15 @@ function context(t) {
       btn("pin", t.pin ? "Désépingler" : "Épingler", "pin", "", t.id) +
       btn("group", "Classer dans un dossier", "folder", "", t.id) +
       btn("duplicate", "Dupliquer", "plus", "", t.id) +
+      (movable(t)
+        ? btn(
+            "move-window",
+            "Déplacer vers une autre fenêtre",
+            "window",
+            "",
+            t.id,
+          )
+        : "") +
       btn("close", "Fermer", "stop", "Ctrl+W", t.id),
   );
 }
@@ -816,9 +825,20 @@ function act(a, v = "") {
     case "maximize":
       send(a);
       break;
+    case "new-window":
+      save();
+      send("new-window");
+      break;
+    case "move-window":
+      movePicker(other || t);
+      break;
+    case "move-to":
+      moveTo(v);
+      break;
+    case "quit-all":
     case "quit":
       save();
-      send("quit");
+      send(a);
       break;
     case "tab-position":
       s.vertical_tabs = !s.vertical_tabs;
@@ -1155,7 +1175,7 @@ function shortcut(k, shift) {
     72: "history",
     74: "downloads",
     75: "palette",
-    78: shift ? "private" : hasOtherProfiles() ? "profiles" : "new",
+    78: shift ? "private" : "new-window",
     82: "reload",
     84: shift ? "reopen" : "new",
     87: "close",
@@ -1449,6 +1469,7 @@ window.aceReceive = (m) => {
     s = restore({ suspend: true, ...m.state });
     if (!braveApi && s.search_engine === "ace") s.search_engine = "brave";
     seq = Math.max(0, ...s.tabs.map((t) => t.id));
+    initWindow(m);
     if (m.view === "diagnostic" && capture)
       add(true, "https://diagnostic.ace.invalid/");
     else if (
@@ -1461,6 +1482,11 @@ window.aceReceive = (m) => {
     } else if (m.url) add(false, target(m.url, s.search_engine));
     else if (Object.hasOwn(views, m.view)) show(m.view);
     else render(false);
+    if (windowId && !capture) save();
+    if (m.blankWindow) {
+      send("shell");
+      address.focus();
+    }
     startUpdateChecks();
     if (s.syncOn) syncNow();
     if (m.first) welcome();
@@ -1468,6 +1494,7 @@ window.aceReceive = (m) => {
       toast("Session récupérée après une fermeture inattendue.");
     return;
   }
+  if (windowMessage(m)) return;
   if (m.event === "web-fullscreen") {
     setWebFullscreen(m.id, m.enabled);
     return;

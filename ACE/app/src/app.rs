@@ -23,7 +23,30 @@ pub enum Event {
     Capture,
     Exit(i32),
 }
-pub type Proxy = EventLoopProxy<Event>;
+mod windows;
+use std::sync::{
+    atomic::{AtomicU64, Ordering},
+    Arc,
+};
+type Bus = EventLoopProxy<(u64, Event)>;
+#[derive(Clone)]
+pub struct Proxy {
+    bus: Bus,
+    owner: Arc<AtomicU64>,
+}
+impl Proxy {
+    fn new(bus: Bus, id: u64) -> Self {
+        Self {
+            bus,
+            owner: Arc::new(AtomicU64::new(id)),
+        }
+    }
+    pub(crate) fn send_event(&self, event: Event) -> bool {
+        self.bus
+            .send_event((self.owner.load(Ordering::Relaxed), event))
+            .is_ok()
+    }
+}
 pub fn emit(p: &Proxy, value: Value) {
     let _ = p.send_event(Event::Notify(value));
 }
@@ -49,6 +72,7 @@ fn html() -> String {
         .replace("/*SHORTCUTS*/", include_str!("../ui/shortcuts.js"))
         .replace("/*STYLE*/", include_str!("../ui/style.css"))
         .replace("/*MODEL*/", include_str!("../ui/model.js"))
+        .replace("/*WINDOWS*/", include_str!("../ui/windows.js"))
         .replace("/*SEARCH*/", include_str!("../ui/search.js"))
         .replace("/*FEATURES*/", include_str!("../ui/features.js"))
         .replace("/*WORKSPACE*/", include_str!("../ui/workspace.js"))
@@ -72,48 +96,18 @@ fn html() -> String {
 }
 
 struct Browser {
-    session: crate::profiles::Session,
+    routes: HashMap<u64, Arc<AtomicU64>>,
+    ready: bool,
     manager: Option<WebView>,
     extensions: bool,
     views: HashMap<u64, WebView>,
     shell: WebView,
     window: Window,
-    db: Database,
     proxy: Proxy,
     initial: Value,
     policy: crate::desktop::Policy,
-    updater: crate::update::Updater,
 }
 impl Browser {
-    fn finish_update(&mut self, restart: bool) -> bool {
-        if !self.updater.can_install(restart) {
-            return false;
-        }
-        // Automatic installs wait outside ACE for the last window to exit.
-        // An explicit restart, however, must not leave the user waiting.
-        if restart {
-            let problem = match crate::profiles::busy_profile() {
-                Ok(None) => None,
-                Ok(Some(name)) => Some(format!(
-                    "Le profil « {name} » est ouvert. Ferme sa fenêtre avant de mettre à jour."
-                )),
-                Err(e) => Some(format!("Impossible de vérifier les profils ACE. {e}")),
-            };
-            if let Some(message) = problem {
-                send(&self.shell, &json!({"event":"error","message":message}));
-                return false;
-            }
-        }
-        if let Err(err) = self.updater.launch(restart) {
-            send(
-                &self.shell,
-                &json!({"event":"update","status":"error","journal":crate::update::snapshot()}),
-            );
-            crate::update::notify_failure("Préparation", err.as_ref());
-            return false;
-        }
-        true
-    }
     fn command(&mut self, msg: Value) -> Result<()> {
         let id = msg["id"].as_u64().unwrap_or_default();
         let url = msg["url"].as_str().unwrap_or_default();
@@ -189,27 +183,9 @@ impl Browser {
                     self.proxy.clone(),
                 )?;
             }
-            "update-mode" => {
-                let enabled = msg["enable"] == true;
-                self.updater.set_automatic(enabled);
-                if !enabled {
-                    send(&self.shell, &json!({"event":"update","status":"idle"}));
-                }
-            }
-            "update-check" if self.initial["updates"] == true => {
-                if self.updater.start(&self.proxy, msg["manual"] == true) {
-                    send(&self.shell, &json!({"event":"update","status":"checking"}));
-                }
-            }
-            "update-restart" => {
-                if self.finish_update(true) {
-                    let _ = self.proxy.send_event(Event::Exit(0));
-                }
-            }
             "suggest" | "search" => {
                 crate::search::start(self.proxy.clone(), &msg, msg["action"] == "suggest")
             }
-            "save" => self.db.save(&msg["state"])?,
             "sync" | "sync-choose" | "sync-off" => {
                 if crate::sharing::command(&msg, self.proxy.clone()).is_err() {
                     send(
@@ -290,24 +266,33 @@ impl Browser {
                 if let Some(view) = self.views.get(&id) {
                     view.load_url(url)?;
                 } else {
+                    let tab = Proxy::new(
+                        self.proxy.bus.clone(),
+                        self.proxy.owner.load(Ordering::Relaxed),
+                    );
                     let view = engine::create(
                         &self.window,
                         &self.shell,
                         id,
                         url,
-                        self.proxy.clone(),
+                        tab.clone(),
                         engine::Options {
                             private: msg["private"] == true,
-                            diagnostic: self.initial["view"] == "diagnostic"
-                                && self.initial["capture"] == true,
+                            diagnostic: cfg!(test)
+                                || self.initial["view"] == "diagnostic"
+                                    && self.initial["capture"] == true,
                             policy: &self.policy,
                             pdf: false,
                         },
                     )?;
+                    if msg["private"] != true {
+                        self.routes.insert(id, tab.owner);
+                    }
                     self.views.insert(id, view);
                 }
             }
             "drop" => {
+                self.routes.remove(&id);
                 self.views.remove(&id);
             }
             "layout" => {
@@ -347,9 +332,6 @@ impl Browser {
                 }
             }
             "shell" => self.shell.focus()?,
-            "quit" => {
-                let _ = self.proxy.send_event(Event::Exit(0));
-            }
             action => {
                 if let Some(v) = self.views.get(&id) {
                     engine::control(v, action, msg["scale"].as_f64().unwrap_or(1.))?;
@@ -360,11 +342,104 @@ impl Browser {
     }
 }
 
+impl Browser {
+    fn create(
+        events: &tao::event_loop::EventLoopWindowTarget<(u64, Event)>,
+        context: &mut WebContext,
+        proxy: Proxy,
+        initial: Value,
+        policy: crate::desktop::Policy,
+    ) -> Result<Self> {
+        let state = &initial["state"];
+        let extensions = initial["extensions"] == true;
+        let icon = image::load_from_memory(include_bytes!("../assets/icon.png"))?.into_rgba8();
+        let mut builder = WindowBuilder::new()
+            .with_visible(!cfg!(test))
+            .with_decorations(false)
+            .with_undecorated_shadow(true)
+            .with_title("ACE")
+            .with_inner_size(LogicalSize::new(1280., 820.))
+            .with_min_inner_size(LogicalSize::new(760., 540.))
+            .with_focused(initial["capture"] != true)
+            .with_window_icon(Some(Icon::from_rgba(
+                icon.to_vec(),
+                icon.width(),
+                icon.height(),
+            )?));
+        if initial["capture"] != true {
+            if let Ok([x, y, w, h]) = serde_json::from_value::<[i32; 4]>(state["bounds"].clone()) {
+                if (400..=16384).contains(&w) && (300..=16384).contains(&h) {
+                    builder = builder
+                        .with_position(tao::dpi::PhysicalPosition::new(x, y))
+                        .with_inner_size(PhysicalSize::new(w as u32, h as u32));
+                }
+            }
+        }
+        let window = builder.build(events)?;
+        window_icons(&window, window.scale_factor());
+        let p = proxy.clone();
+        let bootstrap = std::cell::Cell::new(true);
+        let builder = WebViewBuilder::new_with_web_context(context);
+        // Extension code belongs to the browsing profile, never the privileged interface.
+        let builder = if extensions {
+            builder
+                .with_browser_extensions_enabled(true)
+                .with_profile_name("ACEInterface")
+        } else {
+            builder
+        };
+        let shell = builder
+            .with_background_color(if state["theme"] == "light" {
+                (225, 226, 231, 255)
+            } else {
+                (18, 19, 24, 255)
+            })
+            .with_browser_accelerator_keys(false)
+            .with_hotkeys_zoom(false)
+            .with_navigation_handler(move |url| {
+                (url == "about:blank" || url.starts_with("data:text/html"))
+                    && bootstrap.replace(false)
+            })
+            .with_new_window_req_handler(|_, _| wry::NewWindowResponse::Deny)
+            .with_ipc_handler(move |req| {
+                if let Ok(v) = serde_json::from_str(req.body()) {
+                    let _ = p.send_event(Event::Command(v));
+                }
+            })
+            .with_html(html())
+            .build(&window)?;
+        let manager = if extensions {
+            Some(
+                WebViewBuilder::new()
+                    .with_environment(shell.environment())
+                    .with_visible(false)
+                    .with_focused(false)
+                    .with_url("about:blank")
+                    .build_as_child(&window)?,
+            )
+        } else {
+            None
+        };
+
+        Ok(Self {
+            routes: HashMap::new(),
+            ready: false,
+            manager,
+            extensions,
+            views: HashMap::new(),
+            shell,
+            window,
+            proxy,
+            policy,
+            initial,
+        })
+    }
+}
+
 pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>) -> Result<()> {
     let session = crate::profiles::Session::open()?;
     let db = Database::open()?;
     let state = db.load()?;
-    let extensions = state["extensions"] == true;
     let automatic = state["auto_updates"] != false;
     use base64::Engine;
     let path = store::root()?.join("wallpaper.jpg");
@@ -381,7 +456,6 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
     let initial = json!({
         "event": "init",
         "wallpaper": wallpaper,
-        "state": state,
         "url": url,
         "view": view,
         "capture": screenshot.is_some(),
@@ -390,86 +464,21 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
         "installMode": crate::update::install_mode(),
         "updateJournal": if screenshot.is_some() { json!([]) } else { crate::update::snapshot() },
         "profiles": crate::profiles::info()?,
-        "extensions": extensions,
         "first": state.is_null() && url.is_none() && view.is_none() && screenshot.is_none(),
         "interrupted": session.interrupted,
     });
-    let events = EventLoopBuilder::<Event>::with_user_event().build();
-    let proxy = events.create_proxy();
-    let icon = image::load_from_memory(include_bytes!("../assets/icon.png"))?.into_rgba8();
-    let window = WindowBuilder::new()
-        .with_decorations(false)
-        .with_undecorated_shadow(true)
-        .with_title("ACE")
-        .with_inner_size(LogicalSize::new(1280., 820.))
-        .with_min_inner_size(LogicalSize::new(760., 540.))
-        .with_focused(screenshot.is_none())
-        .with_window_icon(Some(Icon::from_rgba(
-            icon.to_vec(),
-            icon.width(),
-            icon.height(),
-        )?))
-        .build(&events)?;
-    window_icons(&window, window.scale_factor());
-    let p = proxy.clone();
-    let mut context = WebContext::new(Some(store::root()?.join("WebView2")));
-    let bootstrap = std::cell::Cell::new(true);
-    let builder = WebViewBuilder::new_with_web_context(&mut context);
-    // Extension code belongs to the browsing profile, never the privileged interface.
-    let builder = if extensions {
-        builder
-            .with_browser_extensions_enabled(true)
-            .with_profile_name("ACEInterface")
-    } else {
-        builder
-    };
-    let shell = builder
-        .with_background_color(if state["theme"] == "light" {
-            (225, 226, 231, 255)
-        } else {
-            (18, 19, 24, 255)
-        })
-        .with_browser_accelerator_keys(false)
-        .with_hotkeys_zoom(false)
-        .with_navigation_handler(move |url| {
-            (url == "about:blank" || url.starts_with("data:text/html")) && bootstrap.replace(false)
-        })
-        .with_new_window_req_handler(|_, _| wry::NewWindowResponse::Deny)
-        .with_ipc_handler(move |req| {
-            if let Ok(v) = serde_json::from_str(req.body()) {
-                let _ = p.send_event(Event::Command(v));
-            }
-        })
-        .with_html(html())
-        .build(&window)?;
-    let manager = if extensions {
-        Some(
-            WebViewBuilder::new()
-                .with_environment(shell.environment())
-                .with_visible(false)
-                .with_focused(false)
-                .with_url("about:blank")
-                .build_as_child(&window)?,
-        )
-    } else {
-        None
-    };
-    let mut browser = Browser {
+    let events = EventLoopBuilder::<(u64, Event)>::with_user_event().build();
+
+    let mut windows = windows::Desktop::new(
         session,
-        manager,
-        extensions,
-        views: HashMap::new(),
-        shell,
-        window,
         db,
-        proxy: proxy.clone(),
-        policy: crate::desktop::Policy {
-            block: std::rc::Rc::new(std::cell::Cell::new(state["block_ads"] != false)),
-            passwords: state["passwords"] == true,
-        },
+        state,
         initial,
-        updater: crate::update::Updater::new(automatic),
-    };
+        events.create_proxy(),
+        automatic,
+    )?;
+    windows.open_initial(&events)?;
+    let proxy = Proxy::new(events.create_proxy(), 1);
     if screenshot.is_some() {
         std::thread::spawn(move || {
             std::thread::sleep(Duration::from_millis(2800));
@@ -478,61 +487,40 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
             let _ = proxy.send_event(Event::Exit(1));
         });
     }
-    events.run(move |event, _, flow| {
-        *flow = ControlFlow::Wait;
+
+    let mut monitor_check = std::time::Instant::now();
+    events.run(move |event, target, flow| {
+        if monitor_check.elapsed() >= Duration::from_secs(3) {
+            windows.check_monitors();
+            monitor_check = std::time::Instant::now();
+        }
+        *flow = ControlFlow::WaitUntil(monitor_check + Duration::from_secs(3));
         match event {
-            TaoEvent::UserEvent(Event::Command(msg)) => {
-                let id = msg["id"].clone();
-                if let Err(err) = browser.command(msg) {
-                    send(
-                        &browser.shell,
-                        &json!({"event":"error","message":err.to_string(),"id":id}),
-                    );
+            TaoEvent::UserEvent((id, event)) => {
+                if let Err(e) = windows.handle(id, event, target, flow, screenshot.as_deref()) {
+                    windows.error(id, &e.to_string());
                 }
             }
-            TaoEvent::UserEvent(Event::Checked(result)) => {
-                send(&browser.shell, &browser.updater.checked(result));
-            }
-            TaoEvent::UserEvent(Event::Notify(value)) => {
-                if !browser.updater.discarding() || value["event"] != "update" {
-                    send(&browser.shell, &value);
-                }
-            }
-            TaoEvent::UserEvent(Event::Capture) => {
-                if let Some(path) = screenshot.as_deref() {
-                    let view = browser.views.values().next().unwrap_or(&browser.shell);
-                    if engine::screenshot(view, path, browser.proxy.clone()).is_err() {
-                        *flow = ControlFlow::ExitWithCode(1);
+            TaoEvent::WindowEvent {
+                window_id, event, ..
+            } => {
+                if let Some((&id, b)) = windows
+                    .open
+                    .iter()
+                    .find(|(_, b)| b.window.id() == window_id)
+                {
+                    match event {
+                        WindowEvent::ScaleFactorChanged { scale_factor, .. } => {
+                            window_icons(&b.window, scale_factor)
+                        }
+                        WindowEvent::Resized(_) => send(
+                            &b.shell,
+                            &json!({"event":"window-state","maximized":b.window.is_maximized()}),
+                        ),
+                        WindowEvent::CloseRequested => windows.close(id, false, flow),
+                        _ => {}
                     }
                 }
-            }
-            TaoEvent::UserEvent(Event::Exit(code)) => {
-                if code == 0 {
-                    browser.session.finish();
-                    browser.finish_update(false);
-                }
-                *flow = ControlFlow::ExitWithCode(code);
-            }
-            TaoEvent::WindowEvent {
-                event: WindowEvent::ScaleFactorChanged { scale_factor, .. },
-                ..
-            } => window_icons(&browser.window, scale_factor),
-            TaoEvent::WindowEvent {
-                event: WindowEvent::Resized(_),
-                ..
-            } => {
-                send(
-                    &browser.shell,
-                    &json!({"event":"window-state","maximized":browser.window.is_maximized()}),
-                );
-            }
-            TaoEvent::WindowEvent {
-                event: WindowEvent::CloseRequested,
-                ..
-            } => {
-                browser.session.finish();
-                browser.finish_update(false);
-                *flow = ControlFlow::Exit;
             }
             _ => {}
         }

@@ -1,0 +1,168 @@
+"use strict";
+let windowId = 0,
+  windowRevision = 0,
+  windowIds = [],
+  sharedBaseline = {};
+const localFields = new Set([
+  "tabs",
+  "space",
+  "active",
+  "vertical_tabs",
+  "sidebar_width",
+  "collapsed",
+  "auto_sidebar",
+  "floating",
+  "bounds",
+]);
+
+function initWindow(m) {
+  windowId = m.windowId || 0;
+  windowIds = [windowId];
+  if (!windowId) return;
+  // Give each shell its own range so a live view keeps its id after a move.
+  seq = windowId * 1_000_000;
+  const selected = active();
+  for (const tab of s.tabs) tab.id = ++seq;
+  s.active = selected.id;
+  sharedBaseline = {};
+  for (const [key, value] of Object.entries(s))
+    if (!localFields.has(key)) sharedBaseline[key] = JSON.stringify(value);
+}
+
+function windowChanges(state) {
+  const changed = [],
+    edits = {};
+  for (const [key, value] of Object.entries(state)) {
+    if (localFields.has(key)) continue;
+    const next = JSON.stringify(value);
+    if (next === sharedBaseline[key]) continue;
+    changed.push(key);
+    if (key === "bookmarks" || key === "history") {
+      const index = (rows) =>
+        new Map(rows.map((row) => [row.url, JSON.stringify(row)]));
+      const before = index(JSON.parse(sharedBaseline[key] || "[]")),
+        after = index(value);
+      edits[key] = [...new Set([...before.keys(), ...after.keys()])].filter(
+        (url) => before.get(url) !== after.get(url),
+      );
+    }
+    sharedBaseline[key] = next;
+  }
+  return { changed, edits, revision: windowRevision };
+}
+
+function sharedMessage(m) {
+  let refresh = false;
+  for (const [key, value] of Object.entries(m.patch)) {
+    if (localFields.has(key)) continue;
+    const serialized = JSON.stringify(value);
+    if (serialized === sharedBaseline[key]) continue;
+    if (m.source === windowId && !["bookmarks", "history"].includes(key))
+      continue;
+    sharedBaseline[key] = serialized;
+    if (key === "history" || key === "bookmarks") saved[key] = serialized;
+    s[key] = value;
+    refresh = true;
+  }
+  if (!refresh) return;
+  appearance();
+  toolbar();
+  if (m.patch.suggestions === "off" && pendingHints) dismiss();
+  if ("auto_updates" in m.patch) updateNotice();
+  if (active().view === "home") {
+    const tiles = $(".shortcuts");
+    if (tiles) tiles.innerHTML = shortcutTiles(active());
+    if (m.patch.search_engine && $("#search input"))
+      $("#search input").placeholder = "Rechercher avec " + engineLabel();
+  } else if (["bookmarks", "history"].includes(active().view) && $("#list")) {
+    $("#list").innerHTML = list(active().view, $("#filter")?.value || "");
+  } else if (active().view === "settings" || active().view === "about") {
+    for (const el of document.querySelectorAll("[data-pref]"))
+      if (Object.hasOwn(m.patch, el.dataset.pref))
+        el.value = String(s[el.dataset.pref]);
+  }
+}
+function movable(tab) {
+  return (
+    tab && !tab.private && !tab.pdf && web(tab.url) && tab.progress == null
+  );
+}
+function movePicker(tab) {
+  if (!movable(tab)) return;
+  popup(
+    "move",
+    "<h2>Déplacer vers une autre fenêtre</h2>" +
+      '<p class="muted ellipsis">' +
+      esc(tab.title) +
+      "</p>" +
+      windowIds
+        .filter((id) => id !== windowId)
+        .map((id) =>
+          btn("move-to", "Fenêtre " + id, "window", "", tab.id + "/" + id),
+        )
+        .join("") +
+      btn("move-to", "Nouvelle fenêtre", "plus", "", tab.id + "/new") +
+      btn("cancel", "Annuler", "stop"),
+  );
+}
+function moveTo(value) {
+  const [id, target] = value.split("/");
+  const tab = byId(id);
+  if (!movable(tab)) return;
+  if (tab.id === fullscreenOwner) setWebFullscreen(tab.id, false, true);
+  ensure(tab);
+  const { title, url, zoom, group, pin, icon, loading, playing } = tab;
+  send("move-tab", {
+    target: target === "new" ? null : Number(target),
+    tab: { id: tab.id, title, url, zoom, group, pin, icon, loading, playing },
+  });
+}
+function windowMessage(m) {
+  switch (m.event) {
+    case "windows":
+      windowIds = m.ids;
+      toolbar();
+      break;
+    case "shared":
+      sharedMessage(m);
+      break;
+    case "background":
+      personalWall = m.image;
+      featureAppearance();
+      break;
+    case "tab-out":
+      windowRevision = m.revision;
+      if (!byId(m.id)) break;
+      closeTab(s, m.id, [], ++seq);
+      if (secondary === m.id) secondary = 0;
+      render();
+      break;
+    case "tab-in": {
+      windowRevision = m.revision;
+      if (dialog) dismiss();
+      const old = active();
+      if (
+        s.tabs.length === 1 &&
+        old.view === "home" &&
+        !old.private &&
+        !old.pin &&
+        !old.url
+      )
+        s.tabs = [];
+      const tab = {
+        ...fresh(m.tab.id, s.space),
+        ...m.tab,
+        live: true,
+        view: "web",
+        private: false,
+      };
+      s.tabs.push(tab);
+      switchTo(tab.id);
+      cmd("focus", tab);
+      break;
+    }
+    default:
+      return false;
+  }
+  return true;
+}

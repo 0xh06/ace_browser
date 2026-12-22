@@ -18,15 +18,26 @@ fn local() -> Result<PathBuf> {
 pub(super) fn installed(exe: &Path) -> bool {
     local()
         .ok()
-        .and_then(|p| p.join("Programs/ACE/ACE.exe").canonicalize().ok())
+        .and_then(|p| {
+            p.join("Programs")
+                .join("ACE")
+                .join("ACE.exe")
+                .canonicalize()
+                .ok()
+        })
         .is_some_and(|p| p == exe)
+}
+
+fn cache_path(base: &Path, target: &Path) -> PathBuf {
+    // Windows Installer rejects a forward slash inside a folder name (1324 / 1619).
+    base.join("ACE")
+        .join("Updates")
+        .join(hash(target.as_os_str().as_encoded_bytes()))
 }
 
 pub(super) fn cache(target: &Path) -> Result<PathBuf> {
     // A portable copy and an MSI installation must not replace each other's helper.
-    let dir = local()?
-        .join("ACE/Updates")
-        .join(hash(target.as_os_str().as_encoded_bytes()));
+    let dir = cache_path(&local()?, target);
     fs::create_dir_all(&dir)?;
     Ok(dir)
 }
@@ -100,6 +111,14 @@ pub(super) fn persist_executable(staged: tempfile::NamedTempFile, target: &Path)
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn native_msi_cache_path_keeps_the_existing_directory() {
+        let base = Path::new(r"C:\Users\Test ACE\AppData\Local");
+        let target = base.join(r"Programs\ACE\ACE.exe");
+        let dir = cache_path(base, &target);
+        assert!(!dir.to_string_lossy().contains('/'));
+        assert_eq!(dir.parent().unwrap(), base.join(r"ACE\Updates"));
+    }
 
     #[test]
     fn sharing_failure_retries_only_transient_locks() {

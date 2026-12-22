@@ -20,7 +20,7 @@ Les captures, rapports et journaux de test locaux sont regroupés dans `ACE/app/
 
 ## Lancement
 
-Depuis la 0.4.0, ouvre **À propos** dans le profil principal pour vérifier la mise à jour vers la 0.7.0. Si une ancienne version affiche une erreur ou si tu utilises la 0.3.0 ou une version antérieure, ferme toutes les fenêtres ACE et lance **[ACE-0.7.0-x64.msi](https://ace-browser-rho.vercel.app/downloads/ACE-0.7.0-x64.msi)** sans désinstaller l’ancienne version. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
+Depuis la 0.4.0, ouvre **À propos** dans le profil principal pour vérifier la mise à jour vers la 0.8.0. Si tu vois l’erreur MSI 1619 ou utilises la 0.3.0 ou une version antérieure, ferme toutes les fenêtres ACE et lance [ACE-0.8.0-x64.msi](https://ace-browser-rho.vercel.app/downloads/ACE-0.8.0-x64.msi) sans désinstaller l’ancienne version. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
 
 Le runtime Microsoft Edge WebView2 est nécessaire. Le MSI et l’exécutable ne portent pas de signature Authenticode. Windows peut afficher un avertissement lors de l’installation initiale.
 
@@ -54,6 +54,7 @@ Dans **Paramètres → Mises à jour**, tu peux désactiver les vérifications a
 | Ctrl+M · Échap | Activer ou quitter ACE Focus |
 | Ctrl+O | Choisir un PDF local à afficher dans un onglet privé |
 | Ctrl+T · Ctrl+W | Ouvrir ou fermer un onglet |
+| Ctrl+N | Ouvrir une fenêtre standard du même profil à partir de la 0.8.0 |
 | Ctrl+Maj+T | Rouvrir un onglet standard |
 | Ctrl+Maj+N | Ouvrir un onglet privé |
 | Ctrl+Tab · Ctrl+Maj+Tab | Changer d’onglet |
@@ -62,6 +63,13 @@ Dans **Paramètres → Mises à jour**, tu peux désactiver les vérifications a
 | Ctrl+J | Téléchargements |
 | Ctrl+F | Chercher dans la page web qui a le focus |
 | F11 | Basculer en plein écran |
+
+### Nouveautés de la 0.8.0
+
+- **Installation Windows.** Le code MSI 1619 peut apparaître après un téléchargement réussi. Si le journal indique « 1324 » et « ACE/Updates », Windows Installer a refusé un séparateur dans le chemin. La 0.8.0 transmet des chemins Windows pour le paquet et le journal. L’installation depuis une version touchée nécessite de lancer le nouveau MSI une fois, sans désinstaller ACE. Le correctif intégré prend ensuite le relais pour les prochaines versions.
+- **Fenêtres.** Ctrl+N ou « Nouvelle fenêtre » ouvre une fenêtre standard du même profil. Chaque fenêtre conserve ses onglets, sa disposition et sa taille. Les favoris, les réglages communs et l’historique sont partagés. Les anciens profils restent accessibles dans Paramètres.
+- **Déplacement.** Faites un clic droit sur un onglet web et choisissez « Déplacer vers une autre fenêtre ». ACE déplace la page ouverte sans la recharger. Les onglets privés, les PDF locaux et les onglets en cours de téléchargement restent dans leur fenêtre. La vue partagée dispose de sa propre commande.
+- **Fermeture.** La croix ferme la fenêtre courante. « Tout quitter » ferme toutes les fenêtres du profil et conserve les sessions restaurables. Une seule instance écrit dans SQLite et lance la mise à jour à la fermeture de la dernière fenêtre ou lors d’un redémarrage confirmé.
 
 ### Nouveautés de la 0.7.0
 

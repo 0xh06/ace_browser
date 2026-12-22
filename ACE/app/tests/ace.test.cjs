@@ -19,12 +19,20 @@ function png(size) {
   });
   return "data:image/png;base64," + image.render().asPng().toString("base64");
 }
-function ui(t, initial = {}, braveApi = false, updates = false, profiles) {
+function ui(
+  t,
+  initial = {},
+  braveApi = false,
+  updates = false,
+  profiles,
+  windowInfo = {},
+) {
   const messages = [];
   const html = read("ui/index.html")
     .replace("<!--MARK-->", read("assets/mark.svg"))
     .replace("/*SHORTCUTS*/", () => read("ui/shortcuts.js"))
     .replace("/*MODEL*/", () => read("ui/model.js"))
+    .replace("/*WINDOWS*/", () => read("ui/windows.js"))
     .replace("/*SEARCH*/", () => read("ui/search.js"))
     .replace("/*FEATURES*/", () => read("ui/features.js"))
     .replace("/*WORKSPACE*/", () => read("ui/workspace.js"))
@@ -43,7 +51,14 @@ function ui(t, initial = {}, braveApi = false, updates = false, profiles) {
     },
   });
   t.after(() => w.close());
-  w.aceReceive({ event: "init", state: initial, braveApi, updates, profiles });
+  w.aceReceive({
+    event: "init",
+    state: initial,
+    braveApi,
+    updates,
+    profiles,
+    ...windowInfo,
+  });
   return {
     w,
     messages,
@@ -798,7 +813,7 @@ test("Les profils existants restent accessibles sans formulaire de création", (
     key: "p-test",
   });
   w.act("menu");
-  $(".menu-quick [data-do=profiles]").click();
+  $(".menu-group [data-do=profiles]").click();
   assert.equal($("#overlay").className, "profiles");
   assert.equal($("#dialog form"), null);
 });
@@ -815,13 +830,76 @@ test("Un seul profil ne propose ni sélecteur ni création de profil", (t) => {
     );
   }
   w.shortcut(78, false);
-  assert.equal(w.document.querySelectorAll("#top-tabs-list .tab").length, 2);
+  assert.equal(messages.at(-1).action, "new-window");
+  assert.equal(w.document.querySelectorAll("#top-tabs-list .tab").length, 1);
   w.shortcut(78, true);
   assert.equal(
     messages.findLast((m) => m.action === "title").title,
     "Navigation privée — ACE",
   );
   assert.ok(!messages.some((m) => m.action.includes("profile")));
+});
+test("Nouvelle fenêtre standard, moteur partagé et disposition indépendante", (t) => {
+  const { w, $, messages, last } = ui(
+    t,
+    { vertical_tabs: true },
+    false,
+    false,
+    undefined,
+    { windowId: 2, blankWindow: true },
+  );
+  assert.equal(w.document.activeElement, $("#address"));
+  assert.equal(last().tabs.length, 1);
+  assert.equal(last().tabs[0].url, "");
+  w.aceReceive({
+    event: "shared",
+    source: 1,
+    patch: {
+      search_engine: "bing",
+      vertical_tabs: false,
+      bookmarks: [{ url: "https://ace.test/", title: "Projet" }],
+    },
+  });
+  assert.ok(!$("body").classList.contains("horizontal"));
+  assert.equal($("#engine-switch .provider-badge").dataset.provider, "bing");
+  w.act("bookmarks");
+  assert.match($("#list").textContent, /Projet/);
+  w.act("menu");
+  $(".menu-quick [data-do=new-window]").click();
+  assert.equal(messages.at(-1).action, "new-window");
+});
+test("Un transfert refusé conserve la source, aucun transfert d’onglet privé", (t) => {
+  const { w, $, messages, last } = ui(t, {}, false, false, undefined, {
+    windowId: 1,
+  });
+  w.aceReceive({ event: "windows", ids: [1, 2] });
+  w.navigate("https://ace.test/");
+  w.act("move-window");
+  $("#dialog [data-do=move-to]").click();
+  assert.equal(messages.at(-1).target, 2);
+  w.aceReceive({ event: "error", message: "Fenêtre fermée" });
+  assert.equal(last().tabs[0].url, "https://ace.test/");
+  w.act("private");
+  w.navigate("https://private.test/");
+  w.act("menu");
+  assert.equal($("#dialog [data-do=move-window]"), null);
+  w.act("move-to", $(".tab.active").dataset.id + "/2");
+  assert.equal(messages.filter((m) => m.action === "move-tab").length, 1);
+  assert.ok(last().tabs.every((x) => x.url !== "https://private.test/"));
+});
+test("L’onglet transféré reste actif sans requête ni réouverture de la source", (t) => {
+  const source = ui(t, {}, false, false, undefined, { windowId: 1 });
+  const dest = ui(t, {}, false, false, undefined, { windowId: 2 });
+  source.w.navigate("https://ace.test/");
+  const tab = source.last().tabs[0];
+  dest.w.aceReceive({ event: "tab-in", tab, revision: 1 });
+  source.w.aceReceive({ event: "tab-out", id: tab.id, revision: 1 });
+  assert.equal(dest.last().tabs[0].url, tab.url);
+  assert.equal(dest.last().active, tab.id);
+  assert.ok(!dest.messages.some((m) => m.action === "open"));
+  assert.equal(source.last().tabs[0].url, "");
+  source.w.act("reopen");
+  assert.equal(source.messages.filter((m) => m.action === "open").length, 1);
 });
 test("Économie d’énergie sans miniatures", (t) => {
   const { w, $ } = ui(t, { saver: true });
@@ -919,7 +997,7 @@ test("Menu ACE, zoom et commandes de fenêtre", (t) => {
   w.act("menu");
   assert.equal($("#overlay").className, "menu");
   assert.equal($(".menu-quick").children.length, 3);
-  $(".menu-quick [data-do='split']").click();
+  $(".menu-group [data-do='split']").click();
   assert.equal($("#overlay").className, "split");
   w.act("menu");
   $(".menu-zoom [data-do=more]").click();

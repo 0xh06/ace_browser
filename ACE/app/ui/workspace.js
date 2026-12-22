@@ -16,7 +16,7 @@ function profileMenu() {
   if (!hasOtherProfiles()) return;
   popup(
     "profiles",
-    '<h2>Nouvelle fenêtre</h2><p class="muted">Choisis un profil existant. Chaque profil conserve ses comptes, ses favoris et son historique.</p>' +
+    '<h2>Profils existants</h2><p class="muted">Chaque profil conserve ses comptes, ses favoris et son historique.</p>' +
       profiles.items
         .map((p) =>
           p.key === profiles.key
@@ -340,13 +340,7 @@ function aceMenu() {
     "menu",
     '<div class="menu-quick">' +
       quick("new", "Nouvel onglet", "top") +
-      (hasOtherProfiles()
-        ? quick("profiles", "Nouvelle fenêtre", "window")
-        : quick(
-            "split",
-            secondary ? "Quitter la vue" : "Vue partagée",
-            "split",
-          )) +
+      quick("new-window", "Nouvelle fenêtre", "window") +
       quick(
         t.private ? "normal" : "private",
         t.private ? "Onglet standard" : "Navigation privée",
@@ -359,6 +353,9 @@ function aceMenu() {
       item("downloads", "Téléchargements", "download", "Ctrl+J") +
       item("bookmarks", "Favoris", "star", "Ctrl+Maj+B") +
       item("tab-groups", "Groupes d’onglets", "space") +
+      (hasOtherProfiles()
+        ? item("profiles", "Profils existants", "space")
+        : "") +
       item("extensions", "Extensions", "extension") +
       item("clear", "Effacer l’historique de navigation", "trash") +
       "</section>" +
@@ -375,6 +372,14 @@ function aceMenu() {
       "</button></div>" +
       (t.url ? item("print", "Imprimer", "printer", "Ctrl+P") : "") +
       item("assistant", "Demander à ACE AI", "spark") +
+      item(
+        "split",
+        secondary ? "Quitter la vue partagée" : "Vue partagée",
+        "split",
+      ) +
+      (movable(t)
+        ? item("move-window", "Déplacer vers une autre fenêtre", "window")
+        : "") +
       (web(t.url)
         ? '<button class="item" data-do="analyze" data-val="translate">' +
           icon("globe") +
@@ -391,7 +396,11 @@ function aceMenu() {
       item("tools", "Plus d’outils", "settings", "Ctrl+E") +
       "</section>" +
       '<div class="menu-bottom">' +
-      quick("quit", "Quitter", "exit") +
+      quick(
+        "quit-all",
+        windowIds.length > 1 ? "Tout quitter" : "Quitter",
+        "exit",
+      ) +
       quick("settings", "Paramètres", "settings") +
       quick("menu-help", "Aide", "help") +
       "</div>",

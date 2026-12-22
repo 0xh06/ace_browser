@@ -58,9 +58,26 @@ fn run_installer(
     unreachable!()
 }
 
+fn installer_path(path: &Path) -> Result<PathBuf> {
+    // Normalize even a mixed LOCALAPPDATA value. Keep a regular DOS path,
+    // since canonicalize() can return a verbatim path unsuitable for MSI.
+    use std::os::windows::ffi::{OsStrExt, OsStringExt};
+    let units: Vec<_> = path
+        .as_os_str()
+        .encode_wide()
+        .map(|c| if c == b'/' as u16 { b'\\' as u16 } else { c })
+        .collect();
+    let native = PathBuf::from(std::ffi::OsString::from_wide(&units));
+    if !native.is_absolute() {
+        return Err("Chemin Windows Installer incomplet".into());
+    }
+    Ok(native)
+}
+
 pub(super) fn install_msi(package: &Path, cache: &Path) -> Result<Installation> {
     let installer = PathBuf::from(env::var_os("SystemRoot").ok_or("Windows absent")?)
-        .join("System32/msiexec.exe");
+        .join("System32")
+        .join("msiexec.exe");
     let log = tempfile::Builder::new()
         .prefix("ACE-install-")
         .suffix(".log")
@@ -69,14 +86,14 @@ pub(super) fn install_msi(package: &Path, cache: &Path) -> Result<Installation> 
     let mut command = Command::new(installer);
     command
         .arg("/i")
-        .arg(package)
+        .arg(installer_path(package)?)
         .args([
             "/qn",
             "/norestart",
             "MSIRESTARTMANAGERCONTROL=DisableShutdown",
         ])
         .arg("/L*v")
-        .arg(log.as_os_str());
+        .arg(installer_path(&log)?);
     match run_installer(
         || command.status().map(|s| s.code().unwrap_or(-1)),
         Duration::from_secs(5),
@@ -101,6 +118,12 @@ pub(super) fn install_msi(package: &Path, cache: &Path) -> Result<Installation> 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn handles_mixed_separators_and_spaces() {
+        let p = installer_path(Path::new(r"C:\Été 1\ACE/Updates\abc\ace-test.msi")).unwrap();
+        assert_eq!(p.as_os_str(), r"C:\Été 1\ACE\Updates\abc\ace-test.msi");
+        assert!(installer_path(Path::new("relative.msi")).is_err());
+    }
 
     #[test]
     fn msi_success_reboot_and_transient_contention() {

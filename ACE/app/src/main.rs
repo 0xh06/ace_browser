@@ -14,6 +14,7 @@ mod self_test;
 mod sharing;
 mod store;
 mod update;
+mod window_state;
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();

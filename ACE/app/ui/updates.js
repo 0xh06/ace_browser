@@ -290,7 +290,7 @@ function updateAction(action, t) {
       if (updateStatus === "ready")
         popup(
           "restart",
-          '<h2>Redémarrer ACE ?</h2><p>Enregistre ton travail. Les onglets privés seront fermés et les téléchargements en cours peuvent être interrompus.</p><button data-do="cancel">Plus tard</button> <button class="primary" data-do="update-confirm">Redémarrer et installer</button>',
+          '<h2>Redémarrer ACE ?</h2><p>Enregistre ton travail dans toutes les fenêtres. ACE fermera les fenêtres de ce profil, y compris les onglets privés. Les téléchargements en cours peuvent être interrompus.</p><button data-do="cancel">Plus tard</button> <button class="primary" data-do="update-confirm">Redémarrer et installer</button>',
         );
       break;
     case "update-confirm":

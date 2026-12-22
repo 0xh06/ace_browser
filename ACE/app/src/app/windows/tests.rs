@@ -1,0 +1,127 @@
+use super::*;
+#[test]
+fn disconnected_monitor_requires_repositioning() {
+    let main = (0, 0, 1920, 1080);
+    let other = (-1600, 0, 1600, 900);
+    assert!(reachable(-1450, 50, 900, &[main, other]));
+    assert!(!reachable(-1450, 50, 900, &[main]));
+    assert!(reachable(-600, 50, 900, &[main]));
+    assert!(!reachable(20, -500, 900, &[main]));
+}
+use tao::platform::{run_return::EventLoopExtRunReturn, windows::EventLoopBuilderExtWindows};
+
+// Run this test alone with ACE_PROFILE pointing at a new, empty test directory.
+// Use the bundled diagnostic document instead of loading an external site.
+#[test]
+#[ignore = "Requires a dedicated ACE_PROFILE and a Windows desktop"]
+fn three_windows_ten_transfers() {
+    let dir = std::path::PathBuf::from(std::env::var_os("ACE_PROFILE").expect("isolated profile"));
+    assert!(!dir.exists());
+    let mut events = EventLoopBuilder::<(u64, Event)>::with_user_event()
+        .with_any_thread(true)
+        .build();
+    let session = crate::profiles::Session::open().unwrap();
+    let db = Database::open().unwrap();
+    let mut desktop = Desktop::new(
+        session,
+        db,
+        json!({"auto_updates":false}),
+        json!({"event":"init","capture":false}),
+        events.create_proxy(),
+        false,
+    )
+    .unwrap();
+    desktop.open_initial(&events).unwrap();
+    let limit = std::time::Instant::now() + Duration::from_secs(45);
+    let mut started = std::collections::HashSet::new();
+    let mut moves = 0;
+    let mut owner = 1;
+    let mut moving = false;
+    let mut finished = false;
+    let mut error = None;
+    events.run_return(|event, target, flow| {
+        *flow = ControlFlow::WaitUntil(limit);
+        if std::time::Instant::now() >= limit {
+            *flow = ControlFlow::Exit;
+            return;
+        }
+        if let TaoEvent::UserEvent((id, event)) = event {
+            let save = matches!(&event,Event::Command(m) if m["action"]=="save");
+            let result = match event {
+                Event::Command(msg) => desktop.command(id, msg, target, flow),
+                event => desktop.handle(id, event, target, flow, None),
+            };
+            if let Err(e) = result {
+                error = Some(e.to_string());
+                *flow = ControlFlow::Exit;
+                return;
+            }
+            if !save {
+                return;
+            }
+            if started.insert(id) {
+                if id == 1 {
+                    desktop.open[&1]
+                        .shell
+                        .evaluate_script("shortcut(78,false);shortcut(78,false)")
+                        .unwrap();
+                }
+                if started.len() == 3 {
+                    desktop.open[&1]
+                        .shell
+                        .evaluate_script("navigate('https://diagnostic.ace.invalid/');act('star')")
+                        .unwrap();
+                }
+                return;
+            }
+            if started.len() != 3 {
+                return;
+            }
+            let views: Vec<u64> = desktop
+                .open
+                .iter()
+                .filter(|(_, w)| !w.routes.is_empty())
+                .map(|(k, _)| *k)
+                .collect();
+            let copies: Vec<u64> = (1..=3)
+                .filter(|&key| {
+                    desktop.state.state(key)["tabs"]
+                        .as_array()
+                        .is_some_and(|tabs| {
+                            tabs.iter()
+                                .any(|t| t["url"] == "https://diagnostic.ace.invalid/")
+                        })
+                })
+                .collect();
+            if views != [owner] || copies != [owner] {
+                return;
+            }
+            if moving {
+                moves += 1;
+            }
+            if moves == 10 {
+                finished = true;
+                *flow = ControlFlow::Exit;
+                return;
+            }
+            let dest = owner % 3 + 1;
+            let script = format!("moveTo(active().id+'/{dest}')");
+            desktop.open[&owner].shell.evaluate_script(&script).unwrap();
+            moving = true;
+            owner = dest;
+        }
+    });
+    assert!(
+        finished,
+        "Windows: {started:?}, moves: {moves}, error: {error:?}"
+    );
+    assert_eq!(desktop.open[&owner].routes.len(), 1);
+    assert_eq!(
+        desktop.db.load().unwrap()["bookmarks"]
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
+    desktop.session.finish();
+}

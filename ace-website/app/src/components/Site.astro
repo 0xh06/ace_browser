@@ -54,6 +54,20 @@ const pages = {
     description: 'ACE ' + version + ' · ' + t('Bêta pour Windows x64', 'Windows x64 beta'),
     sections: [
       [
+        t('Plusieurs fenêtres, les mêmes favoris', 'Multiple windows, shared bookmarks'),
+        t(
+          'Ctrl+N ouvre une fenêtre standard du même profil. Chaque fenêtre garde ses onglets et sa disposition. Les favoris et les réglages communs suivent vos modifications. Pour déplacer une page sans la recharger, faites un clic droit sur son onglet et choisissez « Déplacer vers une autre fenêtre ».',
+          'Ctrl+N opens another window in your current profile. Each window keeps its own tabs and layout. Bookmarks and shared settings stay in sync. Right-click a standard web tab and choose “Déplacer vers une autre fenêtre” to move the page without reloading it.',
+        ),
+      ],
+      [
+        t('Corriger l’erreur MSI 1619', 'Fix for MSI error 1619'),
+        t(
+          'La 0.8.0 corrige un chemin que Windows Installer refusait après le téléchargement. Si votre ancienne version affiche l’erreur 1619, fermez ACE et lancez le nouveau MSI une fois. Gardez la version précédente installée. Les mises à jour suivantes utiliseront le chemin corrigé.',
+          'Version 0.8.0 fixes a path that Windows Installer rejected after downloading an update. If an older version shows error 1619, close ACE and run the new MSI once. Leave the previous version installed. Future updates will use the corrected path.',
+        ),
+      ],
+      [
         t('Retrouver une page ouverte', 'Find an open page'),
         t(
           'Appuyez sur Ctrl+L et saisissez un titre ou une adresse. Les correspondances exactes passent en premier. Chaque page apparaît une seule fois, même si elle figure aussi dans vos favoris et votre historique. Sélectionnez « Onglet ouvert » et appuyez sur Entrée pour y revenir.',
