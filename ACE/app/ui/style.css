@@ -112,17 +112,41 @@ header {
   align-items: center;
   justify-content: space-between;
 }
-#brand {
+.ace-name {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.12em;
   font:
-    bold 20px "Segoe UI Variable Display",
-    "Segoe UI";
-  letter-spacing: -0.7px;
-  gap: 9px;
+    700 1em/1 "Segoe UI Variable Display",
+    "Segoe UI",
+    sans-serif;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.ace-name > span,
+.results h1 > span {
+  text-box: trim-both cap alphabetic;
+}
+.ace-name svg {
+  width: 1.18em;
+  height: 1.18em;
+  margin: 0;
+}
+#brand {
+  font-size: 24px;
   padding: 5px;
 }
-#brand svg {
-  width: 29px;
-  height: 29px;
+.results h1 {
+  gap: 0.26em;
+}
+.tab:has(> .ace-name),
+.bar-engines .item:has(> .ace-name) {
+  gap: 0.28em;
+}
+.tab > .ace-name + span,
+.bar-engines .ace-name + span {
+  text-box: trim-both cap alphabetic;
 }
 #space,
 #plus,
@@ -348,16 +372,8 @@ main {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  font:
-    700 56px/1 "Segoe UI Variable Display",
-    "Segoe UI";
-  letter-spacing: -2.6px;
-  margin: 0 auto 36px;
-}
-.wordmark svg {
-  width: 60px;
-  height: 60px;
+  font-size: 53px;
+  margin: 0 auto 32px;
 }
 .search {
   height: 58px;
@@ -468,11 +484,7 @@ main {
     max-width: 390px;
   }
   .wordmark {
-    font-size: 44px;
-  }
-  .wordmark svg {
-    width: 48px;
-    height: 48px;
+    font-size: 41px;
   }
 }
 @media (max-height: 650px) {
@@ -480,6 +492,7 @@ main {
     padding: 14px 20px 52px;
   }
   .wordmark {
+    font-size: 41px;
     margin-bottom: 16px;
   }
   .search-tools,

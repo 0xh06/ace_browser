@@ -10,6 +10,7 @@ function addressHint() {
   return "Rechercher avec " + engineLabel() + " ou saisir une adresse";
 }
 function providerBadge(key) {
+  if (key === "ace") return mark();
   const name = engineNames[key] || "ACE Search";
   return (
     '<span class="provider-badge" data-provider="' +
@@ -58,9 +59,9 @@ function addressEngines() {
         '" aria-pressed="' +
         (key === s.search_engine) +
         '">' +
-        providerBadge(key) +
+        (key === "ace" ? wordmark() : providerBadge(key)) +
         "<span>" +
-        esc(name) +
+        (key === "ace" ? "Search" : esc(name)) +
         "</span>" +
         (key === s.search_engine ? "<small>Actuel</small>" : "") +
         "</button>",
@@ -82,9 +83,9 @@ function aceSearchPage(t) {
     ? "Résultats fournis par Brave Search API"
     : "Entrée ouvre Brave Search. Tu peux aussi choisir un autre moteur.";
   return (
-    '<div class="page results"><h1>' +
-    mark() +
-    "ACE Search</h1>" +
+    '<div class="page results"><h1 aria-label="ACE Search">' +
+    wordmark() +
+    "<span>Search</span></h1>" +
     '<form id="ace-search" class="search">' +
     icon("search") +
     '<input type="text" autocomplete="off" spellcheck="false" aria-label="Rechercher avec ACE" placeholder="Que cherches-tu ?" value="' +

@@ -68,7 +68,7 @@ Dans **Paramètres → Mises à jour**, tu peux désactiver les vérifications a
 
 - Au premier lancement sur une base existante, ACE vérifie une copie SQLite avant la migration. Une fois la transaction validée, ACE retire la copie temporaire. En cas d’échec, conserve le dossier indiqué, vérifie les droits d’écriture et l’espace libre puis relance ACE. Une copie de secours peut contenir ton historique. Garde-la sur ton PC.
 - Dans **À propos**, vérifie la version de WebView2, la copie active et le journal des mises à jour. **Aperçu du diagnostic** permet de relire le texte avant de le copier, sans le chemin personnel ni les sites visités.
-- La version publique reste la 0.8.0. Les fichiers de test se trouvent dans `ACE/app/release/local-1.0.0/`. Le manifeste de test reste local.
+- La version publique reste la 0.8.0. Les fichiers de test avec le nouveau logo se trouvent dans `ACE/app/release/local-1.0.0-logo/`. Le manifeste de test reste local.
 
 ### Nouveautés de la 0.8.0
 

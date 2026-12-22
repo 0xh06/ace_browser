@@ -17,6 +17,14 @@ for (const lang of ['fr', 'en']) {
       assert.match(html, /<meta name="description" content="[^"]+"/);
       assert.equal(html.match(/<h1\b/g)?.length, 1);
       assert.doesNotMatch(html, /\bZen Browser\b/i);
+      const names = html.match(/<span class="ace-name"[^>]*>.*?<\/span>\s*<\/span>/gs) || [];
+      assert.equal(names.length, route === '' || route === 'download' ? 3 : 2);
+      for (const name of names) {
+        assert.match(name, /aria-label="ACE"/);
+        assert.match(name, /<img[^>]+src="\/ace.svg"/);
+        assert.equal(name.replace(/<[^>]*>/g, '').trim(), 'CE');
+      }
+      assert.doesNotMatch(html, /CE<\/span>\s*<\/span>\s*ACE/);
       for (const [, link] of html.matchAll(/\s(?:href|src)="(\/[^"]*)"/g)) {
         const { pathname } = new URL(link, 'https://example.org');
         const target = join('dist', decodeURIComponent(pathname), pathname.endsWith('/') ? 'index.html' : '');

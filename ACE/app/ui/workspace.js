@@ -156,7 +156,7 @@ function welcome() {
   popup(
     "welcome",
     '<div class="welcome-art">' +
-      mark() +
+      wordmark() +
       "</div><h2>Bienvenue dans ACE</h2><p>Choisis ton moteur de recherche et ton thème. Tu pourras les modifier à tout moment.</p>" +
       setting("Recherche", "search_engine", {
         brave: "Brave Search",

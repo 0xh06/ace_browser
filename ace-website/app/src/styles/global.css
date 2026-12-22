@@ -139,11 +139,8 @@ nav a,
 }
 .logo {
   justify-self: start;
-  gap: 10px;
-  font-size: 30px;
-  font-weight: 700;
+  font-size: 32px;
   line-height: 1;
-  letter-spacing: -1.7px;
 }
 nav {
   gap: clamp(22px, 2.65vw, 46px);
@@ -678,10 +675,9 @@ footer {
   font-size: 15px;
 }
 .foot .logo {
-  font-size: 24px;
-  letter-spacing: -1px;
+  font-size: 27px;
 }
-.foot span {
+.foot > span {
   margin-left: -15px;
   margin-right: auto;
   color: var(--quiet);
@@ -740,8 +736,8 @@ footer {
   max-width: 870px;
   margin-top: 48px;
 }
-.download-body > img {
-  margin: auto;
+.download h1 .ace-name {
+  vertical-align: -0.24em;
 }
 .builds {
   display: grid;
@@ -885,7 +881,7 @@ footer {
     grid-template-columns: 1fr 1fr;
     gap: 16px;
   }
-  .foot span {
+  .foot > span {
     margin: 0;
   }
   .download-body {
@@ -915,13 +911,7 @@ footer {
     width: 90%;
   }
   .logo {
-    font-size: 24px;
-    gap: 7px;
-    letter-spacing: -1px;
-  }
-  .logo img {
-    width: 31px;
-    height: 31px;
+    font-size: 26px;
   }
   .tools {
     gap: 1px;
@@ -1022,10 +1012,6 @@ footer {
   }
   .rail strong {
     font-size: 12px;
-  }
-  .rail strong img {
-    width: 15px;
-    height: 15px;
   }
   .group b {
     margin: 6px 0;

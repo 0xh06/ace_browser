@@ -13,6 +13,11 @@ const esc = (s) =>
 let markId = 0;
 const mark = () =>
   $("#logo").innerHTML.replaceAll("aceCoral", "aceCoral" + ++markId);
+// The icon supplies the A. Keep a single accessible name for the whole logo.
+const wordmark = () =>
+  '<b class="ace-name" role="img" aria-label="ACE">' +
+  mark() +
+  '<span aria-hidden="true">CE</span></b>';
 const paths = {
   window: "M4 5h11v4m4 4v7H4V5m15-3v7M15.5 5.5h7",
   extension:
@@ -163,11 +168,15 @@ pref.onchange = () => {
 };
 function tab(t) {
   const label = t.private ? "Privé · " + t.title : t.title;
+  const searchTitle =
+    !t.private && !t.url && t.view === "search" && t.title === views.search;
   const glyph = t.private
     ? icon("private")
     : t.url
       ? siteImage(bestIcon(t), icon("globe"))
-      : mark();
+      : searchTitle
+        ? wordmark()
+        : mark();
   return (
     '<div class="tab ' +
     (t.id === s.active ? "active " : "") +
@@ -180,7 +189,7 @@ function tab(t) {
     '">' +
     glyph +
     "<span>" +
-    esc(label) +
+    (searchTitle ? "Search" : esc(label)) +
     "</span>" +
     (t.pin ? icon("pin") : "") +
     '<button data-do="close" title="Fermer">' +
@@ -479,8 +488,8 @@ function home(t) {
     '<div class="home">' +
     waves() +
     '<div class="center"><div class="wordmark">' +
-    mark() +
-    "ACE</div>" +
+    wordmark() +
+    "</div>" +
     (t.private
       ? '<p style="text-align:center;color:var(--accent)">' +
         icon("private") +
@@ -1675,7 +1684,7 @@ setInterval(() => {
 document
   .querySelectorAll("[data-icon]")
   .forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
-$("#brand").innerHTML = mark() + "<span>ACE</span>";
+$("#brand").innerHTML = wordmark();
 $("#plus").innerHTML =
   icon("plus") + "<span>Nouvel onglet</span><kbd>Ctrl T</kbd>";
 $("nav").innerHTML =

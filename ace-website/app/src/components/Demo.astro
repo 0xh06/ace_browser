@@ -1,6 +1,7 @@
 ---
 import { locale } from '../data/siteContent';
 import Icon from './Icon.astro';
+import LogoMark from './LogoMark.astro';
 const { t } = locale(Astro.props.lang);
 const items = [
   {
@@ -77,7 +78,7 @@ const names = t(
     <div class="mini">
       <div class="rail">
         <strong>
-          <img src="/ace.svg" width="20" height="20" alt="" /> ACE
+          <LogoMark size={20} />
         </strong>
         <div class="group">
           <b>

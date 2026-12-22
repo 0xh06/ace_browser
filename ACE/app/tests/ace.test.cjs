@@ -338,6 +338,26 @@ test("Suggestions coupées dans les paramètres", async (t) => {
   assert.ok($("#overlay").hidden);
   assert.ok(!messages.some((m) => m.action === "suggest"));
 });
+test("Le logo fournit le A dans la barre latérale, l’accueil et ACE Search", (t) => {
+  const { w, $ } = ui(t, {}, true);
+  function check(selector) {
+    const name = $(selector + " .ace-name");
+    assert.equal(name.getAttribute("aria-label"), "ACE");
+    assert.equal(name.querySelectorAll("svg").length, 1);
+    assert.equal(name.querySelector("span").textContent, "CE");
+  }
+  check("#brand");
+  check(".wordmark");
+  w.act("bar-engines");
+  check('[data-do="bar-engine"][data-val="ace"]');
+  w.act("cancel");
+  w.navigate("ace://search");
+  check(".results h1");
+  check(".tab.active");
+  assert.equal($(".results h1").getAttribute("aria-label"), "ACE Search");
+  w.welcome();
+  check(".welcome-art");
+});
 test("ACE Search sans clé ouvre Brave et propose les cinq moteurs", (t) => {
   const { w, $, messages } = ui(t);
   w.navigate("ace://search");
