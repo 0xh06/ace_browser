@@ -8,6 +8,7 @@ const LOCAL: &[&str] = &[
     "tabs",
     "active",
     "space",
+    "accent",
     "vertical_tabs",
     "sidebar_width",
     "collapsed",
@@ -87,9 +88,22 @@ impl Windows {
         self.write(db, &Value::Null)
     }
     fn write(&self, db: &Database, patch: &Value) -> Result<()> {
-        let mut panes = self.panes.values();
-        let mut state = combine(&self.shared, panes.next().ok_or("Aucune fenêtre")?);
-        state["otherWindows"] = Value::Array(panes.cloned().collect());
+        // Persist the new startup choice for every window in the same transaction.
+        // Inactive windows may have sent their last snapshot before this preference changed.
+        let mut panes = self.panes.values().cloned().map(|mut pane| {
+            if self.shared["restore"] == false {
+                let active = pane["active"].clone();
+                if let Some(tabs) = pane["tabs"].as_array_mut() {
+                    tabs.retain(|t| t["pin"] == true);
+                    if !tabs.iter().any(|t| t["id"] == active) {
+                        pane["active"] = tabs.first().map(|t| t["id"].clone()).unwrap_or(json!(0));
+                    }
+                }
+            }
+            pane
+        });
+        let mut state = combine(&self.shared, &panes.next().ok_or("Aucune fenêtre")?);
+        state["otherWindows"] = Value::Array(panes.collect());
         for key in ["bookmarks", "history"] {
             if patch.get(key).is_none() {
                 state.as_object_mut().unwrap().remove(key);
@@ -200,6 +214,26 @@ impl Windows {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn restore_off_filters_all_windows_at_commit() {
+        let db = Database::init(rusqlite::Connection::open_in_memory().unwrap()).unwrap();
+        let mut windows = Windows::load(
+            json!({"restore":true,"otherWindows":[{"active":2,"tabs":[{"id":2},{"id":3,"pin":true}]}]}),
+        );
+        windows
+            .save(
+                1,
+                &json!({"state":{"restore":false,"tabs":[]},"changed":["restore"]}),
+                &db,
+            )
+            .unwrap();
+        let state = db.load().unwrap();
+        assert_eq!(
+            state["otherWindows"][0]["tabs"],
+            json!([{"id":3,"pin":true}])
+        );
+        assert_eq!(state["otherWindows"][0]["active"], 3);
+    }
     #[test]
     fn interrupted_transfer_cannot_duplicate_a_tab() {
         let db = Database::init(rusqlite::Connection::open_in_memory().unwrap()).unwrap();

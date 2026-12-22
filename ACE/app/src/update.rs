@@ -77,7 +77,9 @@ impl Updater {
 
     pub fn set_automatic(&mut self, enabled: bool) {
         self.automatic = enabled;
-        if !enabled {
+        if enabled && self.discarding() {
+            self.phase = Phase::Checking;
+        } else if !enabled {
             self.phase = match self.phase {
                 Phase::Checking | Phase::Discarding => Phase::Discarding,
                 _ => Phase::Idle,
@@ -90,6 +92,10 @@ impl Updater {
     }
 
     pub fn start(&mut self, proxy: &Proxy, manual: bool) -> bool {
+        if manual && self.discarding() {
+            self.phase = Phase::Checking;
+            return true;
+        }
         if !matches!(self.phase, Phase::Idle) || !(self.automatic || manual) {
             return false;
         }
@@ -119,6 +125,9 @@ impl Updater {
             Ok(None) => json!({"event":"update","status":"current"}),
             Err(detail) => json!({"event":"update","status":"error","detail":detail}),
         };
+        if let Some(version) = check.published {
+            response["version"] = json!(version);
+        }
         response["journal"] = snapshot();
         response
     }
@@ -174,6 +183,16 @@ mod tests {
             published: Some(file.version.clone()),
             result: Ok(Some(file)),
         }
+    }
+
+    #[test]
+    fn reactivating_during_check_keeps_the_verified_result() {
+        let mut updater = Updater::new(true);
+        updater.phase = Phase::Checking;
+        updater.set_automatic(false);
+        updater.set_automatic(true);
+        assert_eq!(updater.checked(downloaded(ready()))["status"], "ready");
+        assert!(updater.can_install(false));
     }
 
     #[test]

@@ -148,6 +148,7 @@ const toast = (text) => {
   timeout = setTimeout(() => ($("#toast").hidden = true), 2800);
 };
 function appearance() {
+  s.accent = s.accents?.[s.space] ?? 0;
   document.documentElement.classList.toggle(
     "light",
     s.theme === "light" || (s.theme === "automatic" && pref.matches),
@@ -1268,7 +1269,7 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault();
     act("reload");
   }
-  if (e.altKey && e.key.startsWith("Arrow")) {
+  if (e.altKey && !e.ctrlKey && ["ArrowLeft", "ArrowRight"].includes(e.key)) {
     act(e.key === "ArrowLeft" ? "back" : "forward");
     e.preventDefault();
   }
@@ -1371,7 +1372,7 @@ document.addEventListener("change", (e) => {
     for (const t of s.tabs) delete t.thumbnail;
   if (k === "auto_updates") {
     send("update-mode", { enable: s.auto_updates });
-    if (s.auto_updates) autoCheck();
+    if (s.auto_updates) autoCheck(true);
   }
   render();
 });
@@ -1482,7 +1483,7 @@ window.aceReceive = (m) => {
     updatesEnabled = !!m.updates && !capture;
     s = restore({ suspend: true, ...m.state });
     if (!braveApi && s.search_engine === "ace") s.search_engine = "brave";
-    seq = Math.max(0, ...s.tabs.map((t) => t.id));
+    seq = s.tabs.reduce((max, t) => Math.max(max, t.id), 0);
     initWindow(m);
     if (m.view === "diagnostic" && capture)
       add(true, "https://diagnostic.ace.invalid/");
@@ -1650,7 +1651,7 @@ window.aceReceive = (m) => {
       strip();
       break;
     case "download":
-      delete t.progress;
+      if (!t.transfers?.size) delete t.progress;
       activity(
         m.ok
           ? "Téléchargement terminé · " + m.name

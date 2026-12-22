@@ -36,6 +36,9 @@ impl Database {
                 let legacy = PathBuf::from(dir).join("ACE/Settings/settings.json");
                 if legacy.is_file() {
                     let mut data: Value = serde_json::from_slice(&std::fs::read(legacy)?)?;
+                    if !data.is_object() {
+                        return Err("Anciennes préférences illisibles. Conserve le fichier settings.json pour la récupération.".into());
+                    }
                     if data.get("theme").is_none() {
                         data["theme"] = json!(if data["dark"] == false {
                             "light"

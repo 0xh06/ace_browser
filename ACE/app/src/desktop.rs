@@ -234,6 +234,7 @@ pub fn attach(view: &WebView, id: u64, policy: &Policy, proxy: Proxy) -> Result<
             )?;
         }
         let p = proxy;
+        let next_download = Cell::new(0_u64);
         core.cast::<ICoreWebView2_4>()?.add_DownloadStarting(
             &DownloadStartingEventHandler::create(Box::new(move |_, args| {
                 if let Some(args) = args {
@@ -241,10 +242,17 @@ pub fn attach(view: &WebView, id: u64, policy: &Policy, proxy: Proxy) -> Result<
                     let p2 = p.clone();
                     let mut tok = 0;
                     let last = Cell::new(-1);
-                    emit(&p, json!({"event":"progress","id":id,"percent":0}));
+                    let transfer = next_download.get() + 1;
+                    next_download.set(transfer);
+                    emit(&p, json!({"event":"progress","id":id,"transfer":transfer,"percent":0}));
                     op.add_BytesReceivedChanged(
                         &BytesReceivedChangedEventHandler::create(Box::new(move |op, _| {
                             if let Some(op) = op {
+                                let mut state = COREWEBVIEW2_DOWNLOAD_STATE::default();
+                                op.State(&mut state)?;
+                                if state != COREWEBVIEW2_DOWNLOAD_STATE_IN_PROGRESS {
+                                    return Ok(());
+                                }
                                 let mut received = 0;
                                 let mut total = 0i64;
                                 op.BytesReceived(&mut received)?;
@@ -255,7 +263,7 @@ pub fn attach(view: &WebView, id: u64, policy: &Policy, proxy: Proxy) -> Result<
                                     0
                                 };
                                 if last.replace(n) != n {
-                                    emit(&p2, json!({"event":"progress","id":id,"percent":n}));
+                                    emit(&p2, json!({"event":"progress","id":id,"transfer":transfer,"percent":n}));
                                 }
                             }
                             Ok(())
@@ -268,9 +276,8 @@ pub fn attach(view: &WebView, id: u64, policy: &Policy, proxy: Proxy) -> Result<
                             if let Some(op) = op {
                                 let mut state = COREWEBVIEW2_DOWNLOAD_STATE::default();
                                 op.State(&mut state)?;
-                                if state != COREWEBVIEW2_DOWNLOAD_STATE_IN_PROGRESS {
-                                    emit(&done, json!({"event":"progress","id":id,"percent":null}));
-                                }
+                                let percent = (state == COREWEBVIEW2_DOWNLOAD_STATE_IN_PROGRESS).then_some(0);
+                                emit(&done, json!({"event":"progress","id":id,"transfer":transfer,"percent":percent}));
                             }
                             Ok(())
                         })),

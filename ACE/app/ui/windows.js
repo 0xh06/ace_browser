@@ -6,6 +6,7 @@ let windowId = 0,
 const localFields = new Set([
   "tabs",
   "space",
+  "accent",
   "active",
   "vertical_tabs",
   "sidebar_width",
@@ -69,6 +70,7 @@ function sharedMessage(m) {
   toolbar();
   if (m.patch.suggestions === "off" && pendingHints) dismiss();
   if ("auto_updates" in m.patch) updateNotice();
+  if (m.patch.restore === true && m.source !== windowId) save();
   if (active().view === "home") {
     const tiles = $(".shortcuts");
     if (tiles) tiles.innerHTML = shortcutTiles(active());
@@ -119,6 +121,17 @@ function moveTo(value) {
 }
 function windowMessage(m) {
   switch (m.event) {
+    case "save-error":
+      for (const [key, previous] of Object.entries(m.baseline)) {
+        if (previous == null) delete sharedBaseline[key];
+        else sharedBaseline[key] = JSON.stringify(previous);
+        delete saved[key];
+      }
+      toast(
+        "Enregistrement impossible. ACE réessaiera à la prochaine modification. " +
+          m.message,
+      );
+      break;
     case "windows":
       windowIds = m.ids;
       toolbar();

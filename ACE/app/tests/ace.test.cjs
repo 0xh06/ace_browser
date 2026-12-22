@@ -121,6 +121,37 @@ test("Thème système et disposition appliqués immédiatement", (t) => {
   assert.equal(last().theme, "automatic");
   assert.equal(last().vertical_tabs, false);
 });
+test("La restauration tolère une session partielle et préserve les espaces des onglets valides", () => {
+  const s = restore({
+    spaces: null,
+    sidebar_width: "inconnue",
+    tabs: [
+      null,
+      { id: 1, space: "Bureau", url: "https://example.org/", live: true },
+      { id: 1, space: "Bureau", url: "https://example.net/" },
+      { id: 3, private: true, space: "Privé" },
+    ],
+  });
+  assert.deepEqual(s.spaces, ["Bureau"]);
+  assert.equal(s.sidebar_width, 244);
+  assert.equal(s.tabs.length, 2);
+  assert.equal(new Set(s.tabs.map((t) => t.id)).size, 2);
+  assert.ok(!s.tabs[0].live);
+  assert.equal(restore({ tabs: {}, spaces: [] }).space, "Personnel");
+});
+test("Désactiver la restauration empêche le retour des onglets ordinaires des autres fenêtres", () => {
+  const s = restore({
+    restore: false,
+    tabs: [
+      { ...fresh(1, "Personnel"), url: "https://example.org/" },
+      { ...fresh(2, "Personnel"), pin: true, url: "https://example.net/" },
+    ],
+  });
+  assert.deepEqual(
+    s.tabs.map((t) => t.id),
+    [2],
+  );
+});
 test("Restauration et épingles", () => {
   let s = restore();
   s.restore = false;
@@ -762,6 +793,35 @@ test("Island respecte le mode privé et signale les téléchargements", (t) => {
   w.act("private");
   assert.ok($("#island").hidden);
 });
+test("Deux téléchargements du même onglet restent indépendants jusqu’au dernier fichier", (t) => {
+  const { w, $, messages } = ui(t);
+  w.navigate("example.org");
+  const progress = (transfer, percent) =>
+    w.aceReceive({ event: "progress", id: 1, transfer, percent });
+  progress(1, 30);
+  progress(2, 74);
+  assert.match($("#island").textContent, /2 téléchargements/);
+  progress(1, null);
+  w.aceReceive({ event: "download", id: 1, name: "un.txt", ok: true });
+  assert.match($("#island").textContent, /74 %/);
+  w.act("new");
+  w.aceReceive({ event: "suspended", id: 1, ok: true });
+  assert.ok(messages.some((m) => m.action === "wake" && m.id === 1));
+  progress(2, null);
+  assert.equal($('#island [data-do="file-progress"]'), null);
+});
+test("Une version de test distingue la version publiée de la copie active", (t) => {
+  const { w, $ } = ui(t, {}, false, true);
+  w.act("about");
+  w.aceReceive({
+    event: "update",
+    status: "current",
+    version: "0.8.0",
+    journal: null,
+  });
+  assert.match($("#update-panel").textContent, /plus récente/);
+  assert.match($("#update-diagnostics").textContent, /0\.8\.0/);
+});
 test("Boost affiche les processus partagés et protège la lecture audio", (t) => {
   const { w, $ } = ui(t);
   w.navigate("example.org");
@@ -869,6 +929,72 @@ test("Un seul profil ne propose ni sélecteur ni création de profil", (t) => {
     "Navigation privée — ACE",
   );
   assert.ok(!messages.some((m) => m.action.includes("profile")));
+});
+test("Un changement de couleur dans un autre espace respecte l’espace courant", (t) => {
+  const { w, $ } = ui(
+    t,
+    {
+      spaces: ["Personnel", "Travail"],
+      space: "Travail",
+      accents: { Personnel: 1, Travail: 2 },
+      accent: 1,
+    },
+    false,
+    false,
+    undefined,
+    { windowId: 2 },
+  );
+  const color = () =>
+    w.document.documentElement.style.getPropertyValue("--accent");
+  assert.equal(color(), "#56bf90");
+  w.aceReceive({
+    event: "shared",
+    source: 1,
+    patch: { accent: 3, accents: { Personnel: 3, Travail: 2 } },
+  });
+  assert.equal(color(), "#56bf90");
+  w.act("space", "0");
+  assert.equal(color(), "#ac89fa");
+  assert.match($("#space").textContent, /Personnel/);
+});
+test("Une seconde fenêtre réutilise la vérification en cours et prend le relais après fermeture", (t) => {
+  const { w, messages } = ui(t, {}, false, true, undefined, {
+    windowId: 2,
+    blankWindow: true,
+  });
+  const checks = () =>
+    messages.filter((m) => m.action === "update-check").length;
+  assert.equal(checks(), 0);
+  w.aceReceive({ event: "windows", ids: [1, 2] });
+  w.autoCheck();
+  assert.equal(checks(), 0);
+  w.aceReceive({ event: "windows", ids: [2] });
+  w.autoCheck();
+  assert.equal(checks(), 1);
+});
+test("Une erreur d’écriture ne fait pas oublier les modifications des favoris", (t) => {
+  const { w, messages } = ui(t, {}, false, false, undefined, { windowId: 1 });
+  w.navigate("https://favori.test/");
+  w.act("star");
+  w.aceReceive({
+    event: "save-error",
+    baseline: { bookmarks: null },
+    message: "Disque plein",
+  });
+  w.save();
+  const retry = messages.findLast((m) => m.action === "save");
+  assert.deepEqual(retry.edits.bookmarks, ["https://favori.test/"]);
+  assert.equal(retry.state.bookmarks[0].url, "https://favori.test/");
+  w.act("star");
+  w.aceReceive({
+    event: "save-error",
+    baseline: { bookmarks: retry.state.bookmarks },
+    message: "Disque plein",
+  });
+  w.save();
+  const removal = messages.findLast((m) => m.action === "save");
+  assert.deepEqual(removal.edits.bookmarks, ["https://favori.test/"]);
+  assert.deepEqual(removal.state.bookmarks, []);
 });
 test("Nouvelle fenêtre standard, moteur partagé et disposition indépendante", (t) => {
   const { w, $, messages, last } = ui(

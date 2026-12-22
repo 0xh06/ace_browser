@@ -407,7 +407,11 @@ function island() {
         file.id +
         '">' +
         icon("download") +
-        (file.progress ? file.progress + " %" : "Téléchargement…") +
+        (file.transfers?.size > 1
+          ? file.transfers.size + " téléchargements"
+          : file.progress
+            ? file.progress + " %"
+            : "Téléchargement…") +
         "</button>"
       : "") +
     (notice ? '<span class="ellipsis">' + esc(notice.text) + "</span>" : "");
@@ -646,7 +650,14 @@ function featureMessage(m) {
       break;
     case "suspended":
       if (t) {
-        if (!m.ok || t === active() || t.id === secondary) {
+        if (
+          !m.ok ||
+          t === active() ||
+          t.id === secondary ||
+          t.playing ||
+          t.loading ||
+          t.progress != null
+        ) {
           t.asleep = false;
           t.used = Date.now();
           if (m.ok) cmd("wake", t);
@@ -676,7 +687,16 @@ function featureMessage(m) {
       break;
     case "progress":
       if (t) {
-        t.progress = m.percent;
+        // Several transfers can share a WebView and complete in any order.
+        const transfers = (t.transfers ??= new Map());
+        if (m.percent == null) transfers.delete(m.transfer);
+        else transfers.set(m.transfer, m.percent);
+        t.progress = transfers.values().next().value;
+        if (t.progress != null && t.asleep) {
+          t.asleep = false;
+          cmd("wake", t);
+          strip();
+        }
         island();
       }
       break;

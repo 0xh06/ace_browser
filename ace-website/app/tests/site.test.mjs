@@ -16,6 +16,8 @@ for (const lang of ['fr', 'en']) {
       assert.match(html, /<title>[^<]+<\/title>/);
       assert.match(html, /<meta name="description" content="[^"]+"/);
       assert.equal(html.match(/<h1\b/g)?.length, 1);
+      const mobile = html.match(/<a class="mobile-download" href="([^"]+)"/)?.[1];
+      assert.equal(mobile, lang === 'fr' ? '/download/' : '/en/download/');
       assert.doesNotMatch(html, /\bZen Browser\b/i);
       const names = html.match(/<span class="ace-name"[^>]*>.*?<\/span>\s*<\/span>/gs) || [];
       assert.equal(names.length, route === '' || route === 'download' ? 3 : 2);

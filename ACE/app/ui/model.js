@@ -163,6 +163,7 @@ function fresh(id, space, priv = false) {
   };
 }
 function restore(raw = {}) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) raw = {};
   const s = {
     theme: "automatic",
     vertical_tabs: false,
@@ -213,20 +214,66 @@ function restore(raw = {}) {
         ),
     )
     .slice(0, 6);
+  for (const key of ["history", "bookmarks"]) {
+    s[key] = (Array.isArray(s[key]) ? s[key] : [])
+      .filter((row) => row && !row.private && web(row.url))
+      .map((row) =>
+        typeof row.title === "string" ? row : { ...row, title: row.url },
+      );
+  }
   pruneIcons(s);
-  s.space = s.spaces.includes(s.space) ? s.space : s.spaces[0];
-  s.sidebar_width = Math.min(360, Math.max(190, s.sidebar_width));
-  const tabs = (s.tabs || []).filter(
-    (t) => !t.private && s.spaces.includes(t.space) && (!t.url || web(t.url)),
+  const validSpace = (name) => typeof name === "string" && name.trim();
+  const spaces = new Set(
+    (Array.isArray(s.spaces) ? s.spaces : []).filter(validSpace),
   );
-  if (!tabs.some((t) => t.space === s.space))
-    tabs.push(fresh(1 + Math.max(0, ...tabs.map((t) => t.id)), s.space));
-  s.tabs = tabs.map((t) => ({
-    ...fresh(t.id, t.space),
-    ...t,
-    view: t.url ? "web" : "home",
-    title: t.url ? t.title : "Nouvel onglet",
-  }));
+  const tabs = (Array.isArray(s.tabs) ? s.tabs : []).filter(
+    (t) =>
+      t &&
+      typeof t === "object" &&
+      !t.private &&
+      !t.pdf &&
+      (s.restore !== false || t.pin === true) &&
+      (!t.url || web(t.url)),
+  );
+  for (const t of tabs) if (validSpace(t.space)) spaces.add(t.space);
+  s.spaces = spaces.size ? [...spaces] : ["Personnel"];
+  s.space = spaces.has(s.space) ? s.space : s.spaces[0];
+  if (!s.accents || typeof s.accents !== "object" || Array.isArray(s.accents))
+    s.accents = { [s.space]: s.accent };
+  s.accent = s.accents[s.space] ?? 0;
+  s.sidebar_width = Number.isFinite(s.sidebar_width)
+    ? Math.min(360, Math.max(190, s.sidebar_width))
+    : 244;
+  // A restored tab never owns a live WebView, a transfer or a thumbnail.
+  let seq = tabs.reduce(
+    (max, t) =>
+      Number.isSafeInteger(t.id) && t.id < 2 ** 48 ? Math.max(max, t.id) : max,
+    0,
+  );
+  const seen = new Set();
+  s.tabs = tabs.map((t) => {
+    const id =
+      Number.isSafeInteger(t.id) &&
+      t.id > 0 &&
+      t.id < 2 ** 48 &&
+      !seen.has(t.id)
+        ? t.id
+        : ++seq;
+    seen.add(id);
+    return {
+      ...fresh(id, spaces.has(t.space) ? t.space : s.space),
+      url: t.url || "",
+      view: t.url ? "web" : "home",
+      title: t.url
+        ? (typeof t.title === "string" && t.title) || t.url
+        : "Nouvel onglet",
+      zoom: Number.isFinite(t.zoom) ? Math.min(2.5, Math.max(0.5, t.zoom)) : 1,
+      group: typeof t.group === "string" ? t.group : "",
+      pin: t.pin === true,
+    };
+  });
+  if (!s.tabs.some((t) => t.space === s.space))
+    s.tabs.push(fresh(++seq, s.space));
   if (!s.tabs.some((t) => t.id === s.active && t.space === s.space))
     s.active = s.tabs.find((t) => t.space === s.space).id;
   return s;

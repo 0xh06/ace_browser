@@ -18,6 +18,9 @@ const links = [
       <LogoMark size={38} />
     </a>
     <nav id="navigation" aria-label={t('Navigation principale', 'Main navigation')}>
+      <a class="mobile-download" href={path('download')} aria-current={route === 'download' ? 'page' : undefined}>
+        {t('Télécharger ACE', 'Download ACE')} <Icon name="down" size={16} />
+      </a>
       {links.map(([title, url]) => (
         <a href={url} aria-current={url === path(route) ? 'page' : undefined}>
           {title}
@@ -73,7 +76,7 @@ const links = [
   menu.addEventListener('click', () => {
     const active = !nav.classList.contains('open');
     open(active);
-    if (active) nav.querySelector('a')?.focus({ preventScroll: true });
+    if (active) Array.from(nav.querySelectorAll('a')).find(link => link.getClientRects().length)?.focus({ preventScroll: true });
   });
   document.addEventListener('click', (event) => {
     if (!menu.contains(event.target as Node)) open(false);
@@ -87,4 +90,5 @@ const links = [
   document.addEventListener('focusin', (event) => {
     if (!event.target || (!nav.contains(event.target as Node) && event.target !== menu)) open(false);
   });
+  matchMedia('(max-width: 880px)').addEventListener('change', () => open(false));
 </script>

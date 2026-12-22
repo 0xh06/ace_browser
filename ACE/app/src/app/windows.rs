@@ -294,7 +294,28 @@ impl Desktop {
             "quit" => self.close(id, false, flow),
             "quit-all" => self.close(id, true, flow),
             "save" => {
-                let patch = self.state.save(id, &msg, &self.db)?;
+                let patch = match self.state.save(id, &msg, &self.db) {
+                    Ok(patch) => patch,
+                    Err(err) => {
+                        // The shell already advanced its diff baseline. Rebase only
+                        // rejected fields, so the next save includes those edits again.
+                        let previous = self.state.state(id);
+                        let mut baseline = json!({});
+                        for key in msg["changed"]
+                            .as_array()
+                            .into_iter()
+                            .flatten()
+                            .filter_map(Value::as_str)
+                        {
+                            baseline[key] = previous[key].clone();
+                        }
+                        send(
+                            &self.open[&id].shell,
+                            &json!({"event":"save-error","baseline":baseline,"message":err.to_string()}),
+                        );
+                        return Ok(());
+                    }
+                };
                 if patch.as_object().is_some_and(|o| !o.is_empty()) {
                     self.broadcast(&json!({"event":"shared","patch":patch,"source":id}));
                 }
@@ -312,9 +333,12 @@ impl Desktop {
             }
             "update-mode" => {
                 let enabled = msg["enable"] == true;
+                let resuming = enabled && self.updater.discarding();
                 self.updater.set_automatic(enabled);
                 if !enabled {
                     self.status(json!({"event":"update","status":"idle"}));
+                } else if resuming {
+                    self.status(json!({"event":"update","status":"checking"}));
                 }
             }
             "update-check" if self.initial["updates"] == true => {

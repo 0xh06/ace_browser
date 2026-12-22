@@ -213,7 +213,12 @@ function updatePanel() {
     checking: "Recherche de mises à jour…",
     downloading:
       "Téléchargement et vérification de la version " + nextVersion + "…",
-    current: "ACE est à jour.",
+    current:
+      nextVersion && nextVersion !== "{{VERSION}}"
+        ? "Cette copie est plus récente que la version publiée (" +
+          nextVersion +
+          ")."
+        : "ACE est à jour.",
     error:
       "Mise à jour impossible. " +
       (updateDetail || "Réessaie ou télécharge ACE depuis le site.") +
@@ -257,8 +262,9 @@ function updateNotice() {
     $("#update-diagnostics").innerHTML = aboutDiagnostics();
   layout();
 }
-function autoCheck() {
+function autoCheck(explicit = false) {
   if (
+    (explicit === true || !windowId || windowIds[0] === windowId) &&
     s?.auto_updates &&
     updatesEnabled &&
     !["ready", "downloading", "checking"].includes(updateStatus)
@@ -281,7 +287,8 @@ window.addEventListener("online", () => {
 
 function startUpdateChecks() {
   if (!updatesEnabled) return;
-  autoCheck();
+  // Only the first window initiates a check. Timers transfer to the next open window.
+  if (windowId <= 1) autoCheck();
   setInterval(autoCheck, 6 * 60 * 60 * 1000);
 }
 
