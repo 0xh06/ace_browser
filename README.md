@@ -20,7 +20,7 @@ Les captures, rapports et journaux de test locaux sont regroupés dans `ACE/app/
 
 ## Lancement
 
-Depuis la 0.4.0, ouvre **À propos** dans le profil principal pour vérifier la mise à jour vers la 0.8.0. Si tu vois l’erreur MSI 1619 ou utilises la 0.3.0 ou une version antérieure, ferme toutes les fenêtres ACE et lance [ACE-0.8.0-x64.msi](https://ace-browser-rho.vercel.app/downloads/ACE-0.8.0-x64.msi) sans désinstaller l’ancienne version. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
+Depuis la 0.4.0, ouvre **À propos** dans le profil principal pour vérifier la mise à jour vers la 1.0.0. Si tu vois l’erreur MSI 1619 ou utilises la 0.3.0 ou une version antérieure, ferme toutes les fenêtres ACE et lance [ACE-1.0.0-x64.msi](https://ace-browser-rho.vercel.app/downloads/ACE-1.0.0-x64.msi) sans désinstaller l’ancienne version. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
 
 Le runtime Microsoft Edge WebView2 est nécessaire. Le MSI et l’exécutable ne portent pas de signature Authenticode. Windows peut afficher un avertissement lors de l’installation initiale.
 
@@ -64,11 +64,12 @@ Dans **Paramètres → Mises à jour**, tu peux désactiver les vérifications a
 | Ctrl+F | Chercher dans la page web qui a le focus |
 | F11 | Basculer en plein écran |
 
-### Version locale 1.0.0
+### Nouveautés de la 1.0.0
 
 - Au premier lancement sur une base existante, ACE vérifie une copie SQLite avant la migration. Une fois la transaction validée, ACE retire la copie temporaire. En cas d’échec, conserve le dossier indiqué, vérifie les droits d’écriture et l’espace libre puis relance ACE. Une copie de secours peut contenir ton historique. Garde-la sur ton PC.
 - Dans **À propos**, vérifie la version de WebView2, la copie active et le journal des mises à jour. **Aperçu du diagnostic** permet de relire le texte avant de le copier, sans le chemin personnel ni les sites visités.
-- La version publique reste la 0.8.0. Les fichiers de test avec le nouveau logo se trouvent dans `ACE/app/release/local-1.0.0-logo/`. Le manifeste de test reste local.
+- Les fenêtres partagent la vérification des mises à jour et appliquent le même choix de restauration des onglets. Chaque espace garde sa couleur.
+- ACE suit séparément plusieurs téléchargements lancés depuis le même onglet. Le logo du navigateur et du site utilise le A de l’icône suivi des lettres CE.
 
 ### Nouveautés de la 0.8.0
 
@@ -151,6 +152,22 @@ cargo run --locked --release -- --view diagnostic --screenshot target/qa/capture
 Le mode `--fetch` conserve un lecteur de texte indépendant du moteur interactif. Le mode `--screenshot` capture la vue demandée, soit l’interface interne, soit la page web seule.
 
 Pour régénérer les icônes Windows et le logo du site à partir de `assets/mark.svg`, lance `npm run icons`.
+
+### Test d’endurance local
+
+Depuis `ACE/app`, lance le test sur un bureau Windows avec WebView2. Il ouvre trois fenêtres masquées et utilise un dossier neuf. Chaque minute, il déplace l’onglet vidéo, soumet une recherche et vérifie un téléchargement de 1 Mio. Il contrôle aussi les onglets et le favori enregistrés dans SQLite. La vidéo est synthétique et la page de résultats est simulée sur le PC.
+
+```powershell
+$previous = $env:ACE_PROFILE
+try {
+    $env:ACE_PROFILE = Join-Path $PWD "target/qa/profils/endurance-$([guid]::NewGuid())"
+    cargo test --locked --release native_endurance -- --ignored --nocapture
+} finally {
+    $env:ACE_PROFILE = $previous
+}
+```
+
+Le contrôle complet dure deux heures. Pour vérifier le démarrage du scénario en quelques secondes, remplace `native_endurance` par `native_rehearsal`. Une ligne du rapport correspond à un cycle vérifié. Le résultat final de Cargo confirme la fin du test.
 
 ## Publier une version Windows
 

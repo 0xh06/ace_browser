@@ -1,4 +1,5 @@
 use super::*;
+mod endurance;
 #[test]
 fn disconnected_monitor_requires_repositioning() {
     let main = (0, 0, 1920, 1080);
