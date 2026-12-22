@@ -184,12 +184,49 @@ function positionHints() {
   const bottom = controls?.matches(".providers,.search-tools")
     ? controls.getBoundingClientRect().bottom
     : r.bottom;
+  const width = Math.min(innerWidth - 16, Math.max(408, r.width));
+  const below = innerHeight - bottom - 14;
+  const above = below < 154 && r.top - 14 > below;
   Object.assign(modal.style, {
-    top: bottom + 6 + "px",
-    left: r.x + "px",
-    width: r.width + "px",
-    maxHeight: Math.max(0, window.innerHeight - bottom - 14) + "px",
+    top: above ? "auto" : bottom + 6 + "px",
+    bottom: above ? innerHeight - r.top + 6 + "px" : "auto",
+    left: Math.max(8, Math.min(r.left, innerWidth - width - 8)) + "px",
+    width: width + "px",
+    maxHeight: Math.max(0, above ? r.top - 14 : below) + "px",
   });
+}
+
+function localHint(h, index, rows) {
+  const u = new URL(h.url);
+  const [label, glyph] = [
+    ["Onglet ouvert", "top"],
+    ["Favori", "star"],
+    ["Historique", "history"],
+  ][h.kind];
+  const detail = u.host + (u.pathname === "/" ? "" : u.pathname);
+  const action = h.tabId ? "select" : "suggestion";
+  const image = s.siteIcons[u.origin];
+  const group = index && rows[index - 1].kind !== h.kind ? " hint-group" : "";
+  return (
+    '<button class="item local-hint' +
+    group +
+    '" data-do="' +
+    action +
+    '" data-val="' +
+    esc(h.tabId || h.url) +
+    '" title="' +
+    esc(h.url) +
+    '">' +
+    siteImage(image, icon(glyph)) +
+    '<span class="hint-copy"><strong dir="auto">' +
+    esc(h.title) +
+    '</strong><small dir="ltr">' +
+    esc(detail) +
+    "</small></span>" +
+    '<span class="hint-type">' +
+    label +
+    "</span></button>"
+  );
 }
 
 function displayHints(hints, remote = []) {
@@ -203,42 +240,18 @@ function displayHints(hints, remote = []) {
     selection >= 0
   )
     return;
-  const options = hints.local.map((h) => {
-    const bookmark = s.bookmarks.some((b) => b.url === h.url);
-    return btn(
-      "suggestion",
-      h.title || h.url,
-      bookmark ? "star" : "history",
-      new URL(h.url).host,
-      h.url,
-    );
-  });
-  if (hints.input === address) {
-    const open = s.tabs.filter(
-      (t) =>
-        t !== active() &&
-        !t.private &&
-        t.space === s.space &&
-        web(t.url) &&
-        (t.title + " " + t.url)
-          .toLocaleLowerCase()
-          .includes(hints.query.toLocaleLowerCase()),
-    );
-    options.unshift(
-      ...open
-        .slice(0, 3)
-        .map((t) =>
-          btn("select", t.title || t.url, "top", "Onglet ouvert", t.id),
-        ),
-    );
-  }
-  for (const q of new Set(remote)) {
-    if (
-      typeof q === "string" &&
-      q.trim() &&
-      q.toLowerCase() !== hints.query.toLowerCase()
-    )
-      options.push(btn("completion", q, "search", "Startpage", q));
+  const options = hints.local.map(localHint);
+  const seen = new Set([
+    hints.query.toLocaleLowerCase(),
+    ...hints.local.map((h) => h.url),
+  ]);
+  for (const item of remote) {
+    if (typeof item !== "string" || !item.trim()) continue;
+    const q = item.trim();
+    const key = addressUrl(q) || q.toLocaleLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    options.push(btn("completion", q, "search", "Startpage", q));
   }
   if (!options.length && hints.input === address) {
     const url = addressUrl(hints.query);
@@ -266,6 +279,24 @@ function displayHints(hints, remote = []) {
     b.setAttribute("aria-selected", "false");
   });
   hints.input.setAttribute("aria-expanded", "true");
+  // A single open match is actionable with Enter. Keep normal search as the
+  // default for ambiguous text, unless the first tab matches exactly.
+  const first = hints.local[0];
+  if (first?.tabId && (first.rank === 0 || hints.local.length === 1))
+    selectHint(0);
+}
+
+function selectHint(index) {
+  selection = index;
+  const rows = modal.querySelectorAll("button");
+  rows.forEach((r, i) => {
+    r.classList.toggle("selected", i === index);
+    if (dialog === "suggest")
+      r.setAttribute("aria-selected", String(i === index));
+  });
+  if (dialog === "suggest")
+    pendingHints.input.setAttribute("aria-activedescendant", rows[index].id);
+  rows[index].scrollIntoView({ block: "nearest" });
 }
 
 function suggestions(input) {
@@ -286,7 +317,7 @@ function suggestions(input) {
     request: ++requestNumber,
   });
   displayHints(hints);
-  if (s.suggestions === "online" && canSuggest(query)) {
+  if (s.suggestions === "online" && selection < 0 && canSuggest(query)) {
     hints.timer = setTimeout(() => {
       if (
         pendingHints === hints &&

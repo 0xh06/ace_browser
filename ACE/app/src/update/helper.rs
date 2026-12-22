@@ -4,8 +4,9 @@ use super::{
         cache, installed, locked, persist_executable, read, replace_portable, retry_sharing,
         worker_lock,
     },
-    manifest::{newer, verify, Signed},
-    msi::{install_msi, Installation},
+    journal::{record, Outcome},
+    manifest::{newer, verify, Manifest, Signed},
+    msi::{install_msi, Installation, InstallerError},
     notice, Ready, CURRENT,
 };
 use crate::store::Result;
@@ -14,7 +15,7 @@ use std::{
     env,
     fs::{self, File},
     io::{Read, Write},
-    path::PathBuf,
+    path::{Path, PathBuf},
     process::{Command, Stdio},
 };
 use windows::Win32::{
@@ -117,11 +118,20 @@ pub fn apply() -> Result<()> {
     let Some(_worker) = worker_lock(&dir)? else {
         return Ok(());
     };
+    record(&cache, Outcome::Waiting, &data.version, None);
+    install(&plan, &data, &cache, &this).inspect_err(|err| {
+        let code = err.downcast_ref::<InstallerError>().and_then(|e| e.code);
+        record(&cache, Outcome::InstallFailed, &data.version, code);
+    })
+}
+
+fn install(plan: &Plan, data: &Manifest, cache: &Path, this: &Path) -> Result<()> {
     wait_for_parent(plan.parent)?;
     let windows = crate::profiles::wait_for_windows()?;
     let current = read(&locked(&plan.target)?)?;
     // A second window may already have installed this exact signed release.
     if data.exe.check(&current).is_ok() {
+        record(cache, Outcome::Installed, &data.version, None);
         return Ok(());
     }
     if current != fs::read(this)? {
@@ -131,7 +141,7 @@ pub fn apply() -> Result<()> {
     let bytes = read(&file)?;
     let installation = if installed(&plan.target) {
         data.msi.check(&bytes)?;
-        install_msi(&plan.package, &cache)?
+        install_msi(&plan.package, cache)?
     } else {
         data.exe.check(&bytes)?;
         replace_portable(&plan.target, &bytes)?;
@@ -141,13 +151,16 @@ pub fn apply() -> Result<()> {
     let _ = fs::remove_file(&plan.package);
     drop(windows);
     if installation == Installation::Reboot {
+        record(cache, Outcome::Reboot, &data.version, None);
         notice("Windows doit redémarrer pour terminer la mise à jour d’ACE. Enregistre ton travail et redémarre le PC quand tu es prêt.",false);
         return Ok(());
     }
     let guard = locked(&plan.target)?;
     data.exe.check(&read(&guard)?).map_err(|_| "La version installée ne correspond pas à la version attendue. Réinstalle ACE depuis le site officiel.")?;
+    record(cache, Outcome::Installed, &data.version, None);
     if plan.restart {
         if let Err(err) = retry_sharing(|| Command::new(&plan.target).spawn()) {
+            record(cache, Outcome::RelaunchFailed, &data.version, None);
             notice(&format!("ACE {} est installé. La relance automatique a échoué. Ouvre ACE manuellement.\n\n{err}",data.version),true);
         }
     }

@@ -8,9 +8,17 @@ const {
   snapshot,
   remember,
   quickSites,
+  localMatches,
 } = require("../ui/model.js");
 const { JSDOM } = require("jsdom");
 const read = (name) => require("fs").readFileSync(name, "utf8");
+function png(size) {
+  const { Resvg } = require("@resvg/resvg-js");
+  const image = new Resvg(read("assets/mark.svg"), {
+    fitTo: { mode: "width", value: size },
+  });
+  return "data:image/png;base64," + image.render().asPng().toString("base64");
+}
 function ui(t, initial = {}, braveApi = false, updates = false, profiles) {
   const messages = [];
   const html = read("ui/index.html")
@@ -21,7 +29,8 @@ function ui(t, initial = {}, braveApi = false, updates = false, profiles) {
     .replace("/*FEATURES*/", () => read("ui/features.js"))
     .replace("/*WORKSPACE*/", () => read("ui/workspace.js"))
     .replace("/*UPDATES*/", () => read("ui/updates.js"))
-    .replace("/*APP*/", () => read("ui/app.js"));
+    .replace("/*APP*/", () => read("ui/app.js"))
+    .replaceAll("{{VERSION}}", require("../package.json").version);
   const { window: w } = new JSDOM(html, {
     runScripts: "dangerously",
     beforeParse(w) {
@@ -398,7 +407,7 @@ test("Icônes locales, navigation, réouverture et suppression de l’historique
   const { w, $, last } = ui(t);
   assert.equal($(".shortcut"), null);
   const url = "https://example.org/docs",
-    icon = "data:image/png;base64,AAAA";
+    icon = png(32);
   w.navigate(url);
   w.aceReceive({ event: "finish", id: 1, url });
   const history = last().history;
@@ -415,6 +424,52 @@ test("Icônes locales, navigation, réouverture et suppression de l’historique
   w.act("confirm");
   w.act("new");
   assert.equal($(".shortcut"), null);
+  assert.deepEqual(last().siteIcons, {});
+});
+test("Un logo HD reste net après le retour tardif de la petite icône", (t) => {
+  const { w, $, last, messages } = ui(t);
+  const url = "https://example.org/",
+    small = png(16),
+    hd = png(96);
+  w.navigate(url);
+  w.aceReceive({ event: "finish", id: 1, url });
+  assert.equal(messages.filter((m) => m.action === "site-icon").length, 1);
+  const event = { event: "icon", id: 1, url };
+  w.aceReceive({ ...event, icon: small });
+  w.aceReceive({ ...event, enhanced: true, url: url + "old", icon: hd });
+  assert.equal(last().siteIcons["https://example.org"], small);
+  w.aceReceive({ ...event, enhanced: true, icon: hd });
+  w.aceReceive({ ...event, icon: small });
+  assert.equal($(".tab img").src, hd);
+  w.act("new");
+  assert.equal($(".shortcut img").src, hd);
+  const reloaded = ui(t, { ...last(), shortcuts: [["Exemple", url]] });
+  assert.equal(reloaded.$(".shortcut img").src, hd);
+  reloaded.$(".shortcut img").dispatchEvent(new reloaded.w.Event("error"));
+  assert.equal(reloaded.$(".badge.initial").textContent, "E");
+});
+test("Les raccourcis changent de résolution entre écrans sans agrandir une icône de 16 px", (t) => {
+  const { w, $ } = ui(t, {
+    shortcuts: [["Exemple", "https://example.org/"]],
+    siteIcons: { "https://example.org": png(16) },
+  });
+  assert.ok($(".badge img"));
+  w.devicePixelRatio = 2;
+  w.dispatchEvent(new w.Event("resize"));
+  assert.equal($(".badge.initial").textContent, "E");
+  w.devicePixelRatio = 1;
+  w.dispatchEvent(new w.Event("resize"));
+  assert.ok($(".badge img"));
+});
+test("Les visites privées ne demandent et ne mémorisent aucun logo HD", (t) => {
+  const url = "https://example.org/";
+  const { w, messages, last } = ui(t, { shortcuts: [["Exemple", url]] });
+  w.act("private");
+  w.navigate(url);
+  const id = messages.findLast((m) => m.action === "open").id;
+  w.aceReceive({ event: "finish", id, url });
+  w.aceReceive({ event: "icon", id, url, icon: png(64) });
+  assert.ok(!messages.some((m) => m.action === "site-icon"));
   assert.deepEqual(last().siteIcons, {});
 });
 test("Une seule épingle manuelle suffit et l’automatisation peut être coupée", (t) => {
@@ -439,6 +494,86 @@ test("Mise à jour au démarrage, notification et redémarrage confirmé", (t) =
   assert.ok(!messages.some((m) => m.action === "update-restart"));
   $("[data-do=update-confirm]").click();
   assert.equal(messages.at(-1).action, "update-restart");
+});
+test("Le diagnostic distingue une vérification réussie du dernier échec MSI et exclut les données personnelles", async (t) => {
+  const { w, $ } = ui(t, {}, false, true);
+  let copy;
+  Object.defineProperty(w.navigator, "clipboard", {
+    value: {
+      writeText: async (text) => {
+        copy = text;
+      },
+    },
+  });
+  w.act("about");
+  w.aceReceive({
+    event: "update",
+    status: "current",
+    detail: "compte secret",
+    journal: [
+      { time: 1234567890, from: "0.6.5", version: "0.6.5", outcome: "current" },
+      {
+        time: 1234567800,
+        from: "0.6.4",
+        version: "0.6.5",
+        outcome: "installFailed",
+        msi: 1618,
+        url: "https://secret.example",
+      },
+      {
+        from: "https://secret.example",
+        version: "secret",
+        outcome: "ready",
+        msi: "secret",
+      },
+      { outcome: "<img src=secret>" },
+    ],
+  });
+  assert.match($("#update-diagnostics").textContent, /MSI 1618/);
+  $("[data-do=update-journal]").click();
+  assert.match($("#dialog").textContent, /autre installation/);
+  $("#dialog [data-do=update-copy]").click();
+  await Promise.resolve();
+  assert.match(copy, /0\.6\.4 → 0\.6\.5 · Échec de l’installation · MSI 1618/);
+  assert.doesNotMatch(copy, /secret|http|<img/);
+});
+test("La restauration du profil conserve les trois onglets, les cinq favoris et le moteur", (t) => {
+  const tabs = [1, 2, 3].map((id) => ({
+    id,
+    title: "Onglet " + id,
+    url: "https://example.test/" + id,
+    space: "Personnel",
+  }));
+  const bookmarks = [1, 2, 3, 4, 5].map((id) => ({
+    title: "Favori " + id,
+    url: "https://example.test/" + id,
+  }));
+  const state = {
+    tabs,
+    bookmarks,
+    active: 1,
+    search_engine: "bing",
+    auto_updates: false,
+  };
+  const { w, last } = ui(t, state);
+  w.save();
+  const saved = last();
+  assert.equal(saved.search_engine, "bing");
+  assert.deepEqual(
+    saved.tabs.map((tab) => tab.url),
+    tabs.map((tab) => tab.url),
+  );
+  const loaded = snapshot(restore(state));
+  assert.deepEqual(loaded.bookmarks, bookmarks);
+  assert.equal(loaded.auto_updates, false);
+});
+test("Un journal endommagé reste consultable et le texte peut être copié à la main", async (t) => {
+  const { w, $ } = ui(t);
+  w.act("about");
+  w.aceReceive({ event: "update", status: "idle", journal: null });
+  w.act("update-copy");
+  await Promise.resolve();
+  assert.match($("#dialog textarea").value, /Journal indisponible/);
 });
 test("Vérification manuelle indépendante du mode automatique", (t) => {
   const { w, $, messages, last } = ui(t, { auto_updates: false }, false, true);
@@ -835,4 +970,157 @@ test("Le menu n’efface rien sans confirmation", (t) => {
   $(".menu-group [data-do=clear]").click();
   assert.equal($("#overlay").className, "clear");
   assert.ok($("#dialog [data-do=confirm]"));
+});
+
+test("La même page ouverte, favorite et visitée donne une seule action Entrée", (t) => {
+  const url = "https://atlas.example/";
+  const { w, $, messages } = ui(t, {
+    bookmarks: [{ title: "Atlas", url: "https://ATLAS.example" }],
+    history: [{ title: "Atlas ancien", url }],
+  });
+  w.navigate(url);
+  w.add();
+  type(w, $("#address"), "atlas");
+  assert.equal($("#dialog").querySelectorAll("button").length, 1);
+  assert.equal($("#dialog [aria-selected=true]").dataset.do, "select");
+  assert.match($("#dialog").textContent, /Onglet ouvert/);
+  $("#address").dispatchEvent(
+    new w.KeyboardEvent("keydown", {
+      key: "Enter",
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+  assert.equal($("#address").value, url);
+  assert.equal(messages.filter((m) => m.action === "open").length, 1);
+});
+test("Titre exact avant résultat partiel et aucune proposition privée ou d’un autre espace", () => {
+  const s = restore({
+    tabs: [
+      fresh(1, "Personnel"),
+      { ...fresh(3, "Travail"), url: "https://atlas.work/" },
+    ],
+    spaces: ["Personnel", "Travail"],
+    active: 1,
+    bookmarks: [
+      { title: "Atlas des oiseaux", url: "https://partial.example/" },
+    ],
+    history: [
+      { title: "Atlas", url: "https://exact.example/" },
+      { title: "Atlas", url: "https://user:secret@hidden.example/" },
+    ],
+  });
+  // A private tab can only be opened after restoration.
+  s.tabs.push({
+    ...fresh(2, "Personnel", true),
+    url: "https://atlas.private/",
+  });
+  assert.deepEqual(
+    localMatches(s, "ATLAS").map((x) => x.url),
+    ["https://exact.example/", "https://partial.example/"],
+  );
+  s.active = 2;
+  assert.deepEqual(localMatches(s, "Atlas"), []);
+});
+test("Échap annule la requête distante sans perdre le texte ni ouvrir un site", async (t) => {
+  const { w, $, messages } = ui(t, { suggestions: "online" });
+  type(w, $("#address"), "oiseaux de mer");
+  $("#address").dispatchEvent(
+    new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+  );
+  await delay();
+  assert.equal($("#address").value, "oiseaux de mer");
+  assert.ok($("#overlay").hidden);
+  assert.ok(!messages.some((m) => ["suggest", "open"].includes(m.action)));
+});
+test("Ctrl+L sélectionne l’adresse et une notification de page ne remplace pas la saisie pendant le choix du moteur", (t) => {
+  const { w, $ } = ui(t);
+  w.navigate("https://example.org/docs");
+  w.aceReceive({ event: "key", code: 76, id: 1, shift: false });
+  const input = $("#address");
+  assert.equal(w.document.activeElement, input);
+  assert.deepEqual(
+    [input.selectionStart, input.selectionEnd],
+    [0, input.value.length],
+  );
+  type(w, input, "vol pour Paris");
+  $("#engine-switch").click();
+  w.aceReceive({ event: "title", id: 1, title: "Page chargée" });
+  $("#dialog [data-val=bing]").click();
+  assert.equal(input.value, "vol pour Paris");
+  assert.equal(w.document.activeElement, input);
+});
+test("Alt+F, tabulation circulaire et retour du focus", (t) => {
+  const { w, $ } = ui(t);
+  const press = (key, opts = {}) =>
+    w.document.activeElement.dispatchEvent(
+      new w.KeyboardEvent("keydown", {
+        key,
+        bubbles: true,
+        cancelable: true,
+        ...opts,
+      }),
+    );
+  press("f", { altKey: true, code: "KeyF" });
+  const buttons = [...$("#dialog").querySelectorAll("button")];
+  assert.ok(buttons.length > 12);
+  for (const b of buttons) {
+    assert.equal(w.document.activeElement, b);
+    press("Tab");
+  }
+  assert.equal(w.document.activeElement, buttons[0]);
+  press("Tab", { shiftKey: true });
+  assert.equal(w.document.activeElement, buttons.at(-1));
+  press("Escape");
+  assert.equal(w.document.activeElement, $("[data-do=menu]"));
+  assert.equal($("#dialog").hasAttribute("aria-modal"), false);
+});
+test("Un refus du lecteur laisse ACE utilisable et F11 peut quitter les deux niveaux", (t) => {
+  const { w, messages, $ } = ui(t);
+  w.navigate("example.org");
+  w.aceReceive({ event: "web-fullscreen", id: 1, enabled: false });
+  assert.ok(!$("body").classList.contains("web-fullscreen"));
+  assert.ok(!messages.some((m) => m.action === "fullscreen"));
+  w.shortcut(122, false);
+  w.aceReceive({ event: "web-fullscreen", id: 1, enabled: true });
+  w.aceReceive({ event: "key", id: 1, code: 122 });
+  w.aceReceive({ event: "web-fullscreen", id: 1, enabled: false });
+  assert.deepEqual(
+    messages.filter((m) => m.action === "fullscreen").map((m) => m.enabled),
+    [true, false],
+  );
+});
+test("Dix cycles vidéo dans le volet secondaire conservent la vue, la lecture et F11", (t) => {
+  const { w, messages, $ } = ui(t);
+  w.navigate("example.org");
+  w.add(false, "https://example.com/");
+  w.act("pair", "1");
+  w.shortcut(122, false);
+  const panes = () =>
+    messages.findLast((m) => m.action === "layout").panes.map((p) => p.id);
+  const before = panes();
+  messages.length = 0;
+  for (let i = 0; i < 10; i++) {
+    w.aceReceive({ event: "web-fullscreen", id: 1, enabled: true });
+    w.aceReceive({ event: "focused", id: 1 });
+    assert.deepEqual(panes(), [1]);
+    w.aceReceive({ event: "key", id: 1, code: 27 });
+    w.aceReceive({ event: "web-fullscreen", id: 1, enabled: false });
+    assert.deepEqual(panes(), before);
+    assert.equal($("#address").value, "https://example.com/");
+  }
+  assert.ok(
+    !messages.some((m) =>
+      [
+        "open",
+        "fullscreen",
+        "media-toggle",
+        "drop",
+        "sleep",
+        "reload",
+      ].includes(m.action),
+    ),
+  );
+  w.shortcut(122, false);
+  assert.equal(messages.at(-1).enabled, false);
 });

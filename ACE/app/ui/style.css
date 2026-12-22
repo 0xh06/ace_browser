@@ -419,7 +419,7 @@ main {
   background: hsl(var(--hue) 72% 91%);
 }
 .badge.has-icon {
-  background: #fff;
+  background: #e3e5ec;
   box-shadow:
     0 2px 8px #0001,
     inset 0 0 0 1px #0001;
@@ -441,7 +441,16 @@ main {
 .badge img {
   height: 28px;
   width: 28px;
+}
+.site-icon {
+  --box: 18px;
+  padding: max(0px, (var(--box) - var(--source-size) / var(--icon-scale)) / 2);
+  box-sizing: border-box;
   object-fit: contain;
+  image-rendering: auto;
+}
+.badge .site-icon {
+  --box: 28px;
 }
 .personalize {
   position: absolute;

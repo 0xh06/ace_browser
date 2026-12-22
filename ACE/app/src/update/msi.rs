@@ -13,6 +13,20 @@ pub(super) enum Installation {
     Reboot,
 }
 
+#[derive(Debug)]
+pub(super) struct InstallerError {
+    pub code: Option<i32>,
+    message: String,
+}
+
+impl std::fmt::Display for InstallerError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl std::error::Error for InstallerError {}
+
 fn run_installer(
     mut run: impl FnMut() -> std::io::Result<i32>,
     delay: Duration,
@@ -33,7 +47,11 @@ fn run_installer(
                     1638 => "Une autre version existe déjà. Vérifie la version dans À propos.",
                     _ => "Vérifie le journal Application de Windows, source MsiInstaller.",
                 };
-                return Err(format!("Windows Installer (MSI {code}) · {detail}").into());
+                return Err(InstallerError {
+                    code: Some(code),
+                    message: format!("Windows Installer (MSI {code}) · {detail}"),
+                }
+                .into());
             }
         }
     }
@@ -71,7 +89,11 @@ pub(super) fn install_msi(package: &Path, cache: &Path) -> Result<Installation> 
                     "Consulte le journal Application de Windows, source MsiInstaller.".to_owned()
                 }
             };
-            Err(format!("{err}\n\n{detail}").into())
+            Err(InstallerError {
+                code: err.downcast_ref::<InstallerError>().and_then(|e| e.code),
+                message: format!("{err}\n\n{detail}"),
+            }
+            .into())
         }
     }
 }
@@ -109,6 +131,10 @@ mod tests {
             .unwrap_err();
             assert_eq!(attempts, if code == 1618 { 4 } else { 1 });
             assert!(err.to_string().contains(&format!("MSI {code}")));
+            assert_eq!(
+                err.downcast_ref::<InstallerError>().unwrap().code,
+                Some(code)
+            );
         }
     }
 }

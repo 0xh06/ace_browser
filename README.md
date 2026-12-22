@@ -20,7 +20,7 @@ Les captures, rapports et journaux de test locaux sont regroupés dans `ACE/app/
 
 ## Lancement
 
-Depuis la 0.4.0, ouvre **À propos** dans le profil principal pour vérifier la mise à jour vers la 0.6.4. Si une ancienne version affiche une erreur ou si tu utilises la 0.3.0 ou une version antérieure, ferme toutes les fenêtres ACE et lance **ACE-0.6.4-x64.msi** sans désinstaller l’ancienne version. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
+Depuis la 0.4.0, ouvre **À propos** dans le profil principal pour vérifier la mise à jour vers la 0.7.0. Si une ancienne version affiche une erreur ou si tu utilises la 0.3.0 ou une version antérieure, ferme toutes les fenêtres ACE et lance **[ACE-0.7.0-x64.msi](https://ace-browser-rho.vercel.app/downloads/ACE-0.7.0-x64.msi)** sans désinstaller l’ancienne version. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
 
 Le runtime Microsoft Edge WebView2 est nécessaire. Le MSI et l’exécutable ne portent pas de signature Authenticode. Windows peut afficher un avertissement lors de l’installation initiale.
 
@@ -41,12 +41,14 @@ Dans **Paramètres → Mises à jour**, tu peux désactiver les vérifications a
 | [helper.rs](ACE/app/src/update/helper.rs) | Attendre la fermeture des fenêtres, installer et relancer ACE |
 | [files.rs](ACE/app/src/update/files.rs) | Gérer les chemins, les verrous et le remplacement de la version portable |
 | [msi.rs](ACE/app/src/update/msi.rs) | Piloter Windows Installer, interpréter les erreurs et conserver le journal en cas d’échec |
+| [journal.rs](ACE/app/src/update/journal.rs) | Conserver les résultats de mise à jour de chaque copie d’ACE |
 
 ## Utilisation
 
 | Commande | Action |
 | --- | --- |
 | Ctrl+L | Saisir une adresse ou une recherche |
+| Alt+F | Ouvrir le menu ACE. Tab et Maj+Tab parcourent les commandes. Échap revient au bouton. |
 | Ctrl+K | Chercher une commande |
 | Alt+clic sur un lien | Ouvrir un aperçu dans ACE Peek |
 | Ctrl+M · Échap | Activer ou quitter ACE Focus |
@@ -60,6 +62,18 @@ Dans **Paramètres → Mises à jour**, tu peux désactiver les vérifications a
 | Ctrl+J | Téléchargements |
 | Ctrl+F | Chercher dans la page web qui a le focus |
 | F11 | Basculer en plein écran |
+
+### Nouveautés de la 0.7.0
+
+- **Recherche.** Les correspondances exactes passent en premier. Une adresse commune aux onglets, aux favoris et à l’historique occupe une seule ligne. La mention « Onglet ouvert » permet de retrouver la page dans l’espace actuel. Entrée active la ligne sélectionnée. Échap annule les suggestions en attente. Les onglets privés restent exclus.
+- **Menu.** Sur une petite fenêtre, la liste défile avec le focus clavier. Les suggestions s’adaptent à la place disponible et la barre d’adresse conserve la saisie pendant le choix du moteur.
+- **Vidéo.** Le plein écran du lecteur masque les autres volets. Échap rétablit la disposition précédente et conserve le mode F11 s’il était actif. F11 permet de quitter les deux niveaux ensemble. Le site doit autoriser le plein écran.
+
+#### Améliorations de la 0.6.5 incluses dans la 0.7.0
+
+- Les raccourcis et leurs onglets partagent l’icône la plus nette disponible. Lors d’une visite normale, ACE peut lire jusqu’à deux icônes déclarées par le site, de même origine, sans identifiants ni redirections. L’accueil utilise le cache local et affiche une initiale si l’image est trop petite pour l’écran. Une nouvelle visite permet d’améliorer les anciennes icônes.
+- Le logo ACE de la fenêtre et de la barre des tâches s’adapte à l’échelle de chaque écran Windows.
+- Dans **À propos**, consulte les versions active et publiée, le type d’installation et le dernier résultat. **Ouvrir le journal** affiche les 16 derniers événements locaux de cette copie d’ACE. **Copier le diagnostic** reprend les versions, le mode d’installation, les dates, les résultats et les codes MSI disponibles. Les chemins locaux, les pages visitées et les noms de comptes en sont exclus. Les anciennes versions ne renseignaient pas ce journal.
 
 ### Nouveautés de la 0.6.4
 

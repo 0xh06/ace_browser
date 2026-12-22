@@ -5,10 +5,10 @@ use crate::{
 use serde_json::{json, Value};
 use std::{collections::HashMap, time::Duration};
 use tao::{
-    dpi::LogicalSize,
+    dpi::{LogicalSize, PhysicalSize},
     event::{Event as TaoEvent, WindowEvent},
     event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy},
-    platform::windows::WindowBuilderExtWindows,
+    platform::windows::{IconExtWindows, WindowBuilderExtWindows, WindowExtWindows},
     window::{Fullscreen, Icon, Window, WindowBuilder},
 };
 use wry::{
@@ -29,6 +29,19 @@ pub fn emit(p: &Proxy, value: Value) {
 }
 fn send(shell: &WebView, data: &Value) {
     let _ = shell.evaluate_script(&format!("window.aceReceive({data})"));
+}
+fn window_icons(window: &Window, scale: f64) {
+    // tauri_winres::set_icon embeds the multi-resolution ICO as resource 32512.
+    let load = |base: f64| {
+        let px = (base * scale).round() as u32;
+        Icon::from_resource(32512, Some(PhysicalSize::new(px, px)))
+    };
+    if let Ok(icon) = load(16.) {
+        window.set_window_icon(Some(icon));
+    }
+    if let Ok(icon) = load(32.) {
+        window.set_taskbar_icon(Some(icon));
+    }
 }
 fn html() -> String {
     use base64::Engine;
@@ -92,7 +105,10 @@ impl Browser {
             }
         }
         if let Err(err) = self.updater.launch(restart) {
-            send(&self.shell, &json!({"event":"update","status":"error"}));
+            send(
+                &self.shell,
+                &json!({"event":"update","status":"error","journal":crate::update::snapshot()}),
+            );
             crate::update::notify_failure("Préparation", err.as_ref());
             return false;
         }
@@ -136,6 +152,12 @@ impl Browser {
             }
             "launch-profile" => {
                 crate::profiles::launch(msg["key"].as_str().ok_or("Profil inconnu")?)?
+            }
+            "site-icon" => {
+                if let Some(view) = self.views.get(&id) {
+                    // Quality enhancement is optional on older WebView2 runtimes.
+                    let _ = engine::site_icon(view, id, url, self.proxy.clone());
+                }
             }
             "picture" => {
                 if let Some(view) = self.views.get(&id) {
@@ -366,6 +388,7 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
         "braveApi": crate::search::configured(),
         "updates": screenshot.is_none() && crate::update::available() && crate::profiles::current().is_empty(),
         "installMode": crate::update::install_mode(),
+        "updateJournal": if screenshot.is_some() { json!([]) } else { crate::update::snapshot() },
         "profiles": crate::profiles::info()?,
         "extensions": extensions,
         "first": state.is_null() && url.is_none() && view.is_none() && screenshot.is_none(),
@@ -387,6 +410,7 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
             icon.height(),
         )?))
         .build(&events)?;
+    window_icons(&window, window.scale_factor());
     let p = proxy.clone();
     let mut context = WebContext::new(Some(store::root()?.join("WebView2")));
     let bootstrap = std::cell::Cell::new(true);
@@ -489,6 +513,10 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
                 }
                 *flow = ControlFlow::ExitWithCode(code);
             }
+            TaoEvent::WindowEvent {
+                event: WindowEvent::ScaleFactorChanged { scale_factor, .. },
+                ..
+            } => window_icons(&browser.window, scale_factor),
             TaoEvent::WindowEvent {
                 event: WindowEvent::Resized(_),
                 ..

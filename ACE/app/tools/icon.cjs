@@ -1,7 +1,8 @@
 const fs = require("fs"),
   { Resvg } = require("@resvg/resvg-js");
 const svg = fs.readFileSync("assets/mark.svg");
-const sizes = [16, 20, 24, 32, 40, 48, 64, 128, 256];
+// Native Windows small and taskbar icons at common monitor scale factors.
+const sizes = [16, 20, 24, 28, 32, 36, 40, 44, 48, 56, 64, 72, 80, 96, 128, 256];
 const header = Buffer.alloc(6 + 16 * sizes.length);
 header.writeUInt16LE(1, 2);
 header.writeUInt16LE(sizes.length, 4);

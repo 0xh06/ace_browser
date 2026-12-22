@@ -1,8 +1,86 @@
+// Read just the PNG header. The cache can contain 16 px icons from older ACE versions.
+function iconSize(data) {
+  if (
+    typeof data !== "string" ||
+    data.length >= 88000 ||
+    !data.startsWith("data:image/png;base64,iVBORw0KGgo")
+  )
+    return 0;
+  try {
+    const header = atob(data.slice(22, 54));
+    const view = new DataView(
+      Uint8Array.from(header, (c) => c.charCodeAt(0)).buffer,
+    );
+    const w = view.getUint32(16),
+      h = view.getUint32(20);
+    return view.getUint32(12) === 0x49484452 && Math.max(w, h) <= 1024
+      ? Math.min(w, h)
+      : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function siteImage(data, fallback) {
+  const size = iconSize(data);
+  if (size < 12) return fallback;
+  return (
+    '<img class="site-icon" style="--source-size:' +
+    size +
+    'px" alt="" src="' +
+    esc(data) +
+    '">' +
+    "<span hidden>" +
+    fallback +
+    "</span>"
+  );
+}
+
+document.addEventListener(
+  "error",
+  (e) => {
+    if (!e.target.classList?.contains("site-icon")) return;
+    const badge = e.target.closest(".badge");
+    if (badge) badge.classList.replace("has-icon", "initial");
+    const fallback = e.target.nextElementSibling;
+    if (fallback) e.target.replaceWith(...fallback.childNodes);
+    fallback?.remove();
+  },
+  true,
+);
+
+let iconRatio = 1;
+function iconScale() {
+  iconRatio = Math.max(1, window.devicePixelRatio || 1);
+  document.documentElement.style.setProperty("--icon-scale", iconRatio);
+}
+iconScale();
+window.addEventListener("resize", () => {
+  const previous = iconRatio;
+  iconScale();
+  const tiles = $(".shortcuts");
+  if (previous !== iconRatio && tiles && s)
+    tiles.innerHTML = shortcutTiles(active());
+});
+
+function bestIcon(t) {
+  const saved = !t.private && web(t.url) && s.siteIcons[new URL(t.url).origin];
+  return iconSize(saved) > iconSize(t.icon) ? saved : t.icon;
+}
+
+function requestSiteIcon(t) {
+  if (t.private || !web(t.url) || iconSize(bestIcon(t)) >= 96) return;
+  const origin = new URL(t.url).origin;
+  if (quickSites(s).some(([, url]) => new URL(url).origin === origin))
+    cmd("site-icon", t, { url: t.url });
+}
+
 function shortcutTiles(t) {
   return quickSites(s, t.private)
     .map(([name, url]) => {
       const origin = new URL(url).origin;
-      const image = t.private ? null : s.siteIcons[origin];
+      const stored = t.private ? null : s.siteIcons[origin];
+      const image = iconSize(stored) >= 16 * iconRatio ? stored : null;
       const hue = Array.from(origin).reduce(
         (n, c) => (n * 31 + c.charCodeAt(0)) % 360,
         0,
@@ -18,9 +96,7 @@ function shortcutTiles(t) {
         '" style="--hue:' +
         hue +
         '">' +
-        (image
-          ? '<img src="' + esc(image) + '" alt="">'
-          : esc(Array.from(name)[0].toLocaleUpperCase())) +
+        siteImage(image, esc(Array.from(name)[0].toLocaleUpperCase())) +
         "</div><span>" +
         esc(name) +
         "</span></button>"
@@ -34,8 +110,8 @@ function refreshSites(t) {
   pruneIcons(s);
   const origin = new URL(t.url).origin;
   if (
-    t.icon?.startsWith("data:image/png;base64,") &&
-    t.icon.length < 88000 &&
+    iconSize(t.icon) >= 12 &&
+    iconSize(t.icon) >= iconSize(s.siteIcons[origin]) &&
     quickSites(s).some(([, url]) => new URL(url).origin === origin)
   ) {
     s.siteIcons[origin] = t.icon;

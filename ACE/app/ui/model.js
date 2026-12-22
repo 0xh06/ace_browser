@@ -111,19 +111,42 @@ function canSuggest(q) {
   );
 }
 function localMatches(s, query) {
-  const q = query.toLocaleLowerCase();
-  const seen = new Set();
-  return [...s.bookmarks, ...s.history]
-    .filter((h) => {
-      if (
-        !web(h.url) ||
-        seen.has(h.url) ||
-        !(h.url + " " + h.title).toLocaleLowerCase().includes(q)
+  const q = query.trim().toLocaleLowerCase();
+  if (!q || s.tabs.find((t) => t.id === s.active)?.private) return [];
+  const targetUrl = addressUrl(query);
+  // Keep the preferred action even if only the title in another source matches.
+  const matches = new Map();
+  const sources = [
+    s.tabs.filter((t) => t.id !== s.active && t.space === s.space),
+    s.bookmarks,
+    s.history,
+  ];
+  for (const [kind, items] of sources.entries()) {
+    for (const item of items) {
+      if (item.private || !web(item.url)) continue;
+      const u = new URL(item.url);
+      if (u.username || u.password) continue;
+      const title = (item.title || u.host).trim();
+      const entry = matches.get(u.href) || {
+        url: u.href,
+        title,
+        kind,
+        tabId: kind === 0 ? item.id : null,
+        rank: 2,
+      };
+      const name = title.toLocaleLowerCase();
+      if (targetUrl === u.href || q === name) entry.rank = 0;
+      else if (
+        entry.rank > 1 &&
+        (name.includes(q) || u.href.toLocaleLowerCase().includes(q))
       )
-        return false;
-      seen.add(h.url);
-      return true;
-    })
+        entry.rank = 1;
+      matches.set(u.href, entry);
+    }
+  }
+  return [...matches.values()]
+    .filter((entry) => entry.rank < 2)
+    .sort((a, b) => a.rank - b.rank || a.kind - b.kind)
     .slice(0, 6);
 }
 function fresh(id, space, priv = false) {
@@ -269,6 +292,7 @@ if (typeof module !== "undefined")
   module.exports = {
     web,
     canSuggest,
+    localMatches,
     quickSites,
     target,
     fresh,

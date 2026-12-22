@@ -2,7 +2,7 @@
 use super::{
     files::{cache, installed},
     manifest::{newer, verify, Signed},
-    Ready, CURRENT,
+    CheckResult, Ready, CURRENT,
 };
 use crate::{
     app::{emit, Event, Proxy},
@@ -34,7 +34,7 @@ fn get(client: &reqwest::blocking::Client, name: &str, limit: u64) -> Result<Vec
     Ok(data)
 }
 
-fn check(p: &Proxy) -> Result<Option<Ready>> {
+fn check(p: &Proxy, published: &mut Option<String>) -> Result<Option<Ready>> {
     let client = reqwest::blocking::Client::builder()
         .https_only(true)
         .redirect(reqwest::redirect::Policy::none())
@@ -45,6 +45,7 @@ fn check(p: &Proxy) -> Result<Option<Ready>> {
         .map_err(|e| format!("Catalogue des mises à jour inaccessible. {e}"))?;
     let signed: Signed = serde_json::from_slice(&payload)?;
     let data = verify(&signed)?;
+    *published = Some(data.version.clone());
     if !newer(&data.version, CURRENT)? {
         return Ok(None);
     }
@@ -77,7 +78,8 @@ fn check(p: &Proxy) -> Result<Option<Ready>> {
 
 pub(super) fn start(proxy: Proxy) {
     std::thread::spawn(move || {
-        let result = check(&proxy).map_err(|err| err.to_string());
-        let _ = proxy.send_event(Event::Checked(result));
+        let mut published = None;
+        let result = check(&proxy, &mut published).map_err(|err| err.to_string());
+        let _ = proxy.send_event(Event::Checked(CheckResult { published, result }));
     });
 }

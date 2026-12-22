@@ -2,11 +2,14 @@
 mod download;
 mod files;
 mod helper;
+mod journal;
 mod manifest;
 mod msi;
 
 use crate::app::Proxy;
 pub use helper::apply;
+pub use journal::snapshot;
+use journal::Outcome;
 use manifest::Signed;
 use serde_json::{json, Value};
 use std::env;
@@ -46,7 +49,11 @@ pub struct Ready {
     file: tempfile::NamedTempFile,
 }
 
-pub type CheckResult = std::result::Result<Option<Ready>, String>;
+pub struct CheckResult {
+    // Only set after verification of the release manifest.
+    published: Option<String>,
+    result: std::result::Result<Option<Ready>, String>,
+}
 
 enum Phase {
     Idle,
@@ -91,12 +98,19 @@ impl Updater {
         true
     }
 
-    pub fn checked(&mut self, result: CheckResult) -> Value {
+    pub fn checked(&mut self, check: CheckResult) -> Value {
         let previous = std::mem::replace(&mut self.phase, Phase::Idle);
         if matches!(previous, Phase::Discarding) {
             return json!({"event":"update","status":"idle"});
         }
-        match result {
+        let outcome = match &check.result {
+            Ok(Some(_)) => Outcome::Ready,
+            Ok(None) => Outcome::Current,
+            Err(_) if check.published.is_some() => Outcome::DownloadFailed,
+            Err(_) => Outcome::CheckFailed,
+        };
+        journal::browser_record(outcome, check.published.as_deref());
+        let mut response = match check.result {
             Ok(Some(ready)) => {
                 let status = json!({"event":"update","status":"ready","version":ready.version});
                 self.phase = Phase::Ready(ready);
@@ -104,7 +118,9 @@ impl Updater {
             }
             Ok(None) => json!({"event":"update","status":"current"}),
             Err(detail) => json!({"event":"update","status":"error","detail":detail}),
-        }
+        };
+        response["journal"] = snapshot();
+        response
     }
 
     pub fn can_install(&self, restart: bool) -> bool {
@@ -115,7 +131,10 @@ impl Updater {
         let Phase::Ready(ready) = std::mem::replace(&mut self.phase, Phase::Idle) else {
             return Err("Aucune mise à jour prête.".into());
         };
-        ready.launch(restart)
+        let version = ready.version.clone();
+        ready.launch(restart).inspect_err(|_| {
+            journal::browser_record(Outcome::PreparationFailed, Some(&version));
+        })
     }
 }
 
@@ -150,6 +169,12 @@ mod tests {
             file: tempfile::NamedTempFile::new().unwrap(),
         }
     }
+    fn downloaded(file: Ready) -> CheckResult {
+        CheckResult {
+            published: Some(file.version.clone()),
+            result: Ok(Some(file)),
+        }
+    }
 
     #[test]
     fn disabling_discards_a_late_download() {
@@ -159,7 +184,7 @@ mod tests {
         assert!(updater.discarding());
         let file = ready();
         let path = file.file.path().to_owned();
-        assert_eq!(updater.checked(Ok(Some(file)))["status"], "idle");
+        assert_eq!(updater.checked(downloaded(file))["status"], "idle");
         assert!(!path.exists());
         assert!(!updater.can_install(true));
     }
@@ -167,7 +192,7 @@ mod tests {
     #[test]
     fn manual_download_requires_an_explicit_restart() {
         let mut updater = Updater::new(false);
-        assert_eq!(updater.checked(Ok(Some(ready())))["status"], "ready");
+        assert_eq!(updater.checked(downloaded(ready()))["status"], "ready");
         assert!(!updater.can_install(false));
         assert!(updater.can_install(true));
         updater.set_automatic(true);

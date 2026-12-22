@@ -17,6 +17,48 @@ pub fn allowed(s: &str) -> bool {
     url::Url::parse(s).is_ok_and(|u| matches!(u.scheme(), "https" | "http") && u.host().is_some())
 }
 
+// ExecuteScript does not await promises. Ask this WebView alone for the
+// rasterized result, without exposing an IPC channel to the page.
+pub fn site_icon(view: &WebView, id: u64, url: &str, proxy: Proxy) -> Result<()> {
+    let core = view.webview();
+    let mut uri = windows::core::PWSTR::null();
+    unsafe { core.Source(&mut uri)? };
+    let source = take_pwstr(uri);
+    if source != url || !allowed(url) {
+        return Ok(());
+    }
+    let params = json!({
+        "expression":include_str!("../ui/site-icon.js"),
+        "returnByValue":true, "awaitPromise":true, "silent":true, "timeout":5000
+    });
+    let callback = CallDevToolsProtocolMethodCompletedHandler::create(Box::new(
+        move |status, raw| {
+            if status.is_ok() && raw.len() < 89000 {
+                if let Ok(result) = serde_json::from_str::<serde_json::Value>(&raw) {
+                    if let Some(icon) = result["result"]["value"]
+                        .as_str()
+                        .filter(|s| s.len() < 88000 && s.starts_with("data:image/png;base64,"))
+                    {
+                        emit(
+                            &proxy,
+                            json!({"event":"icon","id":id,"url":source,"icon":icon,"enhanced":true}),
+                        );
+                    }
+                }
+            }
+            Ok(())
+        },
+    ));
+    unsafe {
+        core.CallDevToolsProtocolMethod(
+            windows::core::w!("Runtime.evaluate"),
+            &HSTRING::from(params.to_string()),
+            &callback,
+        )?;
+    }
+    Ok(())
+}
+
 pub struct Options<'a> {
     pub private: bool,
     pub diagnostic: bool,
@@ -215,6 +257,7 @@ pub fn create(
                         // Ctrl+F stays native, including the empty result case.
                         if key == 122
                             || key == 27
+                            || (alt && !ctrl && key == 70)
                             || (ctrl
                                 && !alt
                                 && matches!(

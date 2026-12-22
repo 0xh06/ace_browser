@@ -398,10 +398,14 @@ function aceMenu() {
   );
   modal.setAttribute("role", "dialog");
   modal.setAttribute("aria-label", "Menu ACE");
+  modal.setAttribute("aria-modal", "true");
   $('[data-do="menu"]').setAttribute("aria-expanded", "true");
+  positionMenu();
+  modal.scrollTop = 0;
+}
+function positionMenu() {
   overlay.style.setProperty(
     "--menu-top",
     Math.max(6, $("#toolbar").getBoundingClientRect().bottom + 4) + "px",
   );
-  modal.scrollTop = 0;
 }

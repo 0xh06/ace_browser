@@ -1,4 +1,55 @@
 /* ACE • surfaces and workspace */
+#update-diagnostics {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px 20px 8px;
+  margin-bottom: 8px;
+}
+.version-grid,
+.diagnostic-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.version-grid {
+  padding-bottom: 16px;
+}
+.version-grid > div {
+  flex: 1 1 auto;
+}
+.version-grid strong,
+.update-result > div {
+  display: block;
+  margin-top: 4px;
+}
+.version-grid strong {
+  font-size: 1.08rem;
+}
+.update-result,
+.diagnostic-actions {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.diagnostic-actions {
+  padding: 6px 0 0;
+  gap: 4px;
+}
+.diagnostic-actions .item {
+  width: auto;
+}
+.journal #dialog {
+  padding: 20px;
+}
+.journal textarea {
+  width: 100%;
+  min-height: 140px;
+  background: var(--base);
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+}
 body.web-fullscreen {
   background: #000;
 }
@@ -760,6 +811,54 @@ aside header :is(#collapse, #top-tabs) {
 .suggest .item.selected {
   background: var(--tint);
 }
+.suggest .local-hint {
+  padding: 8px 12px;
+  gap: 12px;
+  border-radius: 11px;
+}
+.local-hint .hint-copy strong,
+.local-hint .hint-copy small {
+  display: block;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.local-hint .hint-copy strong {
+  font-weight: 550;
+}
+.local-hint .hint-copy small {
+  margin-top: 1px;
+  font-size: 12px;
+  color: var(--mute);
+}
+.local-hint .hint-type {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--mute);
+  font-size: 12px;
+}
+.local-hint[data-do="select"] .hint-type {
+  color: color-mix(in srgb, var(--accent) 55%, var(--ink));
+  font-weight: 600;
+}
+.local-hint.selected .hint-type:after {
+  content: "↵";
+  font-size: 15px;
+}
+.hint-group,
+.local-hint + [data-do="completion"] {
+  margin-top: 9px;
+  position: relative;
+}
+.hint-group::before,
+.local-hint + [data-do="completion"]::before {
+  content: "";
+  position: absolute;
+  inset: -5px 12px auto;
+  border-top: 1px solid var(--line);
+}
 .horizontal #caption {
   height: 42px;
 }
@@ -890,8 +989,21 @@ body:is(.focus-mode, .web-fullscreen) #caption {
   padding: var(--menu-top, 60px) 9px 10px;
   background: #0002;
 }
+body:has(#overlay.menu:not([hidden])) #caption {
+  z-index: 5;
+}
+#overlay.menu button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 78%, var(--ink));
+  outline-offset: -3px;
+}
+#overlay.menu button {
+  scroll-margin-block: 8px;
+}
 #overlay.menu #dialog {
   width: min(400px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
   border-radius: 21px;
   padding: 12px;
   background: var(--side);

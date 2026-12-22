@@ -165,11 +165,9 @@ function tab(t) {
   const label = t.private ? "Privé · " + t.title : t.title;
   const glyph = t.private
     ? icon("private")
-    : t.icon
-      ? '<img alt="" src="' + esc(t.icon) + '">'
-      : t.url
-        ? icon("globe")
-        : mark();
+    : t.url
+      ? siteImage(bestIcon(t), icon("globe"))
+      : mark();
   return (
     '<div class="tab ' +
     (t.id === s.active ? "active " : "") +
@@ -231,7 +229,8 @@ function toolbar() {
   document.body.classList.toggle("loading", !!t.loading);
   const current =
     t.view === "web" ? t.url : t.view === "home" ? "" : "ace://" + t.view;
-  if (document.activeElement !== address) address.value = current;
+  if (document.activeElement !== address && dialog !== "bar-engines")
+    address.value = current;
   refreshAddress();
   for (const k of ["back", "forward"])
     $("[data-do=" + k + "]").disabled = !t[k];
@@ -671,12 +670,11 @@ function page(t) {
   if (t.view === "settings") html = settings();
   if (t.view === "about")
     html =
-      "<p>ACE · Version {{VERSION}}</p>" +
+      '<section id="update-diagnostics">' +
+      aboutDiagnostics() +
+      "</section>" +
       (installMode
-        ? "<p>" +
-          esc(installMode) +
-          "</p>" +
-          btn(
+        ? btn(
             "show-executable",
             "Afficher cette copie d’ACE dans son dossier",
             "folder",
@@ -729,6 +727,7 @@ function dismiss() {
   cancelHints();
   modal.removeAttribute("role");
   modal.removeAttribute("aria-label");
+  modal.removeAttribute("aria-modal");
   dialog = "";
   overlay.hidden = true;
   modal.innerHTML = "";
@@ -1116,7 +1115,12 @@ function shortcut(k, shift) {
   const t = active();
   if (fullscreenOwner && ![187, 189, 48, 107, 109].includes(k)) {
     setWebFullscreen(fullscreenOwner, false, true);
-    if (k === 27 || k === 122) return true;
+    if (k === 27 || (k === 122 && !browserFullscreen)) return true;
+  }
+  if (k === 70) {
+    screenFocus(false);
+    act("menu");
+    return true;
   }
   if (k === 27) {
     if (side) closeSide();
@@ -1171,24 +1175,33 @@ function shortcut(k, shift) {
 }
 document.addEventListener("keydown", (e) => {
   if (!s || e.isComposing) return;
+  if (e.altKey && !e.ctrlKey && e.code === "KeyF") {
+    e.preventDefault();
+    if (!e.repeat) shortcut(70, false);
+    return;
+  }
   if (
     dialog === "menu" &&
-    ["ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)
+    ["Tab", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key) &&
+    !e.ctrlKey &&
+    !e.altKey
   ) {
     const items = Array.from(modal.querySelectorAll("button:not(:disabled)"));
     const index = items.indexOf(document.activeElement),
       n = items.length;
+    const forward = e.key === "Tab" ? !e.shiftKey : e.key === "ArrowDown";
     items[
       e.key === "Home"
         ? 0
         : e.key === "End"
           ? n - 1
-          : (index + (e.key === "ArrowDown" ? 1 : -1) + n) % n
+          : (index + (forward ? 1 : -1) + n) % n
     ]?.focus();
     e.preventDefault();
     return;
   }
   if (dialog === "menu" && e.key === "Escape") {
+    e.preventDefault();
     dismiss();
     $('[data-do="menu"]').focus();
     return;
@@ -1215,7 +1228,7 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (
-    (e.key === "F11" || (e.ctrlKey && !e.altKey)) &&
+    (e.key === "F11" || (e.ctrlKey && !e.altKey && e.keyCode !== 70)) &&
     shortcut(e.keyCode, e.shiftKey)
   ) {
     e.preventDefault();
@@ -1233,22 +1246,12 @@ document.addEventListener("keydown", (e) => {
     const rows = Array.from(modal.querySelectorAll("button"));
     if (rows.length && ["ArrowUp", "ArrowDown"].includes(e.key)) {
       e.preventDefault();
-      selection =
+      selectHint(
         selection === -1 && e.key === "ArrowUp"
           ? rows.length - 1
           : (selection + (e.key === "ArrowDown" ? 1 : -1) + rows.length) %
-            rows.length;
-      rows.forEach((r, i) => r.classList.toggle("selected", i === selection));
-      if (dialog === "suggest") {
-        rows.forEach((r, i) =>
-          r.setAttribute("aria-selected", String(i === selection)),
-        );
-        pendingHints.input.setAttribute(
-          "aria-activedescendant",
-          rows[selection].id,
-        );
-      }
-      rows[selection].scrollIntoView({ block: "nearest" });
+              rows.length,
+      );
     }
     if (e.key === "Enter" && (selection >= 0 || dialog === "palette")) {
       e.preventDefault();
@@ -1363,6 +1366,7 @@ document.addEventListener("focusout", (e) => {
 window.addEventListener("resize", () => {
   if (s) address.placeholder = addressHint();
   if (fullscreenOwner) layout();
+  if (dialog === "menu") positionMenu();
   if (dialog === "suggest") positionHints();
 });
 main.addEventListener("scroll", () => {
@@ -1437,6 +1441,7 @@ window.aceReceive = (m) => {
     braveApi = !!m.braveApi;
     capture = m.capture;
     installMode = m.installMode || "";
+    updateJournal = m.updateJournal === undefined ? [] : m.updateJournal;
     personalWall = m.wallpaper || "";
     if (m.profiles) profiles = m.profiles;
     extensionsActive = !!m.extensions;
@@ -1466,6 +1471,13 @@ window.aceReceive = (m) => {
   if (m.event === "web-fullscreen") {
     setWebFullscreen(m.id, m.enabled);
     return;
+  }
+  if (fullscreenOwner && (m.event === "key" || m.event === "focused")) {
+    if (m.id !== fullscreenOwner || m.event === "focused") return;
+    if (m.code === 27 || m.code === 122) {
+      shortcut(m.code, m.shift);
+      return;
+    }
   }
   if (
     fullscreenOwner === m.id &&
@@ -1534,6 +1546,12 @@ window.aceReceive = (m) => {
       save();
       break;
     case "location":
+      if (
+        web(t.url) &&
+        web(m.url) &&
+        new URL(t.url).origin !== new URL(m.url).origin
+      )
+        t.icon = "";
       t.url = m.url;
       t.back = m.back;
       t.forward = m.forward;
@@ -1555,6 +1573,7 @@ window.aceReceive = (m) => {
       t.loading = false;
       remember(s, t);
       refreshSites(t);
+      requestSiteIcon(t);
       if (t === active() && !t.private) {
         if (s.previews && !s.saver)
           setTimeout(() => {
@@ -1575,16 +1594,18 @@ window.aceReceive = (m) => {
       break;
     case "icon":
       if (
+        t.private ||
+        iconSize(m.icon) < 12 ||
+        iconSize(m.icon) < iconSize(t.icon) ||
+        (m.enhanced && m.url !== t.url) ||
         !web(m.url) ||
         !web(t.url) ||
         new URL(m.url).origin !== new URL(t.url).origin
       )
         break;
       t.icon = m.icon;
-      if (!t.private) {
-        refreshSites(t);
-        save();
-      }
+      refreshSites(t);
+      save();
       strip();
       break;
     case "download":
