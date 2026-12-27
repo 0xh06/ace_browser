@@ -167,7 +167,7 @@ try {
 }
 ```
 
-Le contrôle complet dure deux heures. Pour vérifier le démarrage du scénario en quelques secondes, remplace `native_endurance` par `native_rehearsal`. Une ligne du rapport correspond à un cycle vérifié. Le résultat final de Cargo confirme la fin du test.
+Le contrôle complet effectue 120 cycles d’une minute hors veille. Après un retard, le cycle suivant dispose toujours d’une minute complète. Pour un essai de quatre cycles de cinq secondes, remplace `native_endurance` par `native_rehearsal`. Une ligne du rapport correspond à un cycle vérifié. Le résultat final de Cargo confirme la fin du test.
 
 ## Publier une version Windows
 
