@@ -203,3 +203,86 @@ fn exercise(total_cycles: u64, period: u64) {
     assert!(finished);
     desktop.session.finish();
 }
+
+#[test]
+#[ignore = "Requires an isolated ACE_PROFILE and a Windows desktop"]
+fn download_pause_resume() {
+    use std::{
+        io::{Read, Write},
+        net::TcpListener,
+    };
+    let dir = std::path::PathBuf::from(std::env::var_os("ACE_PROFILE").expect("isolated profile"));
+    assert!(dir.is_absolute() && !dir.exists());
+    let server = TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}/fixture.txt", server.local_addr().unwrap());
+    let worker = std::thread::spawn(move || {
+        let (mut stream, _) = server.accept().unwrap();
+        let mut request = [0; 4096];
+        assert!(stream.read(&mut request).unwrap() > 0);
+        stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Disposition: attachment; filename=fixture.txt\r\nContent-Length: 2097152\r\nConnection: close\r\n\r\n").unwrap();
+        for _ in 0..128 {
+            stream.write_all(&[b'A'; 16384]).unwrap();
+            std::thread::sleep(Duration::from_millis(22));
+        }
+    });
+    let mut events = EventLoopBuilder::<(u64, Event)>::with_user_event()
+        .with_any_thread(true)
+        .build();
+    let session = crate::profiles::Session::open().unwrap();
+    let mut desktop = Desktop::new(
+        session,
+        Database::open().unwrap(),
+        json!({"auto_updates":false}),
+        json!({"event":"init","capture":false}),
+        events.create_proxy(),
+        false,
+    )
+    .unwrap();
+    desktop.open_initial(&events).unwrap();
+    let path = dir.join("fixture.txt");
+    let limit = Instant::now() + Duration::from_secs(25);
+    let mut phase = 0;
+    events.run_return(|event,target,flow|{
+        *flow=ControlFlow::WaitUntil(limit);
+        if Instant::now()>=limit||phase==5{*flow=ControlFlow::Exit;return;}
+        let TaoEvent::UserEvent((id,event))=event else{return};
+        let mut command=None;
+        match &event{
+            Event::Command(m) if phase==0 && m["action"]=="save"=>{
+                desktop.open[&1].shell.evaluate_script("navigate('https://diagnostic.ace.invalid/')").unwrap();
+                phase=1;
+            }
+            Event::Notify(m) if m["event"]=="progress"=>{
+                if phase==2 && m["speed"].as_i64().unwrap_or(0)>0 {
+                    command=Some(("pause",m.clone()));phase=3;
+                }else if phase==3 && m["paused"]==true {
+                    command=Some(("resume",m.clone()));phase=4;
+                }
+            }
+            Event::Notify(m) if m["event"]=="download"=>{
+                assert_eq!(m["ok"],true);
+                assert_eq!(phase,4);
+                phase=5;
+                *flow=ControlFlow::Exit;
+            }
+            _=>{}
+        }
+        desktop.handle(id,event,target,flow,None).unwrap();
+        if phase==1 {
+            if let Some(view)=desktop.open[&1].views.values().next(){
+                direct_download(view,&path);
+                view.load_url(&url).unwrap();
+                phase=2;
+            }
+        }
+        if let Some((action,m))=command{
+            desktop.command(id,json!({"action":"transfer","id":m["id"],"transfer":m["transfer"],"command":action}),target,flow).unwrap();
+        }
+    });
+    assert_eq!(phase, 5);
+    worker.join().unwrap();
+    let bytes = fs::read(&path).unwrap();
+    assert_eq!(bytes.len(), 2097152);
+    assert!(bytes.iter().all(|b| *b == b'A'));
+    desktop.session.finish();
+}

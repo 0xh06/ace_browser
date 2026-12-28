@@ -2,7 +2,7 @@
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
  <Product Id="*" Language="1036" Codepage="1252" Manufacturer="ACE" Name="ACE" Version="$(var.Version)" UpgradeCode="{EF30D340-8C6F-4E1F-A31C-72ED3B79A86C}">
   <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" Platform="x64" Description="Navigateur ACE"/>
-  <MajorUpgrade DowngradeErrorMessage="Une version plus récente d’ACE est déjà installée." AllowSameVersionUpgrades="yes"/>
+  <MajorUpgrade Schedule="afterInstallExecute" DowngradeErrorMessage="Une version plus récente d’ACE est déjà installée." AllowSameVersionUpgrades="yes"/>
   <MediaTemplate EmbedCab="yes"/>
   <Icon Id="ACE.ico" SourceFile="assets\ace.ico"/>
   <Property Id="ARPPRODUCTICON" Value="ACE.ico"/>

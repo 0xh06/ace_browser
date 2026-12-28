@@ -74,6 +74,7 @@ fn html() -> String {
         .replace("/*MODEL*/", include_str!("../ui/model.js"))
         .replace("/*WINDOWS*/", include_str!("../ui/windows.js"))
         .replace("/*SEARCH*/", include_str!("../ui/search.js"))
+        .replace("/*DASHBOARD*/", include_str!("../ui/dashboard.js"))
         .replace("/*FEATURES*/", include_str!("../ui/features.js"))
         .replace("/*WORKSPACE*/", include_str!("../ui/workspace.js"))
         .replace("/*DESIGN*/", include_str!("../ui/design.css"))
@@ -106,6 +107,13 @@ struct Browser {
     proxy: Proxy,
     initial: Value,
     policy: crate::desktop::Policy,
+}
+impl Drop for Browser {
+    fn drop(&mut self) {
+        for id in self.views.keys() {
+            self.policy.transfers.forget(*id);
+        }
+    }
 }
 impl Browser {
     fn command(&mut self, msg: Value) -> Result<()> {
@@ -202,6 +210,7 @@ impl Browser {
             "policy" => {
                 self.policy.block.set(msg["block"] != false);
                 self.policy.passwords = msg["passwords"] == true;
+                self.policy.autofill = msg["autofill"] != false;
                 for view in self.views.values() {
                     let _ = crate::desktop::preferences(view, &self.policy);
                 }
@@ -210,6 +219,9 @@ impl Browser {
                 let ok =
                     crate::desktop::mica(&self.window, msg["enabled"] == true, msg["dark"] == true);
                 send(&self.shell, &json!({"event":"mica","available":ok}));
+            }
+            "transfer" if self.views.contains_key(&id) => {
+                self.policy.transfers.control(id, &msg)?
             }
             "memory" => crate::desktop::memory(&self.shell, &self.views, self.proxy.clone())?,
             "sleep" => {
@@ -292,6 +304,7 @@ impl Browser {
                 }
             }
             "drop" => {
+                self.policy.transfers.forget(id);
                 self.routes.remove(&id);
                 self.views.remove(&id);
             }

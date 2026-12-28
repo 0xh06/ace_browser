@@ -45,6 +45,7 @@ function featureOptions() {
     setting("Miniatures des onglets", "previews", toggle) +
     "<h2>Protection et données</h2>" +
     setting("Filtre publicitaire et anti-pistage", "block_ads", toggle) +
+    btn("protection", "Protection et exceptions", "private") +
     btn("passwords", "Mots de passe", "lock") +
     btn("import", "Importer les favoris", "download") +
     btn(
@@ -261,6 +262,9 @@ function syncMenu() {
   popup(
     "sync",
     '<h2>Favoris entre appareils</h2><p>Choisis le même dossier synchronisé sur chaque PC, par exemple dans OneDrive. ACE fusionne les favoris toutes les deux minutes.</p><p class="muted">Seuls les titres et les adresses sont écrits en clair dans ACE-favoris-v1.json. Choisis un dossier privé. Les suppressions sont partagées.</p>' +
+      '<p role="status" id="sync-status">' +
+      syncStatus() +
+      "</p>" +
       (s.syncOn
         ? btn("sync-now", "Synchroniser maintenant", "sync") +
           btn("sync-off", "Déconnecter ce PC", "stop")
@@ -282,9 +286,30 @@ function shareable(b) {
     new Blob([b.title]).size <= 4096
   );
 }
+let syncFailed = false,
+  syncAgain = false;
+function syncStatus() {
+  if (syncPending) return "Synchronisation en cours…";
+  if (syncFailed)
+    return "Dossier inaccessible. Vérifie la connexion au dossier partagé.";
+  if (!s.syncOn) return "Ce PC n’est pas connecté.";
+  return s.syncedAt
+    ? "Dernière synchronisation le " +
+        new Date(s.syncedAt).toLocaleString("fr-FR") +
+        " · " +
+        (s.syncBase?.length || 0) +
+        " favoris"
+    : "En attente de synchronisation.";
+}
 function syncNow(choose = false) {
+  if (syncPending && !choose) {
+    syncAgain = true;
+    return;
+  }
   if (syncPending || capture || (!choose && !s.syncOn)) return;
   syncPending = true;
+  syncFailed = false;
+  if ($("#sync-status")) $("#sync-status").textContent = syncStatus();
   const items = s.bookmarks
     .filter(shareable)
     .map(({ title, url }) => ({ title, url }));
@@ -299,6 +324,9 @@ function syncResult(m) {
   if (m.generation !== syncGeneration) return;
   syncPending = false;
   if (m.event === "sync-error") {
+    syncFailed = true;
+    syncAgain = false;
+    if ($("#sync-status")) $("#sync-status").textContent = syncStatus();
     toast("Dossier inaccessible ou fichier de favoris invalide.");
     return;
   }
@@ -313,6 +341,7 @@ function syncResult(m) {
     ),
   );
   s.syncOn = true;
+  s.syncedAt = Date.now();
   save();
   if (active().view === "bookmarks" || active().view === "settings")
     render(false);
@@ -320,17 +349,24 @@ function syncResult(m) {
   if (m.choose || lastSync !== JSON.stringify(s.syncBase))
     toast("Favoris synchronisés");
   lastSync = JSON.stringify(s.syncBase);
+  if ($("#sync-status")) $("#sync-status").textContent = syncStatus();
+  if (syncAgain) {
+    syncAgain = false;
+    syncNow();
+  }
 }
 function boostPanel(rows) {
   const list = s.tabs.filter((t) => t.url && t.private === active().private);
   return (
-    '<h2>ACE Boost</h2><p class="muted">Mémoire des processus de rendu. Un processus partagé est indiqué sur chaque onglet concerné. Les autres processus du navigateur sont exclus.</p>' +
+    '<h2>ACE Boost</h2><p class="muted">Mémoire et part du processeur utilisée par les processus de rendu. Mesure toutes les deux secondes. Un processus partagé est indiqué sur chaque onglet concerné. Les autres processus du navigateur sont exclus.</p>' +
     (list
       .map((t) => {
         const processes = rows.filter(
           (row) => row.ids.includes(t.id) && row.bytes,
         );
         const size = processes.reduce((sum, row) => sum + row.bytes, 0);
+        const sampled = processes.filter((r) => Number.isFinite(r.cpu));
+        const cpu = sampled.reduce((sum, r) => sum + r.cpu, 0);
         const detail = t.asleep
           ? "En veille"
           : !t.live
@@ -340,7 +376,10 @@ function boostPanel(rows) {
                 " Mo" +
                 (processes.some((row) => row.ids.length > 1)
                   ? " · partagés"
-                  : "")
+                  : "") +
+                (sampled.length
+                  ? " · CPU " + cpu.toFixed(1).replace(".", ",") + " %"
+                  : " · CPU en cours de mesure")
               : "Mesure indisponible";
         const canSleep =
           t.id !== s.active &&
@@ -370,6 +409,7 @@ function boostPanel(rows) {
         );
       })
       .join("") || "<p>Aucun site ouvert.</p>") +
+    btn("snooze-idle", "Mettre en veille les onglets inactifs", "pulse") +
     btn("boost", "Actualiser", "reload")
   );
 }
@@ -478,6 +518,11 @@ function featureAction(a, v) {
       popup("boost", boostPanel([]));
       send("memory");
       break;
+    case "snooze-idle":
+      suspendIdle(true);
+      popup("boost", boostPanel([]));
+      send("memory");
+      break;
     case "snooze":
       if (
         tab &&
@@ -493,8 +538,25 @@ function featureAction(a, v) {
         send("memory");
       }
       break;
+    case "transfer": {
+      const [id, transfer, command] = v.split("/");
+      const item = byId(id);
+      if (
+        item &&
+        item.private === t.private &&
+        item.transfers?.has(Number(transfer))
+      )
+        cmd("transfer", item, { transfer: Number(transfer), command });
+      break;
+    }
+    case "native-files":
+      if (tab?.live && tab.private === t.private) {
+        switchTo(tab.id);
+        cmd("downloads", tab);
+      }
+      break;
     case "file-progress":
-      if (tab) cmd("downloads", tab);
+      show("downloads");
       break;
     case "sound":
       if (tab) {
@@ -510,6 +572,23 @@ function featureAction(a, v) {
         island();
       }
       break;
+    case "filter-site": {
+      if (!web(t.url) || t.private) break;
+      const origin = new URL(t.url).origin;
+      s.filterExceptions = s.filterExceptions.includes(origin)
+        ? s.filterExceptions.filter((x) => x !== origin)
+        : [...s.filterExceptions, origin];
+      sendPolicy();
+      save();
+      cmd("reload");
+      break;
+    }
+    case "filter-reset":
+      s.filterExceptions = [];
+      sendPolicy();
+      save();
+      toast("Exceptions supprimées. Recharge les pages concernées.");
+      break;
     case "protection":
       popup(
         "privacy",
@@ -521,6 +600,7 @@ function featureAction(a, v) {
             : "<p>" +
               profileBlocked +
               " requête(s) bloquée(s) dans les onglets standards depuis l’ouverture d’ACE.</p>") +
+          privacyDetail(t) +
           btn("permissions", "Permissions du site", "lock") +
           setting("Filtre publicitaire et anti-pistage", "block_ads", {
             true: "Activé",
@@ -532,12 +612,16 @@ function featureAction(a, v) {
     case "passwords":
       popup(
         "passwords",
-        "<h2>Mots de passe</h2>" +
+        "<h2>Mots de passe et saisie automatique</h2>" +
           setting("Proposer l’enregistrement", "passwords", {
             true: "Activé",
             false: "Désactivé",
           }) +
-          '<p class="muted">WebView2 gère les propositions et le remplissage des identifiants dans le profil de ce PC. Les mots de passe ne sont pas synchronisés par ACE.</p>' +
+          setting("Remplir les coordonnées", "autofill", {
+            true: "Activé",
+            false: "Désactivé",
+          }) +
+          '<p class="muted">WebView2 propose les identifiants enregistrés sur ce PC. Si tu désactives l’enregistrement, les identifiants existants restent disponibles. ACE ne les synchronise pas. Les onglets privés n’enregistrent pas les nouveaux formulaires.</p>' +
           btn("clear-pass", "Effacer les mots de passe enregistrés", "stop"),
       );
       break;
@@ -569,6 +653,7 @@ function featureAction(a, v) {
     case "sync-now":
       lastSync = "";
       syncNow();
+      syncMenu();
       break;
     case "sync-off":
       syncGeneration++;
@@ -601,7 +686,14 @@ function featureMessage(m) {
       document.body.classList.toggle("no-mica", !m.available);
       break;
     case "blocked":
-      if (t) t.blocked = (t.blocked || 0) + 1;
+      if (t) {
+        t.blocked = (t.blocked || 0) + 1;
+        if (m.host) {
+          const hosts = (t.blockedHosts ??= new Map());
+          if (hosts.size < 100 || hosts.has(m.host))
+            hosts.set(m.host, (hosts.get(m.host) || 0) + 1);
+        }
+      }
       if (t && !t.private) profileBlocked++;
       break;
     case "unsupported":
@@ -632,10 +724,12 @@ function featureMessage(m) {
       syncResult(m);
       break;
     case "sync-cancel":
-      syncPending = false;
+      syncPending = syncAgain = false;
       break;
     case "sync-off":
       syncPending = false;
+      syncFailed = syncAgain = false;
+      s.syncedAt = 0;
       s.syncOn = false;
       s.syncBase = [];
       save();
@@ -646,7 +740,19 @@ function featureMessage(m) {
       answer(m);
       break;
     case "memory":
-      if (dialog === "boost") modal.innerHTML = boostPanel(m.rows);
+      if (dialog === "boost") {
+        const current = document.activeElement?.dataset,
+          scroll = modal.scrollTop;
+        modal.innerHTML = boostPanel(m.rows);
+        if (current?.do)
+          Array.from(modal.querySelectorAll("button"))
+            .find(
+              (el) =>
+                el.dataset.do === current.do && el.dataset.val === current.val,
+            )
+            ?.focus({ preventScroll: true });
+        modal.scrollTop = scroll;
+      }
       break;
     case "suspended":
       if (t) {
@@ -690,8 +796,9 @@ function featureMessage(m) {
         // Several transfers can share a WebView and complete in any order.
         const transfers = (t.transfers ??= new Map());
         if (m.percent == null) transfers.delete(m.transfer);
-        else transfers.set(m.transfer, m.percent);
-        t.progress = transfers.values().next().value;
+        else transfers.set(m.transfer, m);
+        t.progress = transfers.values().next().value?.percent;
+        refreshDownloads();
         if (t.progress != null && t.asleep) {
           t.asleep = false;
           cmd("wake", t);
@@ -777,6 +884,9 @@ function setupFeatures() {
     preview.hidden = true;
   });
   setInterval(() => {
-    if (s?.syncOn) syncNow();
+    if (dialog === "boost" && !document.hidden) send("memory");
+  }, 2000);
+  setInterval(() => {
+    if (s?.syncOn && (!windowId || windowIds[0] === windowId)) syncNow();
   }, 120000);
 }

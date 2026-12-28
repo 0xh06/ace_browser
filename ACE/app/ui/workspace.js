@@ -349,6 +349,7 @@ function aceMenu() {
       "</div>" +
       '<h2>Votre ACE</h2><section class="menu-group">' +
       item("passwords", "Mots de passe et saisie automatique", "key") +
+      item("find-tabs", "Rechercher dans les onglets", "window", "Ctrl+Maj+A") +
       item("history", "Historique", "history", "Ctrl+H") +
       item("downloads", "Téléchargements", "download", "Ctrl+J") +
       item("bookmarks", "Favoris", "star", "Ctrl+Maj+B") +
@@ -392,6 +393,7 @@ function aceMenu() {
           : "Placer les onglets sur le côté",
         s.vertical_tabs ? "top" : "panel",
       ) +
+      item("customize-tools", "Personnaliser la barre d’outils", "panel") +
       item("palette", "Rechercher une commande", "command", "Ctrl+K") +
       item("tools", "Plus d’outils", "settings", "Ctrl+E") +
       "</section>" +

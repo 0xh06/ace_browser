@@ -82,7 +82,7 @@ pub fn create(
     if !(allowed(url) || pdf && url.starts_with("file:///")) {
         return Err("Adresse non prise en charge".into());
     }
-    let (p1, p2, p3, p4) = (proxy.clone(), proxy.clone(), proxy.clone(), proxy.clone());
+    let (p1, p2, p3) = (proxy.clone(), proxy.clone(), proxy.clone());
     let builder = WebViewBuilder::new()
         .with_environment(shell.environment())
         .with_devtools(true)
@@ -131,18 +131,10 @@ pub fn create(
             }
             NewWindowResponse::Deny
         })
-        .with_download_completed_handler(move |_, path, ok| {
-            let name = path
-                .as_deref()
-                .and_then(|p| p.file_name())
-                .unwrap_or_default()
-                .to_string_lossy();
-            emit(
-                &p4,
-                json!({"event":"download", "id":id, "name":name, "ok":ok}),
-            );
-        })
         .build_as_child(window)?;
+    if policy.transfers.attach(&view, id, proxy.clone()).is_err() {
+        emit(&proxy, json!({"event":"unsupported","id":id}));
+    }
     if !pdf && crate::desktop::attach(&view, id, policy, proxy.clone()).is_err() {
         emit(&proxy, json!({"event":"unsupported","id":id}));
     }
@@ -257,6 +249,7 @@ pub fn create(
                         // Ctrl+F stays native, including the empty result case.
                         if key == 122
                             || key == 27
+                            || (ctrl && shift && !alt && key == 65)
                             || (alt && !ctrl && key == 70)
                             || (ctrl
                                 && !alt
@@ -305,15 +298,29 @@ pub fn create(
 
 pub fn sleep(view: &WebView, id: u64, p: Proxy) -> Result<()> {
     unsafe {
-        view.webview().cast::<ICoreWebView2_3>()?.TrySuspend(
-            &TrySuspendCompletedHandler::create(Box::new(move |status, suspended| {
-                emit(
-                    &p,
-                    json!({"event":"suspended","id":id,"ok":status.is_ok() && suspended}),
-                );
-                Ok(())
-            })),
-        )?;
+        let core = view.webview();
+        let suspend = core.cast::<ICoreWebView2_3>()?;
+        // A muted video or Picture-in-Picture window need not trigger the audio event.
+        let check=HSTRING::from("!document.pictureInPictureElement && !Array.from(document.querySelectorAll('video,audio')).some(m=>!m.paused&&!m.ended)");
+        let completed = ExecuteScriptCompletedHandler::create(Box::new(move |status, value| {
+            if status.is_ok() && value == "true" {
+                let proxy = p.clone();
+                let handler =
+                    TrySuspendCompletedHandler::create(Box::new(move |status, suspended| {
+                        emit(
+                            &proxy,
+                            json!({"event":"suspended","id":id,"ok":status.is_ok() && suspended}),
+                        );
+                        Ok(())
+                    }));
+                if suspend.TrySuspend(&handler).is_ok() {
+                    return Ok(());
+                }
+            }
+            emit(&p, json!({"event":"suspended","id":id,"ok":false}));
+            Ok(())
+        }));
+        core.ExecuteScript(&check, &completed)?;
     }
     Ok(())
 }

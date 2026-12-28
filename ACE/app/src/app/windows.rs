@@ -35,6 +35,11 @@ impl Desktop {
         let policy = crate::desktop::Policy {
             block: std::rc::Rc::new(std::cell::Cell::new(state["block_ads"] != false)),
             passwords: state["passwords"] == true,
+            autofill: state["autofill"] != false,
+            exceptions: std::rc::Rc::new(std::cell::RefCell::new(
+                serde_json::from_value(state["filterExceptions"].clone()).unwrap_or_default(),
+            )),
+            transfers: Default::default(),
         };
         let state = Windows::load(state);
         Ok(Self {
@@ -283,6 +288,27 @@ impl Desktop {
             "new-window" => {
                 self.create_from(id, target)?;
             }
+            "list-tabs" => {
+                self.broadcast(
+                    &json!({"event":"request-tabs","source":id,"request":msg["request"]}),
+                );
+            }
+            "tab-list" | "activate-tab" => {
+                let dest = msg["target"].as_u64().ok_or("Fenêtre inconnue")?;
+                let Some(b) = self.open.get(&dest).filter(|b| b.ready) else {
+                    return Ok(());
+                };
+                if msg["action"] == "tab-list" {
+                    send(
+                        &b.shell,
+                        &json!({"event":"tab-list","source":id,"request":msg["request"],"tabs":msg["tabs"]}),
+                    );
+                } else {
+                    b.window.set_minimized(false);
+                    b.window.set_focus();
+                    send(&b.shell, &json!({"event":"activate-tab","id":msg["id"]}));
+                }
+            }
             "move-tab" => {
                 if let Some(dest) = msg["target"].as_u64() {
                     self.transfer(id, dest, &msg)?;
@@ -322,6 +348,9 @@ impl Desktop {
             }
             "policy" => {
                 self.policy.passwords = msg["passwords"] == true;
+                self.policy.autofill = msg["autofill"] != false;
+                *self.policy.exceptions.borrow_mut() =
+                    serde_json::from_value(msg["exceptions"].clone()).unwrap_or_default();
                 for b in self.open.values_mut() {
                     b.command(msg.clone())?;
                 }

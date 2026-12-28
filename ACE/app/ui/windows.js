@@ -70,6 +70,11 @@ function sharedMessage(m) {
   toolbar();
   if (m.patch.suggestions === "off" && pendingHints) dismiss();
   if ("auto_updates" in m.patch) updateNotice();
+  if ($("#sync-status")) $("#sync-status").textContent = syncStatus();
+  if (dialog === "passwords" || dialog === "privacy") {
+    for (const el of modal.querySelectorAll("[data-pref]"))
+      el.value = String(s[el.dataset.pref]);
+  }
   if (m.patch.restore === true && m.source !== windowId) save();
   if (active().view === "home") {
     const tiles = $(".shortcuts");
@@ -121,6 +126,31 @@ function moveTo(value) {
 }
 function windowMessage(m) {
   switch (m.event) {
+    case "request-tabs":
+      if (m.source !== windowId)
+        send("tab-list", {
+          target: m.source,
+          request: m.request,
+          tabs: searchableTabs(),
+        });
+      break;
+    case "tab-list":
+      if (
+        dialog === "find-tabs" &&
+        m.request === tabRequest &&
+        windowIds.includes(m.source)
+      ) {
+        remoteTabs.set(m.source, m.tabs);
+        filterOpenTabs();
+      }
+      break;
+    case "activate-tab":
+      if (byId(m.id) && !byId(m.id).private && !byId(m.id).pdf) {
+        if (dialog) dismiss();
+        switchTo(m.id);
+        if (active().url) cmd("focus");
+      } else toast("Cet onglet a été fermé.");
+      break;
     case "save-error":
       for (const [key, previous] of Object.entries(m.baseline)) {
         if (previous == null) delete sharedBaseline[key];
@@ -178,4 +208,52 @@ function windowMessage(m) {
       return false;
   }
   return true;
+}
+
+let tabRequest = 0;
+const remoteTabs = new Map();
+function searchableTabs() {
+  return s.tabs
+    .filter((t) => !t.private && !t.pdf)
+    .map(({ id, title, url, space }) => ({ id, title, url, space }));
+}
+function findTabs() {
+  remoteTabs.clear();
+  popup(
+    "find-tabs",
+    '<h2>Onglets ouverts</h2><input class="field" id="tab-query" aria-label="Rechercher dans les onglets" placeholder="Titre, adresse ou espace…" autocomplete="off"><div id="tab-results"></div>',
+  );
+  filterOpenTabs();
+  if (!active().private && windowIds.length > 1)
+    send("list-tabs", { request: ++tabRequest });
+}
+function filterOpenTabs() {
+  const normalize = (text) =>
+    text
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+  const query = normalize($("#tab-query").value.trim()).split(/\s+/);
+  const groups = active().private
+    ? [[windowId, s.tabs.filter((t) => t.private)]]
+    : [[windowId, searchableTabs()], ...remoteTabs];
+  const rows = [];
+  for (const [win, tabs] of groups) {
+    for (const t of tabs) {
+      const text = normalize([t.title, t.url, t.space].join(" "));
+      if (!query.every((term) => text.includes(term))) continue;
+      rows.push(
+        btn(
+          "go-tab",
+          t.title || t.url,
+          "window",
+          t.space + " · Fenêtre " + (win || 1),
+          win + "/" + t.id,
+        ),
+      );
+    }
+  }
+  selection = -1;
+  $("#tab-results").innerHTML =
+    rows.join("") || '<p class="muted">Aucun onglet trouvé.</p>';
 }

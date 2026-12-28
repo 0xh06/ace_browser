@@ -71,11 +71,14 @@ fn sync(folder: &Path, local: &[Bookmark], base: &[String]) -> Result<Vec<Bookma
     let path = folder.join("ACE-favoris-v1.json");
     let mut remote = Vec::new();
     let exists = path.try_exists()?;
+    let mut original = None;
     if exists {
         if fs::symlink_metadata(&path)?.is_symlink() || fs::metadata(&path)?.len() > 8_000_000 {
             return Err("Fichier invalide".into());
         }
-        let lib: Library = serde_json::from_slice(&fs::read(&path)?)?;
+        let bytes = fs::read(&path)?;
+        let lib: Library = serde_json::from_slice(&bytes)?;
+        original = Some(bytes);
         if lib.ace_bookmarks != 1 || !lib.items.iter().all(valid) {
             return Err("Format incorrect".into());
         }
@@ -95,7 +98,19 @@ fn sync(folder: &Path, local: &[Bookmark], base: &[String]) -> Result<Vec<Bookma
         if content.len() > 8_000_000 {
             return Err("Bibliothèque trop grande".into());
         }
-        atomic(&path, &content)?;
+        // A cloud client may replace the local replica while we merge it.
+        // Do not overwrite a newer snapshot. The next pass will read it again.
+        if let Some(bytes) = original {
+            if fs::read(&path)? != bytes {
+                return Err("Favoris modifiés pendant la fusion".into());
+            }
+            atomic(&path, &content)?;
+        } else {
+            let mut first = tempfile::NamedTempFile::new_in(folder)?;
+            first.write_all(&content)?;
+            first.as_file().sync_all()?;
+            first.persist_noclobber(&path)?;
+        }
     }
     Ok(result)
 }
@@ -184,4 +199,28 @@ fn bookmark_roundtrip() {
         sync(dir.path(), &[], std::slice::from_ref(&a.url)).unwrap(),
         vec![b]
     );
+}
+
+#[test]
+fn two_pcs_share_additions_and_deletions_without_erasing_a_damaged_replica() {
+    let dir = tempfile::tempdir().unwrap();
+    let a = Bookmark {
+        url: "https://a.test/".into(),
+        title: "A".into(),
+    };
+    let b = Bookmark {
+        url: "https://b.test/".into(),
+        title: "B".into(),
+    };
+    let first = sync(dir.path(), std::slice::from_ref(&a), &[]).unwrap();
+    let second = sync(dir.path(), std::slice::from_ref(&b), &[]).unwrap();
+    let both = sync(dir.path(), &first, std::slice::from_ref(&a.url)).unwrap();
+    let base = vec![a.url.clone(), b.url.clone()];
+    assert_eq!(both.len(), 2);
+    sync(dir.path(), std::slice::from_ref(&b), &base).unwrap();
+    assert_eq!(sync(dir.path(), &second, &base).unwrap(), vec![b]);
+    let file = dir.path().join("ACE-favoris-v1.json");
+    fs::write(&file, b"incomplete").unwrap();
+    assert!(sync(dir.path(), &both, &base).is_err());
+    assert_eq!(fs::read(file).unwrap(), b"incomplete");
 }

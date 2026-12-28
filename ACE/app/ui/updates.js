@@ -207,12 +207,19 @@ function updateOptions() {
     '<p class="muted">ACE recherche une nouvelle version au démarrage puis toutes les six heures. Il la télécharge et vérifie sa signature avant de l’installer à la fermeture.</p>'
   );
 }
+let updatePercent = 0,
+  updateRetry = false;
 function updatePanel() {
   const text = {
     idle: "Vérifie si une nouvelle version est disponible.",
     checking: "Recherche de mises à jour…",
     downloading:
-      "Téléchargement et vérification de la version " + nextVersion + "…",
+      (updateRetry ? "Nouvel essai · " : "Téléchargement · ") +
+      "ACE " +
+      nextVersion +
+      " · " +
+      updatePercent +
+      " %",
     current:
       nextVersion && nextVersion !== "{{VERSION}}"
         ? "Cette copie est plus récente que la version publiée (" +
@@ -241,6 +248,11 @@ function updatePanel() {
     '<p role="status">' +
     esc(text[updateStatus]) +
     "</p>" +
+    (updateStatus === "downloading"
+      ? '<progress aria-label="Téléchargement de la mise à jour" max="100" value="' +
+        updatePercent +
+        '"></progress>'
+      : "") +
     action +
     btn("update-site", "Téléchargement manuel", "download")
   );
@@ -327,6 +339,20 @@ function updateAction(action, t) {
 
 function updateMessage(m) {
   if (Object.hasOwn(m, "journal")) updateJournal = m.journal;
+  updatePercent = Math.max(
+    0,
+    Math.min(100, Math.round(Number(m.percent) || 0)),
+  );
+  updateRetry = m.retry === true;
+  if (
+    updateStatus === "downloading" &&
+    m.status === updateStatus &&
+    m.version === nextVersion
+  ) {
+    const panel = $("#update-panel");
+    if (panel) panel.innerHTML = updatePanel();
+    return;
+  }
   updateStatus = m.status;
   updateDetail = m.detail || "";
   nextVersion = m.version || "";

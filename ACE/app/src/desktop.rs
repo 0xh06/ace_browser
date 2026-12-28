@@ -3,6 +3,7 @@ use crate::{
     store::Result,
 };
 use base64::Engine;
+pub mod transfers;
 use serde_json::json;
 use std::{
     cell::Cell,
@@ -32,6 +33,9 @@ use wry::{WebView, WebViewExtWindows};
 pub struct Policy {
     pub block: Rc<Cell<bool>>,
     pub passwords: bool,
+    pub autofill: bool,
+    pub exceptions: Rc<std::cell::RefCell<HashSet<String>>>,
+    pub transfers: transfers::Registry,
 }
 
 pub fn mica(window: &tao::window::Window, on: bool, dark: bool) -> bool {
@@ -95,11 +99,30 @@ const BLOCKED: &[&str] = &[
     "analytics.twitter.com",
     "adtech.de",
     "bat.bing.com",
+    "analytics.google.com",
+    "ads.facebook.com",
+    "adservice.google.fr",
+    "pixel.facebook.com",
+    "googletagmanager.com",
+    "pixel.wp.com",
+    "ads.pinterest.com",
+    "snap.licdn.com",
+    "tr.snapchat.com",
+    "analytics.yahoo.com",
+    "ads.tiktok.com",
+    "analytics.reddit.com",
+    "events.reddit.com",
+    "fullstory.com",
+    "mouseflow.com",
+    "ads.yahoo.com",
+    "tracking.epicgames.com",
+    "smetrics.adobe.com",
 ];
 
 fn blocked(url: &str) -> bool {
     url::Url::parse(url).ok().is_some_and(|u| {
         u.host_str().is_some_and(|host| {
+            let host = host.trim_end_matches('.');
             BLOCKED.iter().any(|domain| {
                 host == *domain || host.strip_suffix(domain).is_some_and(|s| s.ends_with('.'))
             })
@@ -113,6 +136,7 @@ pub fn preferences(view: &WebView, policy: &Policy) -> Result<()> {
         let mut private = BOOL::default();
         profile.IsInPrivateModeEnabled(&mut private)?;
         let settings = core.Settings()?.cast::<ICoreWebView2Settings4>()?;
+        settings.SetIsGeneralAutofillEnabled(policy.autofill && !private.as_bool())?;
         settings.SetIsPasswordAutosaveEnabled(policy.passwords && !private.as_bool())?;
         if let Ok(p) = profile.cast::<ICoreWebView2Profile3>() {
             let _ = p.SetPreferredTrackingPreventionLevel(if policy.block.get() {
@@ -190,9 +214,14 @@ pub fn attach(view: &WebView, id: u64, policy: &Policy, proxy: Proxy) -> Result<
             }
         }
         let enabled = policy.block.clone();
+        let exceptions = policy.exceptions.clone();
+        let mut private = BOOL::default();
+        core.cast::<ICoreWebView2_13>()?
+            .Profile()?
+            .IsInPrivateModeEnabled(&mut private)?;
         let p = proxy.clone();
         core.add_WebResourceRequested(
-            &WebResourceRequestedEventHandler::create(Box::new(move |_, args| {
+            &WebResourceRequestedEventHandler::create(Box::new(move |source, args| {
                 if !enabled.get() {
                     return Ok(());
                 }
@@ -200,6 +229,15 @@ pub fn attach(view: &WebView, id: u64, policy: &Policy, proxy: Proxy) -> Result<
                     let mut uri = PWSTR::null();
                     args.Request()?.Uri(&mut uri)?;
                     let url = take_pwstr(uri);
+                    if !private.as_bool() && !exceptions.borrow().is_empty() {
+                        if let Some(web) = source {
+                            let mut src = PWSTR::null();
+                            web.Source(&mut src)?;
+                            if url::Url::parse(&take_pwstr(src)).is_ok_and(|u| exceptions.borrow().contains(&u.origin().ascii_serialization())) {
+                                return Ok(());
+                            }
+                        }
+                    }
                     if blocked(&url) {
                         let response = env.CreateWebResourceResponse(
                             None,
@@ -208,7 +246,7 @@ pub fn attach(view: &WebView, id: u64, policy: &Policy, proxy: Proxy) -> Result<
                             w!("Cache-Control: no-store"),
                         )?;
                         args.SetResponse(&response)?;
-                        emit(&p, json!({"event":"blocked","id":id}));
+                        emit(&p, json!({"event":"blocked","id":id,"host":url::Url::parse(&url).ok().and_then(|u|u.host_str().map(str::to_owned))}));
                     }
                 }
                 Ok(())
@@ -233,66 +271,20 @@ pub fn attach(view: &WebView, id: u64, policy: &Policy, proxy: Proxy) -> Result<
                 &mut token,
             )?;
         }
-        let p = proxy;
-        let next_download = Cell::new(0_u64);
-        core.cast::<ICoreWebView2_4>()?.add_DownloadStarting(
-            &DownloadStartingEventHandler::create(Box::new(move |_, args| {
-                if let Some(args) = args {
-                    let op = args.DownloadOperation()?;
-                    let p2 = p.clone();
-                    let mut tok = 0;
-                    let last = Cell::new(-1);
-                    let transfer = next_download.get() + 1;
-                    next_download.set(transfer);
-                    emit(&p, json!({"event":"progress","id":id,"transfer":transfer,"percent":0}));
-                    op.add_BytesReceivedChanged(
-                        &BytesReceivedChangedEventHandler::create(Box::new(move |op, _| {
-                            if let Some(op) = op {
-                                let mut state = COREWEBVIEW2_DOWNLOAD_STATE::default();
-                                op.State(&mut state)?;
-                                if state != COREWEBVIEW2_DOWNLOAD_STATE_IN_PROGRESS {
-                                    return Ok(());
-                                }
-                                let mut received = 0;
-                                let mut total = 0i64;
-                                op.BytesReceived(&mut received)?;
-                                op.TotalBytesToReceive(&mut total)?;
-                                let n = if total > 0 {
-                                    (received as f64 * 100. / total as f64).clamp(0., 100.) as i32
-                                } else {
-                                    0
-                                };
-                                if last.replace(n) != n {
-                                    emit(&p2, json!({"event":"progress","id":id,"transfer":transfer,"percent":n}));
-                                }
-                            }
-                            Ok(())
-                        })),
-                        &mut tok,
-                    )?;
-                    let done = p.clone();
-                    op.add_StateChanged(
-                        &StateChangedEventHandler::create(Box::new(move |op, _| {
-                            if let Some(op) = op {
-                                let mut state = COREWEBVIEW2_DOWNLOAD_STATE::default();
-                                op.State(&mut state)?;
-                                let percent = (state == COREWEBVIEW2_DOWNLOAD_STATE_IN_PROGRESS).then_some(0);
-                                emit(&done, json!({"event":"progress","id":id,"transfer":transfer,"percent":percent}));
-                            }
-                            Ok(())
-                        })),
-                        &mut tok,
-                    )?;
-                }
-                Ok(())
-            })),
-            &mut token,
-        )?;
     }
     Ok(())
 }
 
-fn working_set(pid: i32) -> Option<usize> {
+fn working_set(pid: i32) -> Option<(usize, Option<f64>)> {
+    use std::time::Instant;
+    use windows::Win32::{Foundation::FILETIME, System::Threading::GetProcessTimes};
+    thread_local! {
+        static PREVIOUS: std::cell::RefCell<HashMap<(i32,u64),(Instant,u64)>> = Default::default();
+    }
+    fn ticks(t: FILETIME) -> u64 {
+        (u64::from(t.dwHighDateTime) << 32) | u64::from(t.dwLowDateTime)
+    }
+
     unsafe {
         let handle = OpenProcess(
             PROCESS_QUERY_INFORMATION | PROCESS_VM_READ,
@@ -303,8 +295,26 @@ fn working_set(pid: i32) -> Option<usize> {
         let mut info = PROCESS_MEMORY_COUNTERS::default();
         let size = std::mem::size_of_val(&info) as u32;
         let ok = K32GetProcessMemoryInfo(handle, &mut info, size).as_bool();
+        let [mut created, mut exited, mut kernel, mut user] = [FILETIME::default(); 4];
+        let timed =
+            GetProcessTimes(handle, &mut created, &mut exited, &mut kernel, &mut user).is_ok();
         let _ = CloseHandle(handle);
-        ok.then_some(info.WorkingSetSize)
+        let cpu = if timed {
+            let now = Instant::now();
+            let used = ticks(kernel) + ticks(user);
+            PREVIOUS.with_borrow_mut(|samples| {
+                samples.retain(|_, (then, _)| now.duration_since(*then).as_secs() < 15);
+                let (then, last) = samples.insert((pid, ticks(created)), (now, used))?;
+                let seconds = now.duration_since(then).as_secs_f64();
+                let cores = std::thread::available_parallelism().ok()?.get() as f64;
+                (seconds >= 0.1).then(|| {
+                    (used.saturating_sub(last) as f64 / (seconds * 100_000. * cores)).min(100.)
+                })
+            })
+        } else {
+            None
+        };
+        ok.then_some((info.WorkingSetSize, cpu))
     }
 }
 
@@ -356,7 +366,8 @@ pub fn memory(shell: &WebView, views: &HashMap<u64, WebView>, proxy: Proxy) -> R
                                 it.MoveNext(&mut more)?;
                             }
                             if !tabs.is_empty() {
-                                rows.push(json!({"ids":tabs,"bytes":working_set(pid)}));
+                                let (bytes, cpu) = working_set(pid).unwrap_or_default();
+                                rows.push(json!({"ids":tabs,"bytes":bytes,"cpu":cpu}));
                             }
                         }
                     }
@@ -403,6 +414,8 @@ pub fn thumbnail(view: &WebView, id: u64, proxy: Proxy) -> Result<()> {
 fn blocklist_matches_host_boundaries() {
     assert!(blocked("https://ads.doubleclick.net/ad"));
     assert!(blocked("https://doubleclick.net/"));
+    assert!(blocked("https://events.reddit.com/metrics"));
+    assert!(!blocked("https://reddit.com/"));
     assert!(!blocked("https://notdoubleclick.net/"));
     assert!(!blocked("https://example.com/?url=hotjar.com"));
 }

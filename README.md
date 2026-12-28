@@ -50,6 +50,7 @@ Dans **Paramètres → Mises à jour**, tu peux désactiver les vérifications a
 | Ctrl+L | Saisir une adresse ou une recherche |
 | Alt+F | Ouvrir le menu ACE. Tab et Maj+Tab parcourent les commandes. Échap revient au bouton. |
 | Ctrl+K | Chercher une commande |
+| Ctrl+Maj+A | Rechercher parmi les onglets ouverts (1.1.0) |
 | Alt+clic sur un lien | Ouvrir un aperçu dans ACE Peek |
 | Ctrl+M · Échap | Activer ou quitter ACE Focus |
 | Ctrl+O | Choisir un PDF local à afficher dans un onglet privé |
@@ -63,6 +64,17 @@ Dans **Paramètres → Mises à jour**, tu peux désactiver les vérifications a
 | Ctrl+J | Téléchargements |
 | Ctrl+F | Chercher dans la page web qui a le focus |
 | F11 | Basculer en plein écran |
+
+### Nouveautés de la 1.1.0
+
+- **Onglets ouverts** recherche un titre, une adresse ou un espace dans les fenêtres du profil courant. Utilise les flèches et Entrée pour activer le résultat. Les fenêtres ne s’échangent aucun onglet privé. Dans un onglet privé, la recherche se limite aux onglets privés de cette fenêtre.
+- **Téléchargements** affiche le débit et, si le serveur fournit la taille, le pourcentage et une estimation du temps restant. Les commandes Pause, Reprendre et Annuler agissent sur le fichier choisi. La reprise dépend de WebView2 et du serveur. Garde l’onglet source ouvert.
+- **ACE Boost** mesure toutes les deux secondes la mémoire et la charge CPU des processus de rendu pendant que le panneau est ouvert. Lorsqu’un processus est partagé, sa consommation apparaît sur chaque onglet concerné. Évite d’additionner les lignes. La mise en veille groupée épargne les onglets visibles, les téléchargements et les lectures détectées.
+- **Protection** affiche les domaines filtrés pour la page et permet une exception pour une origine précise. Cette exception s’applique au filtre local, uniquement en navigation standard. La prévention du suivi de WebView2 reste indépendante.
+- **Mots de passe et saisie automatique** sépare l’enregistrement des identifiants du remplissage des coordonnées. WebView2 gère les secrets sur le PC. Désactiver les nouvelles propositions d’enregistrement laisse les identifiants existants disponibles. L’effacement de tous les mots de passe du profil exige une confirmation.
+- **Favoris** affiche la date de la dernière fusion et le nombre de favoris partagés. Choisis le même dossier privé synchronisé sur chaque PC. Les changements reçus pendant une synchronisation locale sont repris au passage suivant.
+- **Apparence** propose une couleur personnalisée par espace, trois réglages d’animation et le choix des boutons de la barre d’outils. Le menu ACE reste accessible avec Alt+F.
+- **Mises à jour** affiche le pourcentage dans À propos et réessaie une fois un téléchargement interrompu ou invalide. Le MSI conserve l’ancienne version pendant la transaction Windows Installer. À partir de la 1.1.0, si le contrôle après installation échoue, l’assistant tente une réparation depuis le MSI vérifié. La copie portable restaure l’ancien exécutable en cas d’échec de vérification ou de lancement pendant la mise à jour. Ces mécanismes ne couvrent pas un plantage ultérieur.
 
 ### Nouveautés de la 1.0.0
 
@@ -166,6 +178,8 @@ try {
     $env:ACE_PROFILE = $previous
 }
 ```
+
+Le test `download_pause_resume` s’exécute avec le même bloc PowerShell et un autre dossier neuf. Il télécharge 2 Mio depuis un serveur local, demande une pause puis une reprise et contrôle chaque octet.
 
 Le contrôle complet effectue 120 cycles d’une minute hors veille. Après un retard, le cycle suivant dispose toujours d’une minute complète. Pour un essai de quatre cycles de cinq secondes, remplace `native_endurance` par `native_rehearsal`. Une ligne du rapport correspond à un cycle vérifié. Le résultat final de Cargo confirme la fin du test.
 

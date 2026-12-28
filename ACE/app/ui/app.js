@@ -155,11 +155,12 @@ function appearance() {
   );
   document.body.classList.toggle("horizontal", !s.vertical_tabs);
   featureAppearance();
+  applyTools();
   document.body.classList.toggle("collapsed", s.collapsed && s.vertical_tabs);
   document.documentElement.style.setProperty("--width", s.sidebar_width + "px");
   document.documentElement.style.setProperty(
     "--accent",
-    active().private ? "#b594ff" : colors[s.accent] || colors[0],
+    active().private ? "#b594ff" : spaceColor(),
   );
   document.documentElement.style.fontSize =
     { small: 13, medium: 14, large: 16 }[s.font_size] + "px";
@@ -506,7 +507,9 @@ function home(t) {
     icon("search") +
     'ACE Search</button><button data-do="engines">' +
     icon("settings") +
-    'Moteur de recherche</button></div><div class="shortcuts">' +
+    'Moteur de recherche</button><button data-do="find-tabs" title="Ctrl+Maj+A">' +
+    icon("window") +
+    'Onglets ouverts</button></div><div class="shortcuts">' +
     shortcutTiles(t) +
     '</div></div><button class="personalize" data-do="custom">' +
     icon("edit") +
@@ -548,12 +551,18 @@ function settings() {
       light: "Clair",
       dark: "Sombre",
     }) +
-    '<div class="row"><span>Couleur de l’espace</span>' +
+    setting("Animations", "motion", {
+      system: "Selon Windows",
+      reduced: "Réduites",
+      off: "Désactivées",
+    }) +
+    btn("customize-tools", "Personnaliser la barre d’outils", "settings") +
+    '<div class="row space-colors"><span>Couleur de l’espace</span>' +
     colors
       .map(
         (c, i) =>
           '<button class="swatch ' +
-          (s.accent === i ? "chosen" : "") +
+          (spaceColor() === c ? "chosen" : "") +
           '" style="background:' +
           c +
           '" title="' +
@@ -572,7 +581,9 @@ function settings() {
           '"></button>',
       )
       .join("") +
-    "</div>" +
+    '<input type="color" id="space-color" aria-label="Couleur personnalisée de cet espace" title="Couleur personnalisée" value="' +
+    spaceColor() +
+    '"></div>' +
     setting("Taille du texte", "font_size", {
       small: "Petite",
       medium: "Normale",
@@ -695,23 +706,7 @@ function page(t) {
       updateOptions() +
       "<p>Développé en Rust avec Microsoft Edge WebView2.</p><p>Les préférences, les favoris et la session sont enregistrés sur cet ordinateur. Les onglets privés sont exclus de la session et de l’historique ACE. Les fichiers téléchargés restent sur le disque.</p>" +
       btn("settings", "Paramètres", "settings");
-  if (t.view === "downloads")
-    html =
-      "<p>Fichiers de cette session</p>" +
-      downloads
-        .filter((d) => d.private === t.private)
-        .map(
-          (d) =>
-            '<div class="row">' +
-            icon("download") +
-            "<span>" +
-            esc(d.name) +
-            "</span><small>" +
-            (d.ok ? "Terminé" : "Interrompu") +
-            "</small></div>",
-        )
-        .join("") +
-      '<p class="muted">Depuis un site, utilise Ctrl+J pour gérer les téléchargements en cours.</p>';
+  if (t.view === "downloads") html = downloadPage(t);
   if (["history", "bookmarks"].includes(t.view))
     html =
       '<input class="field" id="filter" aria-label="Filtrer" placeholder="Filtrer par titre ou adresse">' +
@@ -732,6 +727,7 @@ function page(t) {
   );
 }
 function dismiss() {
+  if (dialog === "find-tabs") remoteTabs.clear();
   $('[data-do="menu"]').setAttribute("aria-expanded", "false");
   cancelHints();
   modal.removeAttribute("role");
@@ -765,6 +761,7 @@ const actions = [
   ["private", "Onglet privé", "private", "Ctrl+Maj+N"],
   ["reopen", "Rouvrir le dernier onglet", "history", "Ctrl+Maj+T"],
   ["spaces", "Espaces de travail", "space"],
+  ["find-tabs", "Rechercher dans les onglets", "window", "Ctrl+Maj+A"],
   ["search", "ACE Search", "search"],
   ["bookmarks", "Favoris", "star", "Ctrl+Maj+B"],
   ["history", "Historique", "history", "Ctrl+H"],
@@ -944,8 +941,7 @@ function act(a, v = "") {
       show(a);
       break;
     case "downloads":
-      if (t.url) cmd("downloads");
-      else show(a);
+      show(a);
       break;
     case "star":
       if (t.url && !t.private) {
@@ -985,6 +981,15 @@ function act(a, v = "") {
           btn("reopen", "Rouvrir le dernier onglet", "history", "Ctrl+Maj+T"),
       );
       break;
+    case "find-tabs":
+      findTabs();
+      break;
+    case "go-tab": {
+      const [target, id] = v.split("/").map(Number);
+      if (target !== windowId) send("activate-tab", { target, id });
+      else if (byId(id)) switchTo(id);
+      break;
+    }
     case "palette":
       popup(
         "palette",
@@ -1033,7 +1038,17 @@ function act(a, v = "") {
     case "space":
       chooseSpace(i);
       break;
+    case "customize-tools":
+      customizeTools();
+      break;
+    case "reset-tools":
+      s.hiddenTools = ["find-tabs"];
+      applyTools();
+      save();
+      customizeTools();
+      break;
     case "accent":
+      delete s.customColors[s.space];
       s.accent = i;
       s.accents = { ...s.accents, [s.space]: i };
       render();
@@ -1178,6 +1193,7 @@ function shortcut(k, shift) {
     return true;
   }
   const a = {
+    65: shift ? "find-tabs" : null,
     69: "tools",
     77: "focus-mode",
     79: "open-pdf",
@@ -1273,7 +1289,7 @@ document.addEventListener("keydown", (e) => {
     act(e.key === "ArrowLeft" ? "back" : "forward");
     e.preventDefault();
   }
-  if (dialog === "suggest" || dialog === "palette") {
+  if (["suggest", "palette", "find-tabs"].includes(dialog)) {
     const rows = Array.from(modal.querySelectorAll("button"));
     if (rows.length && ["ArrowUp", "ArrowDown"].includes(e.key)) {
       e.preventDefault();
@@ -1284,7 +1300,10 @@ document.addEventListener("keydown", (e) => {
               rows.length,
       );
     }
-    if (e.key === "Enter" && (selection >= 0 || dialog === "palette")) {
+    if (
+      e.key === "Enter" &&
+      (selection >= 0 || dialog === "palette" || dialog === "find-tabs")
+    ) {
       e.preventDefault();
       rows[Math.max(0, selection)]?.click();
     }
@@ -1339,6 +1358,7 @@ document.addEventListener("input", (e) => {
     if (e.isComposing) dismiss();
     else suggestions(el);
   }
+  if (el.id === "tab-query") filterOpenTabs();
   if (el.id === "filter") $("#list").innerHTML = list(active().view, el.value);
   if (dialog === "palette") {
     selection = -1;
@@ -1363,9 +1383,9 @@ document.addEventListener("change", (e) => {
           ? false
           : val;
   if (k === "vertical_tabs") s.collapsed = false;
-  if (k === "passwords" || k === "block_ads") {
-    send("policy", { passwords: s.passwords, block: s.block_ads });
-    if (dialog) dismiss();
+  if (["passwords", "autofill", "block_ads"].includes(k)) {
+    sendPolicy();
+    if (dialog === "privacy") act("protection");
   }
   if (k === "extensions") extensionMenu();
   if ((k === "previews" && !s.previews) || (k === "saver" && s.saver))
@@ -1503,7 +1523,7 @@ window.aceReceive = (m) => {
       address.focus();
     }
     startUpdateChecks();
-    if (s.syncOn) syncNow();
+    if (s.syncOn && windowId <= 1) syncNow();
     if (m.first) welcome();
     else if (m.interrupted && !capture && s.restore)
       toast("Session récupérée après une fermeture inattendue.");
@@ -1603,6 +1623,7 @@ window.aceReceive = (m) => {
     case "start":
       if (side?.tab === t.id) closeSide();
       t.blocked = 0;
+      delete t.blockedHosts;
       delete t.thumbnail;
       t.playing = t.pausedByAce = false;
       t.url = m.url;
@@ -1659,12 +1680,14 @@ window.aceReceive = (m) => {
         t.private,
       );
       downloads.unshift({ ...m, private: t.private });
-      if (active().view === "downloads") render(false);
+      downloads.splice(150);
+      refreshDownloads();
       break;
   }
 };
-setInterval(() => {
-  if (!s || (!s.suspend && !s.saver)) return;
+function suspendIdle(manual = false) {
+  if (!s || (!manual && !s.suspend && !s.saver)) return;
+  let changed = false;
   for (const t of s.tabs)
     if (
       t.live &&
@@ -1675,13 +1698,18 @@ setInterval(() => {
       !t.pdf &&
       t.id !== s.active &&
       t.id !== secondary &&
-      Date.now() - t.used >= (s.saver ? 2 : Number(s.sleep_minutes)) * 60000
+      (!manual || t.private === active().private) &&
+      (manual ||
+        Date.now() - t.used >= (s.saver ? 2 : Number(s.sleep_minutes)) * 60000)
     ) {
       cmd("sleep", t);
       t.asleep = true;
-      strip();
+      delete t.thumbnail;
+      changed = true;
     }
-}, 30000);
+  if (changed) strip();
+}
+setInterval(suspendIdle, 30000);
 document
   .querySelectorAll("[data-icon]")
   .forEach((el) => (el.innerHTML = icon(el.dataset.icon)));

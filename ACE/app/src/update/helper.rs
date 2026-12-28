@@ -139,30 +139,79 @@ fn install(plan: &Plan, data: &Manifest, cache: &Path, this: &Path) -> Result<()
     }
     let file = locked(&plan.package)?;
     let bytes = read(&file)?;
-    let installation = if installed(&plan.target) {
+    let msi = installed(&plan.target);
+    let installation = if msi {
         data.msi.check(&bytes)?;
-        install_msi(&plan.package, cache)?
+        let result = install_msi(&plan.package, cache, false)?;
+        if result == Installation::Complete && verified_install(&plan.target, data).is_err() {
+            // Repair from the same locked and authenticated MSI, never from a URL.
+            install_msi(&plan.package, cache, true)?
+        } else {
+            result
+        }
     } else {
         data.exe.check(&bytes)?;
-        replace_portable(&plan.target, &bytes)?;
+        portable_upgrade(&plan.target, &current, &bytes, |path| {
+            verified_install(path, data)
+        })?;
         Installation::Complete
     };
     drop(file);
     let _ = fs::remove_file(&plan.package);
-    drop(windows);
     if installation == Installation::Reboot {
         record(cache, Outcome::Reboot, &data.version, None);
         notice("Windows doit redémarrer pour terminer la mise à jour d’ACE. Enregistre ton travail et redémarre le PC quand tu es prêt.",false);
         return Ok(());
     }
-    let guard = locked(&plan.target)?;
-    data.exe.check(&read(&guard)?).map_err(|_| "La version installée ne correspond pas à la version attendue. Réinstalle ACE depuis le site officiel.")?;
+    let guard = verified_install(&plan.target, data)?;
+    drop(windows);
     record(cache, Outcome::Installed, &data.version, None);
     if plan.restart {
         if let Err(err) = retry_sharing(|| Command::new(&plan.target).spawn()) {
+            if !msi {
+                drop(guard);
+                replace_portable(&plan.target, &current)?;
+                return Err(
+                    format!("Relance impossible. Version précédente restaurée. {err}").into(),
+                );
+            }
             record(cache, Outcome::RelaunchFailed, &data.version, None);
             notice(&format!("ACE {} est installé. La relance automatique a échoué. Ouvre ACE manuellement.\n\n{err}",data.version),true);
         }
     }
     Ok(())
+}
+
+fn verified_install(target: &Path, data: &Manifest) -> Result<File> {
+    let guard = locked(target)?;
+    data.exe.check(&read(&guard)?)?;
+    Ok(guard)
+}
+
+fn portable_upgrade(
+    target: &Path,
+    original: &[u8],
+    bytes: &[u8],
+    verify: impl Fn(&Path) -> Result<File>,
+) -> Result<()> {
+    replace_portable(target, bytes)?;
+    if verify(target).is_err() {
+        replace_portable(target, original)?;
+        if read(&locked(target)?)? != original {
+            return Err("Restauration impossible".into());
+        }
+        return Err("Échec de vérification. Version précédente restaurée.".into());
+    }
+    Ok(())
+}
+
+#[test]
+fn failed_portable_upgrade_restores_exact_original() {
+    let dir = tempfile::tempdir().unwrap();
+    let target = dir.path().join("ACE.exe");
+    fs::write(&target, b"previous").unwrap();
+    assert!(portable_upgrade(&target, b"previous", b"bad", |_| Err("invalid".into())).is_err());
+    assert_eq!(fs::read(&target).unwrap(), b"previous");
+    portable_upgrade(&target, b"previous", b"valid", locked).unwrap();
+    assert_eq!(fs::read(&target).unwrap(), b"valid");
 }

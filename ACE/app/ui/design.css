@@ -1110,3 +1110,219 @@ body:has(#overlay.menu:not([hidden])) #caption {
     height: 58px;
   }
 }
+
+/* ACE 1.1 — keep the field and content on a single axis. */
+:root:not(.light) {
+  --base: #15171e;
+  --side: #1c1f28;
+  --surface: #252935;
+  --raised: #303645;
+  --ink: #f6f7fa;
+  --mute: #b1b8c8;
+}
+.home .center {
+  width: min(100%, 680px);
+}
+.home .wordmark {
+  margin-bottom: 28px;
+  filter: drop-shadow(0 3px 14px #0002);
+}
+.home .search {
+  border-radius: 32px;
+  padding-inline: 24px 9px;
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s;
+}
+.home .search button {
+  background: color-mix(in srgb, var(--accent) 26%, var(--base));
+  color: var(--ink);
+  border-radius: 50%;
+}
+.home .search button:hover {
+  background: color-mix(in srgb, var(--accent) 42%, var(--base));
+}
+.home .search-tools {
+  gap: 9px;
+  margin-top: 18px;
+}
+.home .search-tools button {
+  font-size: 0.9rem;
+  gap: 7px;
+  padding: 8px 12px;
+}
+#overlay.menu .menu-bottom {
+  position: sticky;
+  bottom: -12px;
+  background: var(--side);
+  border-top: 1px solid var(--line);
+  margin: 10px -3px -12px;
+  padding: 9px 3px;
+}
+#overlay.menu #dialog {
+  scroll-padding-bottom: 58px;
+}
+#overlay.menu .menu-group .item:hover {
+  background: var(--tint);
+}
+#overlay.menu .menu-group .item:hover > svg:first-child {
+  color: var(--accent);
+}
+#overlay.menu .menu-quick button {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--surface));
+}
+#overlay.find-tabs #dialog,
+#overlay.boost #dialog {
+  width: min(640px, 95%);
+}
+#tab-results {
+  margin-top: 12px;
+}
+#tab-results .item span,
+.transfer strong,
+.blocked-hosts li,
+#transfers .row > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#tab-results .item kbd {
+  max-width: 44%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#dialog .blocked-hosts {
+  list-style: none;
+  padding: 0 12px;
+}
+.blocked-hosts b {
+  float: right;
+  color: var(--mute);
+}
+#dialog .tool-choice {
+  cursor: pointer;
+  padding: 10px 4px;
+}
+.tool-choice input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.tool-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+}
+.space-colors {
+  flex-wrap: wrap;
+}
+#space-color {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  cursor: pointer;
+}
+#space-color::-webkit-color-swatch {
+  border: 2px solid var(--mute);
+  border-radius: 8px;
+}
+#transfers .row > span,
+.transfer > div {
+  flex: 1;
+  min-width: 100px;
+}
+#transfers .transfer {
+  flex-wrap: wrap;
+  padding-block: 16px;
+}
+.transfer .item {
+  width: auto;
+  padding: 8px 12px;
+  background: var(--surface);
+}
+.transfer strong {
+  display: block;
+  font-weight: 550;
+}
+.transfer small,
+#transfers small {
+  color: var(--mute);
+}
+progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  margin: 10px 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+progress::-webkit-progress-bar {
+  background: var(--raised);
+}
+progress::-webkit-progress-value {
+  background: var(--accent);
+}
+progress:indeterminate {
+  background: repeating-linear-gradient(
+    115deg,
+    var(--accent) 0 6px,
+    var(--raised) 6px 12px
+  );
+}
+#update-panel progress {
+  margin-bottom: 18px;
+}
+#overlay button:focus-visible,
+.home button:focus-visible,
+.tool-choice input:focus-visible,
+#space-color:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, var(--ink));
+  outline-offset: -2px;
+}
+@container (max-width:950px) {
+  #toolbar > :is([data-do="find-tabs"], [data-do="protection"]) {
+    display: none;
+  }
+}
+@container (max-width:515px) {
+  .home .search-tools button {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .home .search-tools svg {
+    display: none;
+  }
+}
+@keyframes ace-menu-in {
+  from {
+    opacity: 0.25;
+    transform: translateY(-5px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #overlay.menu #dialog {
+    animation: ace-menu-in 0.14s ease-out;
+  }
+}
+:root[data-motion="off"] *,
+:root[data-motion="off"] *::before,
+:root[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+:root[data-motion="reduced"] * {
+  animation: none !important;
+  transition: background-color 0.08s !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

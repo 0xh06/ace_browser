@@ -175,6 +175,11 @@ function restore(raw = {}) {
     auto_updates: true,
     block_ads: true,
     passwords: false,
+    autofill: true,
+    filterExceptions: [],
+    motion: "system",
+    customColors: {},
+    hiddenTools: ["find-tabs"],
     wallpaper: "alpine",
     mica: true,
     auto_sidebar: false,
@@ -198,6 +203,16 @@ function restore(raw = {}) {
     s.search_engine = "brave";
   if (!["off", "local", "online"].includes(s.suggestions))
     s.suggestions = "local";
+  if (!Array.isArray(s.hiddenTools)) s.hiddenTools = [];
+  if (
+    !s.customColors ||
+    typeof s.customColors !== "object" ||
+    Array.isArray(s.customColors)
+  )
+    s.customColors = {};
+  s.filterExceptions = Array.isArray(s.filterExceptions)
+    ? s.filterExceptions.filter((x) => web(x) && new URL(x).origin === x)
+    : [];
   const legacy = raw.autoShortcuts === undefined;
   s.shortcuts = (Array.isArray(s.shortcuts) ? s.shortcuts : [])
     .filter(

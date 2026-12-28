@@ -34,6 +34,7 @@ function ui(
     .replace("/*MODEL*/", () => read("ui/model.js"))
     .replace("/*WINDOWS*/", () => read("ui/windows.js"))
     .replace("/*SEARCH*/", () => read("ui/search.js"))
+    .replace("/*DASHBOARD*/", () => read("ui/dashboard.js"))
     .replace("/*FEATURES*/", () => read("ui/features.js"))
     .replace("/*WORKSPACE*/", () => read("ui/workspace.js"))
     .replace("/*UPDATES*/", () => read("ui/updates.js"))
@@ -1358,4 +1359,202 @@ test("Dix cycles vidéo dans le volet secondaire conservent la vue, la lecture e
   );
   w.shortcut(122, false);
   assert.equal(messages.at(-1).enabled, false);
+});
+
+test("La progression reste distincte de la vérification finale", (t) => {
+  const { w, $ } = ui(t, {}, false, true);
+  w.act("about");
+  for (const percent of [0, 50, 99]) {
+    w.aceReceive({
+      event: "update",
+      status: "downloading",
+      version: "1.2.0",
+      percent,
+    });
+    assert.equal($("#update-panel progress").value, percent);
+    assert.equal($("#update-panel [data-do=update-restart]"), null);
+  }
+  w.aceReceive({
+    event: "update",
+    status: "downloading",
+    version: "1.2.0",
+    percent: 0,
+    retry: true,
+  });
+  assert.match($("#update-panel").textContent, /Nouvel essai/);
+  w.aceReceive({ event: "update", status: "ready", version: "1.2.0" });
+  assert.ok($("#update-panel [data-do=update-restart]"));
+});
+test("Les boutons pilotent le bon téléchargement et restent privés", (t) => {
+  const { w, $, messages } = ui(t);
+  w.navigate("example.org");
+  const progress = {
+    event: "progress",
+    id: 1,
+    transfer: 7,
+    name: "<secret>.pdf",
+    percent: 25,
+    total: 4096,
+    speed: 1024,
+    received: 1024,
+  };
+  w.aceReceive(progress);
+  w.aceReceive({ ...progress, transfer: 8, name: "second", total: -1 });
+  w.act("downloads");
+  assert.match($("#transfers").textContent, /1 Ko\/s · 3 s/);
+  assert.equal($("#transfers secret"), null);
+  assert.equal(
+    $("#transfers .transfer:nth-of-type(2) progress").hasAttribute("value"),
+    false,
+  );
+  $("#transfers [data-do=transfer]").click();
+  assert.deepEqual(messages.at(-1), {
+    action: "transfer",
+    id: 1,
+    transfer: 7,
+    command: "pause",
+  });
+  w.aceReceive({ ...progress, paused: true, speed: 0 });
+  assert.match($("#transfers").textContent, /En pause/);
+  $("#transfers [data-do=transfer]").click();
+  assert.equal(messages.at(-1).command, "resume");
+  w.aceReceive({ ...progress, percent: null });
+  assert.doesNotMatch($("#transfers").textContent, /secret/);
+  w.act("private");
+  w.act("downloads");
+  assert.doesNotMatch($("#transfers").textContent, /second/);
+});
+test("Recherche entre fenêtres sans restaurer de session ni révéler les onglets privés", (t) => {
+  const { w, $, messages } = ui(
+    t,
+    { restore: false },
+    false,
+    false,
+    undefined,
+    { windowId: 1 },
+  );
+  w.navigate("example.org");
+  w.act("private");
+  w.navigate("secret.test");
+  w.aceReceive({ event: "windows", ids: [1, 2] });
+  w.aceReceive({ event: "request-tabs", source: 2, request: 7 });
+  const result = messages.at(-1);
+  assert.equal(result.action, "tab-list");
+  assert.equal(result.tabs.length, 1);
+  assert.doesNotMatch(JSON.stringify(result), /secret/);
+  w.shortcut(65, true);
+  assert.ok(!messages.some((m) => m.action === "list-tabs"));
+  assert.doesNotMatch($("#tab-results").textContent, /example.org/);
+  w.act("normal");
+  w.shortcut(65, true);
+  const { request } = messages.at(-1);
+  w.aceReceive({
+    event: "tab-list",
+    source: 2,
+    request,
+    tabs: [
+      { id: 20, title: "Crème", url: "https://other.test", space: "Travail" },
+    ],
+  });
+  const input = $("#tab-query");
+  input.value = "creme travail";
+  input.dispatchEvent(new w.Event("input", { bubbles: true }));
+  assert.match($("#tab-results").textContent, /Crème/);
+  $("#tab-results button").click();
+  assert.deepEqual(messages.at(-1), {
+    action: "activate-tab",
+    target: 2,
+    id: 20,
+  });
+});
+test("Filtre limité à l’origine et aucune exception proposée en privé", (t) => {
+  const { w, $, messages, last } = ui(t);
+  w.navigate("https://example.org/path?a=1");
+  w.aceReceive({ event: "blocked", id: 1, host: "tracker.test" });
+  w.act("protection");
+  assert.match($("#dialog").textContent, /tracker.test/);
+  $("[data-do=filter-site]").click();
+  assert.deepEqual(last().filterExceptions, ["https://example.org"]);
+  assert.deepEqual(
+    messages.findLast((m) => m.action === "policy").exceptions,
+    last().filterExceptions,
+  );
+  w.act("private");
+  w.navigate("https://example.org/");
+  w.act("protection");
+  assert.equal($("#dialog [data-do=filter-site]"), null);
+  assert.doesNotMatch($("#dialog").textContent, /tracker.test/);
+});
+test("Les réglages de remplissage et de mot de passe sont indépendants", (t) => {
+  const { w, $, messages } = ui(t);
+  w.act("passwords");
+  for (const [key, value] of [
+    ["passwords", "true"],
+    ["autofill", "false"],
+  ]) {
+    const select = $("[data-pref=" + key + "]");
+    select.value = value;
+    select.dispatchEvent(new w.Event("change", { bubbles: true }));
+  }
+  const policy = messages.findLast((m) => m.action === "policy");
+  assert.equal(policy.passwords, true);
+  assert.equal(policy.autofill, false);
+});
+test("Couleur de l’espace, animations et barre d’outils sont mémorisées", (t) => {
+  const { w, $, last } = ui(t);
+  w.act("settings");
+  const color = $("#space-color");
+  color.value = "#1473bb";
+  color.dispatchEvent(new w.Event("change", { bubbles: true }));
+  assert.equal(last().customColors.Personnel, "#1473bb");
+  const motion = $("[data-pref=motion]");
+  motion.value = "off";
+  motion.dispatchEvent(new w.Event("change", { bubbles: true }));
+  assert.equal($("html").dataset.motion, "off");
+  w.act("customize-tools");
+  $("[data-tool=downloads]").click();
+  assert.ok($("#toolbar [data-do=downloads]").hidden);
+  assert.ok(last().hiddenTools.includes("downloads"));
+  w.act("reset-tools");
+  assert.ok(!$("#toolbar [data-do=downloads]").hidden);
+});
+test("ACE Boost indique la charge du processus et protège les transferts", (t) => {
+  const { w, $, messages } = ui(t);
+  w.navigate("example.org");
+  w.act("new");
+  w.aceReceive({ event: "progress", id: 1, transfer: 5, percent: 50 });
+  w.act("boost");
+  w.aceReceive({
+    event: "memory",
+    rows: [{ ids: [1], bytes: 2097152, cpu: 12.4 }],
+  });
+  assert.match($("#dialog").textContent, /CPU 12,4 %/);
+  w.act("snooze-idle");
+  assert.ok(!messages.some((m) => m.action === "sleep"));
+});
+test("La synchronisation reprend les modifications faites pendant une fusion", (t) => {
+  const { w, $, messages } = ui(t);
+  w.act("sync-choose");
+  const first = messages.at(-1);
+  w.aceReceive({
+    event: "synced",
+    generation: first.generation,
+    items: [],
+    choose: true,
+  });
+  w.act("sync-now");
+  const round = messages.findLast((m) => m.action === "sync");
+  w.navigate("example.org");
+  w.act("star");
+  w.aceReceive({ event: "synced", generation: round.generation, items: [] });
+  const next = messages.findLast((m) => m.action === "sync");
+  assert.ok(next.generation > round.generation);
+  assert.equal(next.items.length, 1);
+  w.aceReceive({
+    event: "synced",
+    generation: next.generation,
+    items: next.items,
+  });
+  w.act("sync-settings");
+  assert.match($("#sync-status").textContent, /Dernière synchronisation/);
 });

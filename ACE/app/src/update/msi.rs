@@ -74,7 +74,7 @@ fn installer_path(path: &Path) -> Result<PathBuf> {
     Ok(native)
 }
 
-pub(super) fn install_msi(package: &Path, cache: &Path) -> Result<Installation> {
+pub(super) fn install_msi(package: &Path, cache: &Path, repair: bool) -> Result<Installation> {
     let installer = PathBuf::from(env::var_os("SystemRoot").ok_or("Windows absent")?)
         .join("System32")
         .join("msiexec.exe");
@@ -85,7 +85,7 @@ pub(super) fn install_msi(package: &Path, cache: &Path) -> Result<Installation> 
         .into_temp_path();
     let mut command = Command::new(installer);
     command
-        .arg("/i")
+        .arg(if repair { "/fa" } else { "/i" })
         .arg(installer_path(package)?)
         .args([
             "/qn",
