@@ -54,6 +54,48 @@ const pages = {
     description: 'ACE ' + version + ' · Windows x64',
     sections: [
       [
+        t('Rechercher dans toutes les fenêtres', 'Search across windows'),
+        t(
+          'Appuyez sur Ctrl+Maj+A et saisissez un titre, une adresse ou le nom d’un espace. Sélectionnez un résultat pour passer à sa fenêtre. En navigation privée, la recherche se limite aux onglets privés de la fenêtre actuelle.',
+          'Press Ctrl+Shift+A and type a title, address or workspace name. Select a result to switch to its window. In private mode, search only covers private tabs in the current window.',
+        ),
+      ],
+      [
+        t('Suivre chaque téléchargement', 'Track each download'),
+        t(
+          'Ctrl+J affiche le débit et, quand la taille du fichier est connue, le temps restant estimé. Vous pouvez suspendre, reprendre ou annuler un transfert. La reprise dépend du serveur et de WebView2.',
+          'Press Ctrl+J to see transfer speeds and, when the file size is known, the estimated time remaining. Pause, resume or cancel individual downloads. Resuming depends on the server and WebView2.',
+        ),
+      ],
+      [
+        t('Gérer les ressources avec ACE Boost', 'Manage resources with ACE Boost'),
+        t(
+          'Ouvrez ACE Boost avec Ctrl+K pour suivre la mémoire et la charge du processeur par onglet. Les processus partagés sont signalés. Vous pouvez mettre les onglets inactifs en veille en une seule fois.',
+          'Press Ctrl+K and choose ACE Boost to see memory and CPU usage by tab. ACE identifies shared processes. You can put inactive tabs to sleep in one step.',
+        ),
+      ],
+      [
+        t('Régler la protection par site', 'Adjust protection by site'),
+        t(
+          'Le bouclier affiche les domaines bloqués sur la page. Si le filtre gêne un site, suspendez-le pour cette adresse. Les exceptions ne s’appliquent pas en navigation privée. Le menu ACE sépare désormais l’enregistrement des mots de passe du remplissage des coordonnées.',
+          'The shield lists domains blocked on the page. If filtering interferes with a site, pause it for that address. Exceptions do not apply in private mode. The ACE menu now has separate settings for saving passwords and filling in contact details.',
+        ),
+      ],
+      [
+        t('Personnaliser ACE et retrouver ses favoris', 'Customize ACE and sync bookmarks'),
+        t(
+          'Dans Apparence, choisissez vos boutons, les animations et une couleur par espace. Pour partager les favoris, sélectionnez le même dossier privé synchronisé sur chaque PC. ACE affiche la date de la dernière synchronisation et le nombre de favoris partagés.',
+          'In Appearance, choose toolbar buttons, adjust animations and set a color for each workspace. To share bookmarks, select the same private synced folder on each PC. ACE shows the last sync time and the number of shared bookmarks.',
+        ),
+      ],
+      [
+        t('Suivre les prochaines mises à jour', 'Track future updates'),
+        t(
+          'À partir de la 1.1.0, « À propos » affiche la progression du téléchargement. ACE réessaie une fois si le fichier est incomplet ou invalide. Windows Installer conserve l’ancienne version pendant la mise à niveau. La version portable restaure le fichier précédent si la vérification après remplacement échoue.',
+          'Starting with 1.1.0, About shows download progress. ACE retries once if the file is incomplete or invalid. Windows Installer keeps the previous version during the upgrade. The portable edition restores the previous file if verification fails after replacement.',
+        ),
+      ],
+      [
         t('Retrouver ses données après la mise à jour', 'Keep your data when upgrading'),
         t(
           'Au premier démarrage de la 1.0.0 avec des données existantes, ACE vérifie une copie locale avant de modifier la base. Si la migration échoue, conservez le dossier indiqué, vérifiez l’espace disque et les droits d’écriture, puis relancez ACE. Une migration réussie supprime la copie temporaire.',
