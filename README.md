@@ -20,7 +20,7 @@ Les captures, rapports et journaux de test locaux sont regroupés dans `ACE/app/
 
 ## Lancement
 
-Depuis la 0.4.0, ouvre **À propos** dans le profil principal pour vérifier la mise à jour vers la 1.1.0. Si tu vois l’erreur MSI 1619 ou utilises la 0.3.0 ou une version antérieure, ferme toutes les fenêtres ACE et lance [ACE-1.1.0-x64.msi](https://ace-browser-rho.vercel.app/downloads/ACE-1.1.0-x64.msi) sans désinstaller l’ancienne version. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
+Depuis la 0.4.0, ouvre **À propos** dans le profil principal pour vérifier la mise à jour vers la 1.3.0. Si tu vois l’erreur MSI 1619 ou utilises la 0.3.0 ou une version antérieure, ferme toutes les fenêtres ACE et lance [ACE-1.3.0-x64.msi](https://ace-browser-rho.vercel.app/downloads/ACE-1.3.0-x64.msi) sans désinstaller l’ancienne version. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
 
 Le runtime Microsoft Edge WebView2 est nécessaire. Le MSI et l’exécutable ne portent pas de signature Authenticode. Windows peut afficher un avertissement lors de l’installation initiale.
 
@@ -65,7 +65,18 @@ Dans **Paramètres → Mises à jour**, tu peux désactiver les vérifications a
 | Ctrl+F | Chercher dans la page web qui a le focus |
 | F11 | Basculer en plein écran |
 
-### ACE 1.2.0 · version locale
+### Nouveautés de la 1.3.0
+
+La 1.3.0 inclut les changements de la 1.2.0, restée locale. Le navigateur limite aussi le cache des miniatures aux 16 dernières par fenêtre.
+
+**Compte ACE facultatif.** Depuis Paramètres → Synchroniser les favoris, crée un compte avec un nom et sélectionne un dossier privé synchronisé vide. Enregistre le code de liaison affiché dans un gestionnaire de mots de passe, séparément du dossier. Sur le second PC, choisis **Relier ce PC avec mon code**, puis le même dossier après synchronisation de `ACE-compte-v1.bin`.
+
+- Il n’y a pas de service de connexion hébergé par ACE. Ton service de stockage transporte le fichier chiffré. Le code donne accès aux données avec ce fichier. Il ne faut jamais le partager ni le publier. ACE ne propose aucune récupération à distance.
+- Le nom et les favoris partagés sont chiffrés avec AES-256-GCM. Windows protège la clé locale via DPAPI. La base locale du navigateur reste lisible par le compte Windows. Les mots de passe, sessions, dossiers de favoris, historiques et réglages ne sont pas partagés.
+- La fusion s’effectue toutes les deux minutes. Les suppressions sont propagées. Laisse ton service de stockage synchroniser le fichier avant de changer de PC pour éviter les conflits de versions.
+- Si tu utilisais le mode classique, déconnecte-le d’abord et utilise un nouveau dossier. L’ancien fichier `ACE-favoris-v1.json` reste en clair. La déconnexion ne supprime aucun fichier partagé.
+
+### ACE 1.2.0 · incluse dans la 1.3.0
 
 - Le MSI déclare ACE pour HTTP et HTTPS. Le choix du navigateur par défaut se fait dans Windows depuis les paramètres ACE. Les liens externes rejoignent la session ouverte du profil principal.
 - **Sessions** enregistre les adresses de plusieurs fenêtres sous un nom. La restauration ouvre de nouvelles fenêtres et charge les onglets à la demande. Les onglets privés, les PDF locaux et les liens contenant des identifiants sont exclus.

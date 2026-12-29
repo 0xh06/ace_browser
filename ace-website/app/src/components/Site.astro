@@ -54,6 +54,41 @@ const pages = {
     description: 'ACE ' + version + ' · Windows x64',
     sections: [
       [
+        t('ACE 1.3.0 · Retrouver ses favoris sur un autre PC', 'ACE 1.3.0 · Take bookmarks to another PC'),
+        t(
+          'Dans Paramètres, ouvrez Synchroniser les favoris. Créez un compte ACE facultatif et choisissez un nouveau dossier privé synchronisé. Gardez votre code de liaison séparément pour connecter un autre PC. Les favoris sont chiffrés avant la synchronisation.',
+          'Open Sync bookmarks in Settings. Create an optional ACE account and choose a new private synced folder. Store your pairing code separately to connect another PC. Bookmarks are encrypted before syncing.',
+        ),
+      ],
+      [
+        t('Reprendre une session de travail', 'Resume a work session'),
+        t(
+          'Enregistrez les onglets de plusieurs fenêtres sous un même nom. Les pages se chargent à la demande. Les onglets privés et les PDF locaux sont exclus. Classez aussi vos favoris par dossier dans la nouvelle barre de favoris.',
+          'Save tabs from several windows under one name. Pages load on demand. Private tabs and local PDFs are excluded. You can also organize the new bookmarks bar into folders.',
+        ),
+      ],
+      [
+        t('Fermer un onglet sans interrompre un téléchargement', 'Close a tab without interrupting a download'),
+        t(
+          'Gardez la fenêtre ouverte et suivez le transfert avec Ctrl+J. Pour ouvrir les liens HTTP et HTTPS avec ACE, installez la version MSI puis choisissez ACE dans les applications par défaut de Windows.',
+          'Keep the window open and track progress with Ctrl+J. To open HTTP and HTTPS links in ACE, install the MSI edition and choose ACE in Windows default apps.',
+        ),
+      ],
+      [
+        t('Lire, traduire et comparer', 'Read, translate and compare'),
+        t(
+          'Le clic droit donne accès au mode lecture et à la capture PNG de la partie visible. Avec Ollama, ACE AI peut traduire le texte visible en français, comparer des extraits de deux à quatre onglets standard et résumer une transcription YouTube disponible.',
+          'Right-click to open reader mode or save the visible area as a PNG. With Ollama, ACE AI can translate visible text into French, compare excerpts from two to four standard tabs and summarize an available YouTube transcript.',
+        ),
+      ],
+      [
+        t('Personnaliser les commandes', 'Customize controls'),
+        t(
+          'Associez des actions aux raccourcis Ctrl+Maj+F1 à F8 ou adaptez les couleurs au fond d’écran. ACE conserve jusqu’à 16 miniatures par fenêtre. Après deux échecs d’installation de la même version, ACE attend votre confirmation avant une nouvelle tentative.',
+          'Assign actions to Ctrl+Shift+F1 through F8 or match colors to your wallpaper. ACE keeps up to 16 previews per window. After two installation failures for the same version, ACE waits for confirmation before trying again.',
+        ),
+      ],
+      [
         t('Rechercher dans toutes les fenêtres', 'Search across windows'),
         t(
           'Appuyez sur Ctrl+Maj+A et saisissez un titre, une adresse ou le nom d’un espace. Sélectionnez un résultat pour passer à sa fenêtre. En navigation privée, la recherche se limite aux onglets privés de la fenêtre actuelle.',
@@ -304,15 +339,15 @@ const pages = {
       [
         t('Favoris et mots de passe', 'Bookmarks and passwords'),
         t(
-          'La synchronisation est facultative. Le fichier ACE-favoris-v1.json contient en clair les titres et adresses complètes des favoris, y compris les paramètres des liens. Toute personne ayant accès au dossier peut les lire ou les modifier. Déconnecter un appareil laisse le fichier en place. Si vous activez l’enregistrement des mots de passe, WebView2 les gère localement. ACE les exclut du fichier partagé.',
-          'Sync is optional. ACE-favoris-v1.json stores bookmark titles and full URLs, including query parameters, in plain text. Anyone with folder access can read or change them. Disconnecting a device leaves the file in place. If you enable password saving, WebView2 manages passwords locally. ACE excludes them from the shared file.',
+          'La synchronisation est facultative. Avec un compte ACE, le nom du compte et les favoris sont chiffrés dans ACE-compte-v1.bin. Windows protège la clé locale. Gardez le code de liaison hors du dossier partagé. Toute personne disposant du code et du fichier peut lire les favoris. Le mode classique reste disponible. Le fichier ACE-favoris-v1.json contient en clair les titres et adresses complètes des favoris, y compris les paramètres des liens. Toute personne ayant accès au dossier peut les lire ou les modifier. Déconnecter un appareil laisse le fichier en place. Si vous activez l’enregistrement des mots de passe, WebView2 les gère localement. ACE les exclut du fichier partagé.',
+          'Sync is optional. With an ACE account, the account name and bookmarks are encrypted in ACE-compte-v1.bin. Windows protects the local key. Store your pairing code outside the shared folder. Anyone with both the code and file can read the bookmarks. Classic sync remains available. ACE-favoris-v1.json stores bookmark titles and full URLs, including query parameters, in plain text. Anyone with folder access can read or change them. Disconnecting a device leaves the file in place. If you enable password saving, WebView2 manages passwords locally. ACE excludes them from the shared file.',
         ),
       ],
       [
         t('Aperçus et ACE AI', 'Previews and ACE AI'),
         t(
-          'ACE garde les miniatures des onglets standards en mémoire. ACE AI envoie jusqu’à 12 000 caractères de votre sélection ou du contenu principal à Ollama sur ce PC. La traduction automatique est désactivée par défaut et exclut les onglets privés. Une demande manuelle dans un onglet privé transmet également le texte au service local.',
-          'ACE keeps standard tab thumbnails in memory. ACE AI sends up to 12,000 characters of selected text or page content to Ollama on this PC. Automatic translation is off by default and excludes private tabs. Manual requests in private tabs also send text to the local service.',
+          'ACE garde les miniatures des onglets standards en mémoire. ACE AI traite localement jusqu’à 12 000 caractères par analyse avec Ollama. La traduction sur place traite jusqu’à 120 000 caractères par lots. ACE peut lire jusqu’à 120 000 caractères de transcription YouTube et condenser les passages longs avant le résumé. Le téléchargement de modèles nécessite Internet. La traduction automatique est désactivée par défaut et exclut les onglets privés. Une demande manuelle dans un onglet privé transmet également le texte au service local.',
+          'ACE keeps standard tab thumbnails in memory. ACE AI processes up to 12,000 characters per analysis with local Ollama. In-page translation handles up to 120,000 characters in batches. ACE can read up to 120,000 characters of YouTube transcripts and condense long passages before summarizing. Model downloads require internet access. Automatic translation is off by default and excludes private tabs. Manual requests in private tabs also send text to the local service.',
         ),
       ],
       [

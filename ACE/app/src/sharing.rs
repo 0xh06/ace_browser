@@ -1,3 +1,4 @@
+mod account;
 use crate::{
     app::{emit, Proxy},
     store::{self, Result},
@@ -68,6 +69,9 @@ fn sync(folder: &Path, local: &[Bookmark], base: &[String]) -> Result<Vec<Bookma
     if !folder.is_dir() {
         return Err("Dossier inaccessible".into());
     }
+    if folder.join("ACE-compte-v1.bin").try_exists()? {
+        return Err("Dossier réservé au compte ACE".into());
+    }
     let path = folder.join("ACE-favoris-v1.json");
     let mut remote = Vec::new();
     let exists = path.try_exists()?;
@@ -115,28 +119,69 @@ fn sync(folder: &Path, local: &[Bookmark], base: &[String]) -> Result<Vec<Bookma
     Ok(result)
 }
 
+#[derive(Serialize, Deserialize)]
+#[serde(untagged)]
+enum Config {
+    Account(account::Connection),
+    Plain(PathBuf),
+}
 static RUNNING: AtomicBool = AtomicBool::new(false);
+struct SyncGuard;
+impl Drop for SyncGuard {
+    fn drop(&mut self) {
+        RUNNING.store(false, Ordering::Release);
+    }
+}
 pub fn command(msg: &Value, p: Proxy) -> Result<()> {
+    if RUNNING.swap(true, Ordering::AcqRel) {
+        return Err("Synchronisation en cours".into());
+    }
+    let guard = SyncGuard;
     let path = store::root()?.join("sync-folder.json");
-    if msg["action"] == "sync-off" {
-        if path.exists() {
+    let action = msg["action"].as_str().unwrap_or("");
+    if action == "sync-off" {
+        if path.try_exists()? {
             fs::remove_file(&path)?;
         }
         emit(&p, json!({"event":"sync-off"}));
         return Ok(());
     }
-    let choose = msg["action"] == "sync-choose";
-    let folder: PathBuf = if choose {
+    let create = action == "account-create";
+    let secure = create || action == "account-link";
+    let choose = secure || action == "sync-choose";
+    let config: Config = if choose {
+        if path.try_exists()?
+            && (secure
+                || matches!(
+                    serde_json::from_slice::<Config>(&fs::read(&path)?)?,
+                    Config::Account(_)
+                ))
+        {
+            return Err("Déconnecte d’abord ce PC".into());
+        }
         let Some(folder) = rfd::FileDialog::new()
-            .set_title("Choisir le dossier partagé de favoris ACE")
+            .set_title(if create {
+                "Choisir un nouveau dossier partagé privé"
+            } else {
+                "Choisir le dossier partagé de favoris ACE"
+            })
             .pick_folder()
         else {
             emit(&p, json!({"event":"sync-cancel"}));
             return Ok(());
         };
-        folder
+        if secure {
+            let code = if create {
+                None
+            } else {
+                Some(msg["code"].as_str().ok_or("Code absent")?)
+            };
+            Config::Account(account::Connection::new(folder, code)?)
+        } else {
+            Config::Plain(folder)
+        }
     } else {
-        if !path.exists() {
+        if !path.try_exists()? {
             emit(&p, json!({"event":"sync-off"}));
             return Ok(());
         }
@@ -144,29 +189,37 @@ pub fn command(msg: &Value, p: Proxy) -> Result<()> {
     };
     let local: Vec<Bookmark> = serde_json::from_value(msg["items"].clone())?;
     let base: Vec<String> = if choose {
-        Vec::new()
+        vec![]
     } else {
         serde_json::from_value(msg["base"].clone())?
     };
     let generation = msg["generation"].clone();
-    if RUNNING.swap(true, Ordering::AcqRel) {
-        return Err("Synchronisation en cours".into());
-    }
+    let name = create.then(|| msg["name"].as_str().unwrap_or("").trim().to_owned());
     std::thread::spawn(move || {
-        let result = sync(&folder, &local, &base).and_then(|items| {
-            if choose {
-                atomic(&path, &serde_json::to_vec(&folder)?)?;
+        let run = || -> Result<Value> {
+            let mut message = json!({"event":"synced","generation":generation,"choose":choose});
+            match &config {
+                Config::Plain(folder) => message["items"] = json!(sync(folder, &local, &base)?),
+                Config::Account(connection) => {
+                    let (items, alias) = connection.sync(&local, &base, name)?;
+                    message["items"] = json!(items);
+                    message["account"] = json!(alias);
+                    if create {
+                        message["code"] = json!(connection.code()?);
+                    }
+                }
             }
-            Ok(items)
-        });
-        RUNNING.store(false, Ordering::Release);
-        match result {
-            Ok(items) => emit(
-                &p,
-                json!({"event":"synced","items":items,"generation":generation,"choose":choose}),
-            ),
-            Err(_) => emit(&p, json!({"event":"sync-error","generation":generation})),
-        }
+            if choose {
+                atomic(&path, &serde_json::to_vec(&config)?)?;
+            }
+            Ok(message)
+        };
+        let result = run();
+        drop(guard);
+        emit(
+            &p,
+            result.unwrap_or_else(|_| json!({"event":"sync-error","generation":generation})),
+        );
     });
     Ok(())
 }

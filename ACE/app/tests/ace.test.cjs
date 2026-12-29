@@ -1676,3 +1676,56 @@ test("YouTube utilise la transcription, jamais les commentaires", (t) => {
   t.after(() => dom.window.close());
   assert.equal(dom.window.eval(read("ui/transcript.js")).text, "Bonjour");
 });
+
+test("Le code du compte ACE ne part ni dans les réglages ni dans les prochaines synchronisations", (t) => {
+  const { w, messages, $, last } = ui(t);
+  w.act("account-create");
+  $("#account-form input").value = "Famille";
+  $("#account-form").requestSubmit();
+  const req = messages.findLast((m) => m.action === "account-create");
+  assert.equal(req.name, "Famille");
+  const code = "X".repeat(43);
+  w.aceReceive({
+    event: "synced",
+    generation: req.generation,
+    items: [],
+    account: "Famille",
+    code,
+    choose: true,
+  });
+  assert.equal($("#link-code").value, code);
+  assert.equal(last().syncAccount, "Famille");
+  w.act("sync-settings");
+  assert.equal($("#link-code"), null);
+  assert.equal($('[data-do="sync-choose"]'), null);
+  w.act("sync-now");
+  assert.ok(!JSON.stringify(messages).includes(code));
+});
+test("Une erreur de liaison ne démarre aucune synchronisation en clair", (t) => {
+  const { w, messages, $ } = ui(t);
+  w.act("account-link");
+  $("#account-form input").value = "Y".repeat(43);
+  $("#account-form").requestSubmit();
+  const req = messages.findLast((m) => m.action === "account-link");
+  assert.ok(req);
+  w.aceReceive({ event: "sync-error", generation: req.generation });
+  w.syncNow();
+  assert.ok(
+    !messages.some((m) => m.action === "sync" || m.action === "sync-choose"),
+  );
+  assert.equal($("#account-form"), null);
+});
+
+test("La mémoire des miniatures est bornée à seize onglets", (t) => {
+  const { w } = ui(t, { previews: true });
+  for (let i = 0; i < 20; i++) {
+    w.add(false, "https://example.org/" + i);
+    w.aceReceive({
+      event: "thumbnail",
+      id: w.eval("active().id"),
+      url: "https://example.org/" + i,
+      image: "png",
+    });
+  }
+  assert.equal(w.eval("s.tabs.filter(t=>t.thumbnail).length"), 16);
+});

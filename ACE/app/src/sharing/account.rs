@@ -1,0 +1,254 @@
+//! The shared folder receives only the authenticated, encrypted library.
+//! Its random key stays in the Windows user's local profile, wrapped by DPAPI.
+use super::*;
+use base64::{engine::general_purpose::URL_SAFE_NO_PAD as B64, Engine};
+use ring::{
+    aead::{Aad, LessSafeKey, Nonce, UnboundKey, AES_256_GCM},
+    rand::{SecureRandom, SystemRandom},
+};
+use windows::Win32::{
+    Foundation::{LocalFree, HLOCAL},
+    Security::Cryptography::{
+        CryptProtectData, CryptUnprotectData, CRYPTPROTECT_UI_FORBIDDEN, CRYPT_INTEGER_BLOB,
+    },
+};
+
+const FILE: &str = "ACE-compte-v1.bin";
+const CONTEXT: &[u8] = b"ACE/bookmarks/account/v1";
+
+fn random<const N: usize>() -> Result<[u8; N]> {
+    let mut out = [0; N];
+    SystemRandom::new()
+        .fill(&mut out)
+        .map_err(|_| "Génération impossible")?;
+    Ok(out)
+}
+fn windows_key(bytes: &[u8], protect: bool) -> Result<Vec<u8>> {
+    let input = CRYPT_INTEGER_BLOB {
+        cbData: bytes.len().try_into()?,
+        pbData: bytes.as_ptr().cast_mut(),
+    };
+    let mut output = CRYPT_INTEGER_BLOB::default();
+    // Both DPAPI calls borrow their input and return a LocalAlloc buffer.
+    unsafe {
+        if protect {
+            CryptProtectData(
+                &input,
+                None,
+                None,
+                None,
+                None,
+                CRYPTPROTECT_UI_FORBIDDEN,
+                &mut output,
+            )?;
+        } else {
+            CryptUnprotectData(
+                &input,
+                None,
+                None,
+                None,
+                None,
+                CRYPTPROTECT_UI_FORBIDDEN,
+                &mut output,
+            )?;
+        }
+        if output.pbData.is_null() {
+            return Err("Clé absente".into());
+        }
+        let value = std::slice::from_raw_parts(output.pbData, output.cbData as usize).to_vec();
+        let _ = LocalFree(Some(HLOCAL(output.pbData.cast())));
+        Ok(value)
+    }
+}
+
+#[derive(Serialize, Deserialize)]
+pub(super) struct Connection {
+    folder: PathBuf,
+    protected: String,
+}
+#[derive(Serialize, Deserialize)]
+struct Account {
+    name: String,
+    library: Library,
+}
+impl Connection {
+    pub(super) fn new(folder: PathBuf, code: Option<&str>) -> Result<Self> {
+        let key = match code {
+            Some(code) => B64.decode(code)?.try_into().map_err(|_| "Code invalide")?,
+            None => random::<32>()?,
+        };
+        Ok(Self {
+            folder,
+            protected: B64.encode(windows_key(&key, true)?),
+        })
+    }
+    fn key(&self) -> Result<[u8; 32]> {
+        windows_key(&B64.decode(&self.protected)?, false)?
+            .try_into()
+            .map_err(|_| "Clé invalide".into())
+    }
+    pub(super) fn code(&self) -> Result<String> {
+        Ok(B64.encode(self.key()?))
+    }
+    fn cipher(&self) -> Result<LessSafeKey> {
+        let key = UnboundKey::new(&AES_256_GCM, &self.key()?).map_err(|_| "Clé invalide")?;
+        Ok(LessSafeKey::new(key))
+    }
+    fn encode(&self, account: &Account) -> Result<Vec<u8>> {
+        let nonce = random::<12>()?;
+        let mut data = serde_json::to_vec(account)?;
+        self.cipher()?
+            .seal_in_place_append_tag(
+                Nonce::assume_unique_for_key(nonce),
+                Aad::from(CONTEXT),
+                &mut data,
+            )
+            .map_err(|_| "Écriture impossible")?;
+        let mut result = nonce.to_vec();
+        result.extend(data);
+        if result.len() > 8_000_000 {
+            return Err("Bibliothèque trop grande".into());
+        }
+        Ok(result)
+    }
+    fn decode(&self, bytes: &[u8]) -> Result<Account> {
+        if bytes.len() < 28 {
+            return Err("Fichier incomplet".into());
+        }
+        let mut buffer = bytes[12..].to_vec();
+        let raw = self
+            .cipher()?
+            .open_in_place(
+                Nonce::try_assume_unique_for_key(&bytes[..12]).map_err(|_| "Fichier invalide")?,
+                Aad::from(CONTEXT),
+                &mut buffer,
+            )
+            .map_err(|_| "Compte illisible")?;
+        Ok(serde_json::from_slice(raw)?)
+    }
+    pub(super) fn sync(
+        &self,
+        local: &[Bookmark],
+        base: &[String],
+        create: Option<String>,
+    ) -> Result<(Vec<Bookmark>, String)> {
+        let path = self.folder.join(FILE);
+        let (mut account, original) = if let Some(name) = create {
+            if path.try_exists()? || self.folder.join("ACE-favoris-v1.json").try_exists()? {
+                return Err("Choisis un autre dossier".into());
+            }
+            (
+                Account {
+                    name,
+                    library: Library {
+                        ace_bookmarks: 1,
+                        items: vec![],
+                    },
+                },
+                None,
+            )
+        } else {
+            let meta = fs::symlink_metadata(&path)?;
+            if !meta.is_file() || meta.is_symlink() || meta.len() > 8_000_000 {
+                return Err("Compte invalide".into());
+            }
+            let raw = fs::read(&path)?;
+            (self.decode(&raw)?, Some(raw))
+        };
+        if account.name.trim().is_empty()
+            || account.name.chars().count() > 48
+            || account.library.ace_bookmarks != 1
+            || !account.library.items.iter().all(valid)
+        {
+            return Err("Compte invalide".into());
+        }
+        let result = merge(local, &account.library.items, base);
+        if result.len() > 10000 {
+            return Err("Trop de favoris".into());
+        }
+        let mut ordered = result.clone();
+        ordered.sort_by(|a, b| a.url.cmp(&b.url));
+        if original.is_none() || ordered != account.library.items {
+            account.library.items = ordered;
+            let bytes = self.encode(&account)?;
+            if let Some(before) = original {
+                if fs::read(&path)? != before {
+                    return Err("Compte modifié".into());
+                }
+                atomic(&path, &bytes)?;
+            } else {
+                let mut first = tempfile::NamedTempFile::new_in(&self.folder)?;
+                first.write_all(&bytes)?;
+                first.as_file().sync_all()?;
+                first.persist_noclobber(&path)?;
+            }
+        }
+        Ok((result, account.name))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn pair_and_merge() {
+        let dir = tempfile::tempdir().unwrap();
+        let first = Connection::new(dir.path().into(), None).unwrap();
+        let item = Bookmark {
+            title: "Projet ACE".into(),
+            url: "https://intranet.example.org/".into(),
+        };
+        first
+            .sync(
+                std::slice::from_ref(&item),
+                &[],
+                Some("Compte exemple".into()),
+            )
+            .unwrap();
+        let code = first.code().unwrap();
+        assert!(!serde_json::to_string(&first).unwrap().contains(&code));
+        let bytes = fs::read(dir.path().join(FILE)).unwrap();
+        for word in [&item.title[..], &item.url, "Compte exemple", &code] {
+            assert!(!bytes
+                .windows(word.len())
+                .any(|part| part == word.as_bytes()));
+        }
+        let second = Connection::new(dir.path().into(), Some(&code)).unwrap();
+        let config = serde_json::to_vec(&second).unwrap();
+        let second: Connection = serde_json::from_slice(&config).unwrap();
+        let (items, name) = second.sync(&[], &[], None).unwrap();
+        assert_eq!(items, std::slice::from_ref(&item));
+        assert_eq!(name, "Compte exemple");
+        assert!(second
+            .sync(&[], std::slice::from_ref(&item.url), None)
+            .unwrap()
+            .0
+            .is_empty());
+        assert!(first
+            .sync(
+                std::slice::from_ref(&item),
+                std::slice::from_ref(&item.url),
+                None
+            )
+            .unwrap()
+            .0
+            .is_empty());
+        assert!(!dir.path().join("ACE-favoris-v1.json").exists());
+    }
+    #[test]
+    fn damaged_or_missing_library_is_never_replaced() {
+        let dir = tempfile::tempdir().unwrap();
+        let user = Connection::new(dir.path().into(), None).unwrap();
+        let other = Connection::new(dir.path().into(), None).unwrap();
+        assert!(user.sync(&[], &[], None).is_err());
+        user.sync(&[], &[], Some("Test".into())).unwrap();
+        assert!(other.sync(&[], &[], None).is_err());
+        assert!(other.sync(&[], &[], Some("Autre".into())).is_err());
+        let path = dir.path().join(FILE);
+        let mut data = fs::read(&path).unwrap();
+        data[20] ^= 1;
+        fs::write(&path, &data).unwrap();
+        assert!(user.sync(&[], &[], None).is_err());
+        assert_eq!(data, fs::read(path).unwrap());
+    }
+}

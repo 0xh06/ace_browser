@@ -235,7 +235,7 @@ impl Browser {
             "suggest" | "search" => {
                 crate::search::start(self.proxy.clone(), &msg, msg["action"] == "suggest")
             }
-            "sync" | "sync-choose" | "sync-off" => {
+            "sync" | "sync-choose" | "sync-off" | "account-create" | "account-link" => {
                 if crate::sharing::command(&msg, self.proxy.clone()).is_err() {
                     send(
                         &self.shell,

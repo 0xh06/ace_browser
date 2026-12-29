@@ -242,6 +242,8 @@ function restore(raw = {}) {
       );
   }
   pruneIcons(s);
+  if (!["qwen3:1.7b", "qwen3:4b", "qwen3:8b"].includes(s.aiModel))
+    s.aiModel = "qwen3:4b";
   const validSpace = (name) => typeof name === "string" && name.trim();
   const spaces = new Set(
     (Array.isArray(s.spaces) ? s.spaces : []).filter(validSpace),

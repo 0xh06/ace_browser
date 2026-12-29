@@ -1400,6 +1400,15 @@ document.addEventListener("submit", (e) => {
   const f = e.target,
     inputs = Array.from(f.querySelectorAll("input")),
     val = inputs[0].value.trim();
+  if (f.id === "account-form") {
+    if (!val || syncPending) return;
+    const account = f.dataset.mode === "create" ? { name: val } : { code: val };
+    inputs[0].value = "";
+    dismiss();
+    syncNow(true, account);
+    syncMenu();
+    return;
+  }
   if (productivityForm(f, val)) return;
   if (f.id === "ask-page") {
     if (val) {
@@ -1800,6 +1809,7 @@ function suspendIdle(manual = false) {
       (manual ||
         Date.now() - t.used >= (s.saver ? 2 : Number(s.sleep_minutes)) * 60000)
     ) {
+      delete t.thumbnail;
       cmd("sleep", t);
       t.asleep = true;
       delete t.thumbnail;

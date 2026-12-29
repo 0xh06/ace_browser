@@ -55,7 +55,9 @@ function featureOptions() {
     btn(
       "sync-settings",
       s.syncOn
-        ? "Synchronisation des favoris activée"
+        ? s.syncAccount
+          ? "Compte ACE · " + s.syncAccount
+          : "Synchronisation des favoris activée"
         : "Synchroniser les favoris",
       "sync",
     ) +
@@ -205,7 +207,7 @@ function assistantMenu() {
             ? btn("restore-page", "Afficher l’original", "globe")
             : "")
         : "<p>Ouvre une page web pour lire son contenu.</p>") +
-      '<p class="muted">Le texte sélectionné ou les 12 000 premiers caractères du contenu principal sont traités sur cet ordinateur. Vérifie les réponses importantes.</p>' +
+      '<p class="muted">Les analyses utilisent jusqu’à 12 000 caractères sur ce PC. La traduction de page et les transcriptions peuvent lire jusqu’à 120 000 caractères. Vérifie les réponses importantes.</p>' +
       aiHelp(),
   );
 }
@@ -332,22 +334,67 @@ function importBookmarks(source, extension) {
   return count;
 }
 function syncMenu() {
+  const info = s.syncAccount
+    ? "<h2>Compte ACE · " +
+      esc(s.syncAccount) +
+      "</h2><p>Les favoris sont chiffrés avant de quitter ce PC. Garde ton code de liaison à part. Déconnecter ce PC conserve le fichier partagé.</p>"
+    : "<h2>Favoris entre appareils</h2><p>Utilise le même dossier privé synchronisé sur chaque PC, par exemple dans OneDrive. ACE fusionne les favoris toutes les deux minutes. Les suppressions sont partagées.</p>";
+  const plain =
+    '<p class="muted">Le mode classique écrit les titres et les adresses en clair dans ACE-favoris-v1.json. La déconnexion conserve ce fichier.</p>';
   popup(
     "sync",
-    '<h2>Favoris entre appareils</h2><p>Choisis le même dossier synchronisé sur chaque PC, par exemple dans OneDrive. ACE fusionne les favoris toutes les deux minutes.</p><p class="muted">Seuls les titres et les adresses sont écrits en clair dans ACE-favoris-v1.json. Choisis un dossier privé. Les suppressions sont partagées.</p>' +
+    info +
       '<p role="status" id="sync-status">' +
       syncStatus() +
       "</p>" +
-      (s.syncOn
-        ? btn("sync-now", "Synchroniser maintenant", "sync") +
-          btn("sync-off", "Déconnecter ce PC", "stop")
-        : "") +
-      btn(
-        "sync-choose",
-        s.syncOn ? "Changer de dossier" : "Choisir le dossier",
-        "folder",
-      ),
+      (syncPending
+        ? ""
+        : s.syncOn
+          ? (s.syncAccount
+              ? ""
+              : plain + btn("sync-choose", "Changer de dossier", "folder")) +
+            btn("sync-now", "Synchroniser maintenant", "sync") +
+            btn("sync-off", "Déconnecter ce PC", "stop")
+          : '<h3>Compte ACE facultatif</h3><p class="muted">Seuls les favoris sont partagés. Leur contenu est chiffré sur ce PC avant la synchronisation.</p>' +
+            btn("account-create", "Créer un compte chiffré", "lock") +
+            btn("account-link", "Relier ce PC avec mon code", "sync") +
+            "<details><summary>Mode classique sans chiffrement</summary>" +
+            plain +
+            btn("sync-choose", "Choisir le dossier", "folder") +
+            "</details>"),
   );
+}
+function accountForm(create) {
+  popup(
+    "account-form",
+    "<h2>" +
+      (create ? "Créer un compte ACE" : "Relier ce PC") +
+      "</h2>" +
+      "<p>" +
+      (create
+        ? "Choisis un nouveau dossier privé synchronisé. Conserve le code qui va s’afficher pour relier un autre PC."
+        : "Entre le code de liaison, puis choisis le dossier contenant ACE-compte-v1.bin. Les favoris de ce PC seront ajoutés au compte.") +
+      "</p>" +
+      '<form id="account-form" autocomplete="off" data-mode="' +
+      (create ? "create" : "link") +
+      '"><label>' +
+      (create ? "Nom du compte" : "Code de liaison") +
+      '<input class="field" required autocomplete="off" spellcheck="false" ' +
+      (create
+        ? 'maxlength="48"'
+        : 'type="password" minlength="43" maxlength="43"') +
+      "></label>" +
+      '<div class="tool-footer"><button data-do="sync-settings" type="button">Annuler</button><button class="primary">Choisir le dossier</button></div></form>',
+  );
+}
+function showAccountCode(code) {
+  popup(
+    "account-code",
+    '<h2>Conserve ton code de liaison</h2><p>Il permet de lire tes favoris avec le fichier partagé. Enregistre-le dans ton gestionnaire de mots de passe, séparément du dossier. ACE ne pourra pas le récupérer pour toi.</p><input id="link-code" class="field" readonly autocomplete="off" spellcheck="false" aria-label="Code de liaison"><div class="tool-footer"><button class="primary" data-do="sync-settings">J’ai enregistré mon code</button></div>',
+  );
+  const field = $("#link-code");
+  field.value = code;
+  field.select();
 }
 function shareable(b) {
   if (!web(b.url) || typeof b.title !== "string") return false;
@@ -374,7 +421,7 @@ function syncStatus() {
         " favoris"
     : "En attente de synchronisation.";
 }
-function syncNow(choose = false) {
+function syncNow(choose = false, account = null) {
   if (syncPending && !choose) {
     syncAgain = true;
     return;
@@ -387,11 +434,21 @@ function syncNow(choose = false) {
     .filter(shareable)
     .map(({ title, url }) => ({ title, url }));
   syncPendingItems = items.map((b) => b.url);
-  send(choose ? "sync-choose" : "sync", {
-    items,
-    base: s.syncBase || [],
-    generation: ++syncGeneration,
-  });
+  send(
+    account
+      ? account.name
+        ? "account-create"
+        : "account-link"
+      : choose
+        ? "sync-choose"
+        : "sync",
+    {
+      ...account,
+      items,
+      base: s.syncBase || [],
+      generation: ++syncGeneration,
+    },
+  );
 }
 function syncResult(m) {
   if (m.generation !== syncGeneration) return;
@@ -400,7 +457,10 @@ function syncResult(m) {
     syncFailed = true;
     syncAgain = false;
     if ($("#sync-status")) $("#sync-status").textContent = syncStatus();
-    toast("Dossier inaccessible ou fichier de favoris invalide.");
+    if (dialog === "sync") syncMenu();
+    toast(
+      "Vérifie le code et le dossier. Pour créer un compte, choisis un nouveau dossier.",
+    );
     return;
   }
   const local = new Set(s.bookmarks.map((b) => b.url)),
@@ -413,6 +473,7 @@ function syncResult(m) {
       before.has(b.url) ? local.has(b.url) : !local.has(b.url),
     ),
   );
+  s.syncAccount = m.account || "";
   s.syncOn = true;
   s.syncedAt = Date.now();
   save();
@@ -421,6 +482,8 @@ function syncResult(m) {
   else toolbar();
   if (m.choose || lastSync !== JSON.stringify(s.syncBase))
     toast("Favoris synchronisés");
+  if (m.code) showAccountCode(m.code);
+  else if (dialog === "sync") syncMenu();
   lastSync = JSON.stringify(s.syncBase);
   if ($("#sync-status")) $("#sync-status").textContent = syncStatus();
   if (syncAgain) {
@@ -719,6 +782,10 @@ function featureAction(a, v) {
     case "choose-import":
       $("#import-file").click();
       break;
+    case "account-create":
+    case "account-link":
+      accountForm(a === "account-create");
+      break;
     case "sync-settings":
       syncMenu();
       break;
@@ -733,7 +800,7 @@ function featureAction(a, v) {
     case "sync-off":
       syncGeneration++;
       syncPending = false;
-      send("sync-off");
+      send("sync-off", { generation: syncGeneration });
       break;
     default:
       return false;
@@ -800,12 +867,14 @@ function featureMessage(m) {
       break;
     case "sync-cancel":
       syncPending = syncAgain = false;
+      syncMenu();
       break;
     case "sync-off":
       syncPending = false;
       syncFailed = syncAgain = false;
       s.syncedAt = 0;
       s.syncOn = false;
+      s.syncAccount = "";
       s.syncBase = [];
       save();
       toast("Synchronisation désactivée");
@@ -857,6 +926,12 @@ function featureMessage(m) {
       if (t && !t.private && s.previews && !s.saver && t.url === m.url) {
         t.thumbnail = m.image;
         t.thumbnailAt = Date.now();
+        // Bound preview memory even when a large session is open.
+        const stale = s.tabs
+          .filter((tab) => tab.thumbnail && tab !== t)
+          .sort((a, b) => b.thumbnailAt - a.thumbnailAt)
+          .slice(15);
+        for (const tab of stale) delete tab.thumbnail;
       }
       break;
     case "audio":

@@ -1417,3 +1417,26 @@ main:has(#reader-view) {
     animation: ace-menu-in 0.15s ease-out;
   }
 }
+
+#account-form .field,
+#link-code {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+}
+#link-code {
+  font:
+    14px "Cascadia Mono",
+    Consolas,
+    monospace;
+  user-select: all;
+}
+.sync details {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.sync summary {
+  cursor: pointer;
+  color: var(--mute);
+}
