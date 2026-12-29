@@ -184,6 +184,7 @@ function restore(raw = {}) {
     mica: true,
     auto_sidebar: false,
     auto_translate: false,
+    aiModel: "qwen3:4b",
     sleep_minutes: 10,
     previews: true,
     extensions: false,
@@ -196,6 +197,10 @@ function restore(raw = {}) {
     siteIcons: {},
     history: [],
     bookmarks: [],
+    showBar: false,
+    bookmarkFolders: [],
+    sessions: [],
+    matchWall: false,
     spaces: ["Personnel"],
     ...raw,
   };

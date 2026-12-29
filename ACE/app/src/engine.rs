@@ -249,7 +249,7 @@ pub fn create(
                         // Ctrl+F stays native, including the empty result case.
                         if key == 122
                             || key == 27
-                            || (ctrl && shift && !alt && key == 65)
+                            || (ctrl && shift && !alt && matches!(key, 65 | 112..=119))
                             || (alt && !ctrl && key == 70)
                             || (ctrl
                                 && !alt
@@ -368,6 +368,21 @@ pub fn screenshot(view: &WebView, path: &str, proxy: Proxy) -> Result<()> {
             &stream,
             &CapturePreviewCompletedHandler::create(Box::new(move |status| {
                 let _ = proxy.send_event(Event::Exit(if status.is_ok() { 0 } else { 1 }));
+                Ok(())
+            })),
+        )?;
+    }
+    Ok(())
+}
+
+pub fn capture(view: &WebView, file: &std::path::Path, proxy: Proxy) -> Result<()> {
+    unsafe {
+        let stream = SHCreateStreamOnFileEx(&HSTRING::from(file), 0x1011, 0, true, None)?;
+        view.webview().CapturePreview(
+            COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_PNG,
+            &stream,
+            &CapturePreviewCompletedHandler::create(Box::new(move |status| {
+                emit(&proxy, json!({"event":"captured","ok":status.is_ok()}));
                 Ok(())
             })),
         )?;

@@ -236,6 +236,7 @@ function strip() {
 function toolbar() {
   const t = active();
   island();
+  favoritesBar();
   address.placeholder = addressHint();
   document.body.classList.toggle("loading", !!t.loading);
   const current =
@@ -303,6 +304,13 @@ function setWebFullscreen(id, enabled, requestExit = false) {
   if (enabled) send("focus", { id });
 }
 function layout() {
+  if ($("#reader-view")) {
+    if (prevLayout !== "[]") {
+      prevLayout = "[]";
+      send("layout", { panes: [] });
+    }
+    return;
+  }
   if (!s) return;
   if (
     fullscreenOwner &&
@@ -417,7 +425,17 @@ function add(priv = false, url = "", extra = {}) {
 }
 function closeTabById(id) {
   if (!byId(id)) return;
-  send("drop", { id });
+  const closing = byId(id);
+  if (closing.transfers?.size) {
+    backgroundTabs.set(id, {
+      id,
+      title: closing.title,
+      private: closing.private,
+      transfers: closing.transfers,
+      progress: closing.progress,
+    });
+    send("detach", { id });
+  } else send("drop", { id });
   closeTab(s, id, closed, ++seq);
   downloads = downloads.filter((d) => !d.private || d.id !== id);
   render();
@@ -441,6 +459,8 @@ function navigate(input) {
     t = active();
   delete t.search;
   address.blur();
+  delete t.translated;
+  delete t.aiRequest;
   t.title = new URL(url).hostname;
   t.url = url;
   t.view = "web";
@@ -542,6 +562,18 @@ function setting(label, key, options) {
 function settings() {
   return (
     "<h2>Général</h2>" +
+    btn(
+      "default-browser",
+      "Choisir ACE dans les applications par défaut de Windows",
+      "window",
+    ) +
+    '<p class="muted">Installe ACE avec le MSI, puis choisis ACE pour les liens HTTP et HTTPS dans Windows.</p>' +
+    btn("sessions", "Sessions enregistrées", "folder") +
+    btn("bindings", "Raccourcis clavier", "command") +
+    setting("Barre de favoris", "showBar", {
+      true: "Affichée",
+      false: "Masquée",
+    }) +
     (hasOtherProfiles() ? btn("profiles", "Profils existants", "space") : "") +
     btn("extensions", "Extensions", "panel") +
     btn("welcome", "Configurer ACE", "spark") +
@@ -550,6 +582,10 @@ function settings() {
       automatic: "Système",
       light: "Clair",
       dark: "Sombre",
+    }) +
+    setting("Adapter la couleur au fond d’écran", "matchWall", {
+      true: "Activé",
+      false: "Désactivé",
     }) +
     setting("Animations", "motion", {
       system: "Selon Windows",
@@ -663,10 +699,22 @@ function list(kind, query = "") {
           "<span>" +
           esc(h.title || h.url) +
           "<small>" +
-          esc(h.url) +
+          esc(
+            (kind === "bookmarks" && folderOf(h.url)
+              ? folderOf(h.url) + " · "
+              : "") + h.url,
+          ) +
           "</small></span><small>" +
           time +
-          '</small></button><button data-do="remove" data-val="' +
+          "</small></button>" +
+          (kind === "bookmarks"
+            ? '<button title="Classer dans un dossier" data-do="folder-edit" data-val="' +
+              i +
+              '">' +
+              icon("folder") +
+              "</button>"
+            : "") +
+          '<button data-do="remove" data-val="' +
           i +
           '" title="Retirer">' +
           icon("stop") +
@@ -712,7 +760,14 @@ function page(t) {
       '<input class="field" id="filter" aria-label="Filtrer" placeholder="Filtrer par titre ou adresse">' +
       (t.view === "history"
         ? btn("clear", "Effacer l’historique", "history")
-        : btn("import", "Importer des favoris", "download") +
+        : btn(
+            "toggle-bar",
+            s.showBar
+              ? "Masquer la barre de favoris"
+              : "Afficher la barre de favoris",
+            "star",
+          ) +
+          btn("import", "Importer des favoris", "download") +
           btn("sync-settings", "Synchroniser", "sync")) +
       '<div id="list">' +
       list(t.view) +
@@ -785,6 +840,10 @@ function context(t) {
       "</h2>" +
       btn("pin", t.pin ? "Désépingler" : "Épingler", "pin", "", t.id) +
       btn("group", "Classer dans un dossier", "folder", "", t.id) +
+      (web(t.url) && t === active()
+        ? btn("reader", "Mode lecture", "document") +
+          btn("capture-page", "Capturer la page", "edit")
+        : "") +
       btn("duplicate", "Dupliquer", "plus", "", t.id) +
       (movable(t)
         ? btn(
@@ -826,7 +885,12 @@ function act(a, v = "") {
   const t = active(),
     other = byId(v),
     i = Number(v);
-  if (workspaceAction(a, v) || featureAction(a, v) || updateAction(a, t))
+  if (
+    productivityAction(a, v) ||
+    workspaceAction(a, v) ||
+    featureAction(a, v) ||
+    updateAction(a, t)
+  )
     return;
   switch (a) {
     case "minimize":
@@ -946,8 +1010,12 @@ function act(a, v = "") {
     case "star":
       if (t.url && !t.private) {
         const j = s.bookmarks.findIndex((b) => b.url === t.url);
-        if (j >= 0) s.bookmarks.splice(j, 1);
-        else s.bookmarks.unshift({ url: t.url, title: t.title });
+        if (j >= 0) {
+          s.bookmarks.splice(j, 1);
+          s.bookmarkFolders = (s.bookmarkFolders || []).filter(
+            (x) => x.url !== t.url,
+          );
+        } else s.bookmarks.unshift({ url: t.url, title: t.title });
         toolbar();
         save();
         if (s.syncOn) syncNow();
@@ -1049,6 +1117,7 @@ function act(a, v = "") {
       break;
     case "accent":
       delete s.customColors[s.space];
+      s.matchWall = false;
       s.accent = i;
       s.accents = { ...s.accents, [s.space]: i };
       render();
@@ -1065,11 +1134,18 @@ function act(a, v = "") {
       render();
       break;
     case "remove":
+      if (t.view === "bookmarks")
+        s.bookmarkFolders = (s.bookmarkFolders || []).filter(
+          (x) => x.url !== s.bookmarks[i].url,
+        );
       s[t.view].splice(i, 1);
       if (t.view === "history") pruneIcons(s);
       $("#list").innerHTML = list(t.view, $("#filter").value);
       save();
-      if (t.view === "bookmarks" && s.syncOn) syncNow();
+      if (t.view === "bookmarks") {
+        favoritesBar();
+        if (s.syncOn) syncNow();
+      }
       break;
     case "visit":
       navigate(s[t.view][i].url);
@@ -1163,6 +1239,11 @@ function shortcut(k, shift) {
     setWebFullscreen(fullscreenOwner, false, true);
     if (k === 27 || (k === 122 && !browserFullscreen)) return true;
   }
+  if (shift && k >= 112 && k <= 119) {
+    const a = bindings()[k - 112];
+    if (Object.hasOwn(keyActions, a)) act(a);
+    return true;
+  }
   if (k === 70) {
     screenFocus(false);
     act("menu");
@@ -1253,6 +1334,10 @@ document.addEventListener("keydown", (e) => {
     $('[data-do="menu"]').focus();
     return;
   }
+  if (e.key === "Escape" && $("#reader-view") && !dialog) {
+    closeReader();
+    return;
+  }
   if (e.key === "Escape") {
     if (
       !dialog &&
@@ -1315,6 +1400,7 @@ document.addEventListener("submit", (e) => {
   const f = e.target,
     inputs = Array.from(f.querySelectorAll("input")),
     val = inputs[0].value.trim();
+  if (productivityForm(f, val)) return;
   if (f.id === "ask-page") {
     if (val) {
       dismiss();
@@ -1505,6 +1591,7 @@ window.aceReceive = (m) => {
     if (!braveApi && s.search_engine === "ace") s.search_engine = "brave";
     seq = s.tabs.reduce((max, t) => Math.max(max, t.id), 0);
     initWindow(m);
+    if (m.savedTabs) restorePages(m.savedTabs);
     if (m.view === "diagnostic" && capture)
       add(true, "https://diagnostic.ace.invalid/");
     else if (
@@ -1518,7 +1605,7 @@ window.aceReceive = (m) => {
     else if (Object.hasOwn(views, m.view)) show(m.view);
     else render(false);
     if (windowId && !capture) save();
-    if (m.blankWindow) {
+    if (m.blankWindow && !m.savedTabs) {
       send("shell");
       address.focus();
     }
@@ -1529,6 +1616,7 @@ window.aceReceive = (m) => {
       toast("Session récupérée après une fermeture inattendue.");
     return;
   }
+  if (productivityMessage(m)) return;
   if (windowMessage(m)) return;
   if (m.event === "web-fullscreen") {
     setWebFullscreen(m.id, m.enabled);
@@ -1578,7 +1666,7 @@ window.aceReceive = (m) => {
     toast(m.message);
     return;
   }
-  const t = byId(m.id);
+  const t = byId(m.id) || (m.event === "download" && backgroundTabs.get(m.id));
   if (!t) return;
   switch (m.event) {
     case "focused":
@@ -1608,6 +1696,10 @@ window.aceReceive = (m) => {
       save();
       break;
     case "location":
+      if (m.url !== t.url) {
+        delete t.translated;
+        delete t.aiRequest;
+      }
       if (
         web(t.url) &&
         web(m.url) &&
@@ -1621,6 +1713,7 @@ window.aceReceive = (m) => {
       save();
       break;
     case "start":
+      if (t === active() && $("#reader-view")) closeReader();
       if (side?.tab === t.id) closeSide();
       t.blocked = 0;
       delete t.blockedHosts;
@@ -1679,7 +1772,12 @@ window.aceReceive = (m) => {
           : "Téléchargement interrompu",
         t.private,
       );
-      downloads.unshift({ ...m, private: t.private });
+      if (backgroundTabs.has(m.id) && !t.transfers?.size) {
+        backgroundTabs.delete(m.id);
+        send("drop", { id: m.id });
+      }
+      if (!t.private || byId(m.id))
+        downloads.unshift({ ...m, private: t.private });
       downloads.splice(150);
       refreshDownloads();
       break;

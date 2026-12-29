@@ -135,6 +135,9 @@ pub fn preferences(view: &WebView, policy: &Policy) -> Result<()> {
         let profile = core.cast::<ICoreWebView2_13>()?.Profile()?;
         let mut private = BOOL::default();
         profile.IsInPrivateModeEnabled(&mut private)?;
+        if let Ok(reputation) = core.Settings()?.cast::<ICoreWebView2Settings8>() {
+            let _ = reputation.SetIsReputationCheckingRequired(true);
+        }
         let settings = core.Settings()?.cast::<ICoreWebView2Settings4>()?;
         settings.SetIsGeneralAutofillEnabled(policy.autofill && !private.as_bool())?;
         settings.SetIsPasswordAutosaveEnabled(policy.passwords && !private.as_bool())?;
@@ -174,6 +177,30 @@ pub fn attach(view: &WebView, id: u64, policy: &Policy, proxy: Proxy) -> Result<
             &ContextMenuRequestedEventHandler::create(Box::new(move |_, args| {
                 let Some(args) = args else { return Ok(()) };
                 let target = args.ContextMenuTarget()?;
+                for (label, action) in [
+                    ("Mode lecture ACE", "reader"),
+                    ("Capturer la page", "capture-page"),
+                    ("Résumer avec ACE AI", "summary"),
+                ] {
+                    let command = menu.CreateContextMenuItem(
+                        &HSTRING::from(label),
+                        None,
+                        COREWEBVIEW2_CONTEXT_MENU_ITEM_KIND_COMMAND,
+                    )?;
+                    let p = notify.clone();
+                    let mut token = 0;
+                    command.add_CustomItemSelected(
+                        &CustomItemSelectedEventHandler::create(Box::new(move |_, _| {
+                            emit(&p, json!({"event":"page-action","id":id,"action":action}));
+                            Ok(())
+                        })),
+                        &mut token,
+                    )?;
+                    let items = args.MenuItems()?;
+                    let mut len = 0;
+                    items.Count(&mut len)?;
+                    items.InsertValueAtIndex(len, &command)?;
+                }
                 let mut link = BOOL::default();
                 target.HasLinkUri(&mut link)?;
                 if !link.as_bool() {

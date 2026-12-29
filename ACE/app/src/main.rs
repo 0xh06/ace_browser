@@ -6,6 +6,7 @@ mod assistant;
 mod desktop;
 mod engine;
 mod integrations;
+mod links;
 mod mechanics;
 mod page;
 mod profiles;
@@ -22,6 +23,16 @@ fn main() {
         if let Err(err) = update::apply() {
             update::notify_failure("Installation", err.as_ref());
             std::process::exit(1);
+        }
+        return;
+    }
+    if args.first().is_some_and(|s| s == "--web-link") {
+        if let [_, raw] = args.as_slice() {
+            if let Some(url) = links::safe(raw) {
+                if let Err(err) = links::open(url) {
+                    update::notice(&format!("Impossible d’ouvrir le lien. {err}"), true);
+                }
+            }
         }
         return;
     }

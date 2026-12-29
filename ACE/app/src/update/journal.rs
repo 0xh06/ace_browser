@@ -93,6 +93,32 @@ fn current_dir() -> Result<std::path::PathBuf> {
     cache(&env::current_exe()?.canonicalize()?)
 }
 
+fn failures(rows: &[Entry], version: &str) -> bool {
+    rows.iter()
+        .filter(|r| r.version.as_deref() == Some(version))
+        .take_while(|r| r.outcome != Outcome::Installed)
+        .filter(|r| r.outcome == Outcome::InstallFailed)
+        .count()
+        >= 2
+}
+pub(super) fn repeated_failure(version: &str) -> bool {
+    super::available()
+        && current_dir()
+            .and_then(|dir| read(&dir))
+            .is_ok_and(|rows| failures(&rows, version))
+}
+#[test]
+fn failed_version_requires_confirmation_after_second_error() {
+    let tmp = tempfile::tempdir().unwrap();
+    for _ in 0..2 {
+        record(tmp.path(), Outcome::InstallFailed, "2.0.0", Some(1603));
+    }
+    let rows = read(tmp.path()).unwrap();
+    assert!(failures(&rows, "2.0.0"));
+    assert!(!failures(&rows, "2.0.1"));
+    record(tmp.path(), Outcome::Installed, "2.0.0", None);
+    assert!(!failures(&read(tmp.path()).unwrap(), "2.0.0"));
+}
 pub fn snapshot() -> Value {
     if !super::available() {
         return json!([]);

@@ -66,7 +66,11 @@ fn window_icons(window: &Window, scale: f64) {
         window.set_taskbar_icon(Some(icon));
     }
 }
-fn html() -> String {
+fn html() -> &'static str {
+    static HTML: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    HTML.get_or_init(build_html)
+}
+fn build_html() -> String {
     use base64::Engine;
     include_str!("../ui/index.html")
         .replace("/*SHORTCUTS*/", include_str!("../ui/shortcuts.js"))
@@ -74,6 +78,7 @@ fn html() -> String {
         .replace("/*MODEL*/", include_str!("../ui/model.js"))
         .replace("/*WINDOWS*/", include_str!("../ui/windows.js"))
         .replace("/*SEARCH*/", include_str!("../ui/search.js"))
+        .replace("/*PRODUCTIVITY*/", include_str!("../ui/productivity.js"))
         .replace("/*DASHBOARD*/", include_str!("../ui/dashboard.js"))
         .replace("/*FEATURES*/", include_str!("../ui/features.js"))
         .replace("/*WORKSPACE*/", include_str!("../ui/workspace.js"))
@@ -124,6 +129,42 @@ impl Browser {
             "minimize" => self.window.set_minimized(true),
             "maximize" if self.window.fullscreen().is_none() => {
                 self.window.set_maximized(!self.window.is_maximized());
+            }
+            "default-browser" => {
+                let path = std::path::PathBuf::from(
+                    std::env::var_os("SystemRoot").ok_or("Windows absent")?,
+                )
+                .join("explorer.exe");
+                std::process::Command::new(path)
+                    .arg("ms-settings:defaultapps?registeredAppUser=ACE")
+                    .spawn()?;
+            }
+            "reader" => {
+                if let Some(view) = self.views.get(&id) {
+                    let p = self.proxy.clone();
+                    let expected = url.to_owned();
+                    view.evaluate_script_with_callback(include_str!("../ui/reader.js"),move|result|{
+                        let data:Value=serde_json::from_str(&result).unwrap_or_default();
+                        if data["url"]==expected {emit(&p,json!({"event":"reader","id":id,"url":expected,"text":data["text"]}));}
+                    })?;
+                }
+            }
+            "capture-page" => {
+                if let Some(view) = self.views.get(&id) {
+                    if let Some(path) = rfd::FileDialog::new()
+                        .add_filter("PNG", &["png"])
+                        .set_file_name("Capture ACE.png")
+                        .save_file()
+                    {
+                        if !path
+                            .extension()
+                            .is_some_and(|s| s.eq_ignore_ascii_case("png"))
+                        {
+                            return Err("Choisis un fichier .png".into());
+                        }
+                        engine::capture(view, &path, self.proxy.clone())?;
+                    }
+                }
             }
             "show-executable" => {
                 let explorer = std::path::PathBuf::from(
@@ -202,9 +243,16 @@ impl Browser {
                     );
                 }
             }
-            "assistant" => {
+            "assistant" => crate::assistant::run(
+                &self.views,
+                |key| self.routes.contains_key(&key),
+                self.proxy.clone(),
+                &msg,
+            )?,
+            "model-install" => crate::assistant::install(self.proxy.clone(), &msg),
+            "apply-translation" | "restore-page" => {
                 if let Some(view) = self.views.get(&id) {
-                    crate::assistant::run(view, self.proxy.clone(), &msg)?;
+                    crate::assistant::apply(view, self.proxy.clone(), &msg)?;
                 }
             }
             "policy" => {
@@ -303,6 +351,15 @@ impl Browser {
                     self.views.insert(id, view);
                 }
             }
+            "detach" => {
+                if let Some(view) = self.views.get(&id) {
+                    view.set_visible(false)?;
+                    let _ = engine::control(view, "mute", 1.);
+                    let _ = view.evaluate_script(
+                        "document.querySelectorAll('video,audio').forEach(el=>el.pause())",
+                    );
+                }
+            }
             "drop" => {
                 self.policy.transfers.forget(id);
                 self.routes.remove(&id);
@@ -365,7 +422,7 @@ impl Browser {
     ) -> Result<Self> {
         let state = &initial["state"];
         let extensions = initial["extensions"] == true;
-        let icon = image::load_from_memory(include_bytes!("../assets/icon.png"))?.into_rgba8();
+        let icon = Icon::from_resource(32512, Some(PhysicalSize::new(32, 32))).ok();
         let mut builder = WindowBuilder::new()
             .with_visible(!cfg!(test))
             .with_decorations(false)
@@ -374,11 +431,7 @@ impl Browser {
             .with_inner_size(LogicalSize::new(1280., 820.))
             .with_min_inner_size(LogicalSize::new(760., 540.))
             .with_focused(initial["capture"] != true)
-            .with_window_icon(Some(Icon::from_rgba(
-                icon.to_vec(),
-                icon.width(),
-                icon.height(),
-            )?));
+            .with_window_icon(icon);
         if initial["capture"] != true {
             if let Ok([x, y, w, h]) = serde_json::from_value::<[i32; 4]>(state["bounds"].clone()) {
                 if (400..=16384).contains(&w) && (300..=16384).contains(&h) {
@@ -503,10 +556,22 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
         });
     }
 
+    let inbox = store::root()?.join("web-links");
     let mut monitor_check = std::time::Instant::now();
     events.run(move |event, target, flow| {
         if monitor_check.elapsed() >= Duration::from_secs(3) {
             windows.check_monitors();
+            if let Some(b) = windows
+                .open
+                .values()
+                .find(|b| b.ready && b.initial["capture"] != true)
+            {
+                for url in crate::links::pending(&inbox) {
+                    b.window.set_minimized(false);
+                    b.window.set_focus();
+                    send(&b.shell, &json!({"event":"external-link","url":url}));
+                }
+            }
             monitor_check = std::time::Instant::now();
         }
         *flow = ControlFlow::WaitUntil(monitor_check + Duration::from_secs(3));

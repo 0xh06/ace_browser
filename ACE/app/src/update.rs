@@ -65,6 +65,7 @@ enum Phase {
 pub struct Updater {
     automatic: bool,
     phase: Phase,
+    manual_only: bool,
 }
 
 impl Updater {
@@ -72,6 +73,7 @@ impl Updater {
         Self {
             automatic,
             phase: Phase::Idle,
+            manual_only: false,
         }
     }
 
@@ -118,7 +120,8 @@ impl Updater {
         journal::browser_record(outcome, check.published.as_deref());
         let mut response = match check.result {
             Ok(Some(ready)) => {
-                let status = json!({"event":"update","status":"ready","version":ready.version});
+                self.manual_only = journal::repeated_failure(&ready.version);
+                let status = json!({"event":"update","status":"ready","version":ready.version,"manualOnly":self.manual_only});
                 self.phase = Phase::Ready(ready);
                 status
             }
@@ -133,7 +136,7 @@ impl Updater {
     }
 
     pub fn can_install(&self, restart: bool) -> bool {
-        (restart || self.automatic) && matches!(self.phase, Phase::Ready(_))
+        (restart || (self.automatic && !self.manual_only)) && matches!(self.phase, Phase::Ready(_))
     }
 
     pub fn launch(&mut self, restart: bool) -> crate::store::Result<()> {
@@ -147,7 +150,7 @@ impl Updater {
     }
 }
 
-fn notice(text: &str, warning: bool) {
+pub(crate) fn notice(text: &str, warning: bool) {
     unsafe {
         MessageBoxW(
             None,

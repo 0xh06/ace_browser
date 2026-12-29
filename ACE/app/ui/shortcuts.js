@@ -183,6 +183,7 @@ function saveShortcuts(form) {
   s.wallpaper = form.elements.background.value;
   if (s.wallpaper === "custom" && pendingWall) {
     personalWall = pendingWall;
+    s.wallColor = pendingColor;
     pendingWall = "";
     send("wallpaper", { image: personalWall });
   }

@@ -100,6 +100,8 @@ fn check(p: &Proxy, published: &mut Option<String>) -> Result<Option<Ready>> {
         .tempfile_in(cache(&target)?)?;
     file.write_all(&bytes)?;
     file.as_file().sync_all()?;
+    let staged = super::files::read(&std::fs::File::open(file.path())?)?;
+    artifact.check(&staged)?;
     Ok(Some(Ready {
         signed,
         version: data.version,

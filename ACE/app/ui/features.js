@@ -9,6 +9,10 @@ let side = null,
   latestNotice = null;
 let previewTimer, noticeTimer;
 const toolsList = [
+  ["sessions", "Sessions enregistrées", "folder"],
+  ["reader", "Mode lecture", "document"],
+  ["capture-page", "Capturer la page", "edit"],
+  ["bindings", "Raccourcis clavier", "command"],
   ["extensions", "Extensions", "panel"],
   ["duplicates", "Fermer les doublons", "split"],
   ["picture", "Vidéo flottante", "peek", "Alt+V"],
@@ -137,8 +141,38 @@ function peek(url) {
 }
 function aiHelp() {
   return (
-    '<p class="muted">Le résumé de secours est intégré. Pour les fonctions IA, installe Ollama puis lance cette commande dans un terminal.</p><code>ollama pull qwen3:4b</code>' +
-    btn("ollama", "Télécharger Ollama", "download")
+    '<p class="muted">Les analyses restent sur ce PC. Installe Ollama et choisis un modèle. Le résumé par extraits reste disponible sans modèle.</p>' +
+    setting("Modèle", "aiModel", {
+      "qwen3:1.7b": "Qwen 3 · léger",
+      "qwen3:4b": "Qwen 3 · équilibré",
+      "qwen3:8b": "Qwen 3 · détaillé",
+    }) +
+    btn("ollama", "Télécharger Ollama", "download") +
+    btn("prepare-model", "Installer le modèle choisi", "download")
+  );
+}
+function askTabs() {
+  const pages = s.tabs.filter(
+    (t) => t.live && !t.asleep && !t.private && !t.pdf && web(t.url),
+  );
+  if (pages.length < 2)
+    return toast("Ouvre au moins deux pages standard dans cette fenêtre.");
+  popup(
+    "ask-tabs",
+    '<h2>Interroger plusieurs pages</h2><form id="ask-tabs"><input class="field" maxlength="500" required placeholder="Ta question" aria-label="Ta question"><p class="muted">Choisis 2 à 4 onglets. ACE AI lira des extraits des pages dans cet ordre.</p>' +
+      pages
+        .map(
+          (t, i) =>
+            '<label class="row"><input type="checkbox" value="' +
+            t.id +
+            '" ' +
+            (t.id === s.active ? "checked" : "") +
+            '><span class="ellipsis">' +
+            esc(t.title || t.url) +
+            "</span></label>",
+        )
+        .join("") +
+      '<div class="tool-footer"><button type="button" data-do="cancel">Annuler</button><button class="primary">Demander à ACE AI</button></div></form>',
   );
 }
 function assistantMenu() {
@@ -148,17 +182,34 @@ function assistantMenu() {
     "<h2>ACE AI</h2>" +
       (canRead
         ? btn("analyze", "Résumer", "document", "", "summary") +
+          (web(active().url) &&
+          /(^|\.)youtube\.com$/.test(new URL(active().url).hostname)
+            ? btn(
+                "analyze",
+                "Résumer la transcription YouTube",
+                "spark",
+                "",
+                "video",
+              )
+            : "") +
+          (!active().private
+            ? btn("ask-tabs", "Interroger plusieurs onglets", "search")
+            : "") +
           btn("analyze", "Expliquer", "spark", "", "explain") +
           btn("ask-page", "Poser une question sur cette page", "search") +
           btn("analyze", "Corriger le texte", "edit", "", "correct") +
           btn("analyze", "Reformuler le texte", "edit", "", "rewrite") +
-          btn("analyze", "Traduire en français", "globe", "", "translate")
+          btn("analyze", "Traduire un passage", "globe", "", "translate") +
+          btn("analyze", "Traduire toute la page", "globe", "", "page") +
+          (active().translated
+            ? btn("restore-page", "Afficher l’original", "globe")
+            : "")
         : "<p>Ouvre une page web pour lire son contenu.</p>") +
       '<p class="muted">Le texte sélectionné ou les 12 000 premiers caractères du contenu principal sont traités sur cet ordinateur. Vérifie les réponses importantes.</p>' +
       aiHelp(),
   );
 }
-function analyze(mode, question) {
+function analyze(mode, question, tabs) {
   const t = active();
   if (
     !t.url ||
@@ -177,7 +228,14 @@ function analyze(mode, question) {
     openSide("ACE AI", '<p class="reading">Analyse en cours…</p>');
   }
   t.aiRequest = ++aiSequence;
-  cmd("assistant", t, { mode, question, request: t.aiRequest, url: t.url });
+  cmd("assistant", t, {
+    mode,
+    question,
+    tabs,
+    model: s.aiModel,
+    request: t.aiRequest,
+    url: t.url,
+  });
 }
 function answer(m) {
   const t = active();
@@ -199,10 +257,20 @@ function answer(m) {
     }
     side = { tab: t.id };
   } else if (!side || side.preview) return;
+  if (m.mode === "page" && m.rows) {
+    cmd("apply-translation", t, {
+      request: m.request,
+      url: m.url,
+      rows: m.rows,
+    });
+    return;
+  }
   const title = m.excerpt
     ? "Extraits de la page"
     : {
         summary: "Résumé",
+        video: "Résumé de la transcription",
+        multi: "Réponse sur les onglets",
         explain: "Explication",
         ask: "Réponse",
         correct: "Correction",
@@ -211,10 +279,15 @@ function answer(m) {
   openSide(
     title,
     '<article class="reading">' +
+      (m.condensed
+        ? '<p class="muted">Synthèse à partir d’extraits de la transcription.</p>'
+        : "") +
       esc(m.error || m.text) +
       (m.error || m.excerpt
         ? aiHelp()
-        : '<p class="muted">ACE AI · qwen3:4b sur cet appareil</p>') +
+        : '<p class="muted">ACE AI · ' +
+          esc(m.model || s.aiModel) +
+          " sur cet appareil</p>") +
       "</article>",
   );
 }
@@ -415,7 +488,9 @@ function boostPanel(rows) {
 }
 function island() {
   const box = $("#island"),
-    visible = s.tabs.filter((t) => t.private === active().private);
+    visible = [...s.tabs, ...backgroundTabs.values()].filter(
+      (t) => t.private === active().private,
+    );
   const audio =
     visible.find((t) => t.playing) || visible.find((t) => t.pausedByAce);
   const file = visible.find((t) => t.progress != null);
@@ -540,7 +615,7 @@ function featureAction(a, v) {
       break;
     case "transfer": {
       const [id, transfer, command] = v.split("/");
-      const item = byId(id);
+      const item = byId(id) || backgroundTabs.get(Number(id));
       if (
         item &&
         item.private === t.private &&
@@ -592,7 +667,7 @@ function featureAction(a, v) {
     case "protection":
       popup(
         "privacy",
-        "<h2>Protection de la navigation</h2><p>" +
+        "<h2>Protection de la navigation</h2><p class='muted'>ACE demande à Microsoft Defender SmartScreen de vérifier les sites et les téléchargements. La protection dépend des réglages Windows et de WebView2.</p><p>" +
           (t.blocked || 0) +
           " requête(s) bloquée(s) sur cette page.</p>" +
           (t.private
@@ -666,7 +741,7 @@ function featureAction(a, v) {
   return true;
 }
 function featureMessage(m) {
-  const t = byId(m.id);
+  const t = byId(m.id) || (m.event === "progress" && backgroundTabs.get(m.id));
   if (side?.preview && m.id === side.preview) {
     if (m.event === "location" && web(m.url)) {
       side.url = m.url;

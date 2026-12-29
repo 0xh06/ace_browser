@@ -1326,3 +1326,94 @@ progress:indeterminate {
     scroll-behavior: auto !important;
   }
 }
+
+#favorites-bar {
+  background: var(--side);
+  padding: 2px 12px;
+  gap: 3px;
+  overflow-x: auto;
+  flex: none;
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+#favorites-bar:not([hidden]) {
+  display: flex;
+}
+body:is(.focus-mode, .web-fullscreen) #favorites-bar {
+  display: none;
+}
+#favorites-bar .item {
+  width: auto;
+  max-width: 180px;
+  flex: none;
+  gap: 7px;
+  padding: 6px 10px;
+  font-size: 0.9rem;
+}
+#favorites-bar svg {
+  width: 15px;
+  color: var(--accent);
+}
+#favorites-bar .item span,
+.session-row .item span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.session-row > .item {
+  flex: 1;
+}
+#save-session input {
+  flex: 1;
+}
+#reader-view {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: auto;
+  background: var(--base);
+  outline: none;
+  user-select: text;
+}
+main:has(#reader-view) {
+  position: relative;
+  overflow: hidden;
+}
+.reader-tools {
+  display: flex;
+  position: sticky;
+  top: 0;
+  justify-content: center;
+  background: var(--base);
+  border-bottom: 1px solid var(--line);
+  padding: 6px;
+}
+.reader-tools .item {
+  width: auto;
+}
+#reader-view article {
+  font:
+    21px/1.75 Georgia,
+    serif;
+  max-width: min(90%, 66ch);
+  margin: 5vh auto 12vh;
+  overflow-wrap: anywhere;
+}
+#reader-view h1 {
+  font-size: 1.8em;
+  line-height: 1.2;
+  margin: 0.6em 0 1em;
+}
+#reader-view small {
+  color: var(--mute);
+  font:
+    14px "Segoe UI",
+    sans-serif;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-motion="system"]
+    #overlay:is(.sessions, .bindings, .folder, .assistant, .tools)
+    #dialog {
+    animation: ace-menu-in 0.15s ease-out;
+  }
+}

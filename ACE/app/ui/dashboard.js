@@ -85,7 +85,9 @@ function transferRow(t, d) {
   );
 }
 function downloadRows(t) {
-  const tabs = s.tabs.filter((tab) => tab.private === t.private);
+  const tabs = [...s.tabs, ...backgroundTabs.values()].filter(
+    (tab) => tab.private === t.private,
+  );
   const current = tabs.flatMap((tab) =>
     Array.from(tab.transfers?.values() || [], (d) => transferRow(tab, d)),
   );
@@ -148,6 +150,17 @@ const toolChoices = {
   "find-tabs": "Onglets ouverts",
 };
 function spaceColor() {
+  if (s.matchWall) {
+    if (s.wallpaper === "custom" && /^#[0-9a-f]{6}$/i.test(s.wallColor))
+      return s.wallColor;
+    return (
+      {
+        alpine: pref.matches ? "#38789f" : "#f58d7b",
+        waves: "#4abac4",
+        aurora: "#9986ec",
+      }[s.wallpaper] || colors[0]
+    );
+  }
   const color = s.customColors[s.space];
   return /^#[0-9a-f]{6}$/i.test(color) ? color : colors[s.accent] || colors[0];
 }
@@ -186,6 +199,7 @@ document.addEventListener("change", (e) => {
     save();
   }
   if (e.target.id === "space-color") {
+    s.matchWall = false;
     s.customColors = { ...s.customColors, [s.space]: e.target.value };
     render();
   }

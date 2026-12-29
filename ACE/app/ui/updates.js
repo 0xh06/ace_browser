@@ -1,6 +1,7 @@
 "use strict";
 
-let updatesEnabled = false,
+let updateNeedsConfirmation = false,
+  updatesEnabled = false,
   webviewVersion = "Indisponible",
   executablePath = "",
   updateJournal = [],
@@ -234,9 +235,11 @@ function updatePanel() {
       "ACE " +
       nextVersion +
       " est prêt. " +
-      (s.auto_updates
-        ? "Installation à la fermeture de la dernière fenêtre."
-        : "Redémarre pour installer la mise à jour."),
+      (updateNeedsConfirmation
+        ? "Deux installations ont échoué. Vérifie le journal puis relance la mise à jour manuellement."
+        : s.auto_updates
+          ? "Installation à la fermeture de la dernière fenêtre."
+          : "Redémarre pour installer la mise à jour."),
   };
   const action =
     updateStatus === "ready"
@@ -265,9 +268,11 @@ function updateNotice() {
     : "<span>ACE " +
       esc(nextVersion) +
       " est prêt." +
-      (s.auto_updates
-        ? " Installation à la fermeture de la dernière fenêtre."
-        : "") +
+      (updateNeedsConfirmation
+        ? " Installation en attente de confirmation."
+        : s.auto_updates
+          ? " Installation à la fermeture de la dernière fenêtre."
+          : "") +
       '</span><button class="primary" data-do="update-restart">Redémarrer</button>';
   if ($("#update-panel")) $("#update-panel").innerHTML = updatePanel();
   if ($("#update-diagnostics"))
@@ -353,6 +358,7 @@ function updateMessage(m) {
     if (panel) panel.innerHTML = updatePanel();
     return;
   }
+  updateNeedsConfirmation = m.manualOnly === true;
   updateStatus = m.status;
   updateDetail = m.detail || "";
   nextVersion = m.version || "";

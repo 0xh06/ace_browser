@@ -34,6 +34,7 @@ function ui(
     .replace("/*MODEL*/", () => read("ui/model.js"))
     .replace("/*WINDOWS*/", () => read("ui/windows.js"))
     .replace("/*SEARCH*/", () => read("ui/search.js"))
+    .replace("/*PRODUCTIVITY*/", () => read("ui/productivity.js"))
     .replace("/*DASHBOARD*/", () => read("ui/dashboard.js"))
     .replace("/*FEATURES*/", () => read("ui/features.js"))
     .replace("/*WORKSPACE*/", () => read("ui/workspace.js"))
@@ -1557,4 +1558,121 @@ test("La synchronisation reprend les modifications faites pendant une fusion", (
   });
   w.act("sync-settings");
   assert.match($("#sync-status").textContent, /Dernière synchronisation/);
+});
+
+test("Les sessions regroupent les fenêtres standard et excluent les onglets privés", (t) => {
+  const { w, last, messages } = ui(t, {}, false, false, undefined, {
+    windowId: 1,
+  });
+  w.navigate("example.org");
+  w.add(true, "https://secret.test/");
+  w.aceReceive({ event: "windows", ids: [1, 2] });
+  w.collectGroup("Travail");
+  const { request } = messages.findLast((m) => m.action === "list-tabs");
+  w.aceReceive({
+    event: "tab-list",
+    source: 2,
+    request,
+    tabs: [{ url: "https://two.test/" }],
+  });
+  assert.equal(last().sessions[0].groups.length, 2);
+  assert.ok(!JSON.stringify(last().sessions).includes("secret.test"));
+  w.act("open-session", "0");
+  assert.equal(messages.at(-1).groups[1][0].url, "https://two.test/");
+});
+test("Une session restaurée ne charge que l’onglet choisi", (t) => {
+  const { messages } = ui(t, {}, false, false, undefined, {
+    savedTabs: [
+      { url: "https://one.test/" },
+      { url: "https://two.test/", selected: true },
+    ],
+  });
+  assert.deepEqual(
+    messages.filter((m) => m.action === "open").map((m) => m.url),
+    ["https://two.test/"],
+  );
+});
+test("La barre des favoris regroupe les dossiers et disparaît en privé", (t) => {
+  const { w, $ } = ui(t, {
+    bookmarks: [{ url: "https://example.org/", title: "Test" }],
+  });
+  w.act("toggle-bar");
+  w.act("folder-edit", "0");
+  $("#choose-folder input").value = "Travail";
+  $("#choose-folder").requestSubmit();
+  assert.match($("#favorites-bar").textContent, /Travail/);
+  $("#favorites-bar button").click();
+  assert.equal($('[data-do="bar-visit"]').textContent, "Test");
+  w.act("private");
+  assert.equal($("#favorites-bar").hidden, true);
+});
+test("Le dernier transfert libère l’onglet fermé", (t) => {
+  const { w, messages } = ui(t);
+  w.navigate("example.org");
+  const progress = (transfer, percent) =>
+    w.aceReceive({ event: "progress", id: 1, transfer, percent });
+  progress(8, 20);
+  progress(9, 30);
+  w.act("close");
+  assert.ok(messages.some((m) => m.action === "detach" && m.id === 1));
+  for (const transfer of [8, 9]) {
+    progress(transfer, null);
+    w.aceReceive({ event: "download", id: 1, ok: true, name: "test" });
+    assert.equal(
+      messages.filter((m) => m.action === "drop" && m.id === 1).length,
+      transfer - 8,
+    );
+  }
+});
+test("Le mode lecture échappe le contenu et accepte les raccourcis personnalisés", (t) => {
+  const { w, $, messages } = ui(t, { bindings: ["default-browser", "reader"] });
+  w.navigate("example.org");
+  w.shortcut(113, true);
+  const req = messages.findLast((m) => m.action === "reader");
+  w.aceReceive({ ...req, event: "reader", text: "<i>texte</i>" });
+  assert.equal($("#reader-view article p").textContent, "<i>texte</i>");
+  w.act("reader-close");
+  assert.equal($("#reader-view"), null);
+});
+test("ACE AI utilise uniquement les onglets standard choisis", (t) => {
+  const { w, $, messages } = ui(t, { aiModel: "qwen3:8b" });
+  w.navigate("example.org");
+  w.add(true, "https://hidden.test/");
+  w.add(false, "https://other.test/");
+  w.act("ask-tabs");
+  $("#ask-tabs input").value = "Comparer";
+  $("#ask-tabs [type=checkbox]").checked = true;
+  $("#ask-tabs").requestSubmit();
+  const msg = messages.findLast((m) => m.action === "assistant");
+  assert.equal(msg.model, "qwen3:8b");
+  assert.equal(msg.tabs.length, 2);
+  assert.ok(!JSON.stringify(msg).includes("hidden.test"));
+});
+test("Une traduction conserve les formulaires et les modifications de la page", (t) => {
+  const dom = new JSDOM(
+    "<p> Hello </p><p>World</p><form>Secret</form><div contenteditable>Privé</div>",
+    { url: "https://site.test/", runScripts: "outside-only" },
+  );
+  const w = dom.window;
+  t.after(() => w.close());
+  w.HTMLElement.prototype.getClientRects = () => [{}];
+  const run = w.eval(read("ui/translate-page.js")),
+    url = w.location.href;
+  assert.deepEqual(Array.from(run("read", url, 2).rows), ["Hello", "World"]);
+  assert.equal(run("apply", url, 1, ["A", "B"]), 0);
+  assert.equal(run("apply", url + "other", 2, ["A", "B"]), null);
+  w.document.querySelectorAll("p")[1].textContent = "Autre";
+  assert.equal(run("apply", url, 2, ["<b>Bonjour</b>", "Monde"]), 1);
+  assert.equal(w.document.querySelector("b"), null);
+  run("restore", url);
+  assert.equal(w.document.querySelector("p").textContent, " Hello ");
+  assert.equal(w.document.querySelectorAll("p")[1].textContent, "Autre");
+});
+test("YouTube utilise la transcription, jamais les commentaires", (t) => {
+  const dom = new JSDOM(
+    '<p>Commentaire</p><ytd-transcript-segment-renderer><span class="segment-text">Bonjour</span></ytd-transcript-segment-renderer>',
+    { url: "https://www.youtube.com/watch?v=abc", runScripts: "outside-only" },
+  );
+  t.after(() => dom.window.close());
+  assert.equal(dom.window.eval(read("ui/transcript.js")).text, "Bonjour");
 });

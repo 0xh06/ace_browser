@@ -65,6 +65,16 @@ Dans **Paramètres → Mises à jour**, tu peux désactiver les vérifications a
 | Ctrl+F | Chercher dans la page web qui a le focus |
 | F11 | Basculer en plein écran |
 
+### ACE 1.2.0 · version locale
+
+- Le MSI déclare ACE pour HTTP et HTTPS. Le choix du navigateur par défaut se fait dans Windows depuis les paramètres ACE. Les liens externes rejoignent la session ouverte du profil principal.
+- **Sessions** enregistre les adresses de plusieurs fenêtres sous un nom. La restauration ouvre de nouvelles fenêtres et charge les onglets à la demande. Les onglets privés, les PDF locaux et les liens contenant des identifiants sont exclus.
+- La barre des favoris peut afficher des dossiers. Les paramètres permettent aussi d’assortir la couleur au fond d’écran et de réaffecter Ctrl+Maj+F1 à F8.
+- Le menu contextuel propose la lecture, une capture PNG de la partie visible et le résumé. Les téléchargements continuent après fermeture de l’onglet tant que leur fenêtre reste ouverte.
+- ACE demande à WebView2 d’activer SmartScreen. Les règles de l’administrateur Windows restent prioritaires. Après deux installations ratées de la même version, ACE attend une intervention manuelle.
+- **ACE AI** utilise Ollama sur ce PC. Installe Ollama, lance-le, choisis un modèle Qwen 3 et confirme son téléchargement dans ACE. La comparaison porte sur des extraits de 2 à 4 onglets standard actifs. Pour YouTube, ouvre la transcription si nécessaire. Les transcriptions longues sont condensées dans la limite de 120 000 caractères.
+- La traduction sur place traite le texte visible au moment de la demande, hors formulaires, code et cadres intégrés. Limites de 4 000 blocs et 120 000 caractères. Retrouve le texte initial avec **Afficher l’original**. Les fonctions IA peuvent commettre des erreurs.
+
 ### Nouveautés de la 1.1.0
 
 - **Onglets ouverts** recherche un titre, une adresse ou un espace dans les fenêtres du profil courant. Utilise les flèches et Entrée pour activer le résultat. Les fenêtres ne s’échangent aucun onglet privé. Dans un onglet privé, la recherche se limite aux onglets privés de cette fenêtre.

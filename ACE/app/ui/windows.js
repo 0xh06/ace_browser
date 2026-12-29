@@ -131,7 +131,9 @@ function windowMessage(m) {
         send("tab-list", {
           target: m.source,
           request: m.request,
-          tabs: searchableTabs(),
+          tabs: String(m.request).startsWith("group-")
+            ? normalPages()
+            : searchableTabs(),
         });
       break;
     case "tab-list":

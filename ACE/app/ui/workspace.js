@@ -278,7 +278,8 @@ function workspaceMessage(m) {
 }
 
 let personalWall = "",
-  pendingWall = "";
+  pendingWall = "",
+  pendingColor = "";
 document.addEventListener("click", (e) => {
   if (e.target.id === "pick-wall") document.querySelector("#wall-file").click();
 });
@@ -302,6 +303,28 @@ document.querySelector("#wall-file").addEventListener("change", async (e) => {
     canvas.width = Math.max(1, Math.round(scale * image.width));
     canvas.height = Math.max(1, Math.round(scale * image.height));
     canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+    const sample = document.createElement("canvas");
+    sample.width = sample.height = 20;
+    const ctx = sample.getContext("2d");
+    ctx.drawImage(image, 0, 0, 20, 20);
+    const pixels = ctx.getImageData(0, 0, 20, 20).data;
+    let rgb = [0, 0, 0],
+      weight = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      const pixel = Array.from(pixels.slice(i, i + 3)),
+        score = 1 + Math.max(...pixel) - Math.min(...pixel);
+      rgb = rgb.map((v, k) => v + pixel[k] * score);
+      weight += score;
+    }
+    pendingColor =
+      "#" +
+      rgb
+        .map((v) =>
+          Math.round(55 + (v / weight) * 0.75)
+            .toString(16)
+            .padStart(2, "0"),
+        )
+        .join("");
     image.close();
     if (!form.isConnected) return;
     const jpg = canvas.toDataURL("image/jpeg", 0.85);
@@ -353,6 +376,7 @@ function aceMenu() {
       item("history", "Historique", "history", "Ctrl+H") +
       item("downloads", "Téléchargements", "download", "Ctrl+J") +
       item("bookmarks", "Favoris", "star", "Ctrl+Maj+B") +
+      item("sessions", "Sessions enregistrées", "folder") +
       item("tab-groups", "Groupes d’onglets", "space") +
       (hasOtherProfiles()
         ? item("profiles", "Profils existants", "space")
@@ -372,6 +396,10 @@ function aceMenu() {
       icon("full") +
       "</button></div>" +
       (t.url ? item("print", "Imprimer", "printer", "Ctrl+P") : "") +
+      (web(t.url)
+        ? item("reader", "Mode lecture", "document") +
+          item("capture-page", "Capturer la page", "edit")
+        : "") +
       item("assistant", "Demander à ACE AI", "spark") +
       item(
         "split",

@@ -285,6 +285,20 @@ impl Desktop {
                     }
                 }
             }
+            "restore-group" => {
+                if let Some(groups) = msg["groups"].as_array() {
+                    for group in groups.iter().take(16) {
+                        let Some(tabs) = group.as_array() else {
+                            continue;
+                        };
+                        if tabs.is_empty() {
+                            continue;
+                        }
+                        let dest = self.create_from(id, target)?;
+                        self.open.get_mut(&dest).unwrap().initial["savedTabs"] = group.clone();
+                    }
+                }
+            }
             "new-window" => {
                 self.create_from(id, target)?;
             }

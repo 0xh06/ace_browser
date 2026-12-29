@@ -242,6 +242,7 @@ fn download_pause_resume() {
     let path = dir.join("fixture.txt");
     let limit = Instant::now() + Duration::from_secs(25);
     let mut phase = 0;
+    let mut detached = false;
     events.run_return(|event,target,flow|{
         *flow=ControlFlow::WaitUntil(limit);
         if Instant::now()>=limit||phase==5{*flow=ControlFlow::Exit;return;}
@@ -256,9 +257,11 @@ fn download_pause_resume() {
                 if phase==2 && m["speed"].as_i64().unwrap_or(0)>0 {
                     command=Some(("pause",m.clone()));phase=3;
                 }else if phase==3 && m["paused"]==true {
+                    desktop.open[&1].shell.evaluate_script("act('close')").unwrap();
                     command=Some(("resume",m.clone()));phase=4;
                 }
             }
+            Event::Command(m) if m["action"]=="detach"=>detached=true,
             Event::Notify(m) if m["event"]=="download"=>{
                 assert_eq!(m["ok"],true);
                 assert_eq!(phase,4);
@@ -280,6 +283,7 @@ fn download_pause_resume() {
         }
     });
     assert_eq!(phase, 5);
+    assert!(detached);
     worker.join().unwrap();
     let bytes = fs::read(&path).unwrap();
     assert_eq!(bytes.len(), 2097152);
