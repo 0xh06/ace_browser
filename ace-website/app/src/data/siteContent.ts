@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import publicPoint from './update-public.txt?raw';
 
 export const repo = 'https://github.com/0xh06/ace_browser';
-export const routes = ['', 'download', 'about', 'release-notes', 'privacy-policy', 'mods', 'donate'] as const;
+export const routes = ['', 'download', 'about', 'release-notes', 'privacy-policy', 'guide', 'mods', 'donate'] as const;
 export type Route = (typeof routes)[number];
 export type Language = 'fr' | 'en';
 export function locale(lang: Language) {

@@ -109,16 +109,42 @@ impl Browser {
                     .spawn()?;
             }
             "isolated" => crate::profiles::isolated(msg["kind"].as_str().unwrap_or_default())?,
+            "board-release" => {
+                if let Ok(path) = crate::services::board_file(&msg) {
+                    std::fs::remove_file(path)?;
+                }
+            }
+            "board-pdf" => crate::services::attach_pdf(self.proxy.clone())?,
+            "power" => send(
+                &self.shell,
+                &json!({"event":"power","battery":crate::services::power()}),
+            ),
+            "cookies" | "temporary" if self.routes.contains_key(&id) => {
+                if let Some(view) = self.views.get(&id) {
+                    if msg["action"] == "cookies" {
+                        crate::services::cookies(view, &msg, self.proxy.clone())?
+                    } else {
+                        crate::services::temporary(view, &msg)?;
+                        send(&self.shell, &json!({"event":"armed"}))
+                    }
+                }
+            }
+            "backup" | "recover" => crate::services::backup(&msg, self.proxy.clone())?,
+            "empty-cache" => crate::services::cleanup(
+                self.manager.as_ref().unwrap_or(&self.shell),
+                self.proxy.clone(),
+                false,
+            )?,
+            "chat" | "document" => crate::assistant::desk(&msg, self.proxy.clone())?,
             "gaming" => send(
                 &self.shell,
                 &json!({"event":"gaming","on":crate::hub::gaming()}),
             ),
-            "filter-update" | "filter-clear" | "filter-info" | "weather" => {
+            "filter-update" | "filter-strong" | "filter-clear" | "filter-info" | "weather" => {
                 crate::hub::network(msg, self.proxy.clone())
             }
-            "flow-send" | "flow-list" | "flow-delete" => {
-                crate::sharing::flow(msg, self.proxy.clone())
-            }
+            "device-list" | "device-read" | "device-publish" | "device-delete" | "flow-send"
+            | "flow-list" | "flow-delete" => crate::sharing::flow(msg, self.proxy.clone()),
             "vault-add" | "vault-list" | "vault-remove" => {
                 let request = msg["request"].clone();
                 if crate::hub::vault(
@@ -314,11 +340,15 @@ impl Browser {
                 self.manager.as_ref().unwrap_or(&self.shell),
                 self.proxy.clone(),
             )?,
-            "open-pdf" => {
-                if let Some(path) = rfd::FileDialog::new()
-                    .add_filter("PDF", &["pdf"])
-                    .pick_file()
-                {
+            "open-pdf" | "board-open" => {
+                let file = if msg["action"] == "board-open" {
+                    Some(crate::services::board_file(&msg)?)
+                } else {
+                    rfd::FileDialog::new()
+                        .add_filter("PDF", &["pdf"])
+                        .pick_file()
+                };
+                if let Some(path) = file {
                     if !path
                         .extension()
                         .is_some_and(|e| e.eq_ignore_ascii_case("pdf"))
@@ -576,6 +606,12 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
     )?;
     windows.open_initial(&events)?;
     let proxy = Proxy::new(events.create_proxy(), 1);
+    if screenshot.is_none()
+        && crate::profiles::current().is_empty()
+        && std::env::var_os("ACE_PROFILE").is_none()
+    {
+        crate::services::mini_shortcut(proxy.clone());
+    }
     if screenshot.is_some() {
         std::thread::spawn(move || {
             std::thread::sleep(Duration::from_millis(2800));
@@ -593,7 +629,7 @@ pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>
             if let Some(b) = windows
                 .open
                 .values()
-                .find(|b| b.ready && b.initial["capture"] != true)
+                .find(|b| !windows.locked && b.ready && b.initial["capture"] != true)
             {
                 for url in crate::links::pending(&inbox) {
                     b.window.set_minimized(false);

@@ -4,6 +4,7 @@ let windowId = 0,
   windowIds = [],
   sharedBaseline = {};
 const localFields = new Set([
+  "timeline",
   "tabs",
   "space",
   "accent",
@@ -70,6 +71,15 @@ function sharedMessage(m) {
     refresh = true;
   }
   if (!refresh) return;
+  if ("language" in m.patch) changeLanguage();
+  if ("board" in m.patch && active().view === "canvas") {
+    for (const [card, id] of canvasViews)
+      if (!s.board.some((c) => c.id === card)) {
+        send("drop", { id });
+        canvasViews.delete(card);
+      }
+    render(false);
+  }
   if ("notes" in m.patch) for (const t of s.tabs) if (safePage(t)) sendMarks(t);
   if ("cleanLinks" in m.patch) s.tabs.forEach(applyLinkPolicy);
   appearance();

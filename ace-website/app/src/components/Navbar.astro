@@ -1,5 +1,5 @@
 ---
-import { locale, repo } from '../data/siteContent';
+import { locale } from '../data/siteContent';
 import LogoMark from './LogoMark.astro';
 import Icon from './Icon.astro';
 const { lang, route } = Astro.props;
@@ -8,7 +8,7 @@ const links = [
   [t('Fonctionnalités', 'Features'), path() + '#features'],
   [t('Nouveautés', 'What’s new'), path('release-notes')],
   [t('À propos', 'About'), path('about')],
-  ['GitHub', repo],
+  [t('Guide', 'Guide'), path('guide')],
 ];
 ---
 
@@ -24,7 +24,6 @@ const links = [
       {links.map(([title, url]) => (
         <a href={url} aria-current={url === path(route) ? 'page' : undefined}>
           {title}
-          {url === repo && <Icon name="out" size={14} />}
         </a>
       ))}
     </nav>

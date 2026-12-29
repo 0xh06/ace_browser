@@ -83,7 +83,7 @@ function normalPages() {
 function sessionsPanel() {
   popup(
     "sessions",
-    '<h2>Sessions</h2><p class="muted">Enregistre les pages web de toutes les fenêtres de ce profil. Les onglets privés et les PDF locaux sont exclus. Les adresses restent sur ce PC.</p>' +
+    '<h2>Sessions</h2><p class="muted">Enregistre les pages web de toutes les fenêtres de ce profil. Les onglets privés et les PDF locaux sont exclus. Les sessions sont locales sauf si tu partages une copie depuis Mes appareils et sauvegardes.</p>' +
       '<form id="save-session" class="row"><input class="field" maxlength="60" placeholder="Nom de la session" aria-label="Nom de la session" required><button class="primary">Enregistrer</button></form>' +
       (s.sessions || [])
         .map(

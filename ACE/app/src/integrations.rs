@@ -53,11 +53,31 @@ pub fn extensions(view: &WebView, msg: &Value, p: Proxy) -> Result<()> {
             .Profile()?
             .cast::<ICoreWebView2Profile7>()?;
         if msg["action"] == "add-extension" {
-            let Some(path) = rfd::FileDialog::new()
-                .set_title("Choisir le dossier contenant manifest.json")
-                .pick_folder()
-            else {
-                return Ok(());
+            let path = if let Some(kind) = msg["builtin"].as_str() {
+                let (manifest, script) = match kind {
+                    "reading" => (
+                        include_str!("../Extensions/reading/manifest.json"),
+                        include_str!("../Extensions/reading/content.js"),
+                    ),
+                    "copy-link" => (
+                        include_str!("../Extensions/copy-link/manifest.json"),
+                        include_str!("../Extensions/copy-link/content.js"),
+                    ),
+                    _ => return Err("Extension inconnue".into()),
+                };
+                let path = crate::store::root()?.join("Bundled").join(kind);
+                std::fs::create_dir_all(&path)?;
+                crate::sharing::atomic(&path.join("manifest.json"), manifest.as_bytes())?;
+                crate::sharing::atomic(&path.join("content.js"), script.as_bytes())?;
+                path
+            } else {
+                let Some(path) = rfd::FileDialog::new()
+                    .set_title("Choisir le dossier contenant manifest.json")
+                    .pick_folder()
+                else {
+                    return Ok(());
+                };
+                path
             };
             let manifest = path.join("manifest.json");
             if !manifest.is_file() || manifest.metadata()?.len() > 1024 * 1024 {

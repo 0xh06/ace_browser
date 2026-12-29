@@ -140,11 +140,18 @@ pub fn flow(msg: Value, p: Proxy) {
             let Config::Account(account) = config else {
                 return Err("Compte requis".into());
             };
-            account.flow(&msg)
+            if msg["action"]
+                .as_str()
+                .is_some_and(|a| a.starts_with("device-"))
+            {
+                account.devices(&msg)
+            } else {
+                account.flow(&msg)
+            }
         };
         emit(
             &p,
-            run().unwrap_or_else(|_| json!({"event":"flow","error":true})),
+            run().unwrap_or_else(|_| json!({"event":if msg["action"].as_str().is_some_and(|a|a.starts_with("device-")){"devices"}else{"flow"},"error":true})),
         );
     });
 }

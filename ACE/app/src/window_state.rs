@@ -5,6 +5,7 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashSet};
 
 const LOCAL: &[&str] = &[
+    "timeline",
     "tabs",
     "active",
     "space",
@@ -143,6 +144,15 @@ impl Windows {
         next.persist(db)?;
         *self = next;
         Ok((self.revisions[&source], self.revisions[&dest]))
+    }
+    pub fn clear_visits(&mut self, db: &Database) -> Result<()> {
+        self.shared["history"] = json!([]);
+        self.shared["siteIcons"] = json!({});
+        for window in self.panes.values_mut() {
+            window["timeline"] = json!([]);
+            window["tabs"] = json!([]);
+        }
+        self.write(db, &json!({"history":[]}))
     }
     pub fn save(&mut self, id: u64, msg: &Value, db: &Database) -> Result<Value> {
         let mut next = self.clone();

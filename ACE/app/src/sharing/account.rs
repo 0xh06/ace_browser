@@ -277,7 +277,12 @@ impl Connection {
             }
             let key = B64.encode(random::<16>()?);
             let mut file = tempfile::NamedTempFile::new_in(&folder)?;
-            file.write_all(&self.seal(&page, FLOW)?)?;
+            let mut value = serde_json::to_value(page)?;
+            if let Some(target) = msg["target"].as_str().filter(|t| device_id(t)) {
+                value["target"] = json!(target);
+                value["from"] = msg["device"].clone()
+            }
+            file.write_all(&self.seal(&value, FLOW)?)?;
             file.persist_noclobber(folder.join(format!("{key}.bin")))?;
         }
         let mut pages = vec![];
@@ -294,7 +299,16 @@ impl Connection {
             {
                 continue;
             }
-            let Ok(page) = self.open::<Bookmark>(&fs::read(&path)?, FLOW) else {
+            let Ok(value) = self.open::<Value>(&fs::read(&path)?, FLOW) else {
+                continue;
+            };
+            if !value["target"].is_null()
+                && value["target"] != msg["device"]
+                && value["from"] != msg["device"]
+            {
+                continue;
+            }
+            let Ok(page) = serde_json::from_value::<Bookmark>(value) else {
                 continue;
             };
             if !valid(&page) {
@@ -333,6 +347,93 @@ fn flow_is_encrypted_and_separate() {
         .is_err());
     assert_eq!(
         b.flow(&json!({"action":"flow-delete","key":key})).unwrap()["items"],
+        json!([])
+    );
+}
+
+const DEVICES: &[u8] = b"ACE/device/v2";
+fn device_id(s: &str) -> bool {
+    s.len() == 32 && s.bytes().all(|b| b.is_ascii_hexdigit())
+}
+impl Connection {
+    pub(super) fn devices(&self, msg: &Value) -> Result<Value> {
+        let dir = self.folder.join("ACE-Devices");
+        if !dir.try_exists()? {
+            fs::create_dir(&dir)?
+        }
+        if !fs::symlink_metadata(&dir)?.is_dir() {
+            return Err("Dossier invalide".into());
+        }
+        let key = msg["key"].as_str().unwrap_or_default();
+        if device_id(key) {
+            let path = dir.join(format!("{key}.bin"));
+            match msg["action"].as_str() {
+                Some("device-publish") => {
+                    let data = &msg["data"];
+                    if data["schema"] != 2 || data["id"] != key {
+                        return Err("Profil invalide".into());
+                    }
+                    atomic(&path, &self.seal(data, DEVICES)?)?;
+                }
+                Some("device-delete") => {
+                    if path.try_exists()? {
+                        fs::remove_file(path)?
+                    }
+                }
+                Some("device-read") => {
+                    let meta = fs::symlink_metadata(&path)?;
+                    if !meta.is_file() || meta.len() > 8000000 {
+                        return Err("Profil invalide".into());
+                    }
+                    let data: Value = self.open(&fs::read(path)?, DEVICES)?;
+                    if data["id"] != key {
+                        return Err("Appareil inconnu".into());
+                    }
+                    return Ok(json!({"event":"backup-read","data":data}));
+                }
+                _ => {}
+            }
+        }
+        let mut rows = vec![];
+        for item in fs::read_dir(dir)?.take(64).flatten() {
+            let path = item.path();
+            let Some(id) = path.file_stem().and_then(|x| x.to_str()) else {
+                continue;
+            };
+            if device_id(id)
+                && path.extension().is_some_and(|v| v == "bin")
+                && item.file_type()?.is_file()
+                && item.metadata()?.len() <= 8000000
+            {
+                if let Ok(row) = self.open::<Value>(&fs::read(path.clone())?, DEVICES) {
+                    if row["id"] == id {
+                        rows.push(json!({"id":id,"name":row["name"],"time":row["time"]}))
+                    }
+                }
+            }
+        }
+        Ok(json!({"event":"devices","items":rows}))
+    }
+}
+#[test]
+fn linked_devices_exchange_encrypted_snapshots() {
+    let tmp = tempfile::tempdir().unwrap();
+    let a = Connection::new(tmp.path().into(), None).unwrap();
+    let b = Connection::new(tmp.path().into(), Some(&a.code().unwrap())).unwrap();
+    let key = "1234567890abcdef1234567890abcdef";
+    let data = json!({"schema":2,"id":key,"name":"Bureau","notes":[{"text":"privé"}]});
+    let v = a
+        .devices(&json!({"action":"device-publish","key":key,"data":data}))
+        .unwrap();
+    assert_eq!(v["items"][0]["name"], "Bureau");
+    assert_eq!(
+        b.devices(&json!({"action":"device-read","key":key}))
+            .unwrap()["data"],
+        data
+    );
+    assert_eq!(
+        a.devices(&json!({"action":"device-delete","key":key}))
+            .unwrap()["items"],
         json!([])
     );
 }

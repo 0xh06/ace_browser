@@ -36,7 +36,7 @@ function duplicates() {
   );
   const protect = (x) =>
     x === t ||
-    x.id === secondary ||
+    paneVisible(x.id) ||
     x.pin ||
     x.playing ||
     x.pausedByAce ||
@@ -95,6 +95,7 @@ function extensionMenu() {
   popup(
     "extensions",
     "<h2>Extensions</h2>" +
+      btn("desk-library", "Bibliothèque ACE", "extension") +
       setting("Extensions WebView2", "extensions", {
         true: "Activées",
         false: "Désactivées",
@@ -141,7 +142,9 @@ function permissionsMenu() {
           ([k, label]) =>
             '<div class="row"><span>' +
             label +
-            '</span><button data-do="deny-permission" data-val="' +
+            '</span><button data-do="desk-once" data-val="' +
+            k +
+            '">Une fois</button><button data-do="deny-permission" data-val="' +
             k +
             '">Bloquer</button><button data-do="reset-permission" data-val="' +
             k +
@@ -158,6 +161,15 @@ function welcome() {
     '<div class="welcome-art">' +
       wordmark() +
       "</div><h2>Bienvenue dans ACE</h2><p>Choisis ton moteur de recherche et ton thème. Tu pourras les modifier à tout moment.</p>" +
+      setting("Langue", "language", {
+        fr: "Français",
+        en: "English",
+        ar: "العربية",
+      }) +
+      setting("Disposition", "vertical_tabs", {
+        false: "Onglets en haut",
+        true: "Onglets sur le côté",
+      }) +
       setting("Recherche", "search_engine", {
         brave: "Brave Search",
         startpage: "Startpage",
@@ -376,6 +388,8 @@ function aceMenu() {
       item("history", "Historique", "history", "Ctrl+H") +
       item("downloads", "Téléchargements", "download", "Ctrl+J") +
       item("bookmarks", "Favoris", "star", "Ctrl+Maj+B") +
+      item("desk-board", "ACE Canvas", "space") +
+      item("desk-mini", "ACE Mini", "window", "Ctrl+Maj+M") +
       item("sessions", "Sessions enregistrées", "folder") +
       item("tab-groups", "Groupes d’onglets", "space") +
       (hasOtherProfiles()
@@ -412,7 +426,7 @@ function aceMenu() {
       (web(t.url)
         ? '<button class="item" data-do="analyze" data-val="translate">' +
           icon("globe") +
-          "<span>Traduire en français</span></button>"
+          "<span>Traduire la sélection</span></button>"
         : "") +
       item(
         "tab-position",

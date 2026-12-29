@@ -181,3 +181,61 @@ fn extra_filter_intercepts_resources() {
     desktop.session.finish();
     assert_eq!(step, 3);
 }
+
+#[test]
+#[ignore = "Isolated WebView2 benchmark, requires ACE_PROFILE"]
+fn session_benchmark() {
+    let dir = std::path::PathBuf::from(std::env::var_os("ACE_PROFILE").unwrap());
+    assert!(dir.is_absolute() && !dir.exists());
+    let mut events = EventLoopBuilder::<(u64, Event)>::with_user_event()
+        .with_any_thread(true)
+        .build();
+    for count in [10, 50, 100] {
+        let start = std::time::Instant::now();
+        let session = crate::profiles::Session::open().unwrap();
+        let rows:Vec<_>=(1..=count).map(|id|json!({"id":id,"title":format!("Test {id}"),"url":format!("https://diagnostic.ace.invalid/{id}"),"space":"Personnel"})).collect();
+        let mut desktop = Desktop::new(
+            session,
+            Database::open().unwrap(),
+            json!({"auto_updates":false,"previews":false,"tabs":rows,"active":1}),
+            json!({"event":"init","capture":false}),
+            events.create_proxy(),
+            false,
+        )
+        .unwrap();
+        desktop.open_initial(&events).unwrap();
+        let limit = start + Duration::from_secs(35);
+        let mut ready = None;
+        let mut done = false;
+        events.run_return(|event, target, flow| {
+            *flow = ControlFlow::WaitUntil(limit);
+            if done || std::time::Instant::now() >= limit {
+                *flow = ControlFlow::Exit;
+                return;
+            }
+            let TaoEvent::UserEvent((id, event)) = event else { return };
+            if let Event::Command(m) = &event {
+                let window = &desktop.open[&1];
+                if m["action"] == "save" && ready.is_none()
+                    && m["state"]["tabs"].as_array().is_some_and(|a| a.len() == count) {
+                    assert_eq!(window.views.len(), 1);
+                    ready = Some(start.elapsed().as_millis());
+                    window.shell.evaluate_script(
+                        "(()=>{const t=performance.now();for(let i=0;i<20;i++)strip();send('bench-done',{average:(performance.now()-t)/20})})()"
+                    ).unwrap();
+                }
+                if m["action"] == "bench-done" {
+                    let bytes = crate::desktop::benchmark_working_set(&window.shell).unwrap();
+                    println!("tabs={count} shell_ms={} strip_ms={} views={} working_set_mib={:.1}",
+                             ready.unwrap(), m["average"], window.views.len(), bytes as f64 / 1048576.);
+                    done = true;
+                    *flow = ControlFlow::Exit;
+                    return;
+                }
+            }
+            desktop.handle(id, event, target, flow, None).unwrap();
+        });
+        desktop.session.finish();
+        assert!(done);
+    }
+}

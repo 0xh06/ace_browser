@@ -9,6 +9,8 @@ mod tests;
 
 pub(super) struct Desktop {
     pub open: BTreeMap<u64, Browser>,
+    pub locked: bool,
+    cleaning: bool,
     session: crate::profiles::Session,
     db: Database,
     state: Windows,
@@ -44,6 +46,8 @@ impl Desktop {
         let state = Windows::load(state);
         Ok(Self {
             next: state.count() + 1,
+            locked: false,
+            cleaning: false,
             session,
             db,
             state,
@@ -204,6 +208,29 @@ impl Desktop {
             self.list();
             return;
         }
+        if self.cleaning {
+            return;
+        }
+        if self.state.state(id)["clearOnExit"] == true {
+            let b = &self.open[&id];
+            match crate::services::cleanup(
+                b.manager.as_ref().unwrap_or(&b.shell),
+                b.proxy.clone(),
+                true,
+            ) {
+                Ok(()) => {
+                    self.cleaning = true;
+                    return;
+                }
+                Err(e) => {
+                    self.error(id, &e.to_string());
+                    return;
+                }
+            }
+        }
+        self.exit_clean(flow);
+    }
+    fn exit_clean(&mut self, flow: &mut ControlFlow) {
         if let Err(e) = self.finish_update(false) {
             crate::update::notify_failure("Préparation", e.as_ref())
         }
@@ -256,6 +283,20 @@ impl Desktop {
         target.set_focus();
         Ok(())
     }
+    fn mini(&mut self, id: u64, target: &Target) -> Result<()> {
+        if self.locked || self.cleaning {
+            return Ok(());
+        }
+        let dest = self.create_from(id, target)?;
+        let b = self.open.get_mut(&dest).unwrap();
+        b.initial["mini"] = json!(true);
+        b.window
+            .set_min_inner_size(Some(LogicalSize::new(380., 320.)));
+        b.window.set_inner_size(LogicalSize::new(520., 620.));
+        b.window.set_always_on_top(true);
+        b.window.set_focus();
+        Ok(())
+    }
     fn command(
         &mut self,
         id: u64,
@@ -266,7 +307,39 @@ impl Desktop {
         if !self.open.contains_key(&id) {
             return Ok(());
         }
-        match msg["action"].as_str().unwrap_or_default() {
+        let action = msg["action"].as_str().unwrap_or_default();
+        if self.cleaning
+            || self.locked && !matches!(action, "unlock" | "quit" | "quit-all" | "minimize")
+        {
+            return Ok(());
+        }
+        match action {
+            "mini" => self.mini(id, target)?,
+            "lock" => {
+                if self.open.values().any(|b| !b.ready) {
+                    return Err("Une fenêtre démarre encore.".into());
+                }
+                self.locked = true;
+                for b in self.open.values() {
+                    for view in b.views.values() {
+                        let _ = view.set_visible(false);
+                    }
+                    b.window.set_title("ACE");
+                    let _ = b.shell.focus();
+                }
+                self.broadcast(&json!({"event":"lock","locked":true}));
+            }
+            "unlock" if self.locked => {
+                let b = &self.open[&id];
+                if crate::services::unlock(
+                    ::windows::Win32::Foundation::HWND(b.window.hwnd() as _),
+                    b.proxy.clone(),
+                )
+                .is_err()
+                {
+                    self.error(id, "Windows Hello indisponible")
+                }
+            }
             "ready" => {
                 let b = self.open.get_mut(&id).unwrap();
                 if b.ready {
@@ -296,6 +369,8 @@ impl Desktop {
                         }
                         let dest = self.create_from(id, target)?;
                         self.open.get_mut(&dest).unwrap().initial["savedTabs"] = group.clone();
+                        self.open.get_mut(&dest).unwrap().initial["project"] =
+                            msg["project"].clone();
                     }
                 }
             }
@@ -425,6 +500,31 @@ impl Desktop {
             Event::Checked(result) => {
                 let note = self.updater.checked(result);
                 self.status(note);
+            }
+            Event::Notify(v) if v["event"] == "mini-request" => {
+                if let Some(&id) = self.open.keys().next() {
+                    self.mini(id, target)?;
+                }
+            }
+            Event::Notify(v) if v["event"] == "hello" => {
+                if v["ok"] == true && self.locked {
+                    self.locked = false;
+                    self.broadcast(&json!({"event":"lock","locked":false}));
+                } else {
+                    self.error(id, "Vérification annulée ou indisponible.")
+                }
+            }
+            Event::Notify(v) if v["event"] == "purged" && v["exit"] == true && self.cleaning => {
+                self.cleaning = false;
+                if v["ok"] == true {
+                    self.state.clear_visits(&self.db)?;
+                    self.exit_clean(flow)
+                } else {
+                    self.error(
+                        id,
+                        "Le nettoyage a échoué. Réessaie ou désactive le nettoyage à la fermeture.",
+                    )
+                }
             }
             Event::Notify(value) if value["event"] == "update" => {
                 if !self.updater.discarding() {

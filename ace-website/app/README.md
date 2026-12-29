@@ -1,6 +1,6 @@
 # Site d’ACE
 
-Le site statique utilise Astro. Les sept pages françaises sont à la racine et leurs versions anglaises sous `/en/`.
+Le site statique utilise Astro. Les huit pages françaises sont à la racine et leurs versions anglaises sous `/en/`.
 
 ## Développement
 
@@ -15,6 +15,6 @@ Dans `ace-website/app`, exécuter `npm ci`, puis `npm run dev`. Les textes sont 
 
 ## Version Windows
 
-Depuis `ACE/app`, produire la version signée avec `tools/package.ps1` puis exécuter `tools/stage-site.ps1`. Les étapes détaillées figurent dans le [guide de publication](../../README.md#publier-une-version-windows).
+Depuis `ACE/app`, produire les binaires et le manifeste signé avec `tools/package.ps1` puis exécuter `tools/stage-site.ps1`. Les étapes détaillées figurent dans le [guide de publication](../../README.md#publier-une-version-windows).
 
 Le site vérifie la signature de `public/downloads/update.json` avec la clé publique de `src/data/update-public.txt`. La version, la taille et les empreintes des deux fichiers doivent correspondre au manifeste signé et à `SHA256.txt`. Mettre à jour les notes de version dans `src/components/Site.astro` avant publication.

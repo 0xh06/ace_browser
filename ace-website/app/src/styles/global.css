@@ -4,15 +4,15 @@
 @import '@fontsource/bricolage-grotesque/latin-700.css';
 
 :root {
-  --paper: #fffbf4;
-  --ink: #251f1c;
-  --quiet: #5a514b;
-  --line: #3d251d29;
-  --wash: #f4ecdf;
-  --glass: #fffaf2b8;
+  --paper: #f5fafb;
+  --ink: #0e2233;
+  --quiet: #455b6b;
+  --line: #163a5029;
+  --wash: #e4eff2;
+  --glass: #f7fcffca;
   --coral: #f76f53;
   --alps: url('/images/alpes.webp');
-  --sky: #fff1dc;
+  --sky: #effafb;
   --header: 92px;
   font-family: 'Bricolage Grotesque', Arial, sans-serif;
   color: var(--ink);
@@ -22,11 +22,11 @@
 }
 :root.dark {
   color-scheme: dark;
-  --paper: #0c1421;
-  --ink: #fff7ee;
+  --paper: #071523;
+  --ink: #f3fbff;
   --quiet: #c8d2e3;
   --line: #f3f6ff33;
-  --wash: #17243b;
+  --wash: #122b3a;
   --glass: #0f1f37ce;
   --alps: url('/images/alpes-night.webp');
   --sky: #061932;
@@ -242,7 +242,7 @@ nav [aria-current],
 }
 .primary:hover,
 .compact:hover {
-  background: #47352d;
+  background: #164258;
 }
 .dark .primary:hover,
 .dark .compact:hover {
@@ -271,7 +271,7 @@ h2 {
   inset: 0 0 auto;
   height: clamp(850px, 65vw, 1100px);
   z-index: -1;
-  background: var(--sky) var(--alps) center center/100% 100% no-repeat;
+  background: linear-gradient(180deg, var(--sky), transparent 64%, var(--paper)), var(--sky) var(--alps) center / cover no-repeat;
   pointer-events: none;
 }
 .intro {
@@ -305,7 +305,7 @@ h2 {
   transform: translateX(3px);
 }
 .intro h1 {
-  font-size: clamp(62px, 7.2vw, 112px);
+  font-size: clamp(54px, 6.6vw, 102px);
   letter-spacing: -0.054em;
   margin: 22px auto 16px;
   line-height: 1.04;

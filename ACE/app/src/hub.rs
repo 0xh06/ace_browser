@@ -147,9 +147,14 @@ fn filters(action: &str) -> Result<usize> {
     }
     let path = store::root()?.join("hagezi-light.txt");
     let names = match action {
-        "filter-update" => {
+        "filter-update" | "filter-strong" => {
             let mut raw = String::new();
-            client()?.get("https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/light-onlydomains.txt").send()?.error_for_status()?.take(12_000_001).read_to_string(&mut raw)?;
+            let tier = if action == "filter-strong" {
+                "pro"
+            } else {
+                "light"
+            };
+            client()?.get(format!("https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/{tier}-onlydomains.txt")).send()?.error_for_status()?.take(12_000_001).read_to_string(&mut raw)?;
             if raw.len() > 12_000_000 {
                 return Err("Liste trop longue".into());
             }

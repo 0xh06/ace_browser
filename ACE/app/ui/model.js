@@ -165,6 +165,22 @@ function fresh(id, space, priv = false) {
 function restore(raw = {}) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) raw = {};
   const s = {
+    timeline: [],
+    projects: [],
+    board: [],
+    recordTime: false,
+    language: "fr",
+    translateTo: "fr",
+    battery: false,
+    adaptive: false,
+    keepAI: false,
+    compact: false,
+    animated: false,
+    floatBar: false,
+    widgetSide: "left",
+    clearOnExit: false,
+    deviceName: "",
+    cloudAuto: false,
     glass: true,
     siteTheme: false,
     minimal: false,
@@ -217,6 +233,8 @@ function restore(raw = {}) {
     spaces: ["Personnel"],
     ...raw,
   };
+  for (const key of ["timeline", "projects", "board"])
+    if (!Array.isArray(s[key])) s[key] = [];
   if (!Array.isArray(s.notes)) s.notes = [];
   if (!Array.isArray(s.chats)) s.chats = [];
   if (typeof s.weatherCity !== "string") s.weatherCity = "";

@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import Lab from './Lab.astro';
 import Demo from './Demo.astro';
 import { locale, version, installer } from '../data/siteContent';
 const { lang } = Astro.props;
@@ -8,8 +9,8 @@ const faq = [
   [
     t('Sur quels appareils utiliser ACE ?', 'Where can I use ACE?'),
     t(
-      'ACE fonctionne sous Windows 10 et 11 sur les ordinateurs x64. Il utilise le moteur Microsoft Edge WebView2. L’interface du navigateur est en français.',
-      'ACE runs on Windows 10 and 11 on x64 computers. It uses Microsoft Edge WebView2. The browser interface is in French.',
+      'ACE fonctionne sous Windows 10 et 11 sur les ordinateurs x64. Il utilise le moteur Microsoft Edge WebView2. L’interface est en français, avec des traductions partielles en anglais et en arabe.',
+      'ACE runs on Windows 10 and 11 on x64 computers. It uses Microsoft Edge WebView2. The interface is in French, with partial English and Arabic translations.',
     ),
   ],
   [
@@ -43,11 +44,11 @@ const faq = [
       <i></i>ACE {version}
       <Icon name="arrow" size={15} />
     </a>
-    <h1>{t('Le web à votre rythme', 'The web at your pace')}<span>.</span></h1>
+    <h1>{t('Vos projets, côte à côte', 'Your projects, side by side')}<span>.</span></h1>
     <p>
       {t(
-        'Un navigateur Windows pour organiser vos onglets, séparer vos projets et garder l’essentiel sous les yeux.',
-        'A Windows browser that keeps your tabs organized, your projects separate and the pages you need in sight.',
+        'Réunissez pages, notes et PDF dans Canvas. Comparez jusqu’à quatre sites et retrouvez votre espace de travail en un clic.',
+        'Bring pages, notes and PDFs together in Canvas. Compare up to four sites and reopen your workspace in one click.',
       )}
     </p>
     <div class="actions">
@@ -58,7 +59,7 @@ const faq = [
           <span class="os">{t(' pour Windows', ' for Windows')}</span>
         </span>
       </a>
-      <a class="btn outline" href="#features">
+      <a class="btn outline" href="#studio">
         <Icon name="play" size={17} />
         {t('Voir la démo', 'Try the demo')}
       </a>
@@ -100,6 +101,7 @@ const faq = [
     />
   </dialog>
 </section>
+<Lab lang={lang} />
 <Demo lang={lang} />
 <section class="faq wrap">
   <h2>{t('Questions fréquentes', 'Common questions')}</h2>

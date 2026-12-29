@@ -13,6 +13,7 @@ mod page;
 mod profiles;
 mod search;
 mod self_test;
+mod services;
 mod sharing;
 mod store;
 mod update;

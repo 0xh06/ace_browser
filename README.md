@@ -1,6 +1,10 @@
 # ACE
 
-Navigateur Windows x64 en Rust et WebView2, avec interface en français.
+Navigateur Windows x64 en Rust et WebView2. Le français est la langue principale. L’anglais et l’arabe couvrent les commandes principales et une partie des dialogues.
+
+**ACE 2.0.0 sur cette branche** · [MSI x64](ace-website/app/public/downloads/ACE-2.0.0-x64.msi) · [EXE autonome](ace-website/app/public/downloads/ACE.exe) · [Empreintes SHA-256](ace-website/app/public/downloads/SHA256.txt) · [Manifeste signé](ace-website/app/public/downloads/update.json)
+
+Les liens ci-dessous suivent la version déployée. Pousser la branche de développement ne remplace pas la version publique.
 
 [Télécharger ACE pour Windows x64](https://ace-browser-rho.vercel.app/download/) · [Version sans installation](https://ace-browser-rho.vercel.app/downloads/ACE.exe) · [SHA-256 de la version publique](https://ace-browser-rho.vercel.app/downloads/SHA256.txt)
 
@@ -20,7 +24,7 @@ Les captures, rapports et journaux de test locaux sont regroupés dans `ACE/app/
 
 ## Lancement
 
-Depuis la 0.4.0, ouvre **À propos** dans le profil principal pour vérifier la mise à jour vers la 1.3.0. Si tu vois l’erreur MSI 1619 ou utilises la 0.3.0 ou une version antérieure, ferme toutes les fenêtres ACE et lance [ACE-1.3.0-x64.msi](https://ace-browser-rho.vercel.app/downloads/ACE-1.3.0-x64.msi) sans désinstaller l’ancienne version. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
+Ouvre **À propos** dans le profil principal pour vérifier les mises à jour publiques. Pour essayer la 2.0.0 de cette branche, ferme les fenêtres ACE puis lance son MSI x64. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
 
 Le runtime Microsoft Edge WebView2 est nécessaire. Le MSI et l’exécutable ne portent pas de signature Authenticode. Windows peut afficher un avertissement lors de l’installation initiale.
 
@@ -49,7 +53,9 @@ Dans **Paramètres → Mises à jour**, tu peux désactiver les vérifications a
 | --- | --- |
 | Ctrl+L | Saisir une adresse ou une recherche |
 | Alt+F | Ouvrir le menu ACE. Tab et Maj+Tab parcourent les commandes. Échap revient au bouton. |
-| Ctrl+K | Chercher une commande |
+| Ctrl+K | ACE Command, recherche parmi les actions, onglets et favoris |
+| Ctrl+Maj+M | Ouvrir ACE Mini |
+| Alt+Maj+M | Ouvrir ACE Mini depuis Windows si ACE est lancé et le raccourci disponible |
 | Ctrl+Maj+A | Rechercher parmi les onglets ouverts (1.1.0) |
 | Alt+clic sur un lien | Ouvrir un aperçu dans ACE Peek |
 | Ctrl+M · Échap | Activer ou quitter ACE Focus |
@@ -65,9 +71,37 @@ Dans **Paramètres → Mises à jour**, tu peux désactiver les vérifications a
 | Ctrl+F | Chercher dans la page web qui a le focus |
 | F11 | Basculer en plein écran |
 
-### ACE 1.4.0 · version de test locale
+### ACE 2.0.0
 
-Le dossier `ACE/app/release/local-1.4.0/` contient l’installateur x64, la version portable et leurs empreintes. Les liens de téléchargement publics ci-dessus restent sur la 1.3.0. Les deux fichiers locaux ne portent pas de signature Authenticode.
+La 2.0.0 regroupe les travaux depuis la 1.4.0. Le site inclut un guide en français et anglais, une démonstration de Split, quatre aperçus de thèmes et les notes des versions précédentes.
+
+- **Canvas** réunit jusqu’à 40 cartes, dont quatre pages web actives. Déplace une carte par son titre. Le profil conserve les images et les notes. Un PDF est copié dans le dossier Canvas du profil et s’ouvre dans un onglet privé. Conserve le fichier original.
+- **Split** affiche deux à quatre pages d’un même espace. Dans Ctrl+K, choisis Split pour ajuster les dimensions. **Workspaces** garde 30 projets de 100 pages standard au maximum. Les onglets privés et les PDF locaux sont exclus. **Timeline** garde jusqu’à 24 instantanés par fenêtre en cas de changement, avec une vérification toutes les cinq minutes. Il faut activer la restauration et désactiver le nettoyage à la fermeture.
+- **Studio** propose Alpes, Lagune, Orbite et Graphite. Configure la couleur, le fond, les widgets, la barre flottante et le mode compact. Les animations respectent la réduction des mouvements. **Boost** affiche la charge des processus de rendu, avec veille adaptative et économie sur batterie facultatives.
+- **ACE AI** utilise Ollama en local avec un modèle téléchargé séparément. La conversation peut proposer des actions prédéfinies à confirmer, par exemple « Ouvre Canvas ». Les résumés acceptent PDF avec texte, Markdown, TXT et CSV jusqu’à 20 Mo, 100 pages et 120 000 caractères. Le classement des favoris et la recherche de visites utilisent des règles locales sur les titres, les domaines, les mots et les dates. Vérifie les résultats générés et les sources des comparaisons.
+- **Données et confidentialité** regroupe les cookies du site, les permissions ponctuelles, les listes de filtrage, le cache et le verrou de session Windows Hello. Quitter et rouvrir ACE termine le verrou. Le nettoyage à la fermeture normale de la dernière fenêtre conserve les projets, les téléchargements et les documents de Canvas.
+- **Mes appareils et sauvegardes** utilise un dossier privé synchronisé par le service de ton choix, avec le compte ACE facultatif. La copie chiffrée partage favoris, notes, préférences choisies, projets et sessions. L’envoi périodique est facultatif, la fusion se confirme sur le PC de destination. Supprimer une copie ne révoque pas la clé partagée. Le fichier de sauvegarde locale .ace est lié au compte Windows sur ce PC. Il exclut cookies, mots de passe, PDF, historiques, conversations et coffre.
+- **Bibliothèque d’extensions** propose Lisibilité et Copier le titre. Active les extensions puis redémarre ACE avant installation. Vérifie les autorisations demandées. L’import de favoris accepte les exports HTML de Chrome, Edge et Firefox et certains fichiers JSON.
+
+#### Mesures sur le PC de développement
+
+Deux séries de restauration dans l’ordre 10, 50, 100 avec le test WebView2 en compilation optimisée. Chaque série démarre avec un profil temporaire neuf. Le chronomètre démarre avant l’ouverture de la session et s’arrête au premier enregistrement de l’interface. Une seule page de diagnostic est chargée, les autres restent en attente. Le second essai somme les mémoires résidentes du processus de test ACE et des processus de son environnement WebView2 accessibles. Les pages mémoire partagées peuvent être comptées plusieurs fois.
+
+| Onglets | Essai 1 | Essai 2 | Mémoire, essai 2 |
+| --- | ---: | ---: | ---: |
+| 10 | 1 167 ms | 722 ms | 516,5 Mio |
+| 50 | 745 ms | 592 ms | 610,7 Mio |
+| 100 | 684 ms | 752 ms | 639,6 Mio |
+
+Ces valeurs décrivent la restauration de l’interface. La charge d’une centaine de sites actifs et le délai jusqu’à l’affichage de leur contenu varient selon les pages et la machine. Pour reproduire la mesure dans PowerShell depuis ACE/app, utilise un nouveau dossier à chaque essai.
+
+```powershell
+$env:ACE_PROFILE = Join-Path $PWD ("target/qa/bench-" + [guid]::NewGuid())
+cargo test --release --locked session_benchmark -- --ignored --nocapture
+Remove-Item Env:ACE_PROFILE
+```
+
+### ACE 1.4.0 · incluse dans la 2.0.0
 
 **Accueil et navigation.** Ouvre **Widgets** pour afficher l’horloge, le calendrier mensuel et le raccourci Notes. La météo reste désactivée tant que la ville est vide. Une fois activée, elle envoie la ville au [géocodeur Open-Meteo](https://open-meteo.com/en/docs/geocoding-api), puis les coordonnées de la première correspondance à [Open-Meteo](https://open-meteo.com/en/docs). L’accueil standard actualise le résultat toutes les 30 minutes. Dans Paramètres, ACE Glass règle les effets de transparence. La couleur dynamique est calculée à partir du domaine. Le mode minimaliste réduit les barres au repos. Survole le bord correspondant pour les retrouver.
 

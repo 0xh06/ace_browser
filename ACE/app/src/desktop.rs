@@ -362,6 +362,29 @@ fn working_set(pid: i32) -> Option<(usize, Option<f64>)> {
     }
 }
 
+#[cfg(test)]
+pub fn benchmark_working_set(shell: &WebView) -> Result<usize> {
+    let mut pids = HashSet::from([std::process::id() as i32]);
+    unsafe {
+        let infos = shell
+            .environment()
+            .cast::<ICoreWebView2Environment8>()?
+            .GetProcessInfos()?;
+        let mut count = 0;
+        infos.Count(&mut count)?;
+        for index in 0..count {
+            let mut pid = 0;
+            infos.GetValueAtIndex(index)?.ProcessId(&mut pid)?;
+            pids.insert(pid);
+        }
+    }
+    Ok(pids
+        .into_iter()
+        .filter_map(working_set)
+        .map(|(bytes, _)| bytes)
+        .sum())
+}
+
 pub fn memory(shell: &WebView, views: &HashMap<u64, WebView>, proxy: Proxy) -> Result<()> {
     let mut ids = HashMap::new();
     unsafe {
@@ -411,7 +434,7 @@ pub fn memory(shell: &WebView, views: &HashMap<u64, WebView>, proxy: Proxy) -> R
                             }
                             if !tabs.is_empty() {
                                 let (bytes, cpu) = working_set(pid).unwrap_or_default();
-                                rows.push(json!({"ids":tabs,"bytes":bytes,"cpu":cpu}));
+                                rows.push(json!({"pid":pid,"ids":tabs,"bytes":bytes,"cpu":cpu}));
                             }
                         }
                     }

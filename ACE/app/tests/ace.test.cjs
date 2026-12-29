@@ -36,6 +36,10 @@ function ui(
     .replace("/*SEARCH*/", () => read("ui/search.js"))
     .replace("/*PRODUCTIVITY*/", () => read("ui/productivity.js"))
     .replace("/*CLEAN*/", () => read("ui/clean.js"))
+    .replace("/*DESK*/", () => read("ui/desk.js"))
+    .replace("/*SERVICES*/", () => read("ui/services.js"))
+    .replace("/*LANGUAGES*/", () => read("ui/languages.js"))
+    .replace("/*DESK-STYLE*/", () => read("ui/desk-style.css"))
     .replace("/*HUB*/", () => read("ui/hub.js"))
     .replace("/*GLASS*/", () => read("ui/glass.css"))
     .replace("/*DASHBOARD*/", () => read("ui/dashboard.js"))
@@ -1876,4 +1880,188 @@ test("Classement proposé avant application et séparation des profils", (t) => 
   assert.equal(last().tabs[1].group, "Musique et vidéo");
   w.act("hub-profile", "work");
   assert.equal(messages.at(-1).kind, "work");
+});
+
+test("Canvas conserve ses notes et libère les vues en quittant", (t) => {
+  const { w, $, last, messages } = ui(t);
+  w.navigate("https://example.org/a");
+  w.act("desk-add");
+  assert.ok($(".board"));
+  w.act("desk-note");
+  const el = $(".card2 textarea");
+  el.value = "Important";
+  el.dispatchEvent(new w.Event("input", { bubbles: true }));
+  el.dispatchEvent(new w.Event("change", { bubbles: true }));
+  assert.equal(last().board[1].text, "Important");
+  $("[data-do=desk-live]").click();
+  const id = messages.findLast((m) => m.action === "open").id;
+  w.act("new");
+  assert.ok(messages.some((m) => m.action === "drop" && m.id === id));
+  w.add(true);
+  w.act("desk-board");
+  assert.equal($(".board"), null);
+});
+test("Split garde quatre pages visibles et protège les quatre de la veille", (t) => {
+  const { w, $, messages } = ui(t);
+  for (let i = 0; i < 4; i++) w.add(false, "https://example.org/" + i);
+  w.act("desk-grid");
+  $("#desk-grid").requestSubmit();
+  assert.equal(w.document.querySelectorAll(".pane").length, 4);
+  w.eval("s.tabs.forEach(t=>{t.used=1;t.loading=false})");
+  w.suspendIdle(true);
+  assert.ok(!messages.some((m) => m.action === "sleep"));
+  w.aceReceive({ event: "focused", id: w.eval("gridIds[2]") });
+  w.render(false);
+  assert.equal(w.document.querySelectorAll(".pane").length, 4);
+  w.act("split");
+  assert.equal(w.document.querySelectorAll(".pane").length, 1);
+});
+test("Timeline et projets excluent les adresses privées et les identifiants", (t) => {
+  const { w, last, messages } = ui(t, { recordTime: true });
+  w.add(true, "https://secret.test");
+  w.add(false, "https://a:b@test.org");
+  w.add(false, "https://ok.test");
+  w.checkpoint();
+  w.checkpoint("Bureau");
+  const state = last();
+  assert.equal(state.timeline[0].pages.length, 1);
+  w.act("desk-restore", state.projects[0].id);
+  assert.equal(messages.at(-1).groups[0][0].url, "https://ok.test");
+});
+test("Réglages recherchables et changement de langue sans traduire les notes", async (t) => {
+  const { w, $ } = ui(t);
+  w.act("settings");
+  w.filterPrefs("Batterie");
+  assert.ok(
+    $(".pref-items [data-pref=battery]").closest("label").hidden === false,
+  );
+  const select = $("[data-pref=language]");
+  select.value = "ar";
+  select.dispatchEvent(new w.Event("change", { bubbles: true }));
+  await Promise.resolve();
+  assert.equal(w.document.documentElement.lang, "ar");
+  assert.match($(".page h1").textContent, /الإعدادات/);
+});
+test("Un dossier cloud ne reçoit ni historique ni onglet privé", (t) => {
+  const { w, messages } = ui(t, {
+    syncOn: true,
+    syncAccount: "A",
+    deviceName: "Test",
+    history: [{ url: "https://secret.test/", title: "secret" }],
+  });
+  w.publishDevice();
+  const d = messages.findLast((m) => m.action === "device-publish").data;
+  assert.equal(d.id.length, 32);
+  assert.equal(d.history, undefined);
+  assert.equal(d.tabs, undefined);
+  assert.equal(d.chats, undefined);
+  w.add(true);
+  const before = messages.length;
+  w.publishDevice();
+  assert.equal(messages.length, before);
+});
+test("Les actions de la conversation nécessitent une confirmation", (t) => {
+  const { w, $ } = ui(t);
+  w.act("desk-ai");
+  $("#assistant-line input").value = "Ouvre les paramètres";
+  $("#assistant-line").requestSubmit();
+  assert.equal($("#overlay").className, "proposal");
+  assert.equal($("#pref-search"), null);
+  $("[data-do=desk-run]").click();
+  assert.ok($("#pref-search"));
+});
+test("Verrouiller masque les panneaux et ne déverrouille que sur réponse native", (t) => {
+  const { w, $, messages } = ui(t);
+  w.aceReceive({ event: "lock", locked: true });
+  $("#unlock").click();
+  assert.equal(messages.at(-1).action, "unlock");
+  assert.ok($("body").classList.contains("locked"));
+  w.aceReceive({ event: "lock", locked: false });
+  assert.ok($("#lock-screen").hidden);
+});
+test("Les cookies affichés ne persistent pas et les permissions sont bornées au site", (t) => {
+  const { w, messages, last } = ui(t);
+  w.navigate("https://example.org/");
+  w.act("permissions");
+  w.act("desk-once", "camera");
+  assert.equal(messages.at(-1).origin, "https://example.org");
+  assert.equal(messages.at(-1).action, "temporary");
+  w.act("desk-cookies");
+  assert.equal(messages.at(-1).action, "cookies");
+  assert.equal(last().siteCookies, undefined);
+});
+test("Un projet distingue deux onglets de même adresse et restaure la mosaïque", (t) => {
+  const { w, $, last } = ui(t);
+  w.add(false, "https://example.org/");
+  w.add(false, "https://example.org/");
+  w.act("desk-grid");
+  $("#desk-grid").elements.width.value = "66";
+  $("#desk-grid").requestSubmit();
+  w.checkpoint("Double");
+  const x = last().projects[0];
+  assert.equal(new Set(x.grid).size, 2);
+  const restored = ui(t, {}, false, false, undefined, {
+    savedTabs: x.pages,
+    project: x,
+  });
+  assert.equal(restored.w.document.querySelectorAll(".pane").length, 2);
+  assert.equal(restored.w.eval("gridRatio"), 66);
+});
+test("Recherche de visites en français, anglais et arabe par jour local", (t) => {
+  const day = new Date();
+  day.setDate(day.getDate() - 1);
+  day.setHours(12, 0, 0, 0);
+  const { w } = ui(t, {
+    history: [
+      {
+        url: "https://example.org/",
+        title: "Cuisine Cooking الطبخ",
+        time: +day / 1000,
+      },
+    ],
+  });
+  for (const q of [
+    "Sites de cuisine visités hier",
+    "Cooking sites visited yesterday",
+    "مواقع الطبخ التي زرتها أمس",
+  ])
+    assert.equal(w.findVisits(q).length, 1, q);
+  assert.equal(w.findVisits("Cooking today").length, 0);
+});
+test("Une sauvegarde locale restaure Canvas sans importer de PDF ni de carte invalide", (t) => {
+  const { w, $ } = ui(t);
+  w.act("desk-board");
+  w.act("desk-note");
+  const copy = w.deviceData(true);
+  const other = ui(t);
+  other.w.previewCopy({
+    ...copy,
+    board: [{ kind: "note", id: '"><img>', text: "Erreur" }],
+  });
+  assert.equal(other.$("[data-do=desk-accept-copy]"), null);
+  other.w.previewCopy(copy);
+  other.$("[data-do=desk-accept-copy]").click();
+  assert.equal(other.last().board.length, 1);
+  assert.ok($(".card2 textarea"));
+});
+test("La bibliothèque attend la confirmation de l’installation", (t) => {
+  const disabled = ui(t);
+  disabled.w.act("desk-install-yes", "reading");
+  assert.ok(!disabled.messages.some((m) => m.action === "add-extension"));
+  const { w, $, messages } = ui(
+    t,
+    { extensions: true },
+    false,
+    false,
+    undefined,
+    { extensions: true },
+  );
+  w.act("desk-library");
+  $("[data-do=desk-install][data-val=reading]").click();
+  assert.ok(!messages.some((m) => m.action === "add-extension"));
+  $("[data-do=desk-install-yes]").click();
+  assert.equal(
+    messages.findLast((m) => m.action === "add-extension").builtin,
+    "reading",
+  );
 });

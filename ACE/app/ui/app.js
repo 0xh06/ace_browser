@@ -101,6 +101,7 @@ const colors = [
   "#848ef3",
 ];
 const views = {
+  canvas: "ACE Canvas",
   search: "ACE Search",
   history: "Historique",
   bookmarks: "Favoris",
@@ -339,16 +340,29 @@ function layout() {
             h: window.innerHeight,
           },
         ]
-      : Array.from(document.querySelectorAll(".pane")).map((el) => {
-          const r = el.getBoundingClientRect();
-          return {
-            id: +el.dataset.pane,
-            x: r.x,
-            y: r.y,
-            w: r.width,
-            h: r.height,
-          };
-        });
+      : Array.from(document.querySelectorAll(".pane"))
+          .filter((el) => {
+            const paper = el.closest(".paper");
+            if (!paper) return true;
+            const r = el.getBoundingClientRect(),
+              p = paper.getBoundingClientRect();
+            return (
+              r.left >= p.left &&
+              r.top >= p.top &&
+              r.right <= p.right &&
+              r.bottom <= p.bottom
+            );
+          })
+          .map((el) => {
+            const r = el.getBoundingClientRect();
+            return {
+              id: +el.dataset.pane,
+              x: r.x,
+              y: r.y,
+              w: r.width,
+              h: r.height,
+            };
+          });
   const key = JSON.stringify(panes);
   if (prevLayout !== key) {
     prevLayout = key;
@@ -357,7 +371,11 @@ function layout() {
 }
 new ResizeObserver(layout).observe(main);
 function render(persist = true) {
-  if (side && side.tab !== s.active) closeSide();
+  if (active().view !== "canvas" && canvasViews.size) dropCanvas();
+  if (side && side.tab !== s.active) {
+    if (side.chat && s.keepAI && !active().private) side.tab = s.active;
+    else closeSide();
+  }
   $("#tab-preview").hidden = true;
   if (dialog === "suggest") dismiss();
   else cancelHints();
@@ -376,20 +394,12 @@ function render(persist = true) {
     other = null;
     secondary = 0;
   }
-  if (other) ensure(other);
+  const panes = gridPages(t, other);
   strip();
   toolbar();
-  main.innerHTML = t.url
-    ? '<div class="panes">' +
-      [t, other]
-        .filter(Boolean)
-        .map(
-          (x) => '<div class="pane" data-pane="' + x.id + '">Chargement…</div>',
-        )
-        .join("") +
-      "</div>"
-    : page(t);
+  main.innerHTML = t.url ? gridMarkup(panes) : page(t);
   main.scrollTop = 0;
+  if (t.view === "home") positionWidgets();
   layout();
   if (persist) save();
 }
@@ -425,6 +435,7 @@ function add(priv = false, url = "", extra = {}) {
   }
   s.tabs.push(t);
   switchTo(t.id);
+  $(".tab.active")?.classList.add("arriving");
   if (!url) {
     send("shell");
     $("#search input")?.focus();
@@ -433,6 +444,31 @@ function add(priv = false, url = "", extra = {}) {
 function closeTabById(id) {
   if (!byId(id)) return;
   const closing = byId(id);
+  const el = $('.tab[data-id="' + Number(id) + '"]');
+  if (
+    el &&
+    !savingEnergy() &&
+    s.motion === "system" &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    const rect = el.getBoundingClientRect();
+    const ghost = el.cloneNode(true);
+    ghost.removeAttribute("data-id");
+    ghost.inert = true;
+    ghost.classList.add("departing");
+    ghost.setAttribute("aria-hidden", "true");
+    Object.assign(ghost.style, {
+      position: "fixed",
+      left: rect.left + "px",
+      top: rect.top + "px",
+      width: rect.width + "px",
+      height: rect.height + "px",
+      zIndex: 8,
+      pointerEvents: "none",
+    });
+    document.body.append(ghost);
+    setTimeout(() => ghost.remove(), 140);
+  }
   if (closing.transfers?.size) {
     backgroundTabs.set(id, {
       id,
@@ -449,7 +485,7 @@ function closeTabById(id) {
 }
 function navigate(input) {
   if (!input.trim()) return;
-  if (side) closeSide();
+  if (side && !side.chat) closeSide();
   if (active().pdf) add(true);
   const internal = input
     .trim()
@@ -531,7 +567,11 @@ function home(t) {
     engineLabel() +
     '"><button title="Ouvrir">' +
     icon("forward") +
-    '</button></form><div class="search-tools"><button data-do="search">' +
+    '</button></form><div class="search-tools">' +
+    (!t.private
+      ? '<button data-do="desk-board">' + icon("space") + "Canvas</button>"
+      : "") +
+    '<button data-do="search">' +
     icon("search") +
     'ACE Search</button><button data-do="engines">' +
     icon("settings") +
@@ -740,10 +780,11 @@ function list(kind, query = "") {
   );
 }
 function page(t) {
+  if (t.view === "canvas") return board();
   if (t.view === "home") return home(t);
   if (t.view === "search") return aceSearchPage(t);
   let html = "";
-  if (t.view === "settings") html = settings();
+  if (t.view === "settings") html = prefsHTML();
   if (t.view === "about")
     html =
       '<section id="update-diagnostics">' +
@@ -835,10 +876,14 @@ const actions = [
   ["about", "À propos d’ACE", "globe"],
 ];
 function palette(q = "") {
-  return (dialog === "palette" || q ? actions.concat(toolsList) : actions)
-    .filter((a) => a[1].toLowerCase().includes(q.toLowerCase()))
-    .map((a) => btn(...a))
-    .join("");
+  return (
+    (dialog === "palette" || q ? actions.concat(toolsList) : actions)
+      .filter((a) =>
+        (a[1] + localize(a[1])).toLowerCase().includes(q.toLowerCase()),
+      )
+      .map((a) => btn(...a))
+      .join("") + commandLinks(q)
+  );
 }
 function context(t) {
   popup(
@@ -849,7 +894,8 @@ function context(t) {
       btn("pin", t.pin ? "Désépingler" : "Épingler", "pin", "", t.id) +
       btn("group", "Classer dans un dossier", "folder", "", t.id) +
       (!t.private && t === active()
-        ? btn("hub-topics", "Classer par sujet", "space") +
+        ? btn("desk-add", "Ajouter à Canvas", "space") +
+          btn("hub-topics", "Classer par sujet", "space") +
           btn("hub-flow", "Envoyer via ACE Flow", "sync")
         : "") +
       (web(t.url) && t === active()
@@ -898,6 +944,7 @@ function act(a, v = "") {
     other = byId(v),
     i = Number(v);
   if (
+    deskAction(a, v) ||
     hubAction(a, v) ||
     productivityAction(a, v) ||
     workspaceAction(a, v) ||
@@ -1074,7 +1121,7 @@ function act(a, v = "") {
     case "palette":
       popup(
         "palette",
-        '<input class="field" placeholder="Rechercher une commande"><div id="commands">' +
+        '<input class="field" placeholder="ACE Command · commandes, onglets, favoris et recherche"><div id="commands">' +
           palette() +
           "</div>",
       );
@@ -1143,6 +1190,7 @@ function act(a, v = "") {
       );
       break;
     case "confirm":
+      s.timeline = [];
       s.history = [];
       blockedTotals.clear();
       profileBlocked = 0;
@@ -1232,6 +1280,9 @@ function act(a, v = "") {
       popup(
         "split",
         "<h2>Vue partagée</h2>" +
+          (pool.length
+            ? btn("desk-grid", "Disposition et tailles · 2 à 4 pages", "split")
+            : "") +
           (!t.url
             ? "<p>Ouvre un site pour commencer.</p>"
             : pool.length
@@ -1243,6 +1294,7 @@ function act(a, v = "") {
       break;
     }
     case "pair":
+      gridIds = [];
       secondary = i;
       render(false);
       break;
@@ -1268,6 +1320,10 @@ function shortcut(k, shift) {
   if (k === 27) {
     if (side) closeSide();
     else if (document.body.classList.contains("focus-mode")) screenFocus(false);
+    return true;
+  }
+  if (k === 77 && shift) {
+    send("mini");
     return true;
   }
   if (k === 76) {
@@ -1416,7 +1472,7 @@ document.addEventListener("submit", (e) => {
   const f = e.target,
     inputs = Array.from(f.querySelectorAll("input")),
     val = inputs[0]?.value.trim() || "";
-  if (hubForm(f, val)) return;
+  if (deskForm(f, val) || hubForm(f, val)) return;
   if (f.id === "account-form") {
     if (!val || syncPending) return;
     const account = f.dataset.mode === "create" ? { name: val } : { code: val };
@@ -1499,11 +1555,16 @@ document.addEventListener("change", (e) => {
     updateGame();
     if (s.gameMode === "auto") send("gaming");
   }
+  if (k === "widgetSide") s.widgetPositions = {};
+  if (k === "language") changeLanguage();
+  if (k === "battery") send("power");
   if (k === "vertical_tabs") s.collapsed = false;
   if (["passwords", "autofill", "block_ads"].includes(k)) {
     sendPolicy();
     if (dialog === "privacy") act("protection");
   }
+  if (k === "clearOnExit" && s.clearOnExit)
+    toast("Les données des sites seront supprimées à la fermeture.");
   if (k === "extensions") extensionMenu();
   if ((k === "previews" && !s.previews) || (k === "saver" && s.saver))
     for (const t of s.tabs) delete t.thumbnail;
@@ -1511,7 +1572,9 @@ document.addEventListener("change", (e) => {
     send("update-mode", { enable: s.auto_updates });
     if (s.auto_updates) autoCheck(true);
   }
+  const top = main.scrollTop;
   render();
+  if (active().view === "settings") main.scrollTop = top;
 });
 address.onfocus = () => {
   address.select();
@@ -1599,6 +1662,20 @@ $("#resize").onpointerdown = (e) => {
   };
 };
 window.aceReceive = (m) => {
+  if (m.event === "lock") {
+    lockScreen(m.locked);
+    return;
+  }
+  if (
+    sessionLocked &&
+    m.event !== "error" &&
+    m.event !== "download" &&
+    m.event !== "progress" &&
+    m.event !== "shared" &&
+    m.event !== "update"
+  )
+    return;
+
   if (m.event === "window-state") {
     const b = $('#caption [data-do="maximize"]');
     b.title = m.maximized ? "Restaurer" : "Agrandir";
@@ -1623,7 +1700,20 @@ window.aceReceive = (m) => {
     seq = s.tabs.reduce((max, t) => Math.max(max, t.id), 0);
     initWindow(m);
     if (!capture && s.gameMode === "auto") send("gaming");
-    if (m.savedTabs) restorePages(m.savedTabs);
+    if (m.savedTabs) {
+      restorePages(m.savedTabs);
+      if (m.project?.grid?.length > 1) {
+        gridIds = m.project.grid.map((i) => s.tabs[i]?.id).filter(Boolean);
+        if (gridIds.includes(s.active)) {
+          secondary = gridIds.find((id) => id !== s.active) || 0;
+          const proportion = (n) =>
+            Number.isFinite(n) ? Math.max(25, Math.min(75, n)) : 50;
+          gridRatio = proportion(m.project.ratio);
+          gridHeight = proportion(m.project.height);
+        }
+      }
+    }
+    startServices(m);
     if (m.view === "diagnostic" && capture)
       add(true, "https://diagnostic.ace.invalid/");
     else if (
@@ -1667,6 +1757,7 @@ window.aceReceive = (m) => {
   ) {
     setWebFullscreen(m.id, false);
   }
+  if (serviceMessage(m)) return;
   hubMessage(m);
   if (workspaceMessage(m) || featureMessage(m)) return;
   if (m.event === "update") {
@@ -1704,8 +1795,8 @@ window.aceReceive = (m) => {
   switch (m.event) {
     case "focused":
     case "key":
-      if (t.id === secondary) {
-        secondary = s.active;
+      if (t.id !== s.active && paneVisible(t.id)) {
+        secondary = gridIds.find((x) => x !== t.id) || s.active;
         s.active = t.id;
         toolbar();
         strip();
@@ -1747,7 +1838,7 @@ window.aceReceive = (m) => {
       break;
     case "start":
       if (t === active() && $("#reader-view")) closeReader();
-      if (side?.tab === t.id) closeSide();
+      if (side?.tab === t.id && !side.chat) closeSide();
       t.blocked = 0;
       delete t.blockedHosts;
       delete t.thumbnail;
@@ -1831,11 +1922,9 @@ function suspendIdle(manual = false) {
       t.progress == null &&
       !t.pdf &&
       t.id !== s.active &&
-      t.id !== secondary &&
+      !paneVisible(t.id) &&
       (!manual || t.private === active().private) &&
-      (manual ||
-        Date.now() - t.used >=
-          (gameOn() ? 0.5 : s.saver ? 2 : Number(s.sleep_minutes)) * 60000)
+      (manual || Date.now() - t.used >= adaptiveDelay(t) * 60000)
     ) {
       delete t.thumbnail;
       cmd("sleep", t);

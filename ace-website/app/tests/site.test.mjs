@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const routes = ['', 'about', 'download', 'release-notes', 'donate', 'mods', 'privacy-policy'];
+const routes = ['', 'about', 'download', 'release-notes', 'donate', 'guide', 'mods', 'privacy-policy'];
 const read = (...parts) => readFileSync(join('dist', ...parts), 'utf8');
 
 for (const lang of ['fr', 'en']) {

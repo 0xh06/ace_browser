@@ -8,6 +8,7 @@ let gameDetected = false,
   monthOffset = 0;
 const blockedTotals = new Map();
 const hubTools = [
+  ...deskTools,
   ["hub-notes", "ACE Notes et surlignage", "edit"],
   ["hub-media", "Lecteurs multimédias", "music"],
   ["hub-flow", "ACE Flow · partager un onglet", "window"],
@@ -22,7 +23,7 @@ function gameOn() {
   return s.gameMode === "on" || (s.gameMode === "auto" && gameDetected);
 }
 function savingEnergy() {
-  return s.saver || gameOn();
+  return s.saver || gameOn() || (s.battery && onBattery);
 }
 function boostOptions() {
   return (
@@ -56,7 +57,7 @@ function pressure(rows, now = Date.now()) {
         !t.playing &&
         !t.pin &&
         t.id !== s.active &&
-        t.id !== secondary &&
+        !paneVisible(t.id) &&
         t.progress == null &&
         now - t.used > 15000,
     )
@@ -98,6 +99,7 @@ function themeAccent(t) {
   );
 }
 function environment() {
+  deskAppearance();
   document.body.classList.toggle("glass", s.glass);
   document.body.classList.toggle("minimal", s.minimal && !!active().url);
   document.body.classList.toggle("gaming", gameOn());
@@ -106,7 +108,8 @@ function widgetOptions() {
   const opts = { true: "Visible", false: "Masqué" };
   popup(
     "widgets",
-    "<h2>Widgets de l’accueil</h2>" +
+    "<h2>Widgets de l’accueil</h2><p>Glisse les éléments sur la page pour les déplacer.</p>" +
+      btn("desk-reset-widgets", "Réinitialiser la position", "reload") +
       setting("Horloge", "clockWidget", opts) +
       setting("Calendrier", "dateWidget", opts) +
       setting("Notes", "notesWidget", opts) +
@@ -116,13 +119,13 @@ function widgetOptions() {
   );
 }
 function clockText() {
-  return new Date().toLocaleTimeString("fr-FR", {
+  return new Date().toLocaleTimeString(s.language, {
     hour: "2-digit",
     minute: "2-digit",
   });
 }
 function dateText() {
-  return new Date().toLocaleDateString("fr-FR", {
+  return new Date().toLocaleDateString(s.language, {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -439,6 +442,7 @@ function flow(action = "flow-list", key = "") {
   popup("flow", "<h2>ACE Flow</h2><p>Lecture du dossier chiffré…</p>");
   send(action, {
     key,
+    device: s.deviceId,
     ...(action === "flow-send"
       ? { page: { url: t.url, title: t.title.slice(0, 180) } }
       : {}),
@@ -583,7 +587,8 @@ function privacyPanel() {
         )
         .join("") +
       '<h3>HaGeZi Light</h3><p id="list-status">Lecture de la liste…</p><p class="muted">Liste facultative de domaines publicitaires et de suivi téléchargée depuis GitHub. Elle complète le filtre intégré.</p>' +
-      btn("hub-update-list", "Télécharger ou actualiser", "download") +
+      btn("hub-update-list", "Installer ou actualiser Light", "download") +
+      btn("hub-strong", "Installer ou actualiser Pro", "private") +
       btn("hub-clear-list", "Retirer la liste", "trash") +
       btn("hub-reset-stats", "Effacer les compteurs", "reload"),
   );
@@ -719,6 +724,7 @@ function hubAction(action, v) {
       profileBlocked = 0;
       privacyPanel();
       break;
+    case "hub-strong":
     case "hub-update-list":
     case "hub-clear-list":
       popup(
@@ -726,7 +732,13 @@ function hubAction(action, v) {
         '<h2>Protection</h2><p id="list-status">Mise à jour…</p>' +
           btn("hub-privacy", "Retour", "back"),
       );
-      send(action === "hub-update-list" ? "filter-update" : "filter-clear");
+      send(
+        action === "hub-strong"
+          ? "filter-strong"
+          : action === "hub-update-list"
+            ? "filter-update"
+            : "filter-clear",
+      );
       break;
   }
   return true;

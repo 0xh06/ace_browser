@@ -81,7 +81,7 @@ function featureOptions() {
     btn("hub-chats", "Consulter ou effacer les conversations", "history") +
     setting("Économie d’énergie", "saver", toggle) +
     '<p class="muted">Suspend les onglets inactifs après deux minutes et coupe les miniatures. Les lectures et les téléchargements restent actifs.</p>' +
-    setting("Traduction automatique en français", "auto_translate", toggle) +
+    setting("Traduction automatique", "auto_translate", toggle) +
     '<p class="muted">Ollama et qwen3:4b sont nécessaires. Les pages en langue étrangère sont traduites dans le volet ACE AI. Le mode privé exclut la traduction automatique.</p>' +
     btn("assistant", "Configurer ACE AI", "spark") +
     setting("Délai de mise en veille", "sleep_minutes", {
@@ -197,6 +197,8 @@ function assistantMenu() {
   popup(
     "assistant",
     "<h2>ACE AI</h2>" +
+      btn("desk-ai", "Conversation locale", "spark") +
+      btn("desk-document", "Résumer un document", "document") +
       (!active().private
         ? btn("hub-chats", "Historique des conversations", "history") +
           setting("Conserver les 20 dernières réponses", "chatHistory", {
@@ -269,6 +271,7 @@ function analyze(mode, question, tabs, context) {
     context,
     tabs,
     model: s.aiModel,
+    target: s.translateTo,
     request: t.aiRequest,
     url: t.url,
   });
@@ -318,7 +321,7 @@ function answer(m) {
       (m.condensed
         ? '<p class="muted">Synthèse à partir d’extraits de la transcription.</p>'
         : "") +
-      esc(m.error || m.text) +
+      formattedAnswer(m) +
       (m.error || m.excerpt
         ? aiHelp()
         : '<p class="muted">ACE AI · ' +
@@ -379,6 +382,7 @@ function syncMenu() {
   popup(
     "sync",
     info +
+      btn("desk-cloud", "Appareils et sauvegardes", "window") +
       '<p role="status" id="sync-status">' +
       syncStatus() +
       "</p>" +
@@ -529,6 +533,7 @@ function syncResult(m) {
 function boostPanel(rows) {
   const list = s.tabs.filter((t) => t.url && t.private === active().private);
   return (
+    processSummary(rows) +
     '<h2>ACE Boost</h2><p class="muted">Mémoire et part du processeur utilisée par les processus de rendu. Mesure toutes les deux secondes. Un processus partagé est indiqué sur chaque onglet concerné. Les autres processus du navigateur sont exclus.</p>' +
     (list
       .map((t) => {
@@ -554,7 +559,7 @@ function boostPanel(rows) {
               : "Mesure indisponible";
         const canSleep =
           t.id !== s.active &&
-          t.id !== secondary &&
+          !paneVisible(t.id) &&
           t.live &&
           !t.loading &&
           !t.playing &&
@@ -711,7 +716,7 @@ function featureAction(a, v) {
       if (
         tab &&
         tab.id !== s.active &&
-        tab.id !== secondary &&
+        !paneVisible(tab.id) &&
         !tab.playing &&
         tab.progress == null
       ) {
@@ -824,7 +829,22 @@ function featureAction(a, v) {
     case "import":
       popup(
         "import",
-        "<h2>Importer les favoris</h2><p>Dans Chrome, Edge ou Firefox, exporte les favoris au format HTML. Tu peux aussi choisir un fichier Bookmarks JSON de Chromium ou une sauvegarde JSON Firefox.</p>" +
+        "<h2>Importer les favoris</h2><p>Exporte les favoris au format HTML, puis sélectionne le fichier. Les doublons sont ignorés.</p>" +
+          ["Chrome", "Edge", "Firefox"]
+            .map(
+              (name, i) =>
+                "<details><summary>" +
+                name +
+                "</summary><p>" +
+                [
+                  "Ctrl+Maj+O → ⋮ → Exporter les favoris",
+                  "Ctrl+Maj+O → … → Exporter les favoris",
+                  "Ctrl+Maj+O → Importation et sauvegarde → Exporter des marque-pages au format HTML",
+                ][i] +
+                "</p></details>",
+            )
+            .join("") +
+          '<p class="muted">Fichiers acceptés · HTML, Bookmarks JSON de Chromium et sauvegarde JSON Firefox.</p>' +
           btn("choose-import", "Choisir un fichier", "folder"),
       );
       break;
@@ -956,7 +976,7 @@ function featureMessage(m) {
         if (
           !m.ok ||
           t === active() ||
-          t.id === secondary ||
+          paneVisible(t.id) ||
           t.playing ||
           t.loading ||
           t.progress != null
