@@ -1,0 +1,350 @@
+/* ACE Glass — pick up the light of the current wallpaper. */
+body {
+  --frost: color-mix(in srgb, var(--surface) 82%, transparent);
+  --edge: color-mix(in srgb, var(--ink) 17%, transparent);
+}
+body.glass {
+  --frame: color-mix(in srgb, var(--accent) 6%, var(--base));
+  --pane-tint: color-mix(in srgb, var(--accent) 7%, var(--side));
+}
+.glass #main #toolbar,
+.glass.horizontal #strip,
+.glass #caption {
+  background: var(--frame);
+}
+.glass #toolbar #bar,
+.glass #sidecar,
+.glass #dialog {
+  background: var(--pane-tint);
+  border: 1px solid var(--edge);
+}
+.glass #toolbar #bar:focus-within {
+  border-color: var(--accent);
+}
+.glass #toolbar #bar {
+  border-radius: 17px;
+}
+.glass #toolbar > button {
+  border-radius: 10px;
+}
+.glass #dialog {
+  box-shadow:
+    0 18px 68px #050f233d,
+    inset 0 1px #ffffff0d;
+}
+.glass .home .search,
+.glass .home .search-tools button,
+.glass .home .personalize,
+.glass .home .shortcut,
+.glass .home .desk-tools,
+.glass .sky-report {
+  background: var(--frost);
+  border: 1px solid var(--edge);
+  box-shadow:
+    inset 0 1px #ffffff14,
+    0 4px 20px #0511280d;
+  backdrop-filter: blur(26px) saturate(1.3);
+}
+.glass .home .search {
+  height: 64px;
+  border-radius: 22px;
+  box-shadow:
+    0 10px 42px #06142e24,
+    inset 0 1px #ffffff24;
+}
+.glass .home .search:focus-within {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 4px var(--tint),
+    0 12px 48px #0817332b;
+}
+.glass .home .search button {
+  background: var(--accent);
+  color: #111a24;
+  border-radius: 14px;
+}
+.glass .home .search-tools button,
+.glass .home .personalize {
+  border-radius: 13px;
+}
+.home:has(.moment) {
+  padding: 118px 24px 86px;
+}
+.moment,
+.sky-report,
+.desk-tools {
+  position: absolute;
+  z-index: 2;
+}
+.moment {
+  left: clamp(22px, 4vw, 70px);
+  top: clamp(20px, 4vh, 52px);
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+}
+.moment time {
+  font:
+    300 clamp(38px, 5vw, 72px)/1 "Segoe UI Variable Display",
+    "Segoe UI",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.055em;
+}
+.moment button {
+  font-size: 1.02rem;
+  padding: 4px 9px;
+  margin-left: -7px;
+  color: inherit;
+}
+.moment button:hover {
+  background: #ffffff22;
+}
+[data-wall="alpine"] .moment {
+  color: #f5f9ff;
+  text-shadow: 0 1px 10px #07132780;
+}
+[data-wall="alpine"] .moment button {
+  text-shadow: inherit;
+}
+body.glass[data-wall="alpine"] .home:before {
+  background:
+    linear-gradient(155deg, #0a1b354f, transparent 44%),
+    radial-gradient(
+      ellipse 48% 50% at 50% 48%,
+      color-mix(in srgb, var(--paper) 48%, transparent),
+      transparent
+    );
+}
+.sky-report {
+  top: 30px;
+  right: 32px;
+  display: grid;
+  gap: 4px;
+  text-align: right;
+  border-radius: 15px;
+  padding: 10px 15px;
+  background: var(--surface);
+  max-width: 45%;
+  overflow-wrap: anywhere;
+}
+.sky-report small {
+  opacity: 0.78;
+  font-size: 0.78em;
+}
+.desk-tools {
+  bottom: 20px;
+  left: 22px;
+  display: flex;
+  gap: 2px;
+  background: var(--base);
+  border-radius: 14px;
+  padding: 3px;
+}
+.desk-tools button {
+  padding: 7px 12px;
+  font-size: 0.9rem;
+  gap: 7px;
+}
+.desk-tools svg {
+  width: 16px;
+}
+.month,
+.transport,
+.hub-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.month button {
+  font-size: 1.5rem;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+  padding-block: 14px;
+}
+.days > * {
+  padding: 10px 0;
+}
+.days small {
+  color: var(--mute);
+}
+.today {
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 2px var(--accent);
+  background: var(--tint);
+}
+.hub-panel {
+  padding: 16px;
+  overflow: auto;
+  min-height: 0;
+}
+.hub-panel p,
+.note p,
+.address-preview {
+  user-select: text;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.hub-panel textarea {
+  height: auto;
+  min-height: 100px;
+  resize: vertical;
+  padding: 12px;
+  user-select: text;
+}
+.note {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+}
+.note blockquote {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--accent);
+  background: var(--tint);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+#sidecar .hub-panel .item,
+#sidecar .sources .item {
+  padding: 9px;
+}
+#sidecar .sources {
+  white-space: normal;
+  margin: 14px 0;
+}
+.sources .item span,
+.hub-row .item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hub-row > .item:first-child {
+  min-width: 0;
+  flex: 1;
+}
+.hub-row > .item:last-child {
+  width: auto;
+  flex: none;
+}
+.transport {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.transport button,
+.month button {
+  background: var(--raised);
+}
+.transport button:hover,
+.month button:hover {
+  background: var(--tint);
+}
+.domain-count {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px;
+  padding: 6px 0;
+}
+.domain-count span {
+  overflow-wrap: anywhere;
+}
+.domain-count progress {
+  grid-column: 1/-1;
+  width: 100%;
+  height: 6px;
+  accent-color: var(--accent);
+}
+/* Preserve a reachable address field and window controls at all times. */
+body.minimal:not(
+    :has(
+      #main :is(#caption, #strip, #toolbar):hover,
+      #toolbar:focus-within,
+      #strip:focus-within,
+      #overlay:not([hidden])
+    )
+  )
+  :is(#favorites-bar, #island) {
+  display: none;
+}
+body.minimal.horizontal:not(
+    :has(
+      #main :is(#caption, #strip, #toolbar):hover,
+      #toolbar:focus-within,
+      #strip:focus-within,
+      #overlay:not([hidden])
+    )
+  )
+  #strip {
+  height: 8px;
+  padding-block: 0;
+  opacity: 0;
+}
+body.minimal.horizontal #caption #ask-ace {
+  display: none;
+}
+body.minimal.horizontal #main #toolbar {
+  padding-right: 145px;
+}
+body.minimal:not(.horizontal):not(
+    :has(aside:hover, aside:focus-within, #overlay:not([hidden]))
+  )
+  aside {
+  width: 12px;
+  min-width: 12px;
+  overflow: hidden;
+  opacity: 0;
+}
+.gaming .home * {
+  backdrop-filter: none !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .glass:not(.saver) .home .center {
+    animation: arrive 0.22s ease-out;
+  }
+  :root:not([data-motion="off"]) .glass:not(.saver) button {
+    transition:
+      background-color 0.14s,
+      border-color 0.14s,
+      transform 0.14s;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0.25;
+    transform: translateY(5px);
+  }
+}
+@container (max-width:530px) {
+  .desk-tools button {
+    font-size: 0;
+    gap: 0;
+  }
+  .sky-report {
+    right: 16px;
+    font-size: 0.82rem;
+  }
+  .glass .home .search {
+    height: 52px;
+  }
+}
+@media (max-height: 540px) {
+  .moment time {
+    font-size: 30px;
+  }
+  .moment {
+    top: 12px;
+  }
+  .sky-report {
+    top: 14px;
+  }
+  .home:has(.moment) {
+    padding-top: 82px;
+  }
+}

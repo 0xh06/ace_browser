@@ -165,7 +165,12 @@ impl Windows {
                 continue;
             }
             let mut value = state[key].clone();
-            if matches!(key, "bookmarks" | "history") {
+            if matches!(key, "bookmarks" | "history" | "notes" | "chats") {
+                let field = if matches!(key, "notes" | "chats") {
+                    "id"
+                } else {
+                    "url"
+                };
                 // Two windows can add bookmarks before the first echo arrives.
                 // Merge only their own edits, never replay a stale whole list.
                 let changed: HashSet<_> = msg["edits"][key]
@@ -180,9 +185,9 @@ impl Windows {
                     .flatten()
                     .filter(|v| {
                         v["private"] != true
-                            && v["url"]
-                                .as_str()
-                                .is_some_and(|u| changed.contains(u) && crate::engine::allowed(u))
+                            && v[field].as_str().is_some_and(|u| {
+                                changed.contains(u) && (field == "id" || crate::engine::allowed(u))
+                            })
                     })
                     .cloned()
                     .collect();
@@ -191,12 +196,16 @@ impl Windows {
                         .as_array()
                         .into_iter()
                         .flatten()
-                        .filter(|v| !changed.contains(v["url"].as_str().unwrap_or_default()))
+                        .filter(|v| !changed.contains(v[field].as_str().unwrap_or_default()))
                         .cloned(),
                 );
                 if key == "history" {
                     rows.sort_by_key(|v| std::cmp::Reverse(v["time"].as_u64().unwrap_or_default()));
                     rows.truncate(300);
+                } else if key == "chats" {
+                    rows.truncate(20)
+                } else if key == "notes" {
+                    rows.truncate(200)
                 }
                 value = Value::Array(rows);
             }
@@ -214,6 +223,17 @@ impl Windows {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn merge_concurrent_notes() {
+        let db = Database::init(rusqlite::Connection::open_in_memory().unwrap()).unwrap();
+        let mut windows = Windows::load(json!({}));
+        windows.add(2, 1);
+        for id in [1, 2] {
+            let key = id.to_string();
+            windows.save(id,&json!({"state":{"notes":[{"id":key,"text":"note"}]},"changed":["notes"],"edits":{"notes":[key]}}),&db).unwrap();
+        }
+        assert_eq!(db.load().unwrap()["notes"].as_array().unwrap().len(), 2);
+    }
     #[test]
     fn restore_off_filters_all_windows_at_commit() {
         let db = Database::init(rusqlite::Connection::open_in_memory().unwrap()).unwrap();

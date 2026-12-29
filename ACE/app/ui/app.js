@@ -137,7 +137,12 @@ function save() {
     if (saved[key] === content) delete state[key];
     else saved[key] = content;
   }
-  send("save", { state, ...windowChanges(state) });
+  const changes = windowChanges(state);
+  // Large local collections only cross the IPC bridge on edits.
+  if (windowId)
+    for (const key of ["chats", "notes", "siteIcons"])
+      if (!changes.changed.includes(key)) delete state[key];
+  send("save", { state, ...changes });
 }
 const cmd = (action, t = active(), args = {}) =>
   send(action, { id: t.id, ...args });
@@ -154,13 +159,14 @@ function appearance() {
     s.theme === "light" || (s.theme === "automatic" && pref.matches),
   );
   document.body.classList.toggle("horizontal", !s.vertical_tabs);
+  environment();
   featureAppearance();
   applyTools();
   document.body.classList.toggle("collapsed", s.collapsed && s.vertical_tabs);
   document.documentElement.style.setProperty("--width", s.sidebar_width + "px");
   document.documentElement.style.setProperty(
     "--accent",
-    active().private ? "#b594ff" : spaceColor(),
+    active().private ? "#b594ff" : themeAccent(active()),
   );
   document.documentElement.style.fontSize =
     { small: 13, medium: 14, large: 16 }[s.font_size] + "px";
@@ -396,7 +402,7 @@ function switchTo(id) {
     previous &&
     previous.id !== id &&
     s.previews &&
-    !s.saver &&
+    !savingEnergy() &&
     previous.live &&
     !previous.private &&
     !previous.asleep &&
@@ -411,6 +417,7 @@ function switchTo(id) {
   $(".tab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 function add(priv = false, url = "", extra = {}) {
+  url = cleanAddress(url);
   const t = { ...fresh(++seq, s.space, priv), ...extra, url };
   if (url) {
     t.title = extra.title || new URL(url).hostname;
@@ -455,7 +462,7 @@ function navigate(input) {
   }
   if (s.search_engine === "ace" && !addressUrl(input))
     return runSearch(input.trim(), "ace");
-  const url = target(input, s.search_engine),
+  const url = cleanAddress(target(input, s.search_engine)),
     t = active();
   delete t.search;
   address.blur();
@@ -509,6 +516,7 @@ function home(t) {
   return (
     '<div class="home">' +
     waves() +
+    widgets(t) +
     '<div class="center"><div class="wordmark">' +
     wordmark() +
     "</div>" +
@@ -840,6 +848,10 @@ function context(t) {
       "</h2>" +
       btn("pin", t.pin ? "Désépingler" : "Épingler", "pin", "", t.id) +
       btn("group", "Classer dans un dossier", "folder", "", t.id) +
+      (!t.private && t === active()
+        ? btn("hub-topics", "Classer par sujet", "space") +
+          btn("hub-flow", "Envoyer via ACE Flow", "sync")
+        : "") +
       (web(t.url) && t === active()
         ? btn("reader", "Mode lecture", "document") +
           btn("capture-page", "Capturer la page", "edit")
@@ -886,6 +898,7 @@ function act(a, v = "") {
     other = byId(v),
     i = Number(v);
   if (
+    hubAction(a, v) ||
     productivityAction(a, v) ||
     workspaceAction(a, v) ||
     featureAction(a, v) ||
@@ -1095,6 +1108,7 @@ function act(a, v = "") {
       popup(
         "spaces",
         "<h2>Espaces de travail</h2>" +
+          btn("hub-spaces", "ACE Spaces · comptes séparés", "space") +
           s.spaces
             .map((name, i) =>
               btn("space", name, "space", name === s.space ? "Actif" : "", i),
@@ -1130,6 +1144,8 @@ function act(a, v = "") {
       break;
     case "confirm":
       s.history = [];
+      blockedTotals.clear();
+      profileBlocked = 0;
       s.siteIcons = {};
       render();
       break;
@@ -1399,7 +1415,8 @@ document.addEventListener("submit", (e) => {
   e.preventDefault();
   const f = e.target,
     inputs = Array.from(f.querySelectorAll("input")),
-    val = inputs[0].value.trim();
+    val = inputs[0]?.value.trim() || "";
+  if (hubForm(f, val)) return;
   if (f.id === "account-form") {
     if (!val || syncPending) return;
     const account = f.dataset.mode === "create" ? { name: val } : { code: val };
@@ -1477,6 +1494,11 @@ document.addEventListener("change", (e) => {
         : val === "false"
           ? false
           : val;
+  if (k === "cleanLinks") s.tabs.forEach(applyLinkPolicy);
+  if (k === "gameMode") {
+    updateGame();
+    if (s.gameMode === "auto") send("gaming");
+  }
   if (k === "vertical_tabs") s.collapsed = false;
   if (["passwords", "autofill", "block_ads"].includes(k)) {
     sendPolicy();
@@ -1600,6 +1622,7 @@ window.aceReceive = (m) => {
     if (!braveApi && s.search_engine === "ace") s.search_engine = "brave";
     seq = s.tabs.reduce((max, t) => Math.max(max, t.id), 0);
     initWindow(m);
+    if (!capture && s.gameMode === "auto") send("gaming");
     if (m.savedTabs) restorePages(m.savedTabs);
     if (m.view === "diagnostic" && capture)
       add(true, "https://diagnostic.ace.invalid/");
@@ -1644,6 +1667,7 @@ window.aceReceive = (m) => {
   ) {
     setWebFullscreen(m.id, false);
   }
+  hubMessage(m);
   if (workspaceMessage(m) || featureMessage(m)) return;
   if (m.event === "update") {
     updateMessage(m);
@@ -1727,7 +1751,7 @@ window.aceReceive = (m) => {
       t.blocked = 0;
       delete t.blockedHosts;
       delete t.thumbnail;
-      t.playing = t.pausedByAce = false;
+      t.playing = t.pausedByAce = t.hadMedia = false;
       t.url = m.url;
       t.loading = true;
       t.icon = "";
@@ -1737,17 +1761,20 @@ window.aceReceive = (m) => {
       t.url = m.url;
       t.loading = false;
       remember(s, t);
+      applyLinkPolicy(t);
+      if (s.notes.some((n) => n.url === t.url && n.quote)) sendMarks(t);
+      if (t === active() && s.siteTheme) appearance();
       refreshSites(t);
       requestSiteIcon(t);
       if (t === active() && !t.private) {
-        if (s.previews && !s.saver)
+        if (s.previews && !savingEnergy())
           setTimeout(() => {
             if (
               byId(t.id) === t &&
               t === active() &&
               !dialog &&
               s.previews &&
-              !s.saver
+              !savingEnergy()
             )
               cmd("thumbnail", t);
           }, 750);
@@ -1793,7 +1820,7 @@ window.aceReceive = (m) => {
   }
 };
 function suspendIdle(manual = false) {
-  if (!s || (!manual && !s.suspend && !s.saver)) return;
+  if (!s || (!manual && !s.suspend && !savingEnergy())) return;
   let changed = false;
   for (const t of s.tabs)
     if (
@@ -1807,7 +1834,8 @@ function suspendIdle(manual = false) {
       t.id !== secondary &&
       (!manual || t.private === active().private) &&
       (manual ||
-        Date.now() - t.used >= (s.saver ? 2 : Number(s.sleep_minutes)) * 60000)
+        Date.now() - t.used >=
+          (gameOn() ? 0.5 : s.saver ? 2 : Number(s.sleep_minutes)) * 60000)
     ) {
       delete t.thumbnail;
       cmd("sleep", t);

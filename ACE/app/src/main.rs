@@ -5,6 +5,7 @@ mod app;
 mod assistant;
 mod desktop;
 mod engine;
+mod hub;
 mod integrations;
 mod links;
 mod mechanics;

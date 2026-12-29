@@ -110,6 +110,27 @@ fn busy_in(base: &Path, own: &str) -> Result<Option<String>> {
     }
     Ok(None)
 }
+pub fn isolated(kind: &str) -> Result<()> {
+    let key = prepare(&store::base()?, kind)?;
+    launch(key)
+}
+fn prepare(base: &Path, kind: &str) -> Result<&'static str> {
+    let (key, label) = match kind {
+        "work" => ("p-acework000000001", "Travail"),
+        "games" => ("p-acegames00000001", "Gaming"),
+        "personal" => ("p-acehome000000001", "Personnel"),
+        _ => return Err("Espace inconnu".into()),
+    };
+    let parent = base.join("Profiles");
+    fs::create_dir_all(&parent)?;
+    let path = parent.join(key);
+    if !path.try_exists()? {
+        fs::create_dir(&path)?;
+        fs::write(path.join("name.txt"), label)?;
+    }
+    folder(base, key)?;
+    Ok(key)
+}
 pub fn launch(key: &str) -> Result<()> {
     let path = folder(&store::base()?, key)?;
     let lock = lock_profile(&path)?;
@@ -194,4 +215,17 @@ fn separated_profiles_and_lock() {
     drop(guards);
     assert_eq!(busy_in(base, "").unwrap(), None);
     assert!(lock_profile(&path).is_ok());
+}
+
+#[test]
+fn spaces_have_distinct_roots() {
+    let temp = tempfile::tempdir().unwrap();
+    let base = temp.path();
+    for kind in ["personal", "games", "work"] {
+        let key = prepare(base, kind).unwrap();
+        assert_eq!(key, prepare(base, kind).unwrap());
+        assert_ne!(folder(base, key).unwrap(), base);
+    }
+    assert_eq!(list(base).unwrap().len(), 4);
+    assert!(prepare(base, "..").is_err());
 }

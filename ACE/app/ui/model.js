@@ -165,6 +165,19 @@ function fresh(id, space, priv = false) {
 function restore(raw = {}) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) raw = {};
   const s = {
+    glass: true,
+    siteTheme: false,
+    minimal: false,
+    clockWidget: true,
+    dateWidget: true,
+    notesWidget: true,
+    weatherCity: "",
+    notes: [],
+    chats: [],
+    chatHistory: false,
+    ramBudget: "0",
+    gameMode: "off",
+    cleanLinks: true,
     theme: "automatic",
     vertical_tabs: false,
     sidebar_width: 244,
@@ -204,6 +217,9 @@ function restore(raw = {}) {
     spaces: ["Personnel"],
     ...raw,
   };
+  if (!Array.isArray(s.notes)) s.notes = [];
+  if (!Array.isArray(s.chats)) s.chats = [];
+  if (typeof s.weatherCity !== "string") s.weatherCity = "";
   if (!Object.hasOwn(engines, s.search_engine) && s.search_engine !== "ace")
     s.search_engine = "brave";
   if (!["off", "local", "online"].includes(s.suggestions))

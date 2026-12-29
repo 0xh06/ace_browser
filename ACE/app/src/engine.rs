@@ -342,7 +342,8 @@ pub fn control(view: &WebView, action: &str, scale: f64) -> Result<()> {
                 .OpenDefaultDownloadDialog()?
         },
         "mute" | "unmute" => unsafe {view.webview().cast::<ICoreWebView2_8>()?.SetIsMuted(action=="mute")?},
-        "media-toggle"=>view.evaluate_script("for(const e of document.querySelectorAll('audio,video')){if(e.currentTime>0 && !e.ended){if(e.paused)e.play().catch(()=>{});else e.pause();break}}")?,
+        "media-forward"|"media-back"=>view.evaluate_script(&format!("(()=>{{const all=[...document.querySelectorAll('video,audio')];const el=all.find(e=>!e.paused)||all.find(e=>e.currentTime>0);if(el&&Number.isFinite(el.duration))el.currentTime=Math.min(el.duration,Math.max(0,el.currentTime+({})))}})()",if action=="media-forward"{10}else{-10}))?,
+        "media-toggle"=>view.evaluate_script("(()=>{const all=[...document.querySelectorAll('audio,video')];const e=all.find(v=>!v.paused&&!v.ended)||all.find(v=>v.currentTime>0&&!v.ended);if(!e)return;if(e.paused)e.play().catch(()=>{});else e.pause()})()")?,
         "print" => view.evaluate_script("window.print()")?,
         "trim" => unsafe {
             if let Ok(v)=view.webview().cast::<ICoreWebView2_19>(){let _=v.SetMemoryUsageTargetLevel(COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW);}

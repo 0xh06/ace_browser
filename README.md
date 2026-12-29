@@ -65,6 +65,26 @@ Dans **Paramètres → Mises à jour**, tu peux désactiver les vérifications a
 | Ctrl+F | Chercher dans la page web qui a le focus |
 | F11 | Basculer en plein écran |
 
+### ACE 1.4.0 · version de test locale
+
+Le dossier `ACE/app/release/local-1.4.0/` contient l’installateur x64, la version portable et leurs empreintes. Les liens de téléchargement publics ci-dessus restent sur la 1.3.0. Les deux fichiers locaux ne portent pas de signature Authenticode.
+
+**Accueil et navigation.** Ouvre **Widgets** pour afficher l’horloge, le calendrier mensuel et le raccourci Notes. La météo reste désactivée tant que la ville est vide. Une fois activée, elle envoie la ville au [géocodeur Open-Meteo](https://open-meteo.com/en/docs/geocoding-api), puis les coordonnées de la première correspondance à [Open-Meteo](https://open-meteo.com/en/docs). L’accueil standard actualise le résultat toutes les 30 minutes. Dans Paramètres, ACE Glass règle les effets de transparence. La couleur dynamique est calculée à partir du domaine. Le mode minimaliste réduit les barres au repos. Survole le bord correspondant pour les retrouver.
+
+**Outils.** Utilise Ctrl+E ou recherche une commande avec Ctrl+K.
+
+- **ACE Spaces** ouvre Personnel, Travail ou Gaming dans un profil Windows WebView2 distinct. Chaque profil possède son dossier, ses comptes web, son historique, ses réglages et ses favoris. Les espaces ordinaires du même profil continuent de partager les connexions. Les profils restent accessibles au même utilisateur Windows.
+- **Classer par sujet** propose des dossiers selon le titre et le domaine. Vérifie le classement avant de l’appliquer. Les groupes existants, les épingles et les onglets privés restent intacts.
+- **ACE Notes** enregistre localement jusqu’à 200 notes. Sur une page standard, sélectionne un passage et choisis **Surligner dans ACE Notes** dans le menu contextuel. ACE cherche la première occurrence du passage à la réouverture de la même adresse. Les contenus dynamiques ou modifiés peuvent empêcher sa restauration.
+- **Lecteurs multimédias** regroupe les onglets ayant diffusé du son dans la fenêtre, séparément pour le mode privé. La lecture et les sauts de dix secondes nécessitent un lecteur audio ou vidéo accessible dans le document principal.
+- **ACE AI** permet de poursuivre une question sur les pages choisies et de retrouver les sources numérotées. Vérifie les références proposées par le modèle local. Ollama et un modèle Qwen 3 restent nécessaires pour ces réponses. L’historique facultatif garde les 20 dernières réponses sur ce PC. Les notes et les échanges IA sont stockés dans la base locale et s’effacent dans leurs panneaux respectifs.
+- **ACE Flow** partage une adresse et son titre avec tous les PC reliés au même compte ACE chiffré. Vérifie les paramètres de l’adresse avant l’envoi. Les éléments restent dans le sous-dossier `ACE-Flow` jusqu’au retrait. Utilise **Actualiser** après la synchronisation du dossier. La synchronisation classique en clair ne permet pas d’utiliser Flow.
+- **ACE Vault** conserve une liste séparée de favoris locaux. ACE demande une vérification [Windows Hello](https://learn.microsoft.com/en-us/windows/win32/api/userconsentverifierinterop/nf-userconsentverifierinterop-iuserconsentverifierinterop-requestverificationforwindowasync) pour chaque accès et utilise DPAPI pour le fichier du coffre. Les pages du coffre s’ouvrent en privé. Le coffre se verrouille après une minute ou à la perte du focus. Il ne retire pas les copies existantes des favoris, de l’historique ou de la synchronisation et ne protège pas contre un autre programme exécuté sous le même compte Windows.
+
+**Ressources.** Le budget de 512 Mo à 8 Go par fenêtre déclenche une mise en veille progressive en cas de dépassement. Il mesure les processus de rendu et laisse les onglets visibles, les lectures et les transferts actifs. Le mode Gaming peut être forcé ou suivre le [signal de jeu Direct3D plein écran de Windows](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-shqueryusernotificationstate). Il coupe les miniatures et réduit le délai de veille à 30 secondes. L’interface et ses images de fond sont assemblées à la compilation.
+
+**Protection.** Le tableau de bord compte les requêtes bloquées depuis l’ouverture de la fenêtre, hors navigation privée. Tu peux télécharger, actualiser ou retirer la liste facultative [HaGeZi Multi Light](https://github.com/hagezi/dns-blocklists) depuis GitHub. Le nettoyage des liens retire les paramètres de campagne connus sur les adresses saisies et les liens ordinaires. Il préserve les signatures et jetons reconnus. Désactive-le dans Paramètres si un site rencontre un problème.
+
 ### Nouveautés de la 1.3.0
 
 La 1.3.0 inclut les changements de la 1.2.0, restée locale. Le navigateur limite aussi le cache des miniatures aux 16 dernières par fenêtre.

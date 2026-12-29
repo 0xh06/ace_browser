@@ -132,3 +132,52 @@ fn three_windows_ten_transfers() {
     );
     desktop.session.finish();
 }
+
+#[test]
+#[ignore = "Requires a fresh ACE_PROFILE and WebView2"]
+fn extra_filter_intercepts_resources() {
+    let root = std::path::PathBuf::from(std::env::var_os("ACE_PROFILE").unwrap());
+    assert!(root.is_absolute() && !root.exists());
+    let mut events = EventLoopBuilder::<(u64, Event)>::with_user_event()
+        .with_any_thread(true)
+        .build();
+    let session = crate::profiles::Session::open().unwrap();
+    let mut desktop = Desktop::new(
+        session,
+        Database::open().unwrap(),
+        json!({"auto_updates":false}),
+        json!({"event":"init","capture":false}),
+        events.create_proxy(),
+        false,
+    )
+    .unwrap();
+    desktop.open_initial(&events).unwrap();
+    let limit = std::time::Instant::now() + Duration::from_secs(15);
+    let mut step = 0;
+    events.run_return(|event,target,flow|{
+        *flow=ControlFlow::WaitUntil(limit);
+        if std::time::Instant::now()>=limit||step==3{*flow=ControlFlow::Exit;return}
+        let TaoEvent::UserEvent((id,event))=event else{return};
+        if let Event::Command(m)=&event{
+            if step==0 && m["action"]=="save"{
+                desktop.open[&1].shell.evaluate_script("navigate('https://diagnostic.ace.invalid/')").unwrap();
+                step=1;
+            }
+        }
+        if let Event::Notify(m)=&event{
+            if m["event"]=="blocked"&&m["host"]=="ads.optional.invalid"{step=3;*flow=ControlFlow::Exit;}
+        }
+        desktop.handle(id,event,target,flow,None).unwrap();
+        if step==1{
+            if let Some(view)=desktop.open[&1].views.values().next(){
+                std::fs::write(root.join("hagezi-light.txt"),"optional.invalid\n").unwrap();
+                crate::hub::load_filters();
+                crate::desktop::refresh_filter(view).unwrap();
+                view.evaluate_script("(()=>{const load=()=>{window.probe=new Image();probe.src='https://ads.optional.invalid/test.png'}; if(document.readyState==='complete')load();else window.addEventListener('load',load)})()").unwrap();
+                step=2;
+            }
+        }
+    });
+    desktop.session.finish();
+    assert_eq!(step, 3);
+}

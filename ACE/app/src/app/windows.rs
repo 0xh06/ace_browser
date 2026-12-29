@@ -432,6 +432,13 @@ impl Desktop {
                 }
             }
             Event::Notify(value) => {
+                if value["event"] == "filters" && value["count"].is_number() {
+                    for browser in self.open.values() {
+                        for view in browser.views.values() {
+                            crate::desktop::refresh_filter(view)?;
+                        }
+                    }
+                }
                 if let Some(b) = self.open.get(&id) {
                     send(&b.shell, &value)
                 }

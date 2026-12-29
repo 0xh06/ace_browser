@@ -23,7 +23,7 @@ fn random<const N: usize>() -> Result<[u8; N]> {
         .map_err(|_| "Génération impossible")?;
     Ok(out)
 }
-fn windows_key(bytes: &[u8], protect: bool) -> Result<Vec<u8>> {
+pub(crate) fn windows_key(bytes: &[u8], protect: bool) -> Result<Vec<u8>> {
     let input = CRYPT_INTEGER_BLOB {
         cbData: bytes.len().try_into()?,
         pbData: bytes.as_ptr().cast_mut(),
@@ -95,12 +95,15 @@ impl Connection {
         Ok(LessSafeKey::new(key))
     }
     fn encode(&self, account: &Account) -> Result<Vec<u8>> {
+        self.seal(account, CONTEXT)
+    }
+    fn seal(&self, account: &impl Serialize, context: &[u8]) -> Result<Vec<u8>> {
         let nonce = random::<12>()?;
         let mut data = serde_json::to_vec(account)?;
         self.cipher()?
             .seal_in_place_append_tag(
                 Nonce::assume_unique_for_key(nonce),
-                Aad::from(CONTEXT),
+                Aad::from(context),
                 &mut data,
             )
             .map_err(|_| "Écriture impossible")?;
@@ -112,6 +115,9 @@ impl Connection {
         Ok(result)
     }
     fn decode(&self, bytes: &[u8]) -> Result<Account> {
+        self.open(bytes, CONTEXT)
+    }
+    fn open<T: serde::de::DeserializeOwned>(&self, bytes: &[u8], context: &[u8]) -> Result<T> {
         if bytes.len() < 28 {
             return Err("Fichier incomplet".into());
         }
@@ -120,7 +126,7 @@ impl Connection {
             .cipher()?
             .open_in_place(
                 Nonce::try_assume_unique_for_key(&bytes[..12]).map_err(|_| "Fichier invalide")?,
-                Aad::from(CONTEXT),
+                Aad::from(context),
                 &mut buffer,
             )
             .map_err(|_| "Compte illisible")?;
@@ -251,4 +257,82 @@ mod tests {
         assert!(user.sync(&[], &[], None).is_err());
         assert_eq!(data, fs::read(path).unwrap());
     }
+}
+
+const FLOW: &[u8] = b"ACE/flow/v1";
+impl Connection {
+    pub(super) fn flow(&self, msg: &Value) -> Result<Value> {
+        let folder = self.folder.join("ACE-Flow");
+        if !folder.try_exists()? {
+            fs::create_dir(&folder)?;
+        }
+        let meta = fs::symlink_metadata(&folder)?;
+        if !meta.is_dir() || meta.is_symlink() {
+            return Err("Dossier Flow invalide".into());
+        }
+        if msg["action"] == "flow-send" {
+            let page: Bookmark = serde_json::from_value(msg["page"].clone())?;
+            if !valid(&page) {
+                return Err("Adresse invalide".into());
+            }
+            let key = B64.encode(random::<16>()?);
+            let mut file = tempfile::NamedTempFile::new_in(&folder)?;
+            file.write_all(&self.seal(&page, FLOW)?)?;
+            file.persist_noclobber(folder.join(format!("{key}.bin")))?;
+        }
+        let mut pages = vec![];
+        for item in fs::read_dir(&folder)?.take(1024) {
+            let item = item?;
+            let path = item.path();
+            let Some(key) = path.file_stem().and_then(|x| x.to_str()) else {
+                continue;
+            };
+            if path.extension().and_then(|x| x.to_str()) != Some("bin")
+                || !B64.decode(key).is_ok_and(|v| v.len() == 16)
+                || !item.file_type()?.is_file()
+                || item.metadata()?.len() > 80000
+            {
+                continue;
+            }
+            let Ok(page) = self.open::<Bookmark>(&fs::read(&path)?, FLOW) else {
+                continue;
+            };
+            if !valid(&page) {
+                continue;
+            }
+            if msg["action"] == "flow-delete" && msg["key"] == key {
+                fs::remove_file(path)?;
+                continue;
+            }
+            pages.push(json!({"page":page,"key":key,"time":item.metadata()?.modified()?.duration_since(std::time::UNIX_EPOCH)?.as_secs()}));
+        }
+        pages.sort_by_key(|v| std::cmp::Reverse(v["time"].as_u64()));
+        Ok(json!({"event":"flow","items":pages}))
+    }
+}
+
+#[test]
+fn flow_is_encrypted_and_separate() {
+    let tmp = tempfile::tempdir().unwrap();
+    let a = Connection::new(tmp.path().into(), None).unwrap();
+    let b = Connection::new(tmp.path().into(), Some(&a.code().unwrap())).unwrap();
+    let link = json!({"url":"https://example.org/unique-path","title":"Secret"});
+    let result = a.flow(&json!({"action":"flow-send","page":link})).unwrap();
+    let key = &result["items"][0]["key"];
+    let data = fs::read(
+        tmp.path()
+            .join("ACE-Flow")
+            .join(format!("{}.bin", key.as_str().unwrap())),
+    )
+    .unwrap();
+    assert!(!String::from_utf8_lossy(&data).contains("unique-path"));
+    assert!(b.decode(&data).is_err());
+    assert_eq!(b.flow(&json!({})).unwrap()["items"][0]["page"], link);
+    assert!(a
+        .flow(&json!({"action":"flow-send","page":{"url":"https://me:p@site.test","title":"X"}}))
+        .is_err());
+    assert_eq!(
+        b.flow(&json!({"action":"flow-delete","key":key})).unwrap()["items"],
+        json!([])
+    );
 }

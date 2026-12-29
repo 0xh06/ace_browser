@@ -1,4 +1,4 @@
-mod account;
+pub(crate) mod account;
 use crate::{
     app::{emit, Proxy},
     store::{self, Result},
@@ -58,7 +58,7 @@ fn merge(local: &[Bookmark], remote: &[Bookmark], previous: &[String]) -> Vec<Bo
         })
         .collect()
 }
-fn atomic(path: &Path, data: &[u8]) -> Result<()> {
+pub(crate) fn atomic(path: &Path, data: &[u8]) -> Result<()> {
     let mut temp = tempfile::NamedTempFile::new_in(path.parent().ok_or("Dossier absent")?)?;
     temp.write_all(data)?;
     temp.as_file().sync_all()?;
@@ -131,6 +131,22 @@ impl Drop for SyncGuard {
     fn drop(&mut self) {
         RUNNING.store(false, Ordering::Release);
     }
+}
+pub fn flow(msg: Value, p: Proxy) {
+    std::thread::spawn(move || {
+        let run = || -> Result<Value> {
+            let config: Config =
+                serde_json::from_slice(&fs::read(store::root()?.join("sync-folder.json"))?)?;
+            let Config::Account(account) = config else {
+                return Err("Compte requis".into());
+            };
+            account.flow(&msg)
+        };
+        emit(
+            &p,
+            run().unwrap_or_else(|_| json!({"event":"flow","error":true})),
+        );
+    });
 }
 pub fn command(msg: &Value, p: Proxy) -> Result<()> {
     if RUNNING.swap(true, Ordering::AcqRel) {

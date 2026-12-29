@@ -9,6 +9,7 @@ let side = null,
   latestNotice = null;
 let previewTimer, noticeTimer;
 const toolsList = [
+  ...hubTools,
   ["sessions", "Sessions enregistrées", "folder"],
   ["reader", "Mode lecture", "document"],
   ["capture-page", "Capturer la page", "edit"],
@@ -39,6 +40,11 @@ function featureOptions() {
       plain: "Uni",
       ...(personalWall ? { custom: "Mon image" } : {}),
     }) +
+    setting("ACE Glass", "glass", toggle) +
+    setting("Couleur selon le domaine actif", "siteTheme", toggle) +
+    setting("Mode minimaliste", "minimal", toggle) +
+    btn("hub-widgets", "Widgets de l’accueil", "settings") +
+    btn("hub-spaces", "ACE Spaces · comptes séparés", "space") +
     setting("Mica · Windows 11", "mica", toggle) +
     setting("Barre latérale flottante", "floating", toggle) +
     setting(
@@ -49,6 +55,10 @@ function featureOptions() {
     setting("Miniatures des onglets", "previews", toggle) +
     "<h2>Protection et données</h2>" +
     setting("Filtre publicitaire et anti-pistage", "block_ads", toggle) +
+    setting("Nettoyer les liens de suivi", "cleanLinks", toggle) +
+    btn("hub-privacy", "Tableau de bord et liste de filtrage", "private") +
+    btn("hub-vault", "ACE Vault", "lock") +
+    btn("hub-flow", "ACE Flow", "sync") +
     btn("protection", "Protection et exceptions", "private") +
     btn("passwords", "Mots de passe", "lock") +
     btn("import", "Importer les favoris", "download") +
@@ -62,6 +72,13 @@ function featureOptions() {
       "sync",
     ) +
     "<h2>Lecture et ressources</h2>" +
+    boostOptions() +
+    setting(
+      "Conserver les 20 dernières réponses ACE AI",
+      "chatHistory",
+      toggle,
+    ) +
+    btn("hub-chats", "Consulter ou effacer les conversations", "history") +
     setting("Économie d’énergie", "saver", toggle) +
     '<p class="muted">Suspend les onglets inactifs après deux minutes et coupe les miniatures. Les lectures et les téléchargements restent actifs.</p>' +
     setting("Traduction automatique en français", "auto_translate", toggle) +
@@ -78,7 +95,7 @@ function featureOptions() {
 }
 function featureAppearance() {
   document.body.classList.toggle("floating", s.floating && s.vertical_tabs);
-  document.body.classList.toggle("saver", s.saver);
+  document.body.classList.toggle("saver", savingEnergy());
   document.body.dataset.wall =
     s.wallpaper === "custom" ? "alpine" : s.wallpaper;
   if (s.wallpaper === "custom" && personalWall)
@@ -154,9 +171,7 @@ function aiHelp() {
   );
 }
 function askTabs() {
-  const pages = s.tabs.filter(
-    (t) => t.live && !t.asleep && !t.private && !t.pdf && web(t.url),
-  );
+  const pages = s.tabs.filter((t) => t.live && !t.asleep && safePage(t));
   if (pages.length < 2)
     return toast("Ouvre au moins deux pages standard dans cette fenêtre.");
   popup(
@@ -182,6 +197,13 @@ function assistantMenu() {
   popup(
     "assistant",
     "<h2>ACE AI</h2>" +
+      (!active().private
+        ? btn("hub-chats", "Historique des conversations", "history") +
+          setting("Conserver les 20 dernières réponses", "chatHistory", {
+            true: "Activé",
+            false: "Désactivé",
+          })
+        : "") +
       (canRead
         ? btn("analyze", "Résumer", "document", "", "summary") +
           (web(active().url) &&
@@ -211,7 +233,7 @@ function assistantMenu() {
       aiHelp(),
   );
 }
-function analyze(mode, question, tabs) {
+function analyze(mode, question, tabs, context) {
   const t = active();
   if (
     !t.url ||
@@ -229,10 +251,22 @@ function analyze(mode, question, tabs) {
     side = { tab: t.id };
     openSide("ACE AI", '<p class="reading">Analyse en cours…</p>');
   }
+  if (mode === "ask" || mode === "multi") {
+    if (tabs?.some((p) => !safePage(byId(p.id)))) {
+      closeSide();
+      return toast("Adresse non partageable.");
+    }
+    const sources = (tabs || [t])
+      .map((x) => byId(x.id))
+      .filter(safePage)
+      .map((p) => ({ url: p.url, title: p.title.slice(0, 180) }));
+    t.inquiry = { question, tabs, sources };
+  }
   t.aiRequest = ++aiSequence;
   cmd("assistant", t, {
     mode,
     question,
+    context,
     tabs,
     model: s.aiModel,
     request: t.aiRequest,
@@ -258,7 +292,7 @@ function answer(m) {
       return;
     }
     side = { tab: t.id };
-  } else if (!side || side.preview) return;
+  } else if (!side || side.preview || side.hub) return;
   if (m.mode === "page" && m.rows) {
     cmd("apply-translation", t, {
       request: m.request,
@@ -290,6 +324,7 @@ function answer(m) {
         : '<p class="muted">ACE AI · ' +
           esc(m.model || s.aiModel) +
           " sur cet appareil</p>") +
+      chatResult(t, m) +
       "</article>",
   );
 }
@@ -545,6 +580,12 @@ function boostPanel(rows) {
         );
       })
       .join("") || "<p>Aucun site ouvert.</p>") +
+    "<p>Budget · " +
+    (+s.ramBudget ? s.ramBudget + " Mo" : "sans limite") +
+    " · Gaming " +
+    (gameOn() ? "actif" : "inactif") +
+    "</p>" +
+    btn("settings", "Régler les ressources", "settings") +
     btn("snooze-idle", "Mettre en veille les onglets inactifs", "pulse") +
     btn("boost", "Actualiser", "reload")
   );
@@ -578,6 +619,11 @@ function island() {
         audio.id +
         '">' +
         (audio.muted ? "Activer le son" : "Muet") +
+        "</button>"
+      : "") +
+    (audio
+      ? '<button data-do="hub-media" title="Tous les lecteurs" aria-label="Tous les lecteurs">' +
+        icon("dots") +
         "</button>"
       : "") +
     (file
@@ -739,6 +785,9 @@ function featureAction(a, v) {
               profileBlocked +
               " requête(s) bloquée(s) dans les onglets standards depuis l’ouverture d’ACE.</p>") +
           privacyDetail(t) +
+          (!t.private
+            ? btn("hub-privacy", "Tableau de bord et filtres", "pulse")
+            : "") +
           btn("permissions", "Permissions du site", "lock") +
           setting("Filtre publicitaire et anti-pistage", "block_ads", {
             true: "Activé",
@@ -836,7 +885,11 @@ function featureMessage(m) {
             hosts.set(m.host, (hosts.get(m.host) || 0) + 1);
         }
       }
-      if (t && !t.private) profileBlocked++;
+      if (t && !t.private) {
+        profileBlocked++;
+        if (m.host && (blockedTotals.size < 1000 || blockedTotals.has(m.host)))
+          blockedTotals.set(m.host, (blockedTotals.get(m.host) || 0) + 1);
+      }
       break;
     case "unsupported":
       toast(
@@ -923,7 +976,7 @@ function featureMessage(m) {
       }
       break;
     case "thumbnail":
-      if (t && !t.private && s.previews && !s.saver && t.url === m.url) {
+      if (t && !t.private && s.previews && !savingEnergy() && t.url === m.url) {
         t.thumbnail = m.image;
         t.thumbnailAt = Date.now();
         // Bound preview memory even when a large session is open.
@@ -994,7 +1047,7 @@ function setupFeatures() {
   const preview = $("#tab-preview");
   document.addEventListener("pointerover", (e) => {
     const el = e.target.closest(".tab");
-    if (!el || !s?.previews || dialog) return;
+    if (!el || !s?.previews || savingEnergy() || dialog) return;
     const t = byId(el.dataset.id);
     if (!t || t.private || !t.thumbnail || t === active()) return;
     clearTimeout(previewTimer);

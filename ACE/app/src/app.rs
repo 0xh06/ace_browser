@@ -67,38 +67,7 @@ fn window_icons(window: &Window, scale: f64) {
     }
 }
 fn html() -> &'static str {
-    static HTML: std::sync::OnceLock<String> = std::sync::OnceLock::new();
-    HTML.get_or_init(build_html)
-}
-fn build_html() -> String {
-    use base64::Engine;
-    include_str!("../ui/index.html")
-        .replace("/*SHORTCUTS*/", include_str!("../ui/shortcuts.js"))
-        .replace("/*STYLE*/", include_str!("../ui/style.css"))
-        .replace("/*MODEL*/", include_str!("../ui/model.js"))
-        .replace("/*WINDOWS*/", include_str!("../ui/windows.js"))
-        .replace("/*SEARCH*/", include_str!("../ui/search.js"))
-        .replace("/*PRODUCTIVITY*/", include_str!("../ui/productivity.js"))
-        .replace("/*DASHBOARD*/", include_str!("../ui/dashboard.js"))
-        .replace("/*FEATURES*/", include_str!("../ui/features.js"))
-        .replace("/*WORKSPACE*/", include_str!("../ui/workspace.js"))
-        .replace("/*DESIGN*/", include_str!("../ui/design.css"))
-        .replace("/*UPDATES*/", include_str!("../ui/updates.js"))
-        .replace("/*APP*/", include_str!("../ui/app.js"))
-        .replace("<!--MARK-->", include_str!("../assets/mark.svg"))
-        .replace("{{VERSION}}", env!("CARGO_PKG_VERSION"))
-        .replace(
-            "{{ALPES}}",
-            &base64::engine::general_purpose::STANDARD.encode(include_bytes!(
-                "../../../ace-website/app/public/images/alpes.webp"
-            )),
-        )
-        .replace(
-            "{{NUIT}}",
-            &base64::engine::general_purpose::STANDARD.encode(include_bytes!(
-                "../../../ace-website/app/public/images/alpes-night.webp"
-            )),
-        )
+    include_str!(concat!(env!("OUT_DIR"), "/shell.html"))
 }
 
 struct Browser {
@@ -138,6 +107,65 @@ impl Browser {
                 std::process::Command::new(path)
                     .arg("ms-settings:defaultapps?registeredAppUser=ACE")
                     .spawn()?;
+            }
+            "isolated" => crate::profiles::isolated(msg["kind"].as_str().unwrap_or_default())?,
+            "gaming" => send(
+                &self.shell,
+                &json!({"event":"gaming","on":crate::hub::gaming()}),
+            ),
+            "filter-update" | "filter-clear" | "filter-info" | "weather" => {
+                crate::hub::network(msg, self.proxy.clone())
+            }
+            "flow-send" | "flow-list" | "flow-delete" => {
+                crate::sharing::flow(msg, self.proxy.clone())
+            }
+            "vault-add" | "vault-list" | "vault-remove" => {
+                let request = msg["request"].clone();
+                if crate::hub::vault(
+                    ::windows::Win32::Foundation::HWND(self.window.hwnd() as _),
+                    msg,
+                    self.proxy.clone(),
+                )
+                .is_err()
+                {
+                    send(
+                        &self.shell,
+                        &json!({"event":"vault","request":request,"items":null}),
+                    );
+                }
+            }
+            "highlight" | "highlights" if self.routes.contains_key(&id) => {
+                if let Some(view) = self.views.get(&id) {
+                    let p = self.proxy.clone();
+                    let args = json!({"url":url,"capture":msg["action"]=="highlight","quotes":msg["quotes"]});
+                    let script = format!(
+                        "({})({args})",
+                        include_str!("../ui/highlights.js")
+                            .trim()
+                            .trim_end_matches(';')
+                    );
+                    view.evaluate_script_with_callback(&script,move|raw|{
+                        if args["capture"]==true {
+                            let quote:Value=serde_json::from_str(&raw).unwrap_or_default();
+                            emit(&p,json!({"event":"highlight","id":id,"url":args["url"],"quote":quote}));
+                        }
+                    })?;
+                }
+            }
+            "link-policy" => {
+                if let Some(view) = self.views.get(&id) {
+                    let script = include_str!("../ui/link-policy.js")
+                        .replace("/*CLEAN*/", include_str!("../ui/clean.js"))
+                        .replace(
+                            "ACE_POLICY_ENABLED",
+                            if msg["enabled"] == true {
+                                "true"
+                            } else {
+                                "false"
+                            },
+                        );
+                    view.evaluate_script(&script)?;
+                }
             }
             "reader" => {
                 if let Some(view) = self.views.get(&id) {
@@ -504,6 +532,7 @@ impl Browser {
 
 pub fn run(url: Option<String>, view: Option<String>, screenshot: Option<String>) -> Result<()> {
     let session = crate::profiles::Session::open()?;
+    crate::hub::load_filters();
     let db = Database::open()?;
     let state = db.load()?;
     let automatic = state["auto_updates"] != false;

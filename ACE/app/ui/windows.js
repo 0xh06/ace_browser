@@ -38,9 +38,10 @@ function windowChanges(state) {
     const next = JSON.stringify(value);
     if (next === sharedBaseline[key]) continue;
     changed.push(key);
-    if (key === "bookmarks" || key === "history") {
+    if (["bookmarks", "history", "notes", "chats"].includes(key)) {
+      const field = key === "notes" || key === "chats" ? "id" : "url";
       const index = (rows) =>
-        new Map(rows.map((row) => [row.url, JSON.stringify(row)]));
+        new Map(rows.map((row) => [row[field], JSON.stringify(row)]));
       const before = index(JSON.parse(sharedBaseline[key] || "[]")),
         after = index(value);
       edits[key] = [...new Set([...before.keys(), ...after.keys()])].filter(
@@ -58,7 +59,10 @@ function sharedMessage(m) {
     if (localFields.has(key)) continue;
     const serialized = JSON.stringify(value);
     if (serialized === sharedBaseline[key]) continue;
-    if (m.source === windowId && !["bookmarks", "history"].includes(key))
+    if (
+      m.source === windowId &&
+      !["bookmarks", "history", "notes", "chats"].includes(key)
+    )
       continue;
     sharedBaseline[key] = serialized;
     if (key === "history" || key === "bookmarks") saved[key] = serialized;
@@ -66,6 +70,8 @@ function sharedMessage(m) {
     refresh = true;
   }
   if (!refresh) return;
+  if ("notes" in m.patch) for (const t of s.tabs) if (safePage(t)) sendMarks(t);
+  if ("cleanLinks" in m.patch) s.tabs.forEach(applyLinkPolicy);
   appearance();
   toolbar();
   if (m.patch.suggestions === "off" && pendingHints) dismiss();

@@ -123,9 +123,10 @@ fn blocked(url: &str) -> bool {
     url::Url::parse(url).ok().is_some_and(|u| {
         u.host_str().is_some_and(|host| {
             let host = host.trim_end_matches('.');
-            BLOCKED.iter().any(|domain| {
-                host == *domain || host.strip_suffix(domain).is_some_and(|s| s.ends_with('.'))
-            })
+            crate::hub::filtered(host)
+                || BLOCKED.iter().any(|domain| {
+                    host == *domain || host.strip_suffix(domain).is_some_and(|s| s.ends_with('.'))
+                })
         })
     })
 }
@@ -165,6 +166,20 @@ pub fn clear_passwords(shell: &WebView, p: Proxy) -> Result<()> {
     Ok(())
 }
 
+// WebView2 only reports URLs matching a registered filter. For large lists
+// use one HTTP(S) pattern and perform suffix lookups in the local domain set.
+pub fn refresh_filter(view: &WebView) -> Result<()> {
+    unsafe {
+        let core = view.webview();
+        let pattern = w!("http*://*");
+        let _ =
+            core.RemoveWebResourceRequestedFilter(pattern, COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL);
+        if crate::hub::has_list() {
+            core.AddWebResourceRequestedFilter(pattern, COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL)?;
+        }
+    }
+    Ok(())
+}
 pub fn attach(view: &WebView, id: u64, policy: &Policy, proxy: Proxy) -> Result<()> {
     preferences(view, policy)?;
     unsafe {
@@ -179,6 +194,7 @@ pub fn attach(view: &WebView, id: u64, policy: &Policy, proxy: Proxy) -> Result<
                 let target = args.ContextMenuTarget()?;
                 for (label, action) in [
                     ("Mode lecture ACE", "reader"),
+                    ("Surligner dans ACE Notes", "hub-mark"),
                     ("Capturer la page", "capture-page"),
                     ("Résumer avec ACE AI", "summary"),
                 ] {
@@ -240,6 +256,7 @@ pub fn attach(view: &WebView, id: u64, policy: &Policy, proxy: Proxy) -> Result<
                 )?;
             }
         }
+        refresh_filter(view)?;
         let enabled = policy.block.clone();
         let exceptions = policy.exceptions.clone();
         let mut private = BOOL::default();

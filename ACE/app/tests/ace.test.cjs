@@ -35,6 +35,9 @@ function ui(
     .replace("/*WINDOWS*/", () => read("ui/windows.js"))
     .replace("/*SEARCH*/", () => read("ui/search.js"))
     .replace("/*PRODUCTIVITY*/", () => read("ui/productivity.js"))
+    .replace("/*CLEAN*/", () => read("ui/clean.js"))
+    .replace("/*HUB*/", () => read("ui/hub.js"))
+    .replace("/*GLASS*/", () => read("ui/glass.css"))
     .replace("/*DASHBOARD*/", () => read("ui/dashboard.js"))
     .replace("/*FEATURES*/", () => read("ui/features.js"))
     .replace("/*WORKSPACE*/", () => read("ui/workspace.js"))
@@ -1728,4 +1731,149 @@ test("La mémoire des miniatures est bornée à seize onglets", (t) => {
     });
   }
   assert.equal(w.eval("s.tabs.filter(t=>t.thumbnail).length"), 16);
+});
+
+test("Accueil, météo volontaire et mois du calendrier", (t) => {
+  const { w, $, messages, last } = ui(t);
+  assert.ok($("#hub-clock"));
+  assert.ok(!messages.some((m) => m.action === "weather"));
+  w.act("hub-calendar");
+  assert.ok($(".days .today"));
+  w.act("hub-month", "1");
+  assert.equal($(".days .today"), null);
+  w.act("hub-widgets");
+  $("#weather-city input").value = "Casablanca";
+  $("#weather-city").requestSubmit();
+  assert.equal(last().weatherCity, "Casablanca");
+  assert.equal(messages.filter((m) => m.action === "weather").length, 1);
+  w.aceReceive({
+    event: "weather",
+    city: "Casablanca",
+    data: { city: "Casablanca", temp: 20, code: 0 },
+  });
+  assert.match($("#conditions").textContent, /20 °C/);
+  w.add(true);
+  assert.equal($("#conditions"), null);
+  assert.equal($("#hub-clock"), null);
+});
+test("Notes et citations restent locales, le privé et les résultats périmés sont exclus", (t) => {
+  const { w, $, last, messages } = ui(t);
+  w.navigate("https://example.org");
+  w.act("hub-notes");
+  $("#hub-note textarea").value = "Mon brouillon";
+  $("#hub-note").requestSubmit();
+  assert.equal(last().notes[0].text, "Mon brouillon");
+  w.act("hub-mark");
+  const cmd = messages.findLast((m) => m.action === "highlight");
+  w.aceReceive({ ...cmd, event: "highlight", quote: "<img src=x>" });
+  assert.equal(last().notes[0].quote, "<img src=x>");
+  assert.equal($(".note img"), null);
+  w.add(true, "https://test.invalid/");
+  w.aceReceive({ ...cmd, event: "highlight", quote: "autre" });
+  w.act("hub-notes");
+  w.act("hub-flow");
+  assert.equal($("#hub-note"), null);
+  assert.equal(last().notes.length, 2);
+  assert.ok(!messages.some((m) => m.action.startsWith("flow-")));
+});
+test("Vault exige une vérification, ignore les réponses tardives et ouvre en privé", (t) => {
+  const { w, $, messages, last } = ui(t);
+  const items = [{ url: "https://secret.example/", title: "Test" }];
+  w.act("hub-unlock");
+  const request = messages.at(-1).request;
+  w.dismiss();
+  w.aceReceive({ event: "vault", request, items });
+  assert.equal($("[data-do=hub-private]"), null);
+  w.act("hub-unlock");
+  w.aceReceive({ event: "vault", request: messages.at(-1).request, items });
+  $("[data-do=hub-private]").click();
+  assert.ok(w.eval("active().private"));
+  assert.doesNotMatch(JSON.stringify(last()), /secret.example/);
+});
+test("Le budget ne compte chaque processus qu’une fois et épargne les médias", (t) => {
+  const { w, messages } = ui(t, { ramBudget: "512" });
+  for (let i = 0; i < 4; i++) w.add(false, "https://example.org/" + i);
+  w.eval(
+    "for(const t of s.tabs){t.loading=false;t.used=Date.now()-30000} s.tabs[1].playing=true;s.tabs[2].progress=10",
+  );
+  const ids = w.eval("s.tabs.slice(1).map(t=>t.id)");
+  w.aceReceive({ event: "memory", rows: [{ ids, bytes: 400 * 1048576 }] });
+  assert.ok(!messages.some((m) => m.action === "sleep"));
+  w.aceReceive({ event: "memory", rows: [{ ids, bytes: 550 * 1048576 }] });
+  assert.deepEqual(
+    messages.filter((m) => m.action === "sleep").map((m) => m.id),
+    [ids[2]],
+  );
+});
+test("Gaming suit le signal Windows sans écraser les préférences", (t) => {
+  const { w, $, messages } = ui(t, { gameMode: "auto" });
+  assert.ok(messages.some((m) => m.action === "gaming"));
+  w.aceReceive({ event: "gaming", on: true });
+  assert.ok($("body").classList.contains("saver"));
+  w.aceReceive({ event: "gaming", on: false });
+  assert.ok(!$("body").classList.contains("saver"));
+});
+test("Les sources accompagnent la réponse IA, l’historique est facultatif et effaçable", (t) => {
+  const { w, $, messages, last } = ui(t, { chatHistory: true });
+  w.navigate("https://a.test");
+  w.add(false, "https://b.test");
+  w.eval('analyze("multi","Pourquoi ?",s.tabs.map(({id,url})=>({id,url})))');
+  const a = messages.findLast((x) => x.action === "assistant");
+  w.aceReceive({ ...a, event: "assistant", text: "Réponse [1]" });
+  assert.equal(last().chats.length, 1);
+  assert.equal(w.document.querySelectorAll(".sources button").length, 2);
+  w.act("hub-forget");
+  assert.equal(last().chats.length, 0);
+});
+test("Nettoyage ciblé des liens, conservation des signatures et de l’encodage", (t) => {
+  const { w, messages } = ui(t);
+  w.navigate("https://example.org/?a=x%20y&utm_source=ads&gclid=abc&a=b#part");
+  assert.equal(
+    messages.findLast((m) => m.action === "open").url,
+    "https://example.org/?a=x%20y&a=b#part",
+  );
+  const signed = "https://example.org/?utm_medium=abc&X-Amz-Signature=123";
+  assert.equal(w.stripTracking(signed), signed);
+  w.eval("s.cleanLinks=false");
+  w.navigate("https://example.org/?fbclid=13");
+  assert.equal(
+    messages.findLast((m) => m.action === "open").url,
+    "https://example.org/?fbclid=13",
+  );
+});
+test("Statistiques et lecteurs respectent les frontières de navigation privée", (t) => {
+  const { w, $, messages } = ui(t);
+  w.navigate("https://music.test/");
+  const id = w.eval("s.active");
+  w.aceReceive({ event: "blocked", id, host: "public.test" });
+  w.aceReceive({ event: "audio", id, playing: true });
+  w.act("hub-media");
+  $('#dialog [data-val$="/toggle"]').click();
+  assert.ok(messages.some((m) => m.action === "media-toggle" && m.id === id));
+  w.dismiss();
+  w.add(true, "https://p.test");
+  w.aceReceive({
+    event: "blocked",
+    id: w.eval("s.active"),
+    host: "secret.test",
+  });
+  w.act("hub-media");
+  assert.equal($('#dialog [data-val$="/toggle"]'), null);
+  w.dismiss();
+  w.switchTo(id);
+  w.act("hub-privacy");
+  assert.match($("#dialog").textContent, /public\.test/);
+  assert.doesNotMatch($("#dialog").textContent, /secret\.test/);
+});
+test("Classement proposé avant application et séparation des profils", (t) => {
+  const { w, last, messages } = ui(t);
+  w.navigate("https://github.com/");
+  w.add(false, "https://youtube.com/");
+  w.act("hub-topics");
+  assert.equal(last().tabs[0].group, "");
+  w.act("hub-classify");
+  assert.equal(last().tabs[0].group, "Développement");
+  assert.equal(last().tabs[1].group, "Musique et vidéo");
+  w.act("hub-profile", "work");
+  assert.equal(messages.at(-1).kind, "work");
 });
