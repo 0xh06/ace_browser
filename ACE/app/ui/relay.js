@@ -1,5 +1,6 @@
 "use strict";
 const relayTools = [
+  ["everywhere", "ACE Continuity · appareils et transferts", "sync"],
   ["relay-cloud", "ACE Cloud · appareils et copies", "sync"],
   ["relay-live", "ACE Live · tableau partagé", "space"],
   ["relay-links", "ACE Flow 2 · liens du groupe", "forward"],
@@ -31,7 +32,7 @@ function relayEvent(m) {
   if (m.response.unpaired) {
     remoteRev = null;
     remoteBoard = [];
-    if (dialog === "cloud") pairMenu();
+    if (["cloud", "continuity", "transfer-panel"].includes(dialog)) pairMenu();
     return true;
   }
   callback?.(m.response);
@@ -40,7 +41,7 @@ function relayEvent(m) {
 function pairMenu() {
   popup(
     "cloud",
-    `<h2>ACE Cloud</h2><p>Entre une invitation de ton serveur ACE Cloud. Elle est valable dix minutes. Utilise uniquement un serveur de confiance.</p><form id="pair-cloud"><input class="field" autocomplete="off" required maxlength="36" placeholder="Nom de cet appareil"><input class="field" required type="password" autocomplete="off" name="invite" placeholder="Invitation HTTPS"><button class="primary">Relier cet appareil</button></form>` +
+    `<h2>ACE Cloud</h2><p>Entre ton lien de récupération ou une invitation de ton serveur ACE Cloud. Une invitation est valable dix minutes. Utilise uniquement un serveur de confiance.</p><form id="pair-cloud"><input class="field" autocomplete="off" required maxlength="36" placeholder="Nom de cet appareil"><input class="field" required type="password" autocomplete="off" name="invite" placeholder="Invitation ou lien de récupération"><button class="primary">Relier cet appareil</button></form>` +
       btn("desk-cloud", "Utiliser un dossier synchronisé", "folder"),
   );
 }
@@ -56,6 +57,8 @@ function cloudMenu() {
     popup(
       "cloud",
       `<h2>ACE Cloud</h2><p>${esc(r.origin)}</p><p>Les appareils du groupe peuvent lire tes copies de favoris, notes, réglages, projets et sessions. La fusion reste manuelle.</p>` +
+        btn("everywhere", "Continuity · pages et fichiers", "forward") +
+        btn("everywhere-backup", "Lien de récupération de ce compte", "key") +
         btn("relay-publish", "Partager une copie chiffrée", "sync") +
         setting("Publier toutes les cinq minutes", "autoLive", onOff) +
         btn("relay-live", "ACE Live", "space") +
@@ -183,10 +186,34 @@ setInterval(() => {
   });
 }, 12000);
 function relayForm(f, val) {
+  if (f.id === "mobile-origin") {
+    if (active().private || !validRelay(val))
+      toast("Indique uniquement une origine HTTPS.");
+    else {
+      s.mobileOrigin = new URL(val).origin;
+      dismiss();
+      add(false, s.mobileOrigin + "/");
+    }
+    return true;
+  }
+  if (f.id === "share-text") {
+    if (val && val.length <= 8000)
+      cloudCall(
+        "write",
+        {
+          slot: "parcel",
+          rev: Number(f.dataset.rev),
+          data: { kind: "text", text: val },
+        },
+        transferPanel,
+      );
+    return true;
+  }
   if (f.id !== "pair-cloud") return false;
   const link = f.elements.invite.value.trim();
   f.elements.invite.value = "";
   cloudCall("claim", { link, name: val }, () => {
+    s.continuity = false;
     s.autoLive = false;
     save();
     cloudMenu();
@@ -232,6 +259,8 @@ function relayAction(a, v) {
       );
       break;
     case "relay-forget":
+      s.continuity = false;
+      receivedText = "";
       s.autoLive = false;
       save();
       cloudCall("disconnect");
@@ -276,7 +305,7 @@ function relayAction(a, v) {
       break;
     case "relay-links":
     case "relay-send": {
-      const page = safePage(active())
+      const page = shareable(active())
         ? { url: active().url, title: active().title.slice(0, 200) }
         : null;
       popup("cloud", "<h2>ACE Flow 2</h2>");
@@ -310,4 +339,234 @@ function relayAction(a, v) {
     }
   }
   return true;
+}
+
+let lastStream = "",
+  receivedText = "";
+function shareable(t) {
+  return (
+    safePage(t) &&
+    t.url.length <= 2000 &&
+    !/#(?:ace=|[\w-]{43}\.[\w-]{43})/.test(t.url)
+  );
+}
+function continuityRows(rows) {
+  return (Array.isArray(rows) ? rows : [])
+    .filter((x) => x && typeof x.url === "string" && shareable(x))
+    .slice(0, 50);
+}
+function publishPage(t, automatic = false) {
+  if (
+    !shareable(t) ||
+    active().private ||
+    sessionLocked ||
+    chromiumEdition ||
+    capture
+  )
+    return;
+  const page = {
+    url: t.url,
+    title: String(t.title || t.url).slice(0, 180),
+    at: Date.now(),
+  };
+  cloudCall("read", { slot: "links" }, (r) => {
+    if (
+      automatic &&
+      (!s.continuity || active() !== t || active().url !== page.url)
+    )
+      return;
+    const rows = continuityRows(r.data).filter((p) => p.url !== page.url);
+    cloudCall(
+      "write",
+      { slot: "links", rev: r.rev, data: [page, ...rows].slice(0, 50) },
+      () => {
+        if (!automatic) continuityPanel();
+      },
+    );
+  });
+}
+function scheduleContinuity(t) {
+  if (
+    !s.continuity ||
+    t !== active() ||
+    !shareable(t) ||
+    chromiumEdition ||
+    capture
+  )
+    return;
+  clearTimeout(scheduleContinuity.timer);
+  scheduleContinuity.timer = setTimeout(() => {
+    if (s.continuity && !relayPending && active() === t && !sessionLocked)
+      publishPage(t, true);
+  }, 1200);
+}
+function continuityPanel() {
+  if (chromiumEdition) {
+    popup(
+      "companion",
+      `<h2>ACE Continuity</h2><p>Ouvre le compagnon de ton relais HTTPS de confiance. Colle ensuite ton invitation dans le compagnon.</p>
+   <form id="mobile-origin"><input class="field" required type="url" placeholder="https://cloud.exemple.org" value="${esc(s.mobileOrigin || "")}"><button class="primary">Ouvrir le compagnon</button></form>` +
+        (s.mobileOrigin && shareable(active())
+          ? btn(
+              "everywhere-share",
+              "Préparer la page dans le compagnon",
+              "forward",
+            )
+          : ""),
+    );
+    return;
+  }
+  lastStream = "";
+  popup(
+    "continuity",
+    `<h2>ACE Continuity</h2><p>Retrouve les 50 dernières pages partagées avec ton groupe. L’envoi automatique inclut les adresses et titres des pages consultées au premier plan, sauf en privé.</p>` +
+      setting("Partager mes prochaines pages", "continuity", onOff) +
+      (shareable(active())
+        ? btn("everywhere-post", "Partager cette page", "forward")
+        : "") +
+      btn("everywhere-transfer", "Fichier ou presse-papiers", "download") +
+      btn("relay-cloud", "Appareils, sauvegardes et invitation", "sync") +
+      '<div id="handoff">Lecture des pages…</div>',
+  );
+  readStream();
+}
+function readStream() {
+  cloudCall("read", { slot: "links" }, (r) => {
+    const el = $("#handoff");
+    if (!el || dialog !== "continuity" || lastStream === String(r.rev)) return;
+    lastStream = String(r.rev);
+    const rows = continuityRows(r.data);
+    el.innerHTML =
+      rows
+        .map((x) =>
+          btn(
+            "hub-link",
+            String(x.title || x.url),
+            "globe",
+            new URL(x.url).host,
+            x.url,
+          ),
+        )
+        .join("") || "<p>Pas encore de page partagée.</p>";
+  });
+}
+setInterval(() => {
+  if (
+    dialog === "continuity" &&
+    !document.hidden &&
+    !relayPending &&
+    !active().private &&
+    !sessionLocked
+  )
+    readStream();
+}, 5000);
+function transferPanel() {
+  popup("transfer-panel", "<h2>Transfert</h2><p>Lecture du dernier envoi…</p>");
+  cloudCall("read", { slot: "parcel" }, (r) => {
+    if (dialog !== "transfer-panel") return;
+    const item = r.data;
+    receivedText =
+      item?.kind === "text" ? String(item.text).slice(0, 8000) : "";
+    popup(
+      "transfer-panel",
+      `<h2>Transfert</h2><p>Le groupe entier peut lire le dernier envoi. Un nouvel envoi le remplace.</p>
+   <form id="share-text"><input class="field" maxlength="8000" required placeholder="Colle le texte à partager"><button class="primary">Partager le texte</button></form>` +
+        btn(
+          "everywhere-file",
+          "Choisir et envoyer un fichier · 2 Mio",
+          "forward",
+          "",
+          r.rev,
+        ) +
+        (receivedText
+          ? '<p style="white-space:pre-wrap;overflow-wrap:anywhere">' +
+            esc(receivedText) +
+            "</p>" +
+            btn("everywhere-copy", "Copier ce texte", "edit")
+          : item?.kind === "file"
+            ? btn(
+                "everywhere-save",
+                "Enregistrer le fichier",
+                "download",
+                String(item.name),
+                r.rev,
+              )
+            : "") +
+        btn("everywhere-transfer", "Actualiser", "reload") +
+        btn("everywhere", "Retour à Continuity", "back"),
+    );
+    $("#share-text").dataset.rev = String(r.rev);
+  });
+}
+function everywhereAction(a, v) {
+  if (a !== "everywhere" && !a.startsWith("everywhere-")) return false;
+  if (active().private || capture || sessionLocked) return true;
+  switch (a) {
+    case "everywhere":
+      continuityPanel();
+      break;
+    case "everywhere-share": {
+      const page = active();
+      if (!shareable(page) || !validRelay(s.mobileOrigin)) break;
+      const token = btoa(
+        String.fromCharCode(...new TextEncoder().encode(page.url)),
+      );
+      add(false, new URL(s.mobileOrigin).origin + "/#ace=" + token + ".0");
+      break;
+    }
+    case "everywhere-post":
+      publishPage(active());
+      break;
+    case "everywhere-transfer":
+      transferPanel();
+      break;
+    case "everywhere-file":
+    case "everywhere-save":
+      cloudCall(
+        a === "everywhere-file" ? "send-file" : "save-file",
+        { rev: Number(v) },
+        transferPanel,
+      );
+      break;
+    case "everywhere-copy":
+      navigator.clipboard.writeText(receivedText).then(
+        () => toast("Texte copié."),
+        () => toast("Autorisation de copie refusée."),
+      );
+      break;
+    case "everywhere-backup":
+      popup(
+        "backup-link",
+        "<h2>Remplacer le lien de récupération ?</h2><p>Ce lien secret donne accès au compte de cet appareil. Conserve-le hors ligne. Sa première utilisation déconnecte cet appareil.</p>" +
+          btn("everywhere-confirm", "Créer le lien", "key") +
+          btn("cancel", "Annuler", "stop"),
+      );
+      break;
+    case "everywhere-confirm":
+      cloudCall("backup", {}, (r) =>
+        popup(
+          "backup-link",
+          '<h2>Récupération · usage unique</h2><p>Conserve ce lien hors ligne et colle-le dans le champ d’invitation lors de la récupération.</p><input class="field" readonly value="' +
+            esc(r.link) +
+            '">',
+        ),
+      );
+      break;
+  }
+  return true;
+}
+function validRelay(value) {
+  try {
+    const u = new URL(value);
+    return (
+      u.protocol === "https:" &&
+      u.pathname === "/" &&
+      !u.search &&
+      !u.hash &&
+      !u.username &&
+      !u.password
+    );
+  } catch {
+    return false;
+  }
 }

@@ -1,4 +1,4 @@
-# ACE Cloud et compagnon web 3.0.0
+# ACE Cloud et compagnon web 5.0.0
 
 Ce relais facultatif permet de relier plusieurs installations d’ACE et des compagnons web dans un même groupe. Il utilise Node.js 24 et SQLite. Il fonctionne indépendamment du site Astro. Aucun serveur public et aucun compte préconfiguré ne sont fournis.
 
@@ -18,7 +18,7 @@ node server.mjs --create
 
 Le terminal affiche une invitation privée à usage unique valable dix minutes. Dans ACE, ouvre **Ctrl+K → ACE Cloud**, saisis un nom d’appareil, colle le lien et confirme. L’invitation devient inutilisable après la première liaison. Ne la publie pas. Relancer la commande de création génère un autre groupe.
 
-Dans ce mode, l’adresse de bouclage ne fonctionne que sur ce PC. Pour essayer le compagnon sur le même ordinateur, génère une invitation supplémentaire depuis ACE Cloud et ouvre son lien dans un autre profil de navigateur. Le premier appareil est propriétaire du groupe. Conserve son profil. Déconnecter le propriétaire sans conserver ses données locales empêche de gérer ce groupe.
+Dans ce mode, l’adresse de bouclage ne fonctionne que sur ce PC. Pour essayer le compagnon sur le même ordinateur, génère une invitation supplémentaire depuis ACE Cloud et ouvre son lien dans un autre profil de navigateur. Le premier appareil est propriétaire du groupe. Conserve son profil. Crée un lien de récupération avant de déconnecter le propriétaire.
 
 ## Accès depuis un téléphone
 
@@ -30,16 +30,24 @@ $env:PORT = '3981'
 $env:ACE_DB = Join-Path $HOME 'ace-cloud.sqlite'
 ```
 
-Remplace le domaine d’exemple par celui du relais. L’origine sert à construire le lien d’invitation. Elle ne configure pas le proxy. Le propriétaire peut ensuite choisir **Associer un appareil par QR code**. Sur Android, scanne le code, vérifie le domaine et choisis un nom. Ouvre le menu de ton navigateur pour ajouter le compagnon à l’accueil si cette option est proposée. Le compagnon est une application web, sans APK.
+Remplace le domaine d’exemple par celui du relais. L’origine sert à construire le lien d’invitation. Elle ne configure pas le proxy. Le propriétaire peut ensuite choisir **Associer un appareil par QR code**. Sur Android, scanne le code, vérifie le domaine et choisis un nom. Ouvre le menu de ton navigateur pour ajouter le compagnon à l’accueil si cette option est proposée. Le compagnon fonctionne dans un navigateur ou dans les [applications de test](../ACE-Mobile/README.md).
 
 ## Échanges et conservation
 
 - **Liens** affiche les 50 derniers liens du groupe.
-- **Live** partage les notes et les liens d’Infinity, jusqu’à 40 cartes. Le téléphone peut ajouter une note. La vue vérifie les changements toutes les douze secondes lorsqu’elle est ouverte. Sur Windows, importer ajoute les cartes inconnues. Publier remplace le tableau partagé après confirmation. Une version obsolète est refusée. Actualise avant de réessayer.
+- **Live** partage les notes et les liens d’Infinity, jusqu’à 40 cartes. Le téléphone peut ajouter une note. La vue vérifie les changements toutes les cinq secondes dans le compagnon ouvert et toutes les douze secondes sur Windows. Sur Windows, importer ajoute les cartes inconnues. Publier remplace le tableau partagé après confirmation. Une version obsolète est refusée. Actualise avant de réessayer.
 - **Copies** conserve la dernière copie par appareil et les trois versions précédentes. Les réglages sélectionnés, notes, favoris, projets et sessions enregistrées sont partagés avec tout le groupe. L’envoi périodique toutes les cinq minutes est facultatif et la fusion reste manuelle. La taille limite d’une copie est de 4 Mo avant chiffrement.
 - Le serveur conserve les noms des appareils, dates, versions et contenus chiffrés. Les clés sont partagées entre membres du groupe. Le PC conserve ses accès via DPAPI dans le profil Windows. Le compagnon utilise le stockage local de son origine. Le serveur fournit aussi le code du compagnon, il doit donc être digne de confiance.
 - Révoquer un appareil supprime son accès au relais et ses copies sur le serveur. Les données déjà reçues et la clé de groupe restent sur l’appareil. Crée un nouveau groupe pour changer de clé. Les liens et les cartes déjà partagés restent dans le groupe.
-- Cette version s’adresse aux petits groupes de confiance. Elle ne fournit ni hébergement géré, ni récupération du propriétaire, ni modération publique. Sauvegarde la base hors ligne avant toute migration.
+- Cette version s’adresse aux petits groupes de confiance. Elle ne fournit ni hébergement géré ni modération publique. Sauvegarde la base hors ligne avant toute migration.
+
+## Continuity et récupération
+
+**Liens** et **Continuity** partagent le même historique de 50 entrées. Le compagnon conserve une copie chiffrée locale des liens et de Live pour une lecture hors connexion après un premier chargement. **Transfert** remplace le dernier texte ou fichier du groupe. Un retrait d’appareil ne supprime pas ce contenu partagé. Les invitations et la gestion des appareils se trouvent dans **Appareils**.
+
+Le lien de récupération contient la clé du groupe et un secret à usage unique. Il permet de reprendre le rôle et les copies de cet appareil, y compris le rôle de propriétaire. Conserve-le hors ligne, hors du groupe, et ne l’envoie jamais via Continuity. En générer un nouveau annule le précédent. Pour récupérer l’accès, colle le lien dans le champ d’invitation d’un profil non associé. Le relais invalide l’ancienne session et le lien lors de cette opération. Une révocation annule aussi la récupération de l’appareil. Sans lien ni session du propriétaire, il faut créer un nouveau groupe.
+
+Sauvegarde la base avant de mettre à jour le serveur. Au démarrage, la version 5 ajoute la table de récupération à la base existante. Les anciens clients restent compatibles avec les échanges de liens, de tableaux et de copies.
 
 ## Tests
 

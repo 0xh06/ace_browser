@@ -166,6 +166,7 @@ function restore(raw = {}) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) raw = {};
   const s = {
     timeline: [],
+    continuity: false,
     ultra: false,
     activityGroups: false,
     toolbarOrder: [],
@@ -383,7 +384,13 @@ function cleanLayouts(raw, tabs) {
 }
 function snapshot(s) {
   const tabs = s.tabs
-    .filter((t) => !t.private && !t.pdf && (s.restore || t.pin))
+    .filter(
+      (t) =>
+        !t.private &&
+        !t.pdf &&
+        !/#(?:ace=|[\w-]{43}\.[\w-]{43})/.test(t.url) &&
+        (s.restore || t.pin),
+    )
     .map(({ id, title, url, space, pin, group, zoom }) => ({
       id,
       title,
@@ -431,7 +438,8 @@ function closeTab(s, id, closed, newId) {
   }
 }
 function remember(s, t) {
-  if (t.private || !web(t.url)) return;
+  if (t.private || !web(t.url) || /#(?:ace=|[\w-]{43}\.[\w-]{43})/.test(t.url))
+    return;
   const prior = s.history.find((h) => h.url === t.url);
   const time = Math.floor(Date.now() / 1000);
   const visits =

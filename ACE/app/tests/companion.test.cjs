@@ -73,4 +73,63 @@ test("Deux compagnons envoient des notes chiffrées sur le relais local", async 
     "Lecture <b>demain</b>",
   );
   assert.equal(owner.document.querySelector("#feed b"), null);
+  const paired = phone.localStorage.getItem("ace.pair");
+  const handoff = launch(
+    "#ace=" +
+      Buffer.from("https://example.org/movie.mp4").toString("base64") +
+      ".42",
+    paired,
+  );
+  await waitUntil(handoff, () =>
+    handoff.document.querySelector("#post input").value.includes("#t=42"),
+  );
+  handoff.document.querySelector("#post").requestSubmit();
+  await waitUntil(handoff, () => handoff.document.querySelector("#feed a"));
+  phone.document.querySelector('[data-view="parcel"]').click();
+  const snippet = phone.document.querySelector("#snippet");
+  snippet.elements.text.value = "Continuité entre appareils";
+  snippet.requestSubmit();
+  await waitUntil(
+    phone,
+    () =>
+      phone.document.querySelector("#feed article")?.textContent ===
+      "Continuité entre appareils",
+  );
+  owner.document.querySelector('[data-view="parcel"]').click();
+  await waitUntil(
+    owner,
+    () =>
+      owner.document.querySelector("#feed article")?.textContent ===
+      "Continuité entre appareils",
+  );
+  const file = phone.document.querySelector("#file");
+  phone.confirm = () => true;
+  Object.defineProperty(file, "files", {
+    value: [
+      {
+        name: "notes.txt",
+        size: 4,
+        arrayBuffer: async () => new Uint8Array([1, 2, 3, 4]).buffer,
+      },
+    ],
+  });
+  file.dispatchEvent(new phone.Event("change"));
+  await waitUntil(
+    phone,
+    () =>
+      phone.document.querySelector("#feed article")?.textContent ===
+      "notes.txt",
+  );
+  owner.document.querySelector("#reload").click();
+  await waitUntil(
+    owner,
+    () =>
+      owner.document.querySelector("#feed article")?.textContent ===
+      "notes.txt",
+  );
+  owner.document.querySelector('[data-view="devices"]').click();
+  await waitUntil(
+    owner,
+    () => owner.document.querySelectorAll("#feed article").length === 2,
+  );
 });

@@ -1,8 +1,8 @@
 # ACE
 
-Navigateur pour Windows x64 en Rust et WebView2, avec une édition Chromium expérimentale pour Linux x64, macOS et Windows x64. Le français est la langue principale. L’anglais et l’arabe couvrent les commandes principales et une partie des dialogues.
+Navigateur pour Windows x64 en Rust et WebView2, avec des éditions de test pour iPhone, iPad, Android, Linux x64 et macOS. Le français est la langue principale. L’anglais et l’arabe couvrent les commandes principales et une partie des dialogues.
 
-**ACE 4.0.0 Aurora sur cette branche** · [MSI x64](ace-website/app/public/downloads/ACE-4.0.0-x64.msi) · [EXE autonome](ace-website/app/public/downloads/ACE.exe) · [Empreintes SHA-256](ace-website/app/public/downloads/SHA256.txt) · [Manifeste signé](ace-website/app/public/downloads/update.json)
+**ACE 5.0.0 Everywhere sur cette branche** · [MSI x64](ace-website/app/public/downloads/ACE-5.0.0-x64.msi) · [EXE autonome](ace-website/app/public/downloads/ACE.exe) · [Empreintes SHA-256](ace-website/app/public/downloads/SHA256.txt) · [Manifeste signé](ace-website/app/public/downloads/update.json)
 
 Les liens ci-dessous suivent la version déployée. Pousser la branche de développement ne remplace pas la version publique.
 
@@ -25,7 +25,7 @@ Les captures, rapports et journaux de test locaux sont regroupés dans `ACE/app/
 
 ## Lancement
 
-Ouvre **À propos** dans le profil principal pour vérifier les mises à jour publiques. Pour essayer la 4.0.0 de cette branche, ferme les fenêtres ACE puis lance son MSI x64. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
+Ouvre **À propos** dans le profil principal pour vérifier les mises à jour publiques. Pour essayer la 5.0.0 de cette branche, ferme les fenêtres ACE puis lance son MSI x64. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
 
 Le runtime Microsoft Edge WebView2 est nécessaire. Le MSI et l’exécutable ne portent pas de signature Authenticode. Windows peut afficher un avertissement lors de l’installation initiale.
 
@@ -71,6 +71,12 @@ Dans **Paramètres → Mises à jour**, tu peux désactiver les vérifications a
 | Ctrl+J | Téléchargements |
 | Ctrl+F | Chercher dans la page web qui a le focus |
 | F11 | Basculer en plein écran |
+
+### ACE 5.0.0 · Everywhere
+
+Le [guide mobile](ACE-Mobile/README.md) présente les applications de test iPhone, iPad et Android, le simulateur Apple et les archives Mac. La version principale Windows reste disponible en MSI et en portable.
+
+Ouvre **Continuity** sur l’accueil pour partager des liens, un fichier ou du texte avec ton groupe via un [relais ACE Cloud](ACE-Cloud/README.md) facultatif. La liste partagée se limite aux 50 dernières pages envoyées. Le partage automatique des pages Windows est désactivé par défaut. Le menu des appareils permet de révoquer un accès et de créer un lien de récupération à usage unique.
 
 ### ACE 4.0.0 · Aurora
 

@@ -2,18 +2,23 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
     <meta name="theme-color" content="#10253c" />
-    <title>ACE · Compagnon</title>
+    <title>ACE Everywhere · Continuity</title>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
     <header>
-      <img src="/icon.svg" alt="ACE" width="38" /><b>Compagnon</b
+      <img src="/icon.svg" alt="ACE" width="38" /><b>Everywhere</b
       ><button id="logout" hidden>Déconnecter</button>
     </header>
     <main>
+      <p class="kicker">ACE　 /　 CONTINUITY</p>
       <h1>À reprendre</h1>
       <p role="status" id="status"></p>
       <form id="pair" hidden>
@@ -28,7 +33,7 @@
           required
         /><input
           name="invite"
-          placeholder="Invitation"
+          placeholder="Invitation ou lien de récupération"
           required
           type="password"
           autocomplete="off"
@@ -39,6 +44,8 @@
           <button data-view="links">Liens</button
           ><button data-view="board">Live</button
           ><button data-view="copies">Copies</button>
+          <button data-view="parcel">Transfert</button>
+          <button data-view="devices">Appareils</button>
         </nav>
         <form id="post">
           <input
@@ -48,6 +55,23 @@
             placeholder="https://…"
           /><button>Ajouter</button>
         </form>
+        <section id="transfer" hidden>
+          <p>
+            Le dernier envoi remplace le précédent. Tous les appareils du groupe
+            peuvent le lire.
+          </p>
+          <label
+            >Choisir un fichier · 2 Mio maximum<input id="file" type="file"
+          /></label>
+          <form id="snippet">
+            <input
+              name="text"
+              required
+              maxlength="8000"
+              placeholder="Coller du texte ici"
+            /><button>Partager</button>
+          </form>
+        </section>
         <div id="feed"></div>
         <button id="reload">Actualiser</button>
       </section>

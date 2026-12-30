@@ -1,4 +1,4 @@
-const cache = "ace-mobile-v3";
+const cache = "ace-mobile-v5";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
@@ -8,6 +8,7 @@ self.addEventListener("install", (e) =>
           "/",
           "/style.css",
           "/icon.svg",
+          "/apple-touch-icon.png",
           "/app.js",
           "/manifest.webmanifest",
         ]),

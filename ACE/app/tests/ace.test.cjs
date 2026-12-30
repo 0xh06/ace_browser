@@ -2320,3 +2320,57 @@ test("Aurora · Chromium présente les réglages pris en charge", (t) => {
   assert.ok($('#dialog [data-do="passwords"]').hidden);
   assert.ok(!$('#dialog [data-do="aurora"]').hidden);
 });
+
+test("Continuity · partage volontaire et exclusion des sessions privées et invitations", (t) => {
+  const { w, $, messages } = ui(t);
+  w.navigate("https://example.org/");
+  w.act("everywhere");
+  const request = messages.at(-1);
+  assert.equal(request.slot, "links");
+  w.aceReceive({
+    event: "relay",
+    request: request.request,
+    response: {
+      rev: 1,
+      data: [
+        { url: "https://site.example/", title: "Mobile" },
+        { url: "https://other.example/", private: true },
+        { url: "javascript:alert(1)" },
+      ],
+    },
+  });
+  assert.equal($("#handoff").querySelectorAll("button").length, 1);
+  assert.equal(
+    messages.some((m) => m.op === "write"),
+    false,
+  );
+  w.act("everywhere-post");
+  w.aceReceive({
+    event: "relay",
+    request: messages.at(-1).request,
+    response: { rev: 1, data: [] },
+  });
+  assert.equal(messages.at(-1).op, "write");
+  assert.equal(messages.at(-1).data[0].url, "https://example.org/");
+  assert.equal(
+    w.shareable({
+      url: "https://example.org/#" + "a".repeat(43) + "." + "b".repeat(43),
+    }),
+    false,
+  );
+  w.act("private");
+  const n = messages.length;
+  w.act("everywhere");
+  assert.ok(!messages.slice(n).some((m) => m.action === "relay"));
+});
+test("Continuity · vérifie l’origine du compagnon avant la transmission", (t) => {
+  const { w } = ui(t);
+  for (const x of [
+    "https://user:a@site.test",
+    "http://server.test",
+    "https://site.test/path",
+    "https://site.test/#secret",
+  ])
+    assert.equal(w.validRelay(x), false);
+  assert.equal(w.validRelay("https://mobile.example.org"), true);
+});

@@ -8,6 +8,7 @@ const digest = (value) => createHash("sha256").update(value).digest("hex");
 const files = new Map([
   ["/", "text/html"],
   ["/app.js", "text/javascript"],
+  ["/apple-touch-icon.png", "image/png"],
   ["/icon.svg", "image/svg+xml"],
   ["/style.css", "text/css"],
   ["/sw.js", "text/javascript"],
@@ -16,6 +17,7 @@ const files = new Map([
 export function relay(file) {
   const db = new DatabaseSync(file);
   db.exec(`PRAGMA busy_timeout=3000;
+ CREATE TABLE IF NOT EXISTS recovery(device TEXT PRIMARY KEY, digest TEXT UNIQUE NOT NULL);
  CREATE TABLE IF NOT EXISTS devices(id TEXT PRIMARY KEY,secret TEXT UNIQUE,room TEXT,owner INTEGER,created INTEGER,expires INTEGER,name TEXT);
  CREATE TABLE IF NOT EXISTS versions(room TEXT,slot TEXT,rev INTEGER,body TEXT,stamp INTEGER,PRIMARY KEY(room,slot,rev));
  CREATE TABLE IF NOT EXISTS entries(room TEXT,slot TEXT,rev INTEGER,body TEXT,stamp INTEGER,PRIMARY KEY(room,slot));`);
@@ -39,6 +41,27 @@ export function relay(file) {
     const d = db
       .prepare("SELECT * FROM devices WHERE secret=?")
       .get(digest(secret));
+    if (
+      !d &&
+      msg.op === "claim" &&
+      typeof msg.name === "string" &&
+      msg.name.trim()
+    ) {
+      const row = db
+        .prepare(
+          "SELECT devices.id,owner FROM recovery JOIN devices ON devices.id=recovery.device WHERE digest=?",
+        )
+        .get(digest(secret));
+      if (!row) throw 403;
+      const auth = token();
+      db.prepare("DELETE FROM recovery WHERE device=?").run(row.id);
+      db.prepare("UPDATE devices SET secret=?,name=? WHERE id=?").run(
+        digest(auth),
+        msg.name.trim().slice(0, 36),
+        row.id,
+      );
+      return { auth, id: row.id, owner: !!row.owner };
+    }
     if (!d || (d.expires && d.expires < now)) throw 403;
     const { op, slot } = msg;
     if (d.expires) {
@@ -51,6 +74,14 @@ export function relay(file) {
         d.id,
       );
       return { auth, id: d.id, owner: !!d.owner };
+    }
+    if (op === "backup") {
+      const invite = token();
+      db.prepare("INSERT OR REPLACE INTO recovery VALUES(?,?)").run(
+        d.id,
+        digest(invite),
+      );
+      return { invite };
     }
     if (op === "list")
       return {
@@ -81,6 +112,9 @@ export function relay(file) {
       return { invite: issue(d.room, 0) };
     }
     if (op === "revoke" && d.owner && msg.id !== d.id) {
+      db.prepare(
+        "DELETE FROM recovery WHERE device IN (SELECT id FROM devices WHERE room=? AND id=? AND owner=0)",
+      ).run(d.room, msg.id);
       db.prepare("DELETE FROM devices WHERE room=? AND id=? AND owner=0").run(
         d.room,
         msg.id,
@@ -95,7 +129,10 @@ export function relay(file) {
       );
       return { ok: true };
     }
-    if (!["board", "links"].includes(slot) && !/^copy-[0-9a-f]{24}$/.test(slot))
+    if (
+      !["board", "links", "parcel"].includes(slot) &&
+      !/^copy-[0-9a-f]{24}$/.test(slot)
+    )
       throw 400;
     const row = db
       .prepare("SELECT body,rev FROM entries WHERE room=? AND slot=?")

@@ -1,3 +1,4 @@
+const seen = {};
 const $ = (id) => document.getElementById(id);
 const encode = (bytes) => {
   let s = "";
@@ -67,7 +68,12 @@ async function crypt(slot, rev, data, encrypt) {
 }
 function link(url) {
   const u = new URL(url);
-  if (!["https:", "http:"].includes(u.protocol) || u.username || u.password)
+  if (
+    !["https:", "http:"].includes(u.protocol) ||
+    u.username ||
+    u.password ||
+    /^#(?:ace=|[\w-]{43}\.[\w-]{43})/.test(u.hash)
+  )
     throw new Error("Lien web invalide.");
   return u.href;
 }
@@ -83,12 +89,27 @@ function row(x) {
   $("feed").append(el);
 }
 async function read(slot) {
-  const { rev, body } = await api({ op: "read", slot });
+  let record;
+  try {
+    record = await api({ op: "read", slot });
+  } catch (e) {
+    if (navigator.onLine || !["links", "board"].includes(slot)) throw e;
+    record = JSON.parse(localStorage.getItem("ace.cache." + slot) || "null");
+    if (!record) throw e;
+  }
+  const { rev, body } = record;
+  seen[slot] = rev;
+  if (["links", "board"].includes(slot))
+    try {
+      localStorage.setItem("ace.cache." + slot, JSON.stringify(record));
+    } catch {}
+
   return { rev, items: rev ? await crypt(slot, rev, body, false) : [] };
 }
 async function refresh() {
   const n = ++serial;
-  $("post").hidden = view === "copies";
+  $("post").hidden = !["board", "links"].includes(view);
+  $("transfer").hidden = view !== "parcel";
   $("post").elements.entry.placeholder =
     view === "links" ? "https://…" : "Note à partager";
   document
@@ -96,7 +117,45 @@ async function refresh() {
     .forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === view));
   $("feed").replaceChildren();
   $("status").textContent = "Actualisation…";
-  if (view === "copies") {
+  if (view === "devices") {
+    const list = await api({ op: "list" });
+    if (n !== serial) return;
+    for (const d of list.devices) {
+      row({ text: d.name + (d.id === list.id ? " · ici" : "") });
+      if (list.owner && d.id !== list.id)
+        action("Révoquer " + d.name, async () => {
+          if (!confirm("Retirer cet appareil et ses copies ?")) return;
+          await api({ op: "revoke", id: d.id });
+          await refresh();
+        });
+    }
+    if (list.owner) action("Inviter un appareil", () => issue("invite"));
+    action("Créer un lien de récupération", () => issue("backup"));
+  } else if (view === "parcel") {
+    const { items } = await read(view);
+    if (n !== serial) return;
+    if (items?.kind === "text") {
+      row({ text: items.text });
+      action("Copier le texte", async () => {
+        await navigator.clipboard.writeText(items.text);
+        $("status").textContent = "Copié";
+      });
+    } else if (items?.kind === "file" && typeof items.data === "string") {
+      row({ text: items.name });
+      action("Enregistrer le fichier", async () => {
+        const file = new File([decode(items.data)], fileName(items.name), {
+          type: "application/octet-stream",
+        });
+        if (navigator.canShare?.({ files: [file] }))
+          return navigator.share({ files: [file] });
+        const a = document.createElement("a");
+        a.download = file.name;
+        a.href = URL.createObjectURL(file);
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      });
+    }
+  } else if (view === "copies") {
     const data = await api({ op: "list" });
     for (const e of data.entries.filter((e) => e.slot.startsWith("copy-"))) {
       const { items } = await read(e.slot);
@@ -117,7 +176,9 @@ async function refresh() {
   }
   if (n === serial)
     $("status").textContent = $("feed").childElementCount
-      ? "À jour"
+      ? navigator.onLine
+        ? "À jour"
+        : "Hors connexion · dernière copie"
       : "Rien à afficher pour le moment.";
 }
 const run = (fn) =>
@@ -135,6 +196,7 @@ $("pair").onsubmit = (e) => {
       throw new Error("Invitation incorrecte.");
     const [code, key] = u.hash.slice(1).split("."),
       data = await api({ op: "claim", name: f.name.value }, code);
+    clearCache();
     localStorage.setItem("ace.pair", JSON.stringify({ auth: data.auth, key }));
     location.reload();
   });
@@ -173,6 +235,7 @@ $("post").onsubmit = (e) => {
   });
 };
 $("logout").onclick = () => {
+  clearCache();
   localStorage.removeItem("ace.pair");
   location.reload();
 };
@@ -183,15 +246,122 @@ for (const btn of document.querySelectorAll("nav button"))
     $("post").elements.entry.value = "";
     run(refresh);
   };
-if (!account || hash) {
+if (!account || (hash && !hash.startsWith("#ace="))) {
   $("pair").hidden = false;
-  $("pair").elements.invite.value = hash ? location.origin + "/" + hash : "";
+  $("pair").elements.invite.value =
+    hash && !hash.startsWith("#ace=") ? location.origin + "/" + hash : "";
 } else {
   $("desk").hidden = false;
+  if (hash.startsWith("#ace="))
+    run(async () => {
+      const [encoded, time] = decodeURIComponent(hash.slice(5)).split(".");
+      const u = new URL(link(new TextDecoder().decode(decode(encoded))));
+      if (/^[1-9][0-9]{0,6}$/.test(time)) {
+        if (
+          [
+            "youtube.com",
+            "www.youtube.com",
+            "m.youtube.com",
+            "youtu.be",
+          ].includes(u.hostname)
+        )
+          u.searchParams.set("t", time + "s");
+        else if (!u.hash || u.hash.startsWith("#t=")) u.hash = "t=" + time;
+      }
+      $("post").elements.entry.value = u.href;
+      $("post").elements.entry.focus();
+    });
   $("logout").hidden = false;
   run(refresh);
   setInterval(() => {
-    if (view === "board" && !document.hidden) run(refresh);
-  }, 12000);
+    if (
+      ["links", "board", "parcel"].includes(view) &&
+      !document.hidden &&
+      navigator.onLine
+    )
+      run(async () => {
+        const slot = view,
+          n = serial;
+        const data = await api({ op: "list" });
+        const rev = data.entries.find((e) => e.slot === slot)?.rev || 0;
+        if (n === serial && rev !== seen[slot]) await refresh();
+      });
+  }, 5000);
 }
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
+
+function action(label, fn) {
+  const button = document.createElement("button");
+  button.textContent = label;
+  button.onclick = () => run(fn);
+  $("feed").append(button);
+}
+function clearCache() {
+  for (const slot of ["links", "board"])
+    localStorage.removeItem("ace.cache." + slot);
+}
+async function issue(op) {
+  if (
+    op === "backup" &&
+    !confirm(
+      "Remplacer le lien de récupération ? Conserve le nouveau hors ligne. Il donne accès à ce compte et remplace l’appareil au premier usage.",
+    )
+  )
+    return;
+  const { invite } = await api({ op });
+  if (view !== "devices") return;
+  const area = document.createElement("textarea");
+  area.readOnly = true;
+  area.value = location.origin + "/#" + invite + "." + account.key;
+  $("feed").replaceChildren();
+  row({
+    text:
+      op === "backup"
+        ? "Lien secret à usage unique. Garde-le hors ligne."
+        : "Invitation valable dix minutes.",
+  });
+  $("feed").append(area);
+  area.select();
+}
+function fileName(name) {
+  return (
+    String(name)
+      .replace(/[\\/:*?"<>|\u0000-\u001f\u202a-\u202e]/g, "_")
+      .slice(-120) || "ACE.bin"
+  );
+}
+async function transfer(item) {
+  const slot = "parcel";
+  const { rev } = await api({ op: "read", slot });
+  await api({
+    op: "write",
+    slot,
+    rev,
+    body: await crypt(slot, rev + 1, item, true),
+  });
+  await refresh();
+}
+$("snippet").onsubmit = (e) => {
+  e.preventDefault();
+  const input = e.target.elements.text;
+  const text = input.value;
+  if (text.trim())
+    run(async () => {
+      await transfer({ kind: "text", text });
+      input.value = "";
+    });
+};
+$("file").onchange = (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  run(async () => {
+    if (file.size > 2097152) throw Error("Limite de 2 Mio par fichier.");
+    if (!confirm("Envoyer " + file.name + " à tout le groupe ?")) return;
+    await transfer({
+      kind: "file",
+      name: fileName(file.name),
+      data: encode(new Uint8Array(await file.arrayBuffer())),
+    });
+  });
+};

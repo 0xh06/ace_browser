@@ -1,5 +1,5 @@
 ---
-import { locale, version, installer, portable } from '../data/siteContent';
+import { locale, version, installer, portable, repo } from '../data/siteContent';
 import Icon from './Icon.astro';
 import LogoMark from './LogoMark.astro';
 const { lang } = Astro.props;
@@ -43,6 +43,19 @@ const size = (bytes: number) =>
         </a>
       </section>
     </div>
+    <section class="devices" id="devices">
+      <header><span>ACE　/　EVERYWHERE</span><h2>{t('Sur vos autres appareils', 'On your other devices')}</h2></header>
+      {[
+        ['iPhone · iPad', t('iOS et iPadOS 17 ou plus. Projet Xcode et application pour simulateur. Une signature Apple est nécessaire sur appareil physique.', 'iOS and iPadOS 17 or later. Xcode project and simulator app. Physical devices require Apple signing.'), 'Apple', 'Xcode'],
+        ['Android', t('Android 11 ou plus. APK de développement à tester sur téléphone et tablette.', 'Android 11 or later. Development APK for phones and tablets.'), 'Android', 'APK'],
+        ['Mac · Linux', t('Chromium expérimental pour Mac Apple Silicon et Intel et Linux x64. Les archives Mac ne sont pas notariées.', 'Experimental Chromium builds for Apple Silicon and Intel Macs and Linux x64. Mac archives are not notarized.'), 'Desktop','ZIP']
+      ].map(([name,info,platform,format])=>
+        <a href={repo+(platform==='Apple'?'/tree/master/ACE-Mobile/Apple':platform==='Android'?'/actions/workflows/mobile.yml':'/actions/workflows/aurora.yml')}>
+          <strong>{name}</strong><span>{info}</span><b>{format} ↗</b>
+        </a>)}
+      <p>{t('Versions de test sur GitHub. Connectez-vous et ouvrez une exécution réussie pour télécharger ses fichiers. Le compagnon web fonctionne avec votre propre relais HTTPS.', 'Test builds on GitHub. Sign in and open a successful run to download artifacts. The web companion uses your own HTTPS relay.')}</p>
+      <a class="mobile-doc" href={repo+'/tree/master/ACE-Mobile'}>{t('Guide mobile et simulateur Apple', 'Mobile guide and Apple simulator')} ↗</a>
+    </section>
     <div class="notice">
       <p>{t('Les éditions Chromium pour Linux et macOS restent expérimentales. Cette page distribue l’édition Windows avec WebView2.', 'Chromium editions for Linux and macOS are experimental. This page distributes the Windows edition with WebView2.')}</p>
       <p>
@@ -75,8 +88,25 @@ const size = (bytes: number) =>
       <summary>{t('Anciennes versions pour Windows x64', 'Previous Windows x64 releases')}</summary>
       <p>{t('Ces archives ne reçoivent plus de correctifs. Privilégiez la dernière version.', 'These archives no longer receive fixes. Use the latest version when possible.')}</p>
       <div>
-        {['3.0.0', '2.0.0', '1.3.0', '1.1.0', '1.0.0'].map(v => <a href={'/downloads/ACE-' + v + '-x64.msi'} download>ACE {v} · MSI</a>)}
+        {['4.0.0', '3.0.0', '2.0.0', '1.3.0', '1.1.0', '1.0.0'].map(v => <a href={'/downloads/ACE-' + v + '-x64.msi'} download>ACE {v} · MSI</a>)}
       </div>
     </details>
   </div>
 </div>
+
+<style>
+  .devices {background:#11243b;color:#f8fcff;border-radius:24px;padding:clamp(22px,4vw,40px);text-align:start;margin-block:24px}
+  .devices header {position:static;display:block;padding:0;margin-bottom:1.2rem;background:transparent;height:auto}
+  .devices header span {font-size:.69rem;letter-spacing:.16em;color:#ffab91;font-weight:750}
+  .devices h2 {font-size:clamp(1.65rem,4vw,2.45rem);letter-spacing:-.045em;margin:8px 0;color:inherit}
+  .devices a:not(.mobile-doc){display:grid;grid-template-columns:1fr 2.15fr auto;align-items:center;gap:1.3rem;border-top:1px solid #ffffff32;padding-block:1.45rem;color:inherit;text-decoration:none}
+  .devices strong {font-size:1.19rem}
+  .devices b,.devices .mobile-doc {color:#ffab91;font-weight:650}
+  .devices a:hover b,.devices a:focus-visible b{text-decoration:underline}
+  .devices a span,.devices p {font-size:.94rem;line-height:1.5;color:#d4dfeb}
+  .devices p{border-top:1px solid #ffffff32;padding-top:1.4rem;margin:0 0 .7rem}
+  @media(max-width:650px){
+    .devices a:not(.mobile-doc){grid-template-columns:1fr auto;gap:.7rem}
+    .devices a span{grid-area:2/1/3/-1}
+  }
+</style>

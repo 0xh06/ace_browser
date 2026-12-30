@@ -10,8 +10,8 @@ const faq = [
   [
     t('Sur quels appareils utiliser ACE ?', 'Where can I use ACE?'),
     t(
-      'ACE fonctionne sous Windows 10 et 11 sur les ordinateurs x64. Il utilise le moteur Microsoft Edge WebView2. L’interface est en français, avec des traductions partielles en anglais et en arabe.',
-      'ACE runs on Windows 10 and 11 on x64 computers. It uses Microsoft Edge WebView2. The interface is in French, with partial English and Arabic translations.',
+      'La version principale fonctionne sous Windows 10 et 11 x64. Les versions iPhone, iPad, Android, Mac et Linux sont expérimentales. Il utilise le moteur Microsoft Edge WebView2. L’interface est en français, avec des traductions partielles en anglais et en arabe.',
+      'The primary version runs on Windows 10 and 11 x64. Builds for iPhone, iPad, Android, Mac and Linux are experimental. It uses Microsoft Edge WebView2. The interface is in French, with partial English and Arabic translations.',
     ),
   ],
   [
@@ -45,11 +45,11 @@ const faq = [
       <i></i>ACE {version}
       <Icon name="arrow" size={15} />
     </a>
-    <h1>{t('Chaque espace à sa place', 'A place for every space')}<span>.</span></h1>
+    <h1>{t('D’un écran à l’autre', 'From screen to screen')}<span>.</span></h1>
     <p>
       {t(
-        'Avec Aurora, regroupez les onglets par activité, choisissez votre écran et retrouvez vos pages côte à côte en revenant dans un espace.',
-        'With Aurora, group tabs by activity, choose a display and return to each space with your pages side by side.',
+        'Commencez une lecture sur votre téléphone et retrouvez-la sur votre ordinateur avec ACE Continuity et votre relais ACE Cloud.',
+        'Start reading on your phone and pick up on your computer with ACE Continuity and your ACE Cloud relay.',
       )}
     </p>
     <div class="actions">
@@ -66,7 +66,7 @@ const faq = [
       </a>
     </div>
     <a class="format" href={path('download')}>
-      {t('Windows 10 et 11', 'Windows 10 and 11')} · x64 · {t('Autres options', 'More options')}{' '}
+      {t('Essais pour iPhone, iPad, Android, Mac et Linux', 'Test builds for iPhone, iPad, Android, Mac and Linux')}{' '}
       <Icon name="arrow" size={13} />
     </a>
   </div>

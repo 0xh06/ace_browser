@@ -129,8 +129,8 @@ fn run(path: &Path, msg: &Value) -> Result<Value> {
     }
     let a: Account = serde_json::from_slice(&windows_key(&fs::read(path)?, false)?)?;
     match op {
-        "invite" => {
-            let invitation = a.post(json!({"op":"invite"}))?;
+        "invite" | "backup" => {
+            let invitation = a.post(json!({"op":op}))?;
             let token = invitation["invite"]
                 .as_str()
                 .filter(|x| B64.decode(x).is_ok_and(|k| k.len() == 32))
@@ -148,6 +148,55 @@ fn run(path: &Path, msg: &Value) -> Result<Value> {
             Ok(v)
         }
         "revoke" => a.post(json!({"op":"revoke","id":msg["device"]})),
+        "send-file" | "save-file" => {
+            let rev = msg["rev"]
+                .as_u64()
+                .filter(|v| *v < 9_007_199_254_740_991)
+                .ok_or("Version invalide")?;
+            if op == "send-file" {
+                let Some(file) = rfd::FileDialog::new()
+                    .set_title("Envoyer au groupe ACE")
+                    .pick_file()
+                else {
+                    return Ok(json!({"cancelled":true}));
+                };
+                let mut bytes = Vec::new();
+                fs::File::open(&file)?
+                    .take(2_097_153)
+                    .read_to_end(&mut bytes)?;
+                if bytes.len() > 2_097_152 {
+                    return Err("Fichier trop grand".into());
+                }
+                let name = file
+                    .file_name()
+                    .and_then(|v| v.to_str())
+                    .unwrap_or("ACE.bin");
+                let data = json!({"kind":"file","name":name,"data":B64.encode(bytes)});
+                let body = a.seal("parcel", rev + 1, &data)?;
+                a.post(json!({"op":"write","slot":"parcel","rev":rev,"body":body}))
+            } else {
+                let row = a.post(json!({"op":"read","slot":"parcel"}))?;
+                if row["rev"] != rev {
+                    return Err("Conflit de version".into());
+                }
+                let data = a.open("parcel", rev, row["body"].as_str().ok_or("Fichier absent")?)?;
+                if data["kind"] != "file" {
+                    return Err("Fichier absent".into());
+                }
+                let bytes = B64.decode(data["data"].as_str().ok_or("Fichier absent")?)?;
+                if bytes.len() > 2_097_152 {
+                    return Err("Fichier trop grand".into());
+                }
+                // Never let a remote filename choose a path or executable extension.
+                if let Some(file) = rfd::FileDialog::new()
+                    .set_file_name("ACE-recu.bin")
+                    .save_file()
+                {
+                    fs::write(file, bytes)?;
+                }
+                Ok(json!({"ok":true}))
+            }
+        }
         "read" | "write" => {
             let slot = msg["slot"].as_str().ok_or("Adresse invalide")?;
             if op == "read" {
@@ -182,6 +231,7 @@ pub fn relay(msg: Value, p: Proxy) {
                     "Conflit de version" =>
                         "Une autre modification est arrivée. Actualise avant de réessayer.",
                     "Accès refusé" => "Invitation expirée ou accès révoqué.",
+                    "Fichier trop grand" => "Fichier limité à 2 Mio.",
                     "Données trop volumineuses" => "Copie limitée à 4 Mo.",
                     _ => "Connexion impossible. Vérifie le relais et l’invitation.",
                 })

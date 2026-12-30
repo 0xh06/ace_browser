@@ -80,3 +80,75 @@ nav {
 nav button {
   flex: 1;
 }
+
+header {
+  padding-top: max(16px, env(safe-area-inset-top));
+}
+main {
+  padding-bottom: calc(44px + env(safe-area-inset-bottom));
+}
+.kicker {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #a73c26;
+  margin: 12px 0;
+}
+h1 {
+  margin-top: 0;
+}
+nav {
+  gap: 5px;
+  background: #dce6ef;
+  padding: 5px;
+  border-radius: 18px;
+}
+nav button {
+  background: transparent;
+  color: #10253c;
+  padding: 11px 9px;
+  font-size: 0.91rem;
+}
+#feed button {
+  margin: 6px 5px 8px 0;
+}
+#feed textarea {
+  width: 100%;
+  min-height: 115px;
+  font: 15px/1.5 monospace;
+}
+input {
+  min-width: min(170px, 100%);
+  max-width: 100%;
+  font-size: 16px;
+}
+#transfer label {
+  display: grid;
+  gap: 8px;
+}
+#transfer input {
+  background: white;
+}
+#feed article,
+#feed a {
+  border-inline-start: 4px solid #ec7358;
+}
+@media (min-width: 820px) {
+  main {
+    max-width: 1000px;
+  }
+  #feed {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+    align-items: center;
+  }
+  #feed > * {
+    margin: 0;
+    min-width: 0;
+  }
+  #feed h2 {
+    grid-column: 1/-1;
+  }
+}

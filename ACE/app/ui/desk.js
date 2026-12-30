@@ -358,7 +358,7 @@ function setLook(k) {
 function prefsHTML() {
   const template = document.createElement("template");
   template.innerHTML =
-    "<h2>ACE 4.0</h2>" +
+    "<h2>ACE 5.0 · Everywhere</h2>" +
     setting("Langue", "language", {
       fr: "Français",
       en: "English",

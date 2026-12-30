@@ -61,9 +61,13 @@ for (const lang of ['fr', 'en']) {
 test('Aurora and Infinity keep separate release notes and installers', () => {
   for (const prefix of ['', 'en']) {
     const notes = read(prefix, 'release-notes', 'index.html');
+    assert.match(notes, /ACE 5\.0\.0 · Everywhere/);
     assert.match(notes, /ACE 4\.0\.0 · Aurora/);
     assert.match(notes, /ACE 3\.0\.0 · Infinity/);
     const downloads = read(prefix, 'download', 'index.html');
+    assert.match(downloads, /ACE-5\.0\.0-x64\.msi/);
+    for(const name of ['iPhone','iPad','Android','Apple Silicon','mobile.yml','aurora.yml'])
+      assert.ok(downloads.includes(name));
     assert.match(downloads, /ACE-4\.0\.0-x64\.msi/);
     assert.match(downloads, /ACE-3\.0\.0-x64\.msi/);
   }

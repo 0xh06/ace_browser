@@ -52,7 +52,22 @@ test("Liaison, échanges, versions concurrentes et révocation", async (t) => {
   await call(owner.auth, { op: "read", slot, version: 1 }, 404);
   const other = await call(create().split(".")[0], claim);
   assert.equal((await call(other.auth, { op: "read", slot: "board" })).rev, 0);
-  await call(owner.auth, { op: "revoke", id: phone.id });
+  await call(phone.auth, { ...w, slot: "parcel" });
+  assert.equal(
+    (await call(owner.auth, { op: "read", slot: "parcel" })).body,
+    w.body,
+  );
+  const previous = await call(owner.auth, { op: "backup" });
+  const backup = await call(owner.auth, { op: "backup" });
+  await call(previous.invite, claim, 403);
+  const recovered = await call(backup.invite, claim);
+  assert.equal(recovered.id, owner.id);
+  assert.equal(recovered.owner, true);
+  await call(backup.invite, claim, 403);
+  await call(owner.auth, { op: "list" }, 403);
+  const phoneBackup = await call(phone.auth, { op: "backup" });
+  await call(recovered.auth, { op: "revoke", id: phone.id });
+  await call(phoneBackup.invite, claim, 403);
   await call(phone.auth, { op: "list" }, 403);
 });
 test(

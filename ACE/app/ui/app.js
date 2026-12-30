@@ -634,7 +634,12 @@ function home(t) {
     '"><button title="Ouvrir">' +
     icon("forward") +
     '</button></form><div class="search-tools">' +
-    (!t.private ? infinityHome() : "") +
+    (!t.private
+      ? '<button data-do="everywhere">' +
+        icon("sync") +
+        "Continuity</button>" +
+        infinityHome()
+      : "") +
     '<button data-do="search">' +
     icon("search") +
     'ACE Search</button><button data-do="engines">' +
@@ -1021,6 +1026,7 @@ function act(a, v = "") {
     other = byId(v),
     i = Number(v);
   if (
+    everywhereAction(a, v) ||
     auroraAction(a, v) ||
     infinityAction(a, v) ||
     orbitAction(a, v) ||
@@ -1973,6 +1979,7 @@ window.aceReceive = (m) => {
       t.url = m.url;
       t.loading = false;
       remember(s, t);
+      scheduleContinuity(t);
       applyLinkPolicy(t);
       if (s.notes.some((n) => n.url === t.url && n.quote)) sendMarks(t);
       if (t === active() && s.siteTheme) appearance();
