@@ -1,0 +1,76 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const { JSDOM, VirtualConsole } = require("jsdom");
+const { once } = require("node:events");
+const path = require("node:path");
+const asset = (name) =>
+  readFileSync(
+    path.resolve(__dirname, "../../../ACE-Cloud/public", name),
+    "utf8",
+  );
+test("Deux compagnons envoient des notes chiffrées sur le relais local", async (t) => {
+  const { relay } = await import("../../../ACE-Cloud/server.mjs");
+  const { server, create } = relay(":memory:");
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => server.close());
+  const url = "http://127.0.0.1:" + server.address().port;
+  async function waitUntil(w, check) {
+    for (let i = 0; i < 100; i++) {
+      if (check()) return;
+      await new Promise((r) => setTimeout(r, 20));
+    }
+    throw Error(w.document.querySelector("#status").textContent);
+  }
+  function launch(pair = "", record = "") {
+    const dom = new JSDOM(asset("index.html"), {
+      url: url + "/" + pair,
+      runScripts: "outside-only",
+      virtualConsole: new VirtualConsole(),
+    });
+    const w = dom.window;
+    t.after(() => w.close());
+    Object.defineProperty(w, "crypto", { value: crypto });
+    w.TextEncoder = TextEncoder;
+    w.TextDecoder = TextDecoder;
+    w.fetch = (route, options) => fetch(url + route, options);
+    if (record) w.localStorage.setItem("ace.pair", record);
+    w.eval(asset("app.js"));
+    return w;
+  }
+  async function pair(code) {
+    const w = launch("#" + code);
+    const form = w.document.querySelector("#pair");
+    form.elements.name.value = "Test mobile";
+    form.requestSubmit();
+    await waitUntil(w, () => w.localStorage.getItem("ace.pair"));
+    const connected = launch("", w.localStorage.getItem("ace.pair"));
+    await waitUntil(connected, () =>
+      connected.document
+        .querySelector("#status")
+        .textContent.startsWith("Rien"),
+    );
+    return connected;
+  }
+  const owner = await pair(create());
+  const { auth, key } = JSON.parse(owner.localStorage.getItem("ace.pair"));
+  const result = await fetch(url + "/api", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + auth },
+    body: JSON.stringify({ op: "invite" }),
+  });
+  const phone = await pair((await result.json()).invite + "." + key);
+  phone.document.querySelector('[data-view="board"]').click();
+  const form = phone.document.querySelector("#post");
+  form.elements.entry.value = "Lecture <b>demain</b>";
+  form.requestSubmit();
+  await waitUntil(phone, () => phone.document.querySelector("#feed article"));
+  owner.document.querySelector('[data-view="board"]').click();
+  await waitUntil(owner, () => owner.document.querySelector("#feed article"));
+  assert.equal(
+    owner.document.querySelector("#feed article").textContent,
+    "Lecture <b>demain</b>",
+  );
+  assert.equal(owner.document.querySelector("#feed b"), null);
+});

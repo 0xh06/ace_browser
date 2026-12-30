@@ -11,6 +11,7 @@ pub(super) struct Desktop {
     pub open: BTreeMap<u64, Browser>,
     pub locked: bool,
     cleaning: bool,
+    verifying: Option<(u64, bool)>,
     session: crate::profiles::Session,
     db: Database,
     state: Windows,
@@ -43,10 +44,13 @@ impl Desktop {
             )),
             transfers: Default::default(),
         };
+        let gated = store::root()?.join("hello.lock").try_exists()?;
+        initial["gate"] = json!(gated);
         let state = Windows::load(state);
         Ok(Self {
             next: state.count() + 1,
-            locked: false,
+            locked: gated,
+            verifying: None,
             cleaning: false,
             session,
             db,
@@ -193,6 +197,10 @@ impl Desktop {
         if !self.open.contains_key(&id) {
             return;
         }
+        if self.locked && !self.open[&id].ready {
+            self.exit_clean(flow);
+            return;
+        }
         self.check_monitors();
         if !all && self.open.len() > 1 {
             let mut next = self.state.clone();
@@ -308,6 +316,13 @@ impl Desktop {
             return Ok(());
         }
         let action = msg["action"].as_str().unwrap_or_default();
+        if self.locked && action == "ready" {
+            send(
+                &self.open[&id].shell,
+                &json!({"event":"lock","locked":true}),
+            );
+            return Ok(());
+        }
         if self.cleaning
             || self.locked && !matches!(action, "unlock" | "quit" | "quit-all" | "minimize")
         {
@@ -329,7 +344,10 @@ impl Desktop {
                 }
                 self.broadcast(&json!({"event":"lock","locked":true}));
             }
-            "unlock" if self.locked => {
+            "unlock" | "profile-gate"
+                if self.verifying.is_none() && (action == "profile-gate" || self.locked) =>
+            {
+                self.verifying = Some((id, action == "profile-gate"));
                 let b = &self.open[&id];
                 if crate::services::unlock(
                     ::windows::Win32::Foundation::HWND(b.window.hwnd() as _),
@@ -337,6 +355,7 @@ impl Desktop {
                 )
                 .is_err()
                 {
+                    self.verifying = None;
                     self.error(id, "Windows Hello indisponible")
                 }
             }
@@ -369,6 +388,7 @@ impl Desktop {
                         }
                         let dest = self.create_from(id, target)?;
                         self.open.get_mut(&dest).unwrap().initial["savedTabs"] = group.clone();
+                        self.open.get_mut(&dest).unwrap().initial["after"] = msg["after"].clone();
                         self.open.get_mut(&dest).unwrap().initial["project"] =
                             msg["project"].clone();
                     }
@@ -507,11 +527,26 @@ impl Desktop {
                 }
             }
             Event::Notify(v) if v["event"] == "hello" => {
-                if v["ok"] == true && self.locked {
-                    self.locked = false;
-                    self.broadcast(&json!({"event":"lock","locked":false}));
-                } else {
+                let Some((source, gate)) = self.verifying.take() else {
+                    return Ok(());
+                };
+                if source != id || v["ok"] != true {
                     self.error(id, "Vérification annulée ou indisponible.")
+                } else if gate && !self.locked {
+                    let path = store::root()?.join("hello.lock");
+                    let enabled = !path.try_exists()?;
+                    if enabled {
+                        std::fs::write(&path, b"ACE Hello")?
+                    } else {
+                        std::fs::remove_file(path)?
+                    }
+                    self.initial["gate"] = json!(enabled);
+                    self.broadcast(&json!({"event":"profile-gate","enabled":enabled}));
+                } else if !gate && self.locked {
+                    self.locked = false;
+                    for b in self.open.values() {
+                        send(&b.shell, &json!({"event":"lock","locked":false}));
+                    }
                 }
             }
             Event::Notify(v) if v["event"] == "purged" && v["exit"] == true && self.cleaning => {

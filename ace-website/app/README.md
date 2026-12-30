@@ -1,6 +1,6 @@
 # Site d’ACE
 
-Le site statique utilise Astro. Les huit pages françaises sont à la racine et leurs versions anglaises sous `/en/`.
+Le site statique utilise Astro. Les onze pages françaises sont à la racine et leurs versions anglaises sous `/en/`.
 
 ## Développement
 

@@ -147,6 +147,7 @@ impl Windows {
     }
     pub fn clear_visits(&mut self, db: &Database) -> Result<()> {
         self.shared["history"] = json!([]);
+        self.shared["shieldWeek"] = json!([]);
         self.shared["siteIcons"] = json!({});
         for window in self.panes.values_mut() {
             window["timeline"] = json!([]);

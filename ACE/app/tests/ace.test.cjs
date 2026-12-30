@@ -36,6 +36,10 @@ function ui(
     .replace("/*SEARCH*/", () => read("ui/search.js"))
     .replace("/*PRODUCTIVITY*/", () => read("ui/productivity.js"))
     .replace("/*CLEAN*/", () => read("ui/clean.js"))
+    .replace("/*INFINITY*/", () => read("ui/infinity.js"))
+    .replace("/*ORBIT*/", () => read("ui/orbit.js"))
+    .replace("/*RELAY*/", () => read("ui/relay.js"))
+    .replace("/*INFINITY-CSS*/", () => read("ui/infinity.css"))
     .replace("/*DESK*/", () => read("ui/desk.js"))
     .replace("/*SERVICES*/", () => read("ui/services.js"))
     .replace("/*LANGUAGES*/", () => read("ui/languages.js"))
@@ -2064,4 +2068,170 @@ test("La bibliothèque attend la confirmation de l’installation", (t) => {
     messages.findLast((m) => m.action === "add-extension").builtin,
     "reading",
   );
+});
+
+test("Infinity déplace le point de vue, zoome et rend le Markdown sans interpréter les balises", (t) => {
+  const { w, $ } = ui(t);
+  w.act("desk-board");
+  w.act("desk-note");
+  const note = $(".card2 textarea");
+  note.value = "# Étape\n**A** <img src=x>";
+  note.dispatchEvent(new w.Event("input", { bubbles: true }));
+  $("[data-do=inf-card]").click();
+  assert.equal($(".mdtext h3").textContent, "Étape");
+  assert.equal($(".mdtext strong").textContent, "A");
+  assert.equal($(".mdtext img"), null);
+  w.act("inf-more");
+  assert.equal(w.eval("camera.z"), 1.25);
+  w.act("inf-center");
+  assert.equal(w.eval("camera.z"), 1);
+});
+test("Agenda persiste les rappels et ne les révèle pas en privé", (t) => {
+  const { w, $, last } = ui(t);
+  w.act("inf-plan");
+  $("#new-task input").value = "Train";
+  $("#new-task").requestSubmit();
+  assert.equal(last().tasks[0].text, "Train");
+  $("[data-do=inf-done]").click();
+  assert.ok(last().tasks[0].done);
+  w.act("cancel");
+  w.add(true);
+  w.act("inf-plan");
+  assert.equal($("#new-task"), null);
+});
+test("Memory exclut l’historique par défaut et refuse les captures d’une page qui a changé", (t) => {
+  const { w, $, messages } = ui(t, {
+    history: [
+      {
+        url: "https://example.org",
+        title: "Ancienne adresse",
+        time: Date.now() / 1000,
+      },
+    ],
+  });
+  assert.ok(!w.memoryRows("ancienne").includes("Ancienne adresse"));
+  w.navigate("https://example.com/");
+  w.act("inf-archive");
+  const m = messages.findLast((x) => x.action === "archive");
+  w.aceReceive({
+    ...m,
+    event: "archive",
+    url: "https://example.org/",
+    text: "À ignorer",
+  });
+  assert.equal(w.eval("s.library.length"), 0);
+  w.aceReceive({ ...m, event: "archive", text: "Bonjour hors ligne" });
+  w.act("inf-memory");
+  $("#recall").value = "bonjour";
+  $("#recall").dispatchEvent(new w.Event("input", { bubbles: true }));
+  $("[data-do=inf-read]").click();
+  assert.match($(".mdtext").textContent, /Bonjour hors ligne/);
+});
+test("Agent attend l’accord et abandonne un plan si l’adresse a changé", (t) => {
+  const { w, $, messages } = ui(t);
+  w.navigate("https://example.org/");
+  w.agentProposal("Enregistre ma fenêtre et vide le cache");
+  assert.ok($("[data-do=orb-confirm]"));
+  assert.equal(w.eval("s.projects.length"), 0);
+  w.navigate("https://example.net/");
+  w.act("orb-confirm");
+  assert.equal(w.eval("s.projects.length"), 0);
+  w.agentProposal("Enregistre ma fenêtre et vide le cache");
+  $("[data-do=orb-confirm]").click();
+  assert.equal(w.eval("s.projects.length"), 1);
+  assert.equal(messages.filter((x) => x.action === "empty-cache").length, 1);
+});
+test("Automations retire les pages privées et valide la routine avant restauration", (t) => {
+  const { w, $, messages } = ui(t);
+  w.add(true, "https://private.example");
+  w.add(false, "https://public.example");
+  w.act("inf-routines");
+  $("#new-routine input").value = "Matin";
+  $("#new-routine").requestSubmit();
+  $("[data-do=inf-run]").click();
+  assert.equal(messages.filter((x) => x.action === "restore-group").length, 0);
+  $("[data-do=inf-confirm]").click();
+  assert.equal(messages.at(-1).groups[0].length, 1);
+});
+test("Live ne partage ni les pièces jointes ni les adresses contenant des identifiants", (t) => {
+  const { w, messages } = ui(t);
+  const card = {
+    kind: "url",
+    text: "Test",
+    id: "a",
+    x: 2,
+    y: 3,
+    url: "https://site.test/",
+  };
+  const cards = w.liveCards([
+    card,
+    { ...card, url: "https://a:b@site.test/" },
+    { ...card, kind: "pdf" },
+    { ...card, kind: "image" },
+  ]);
+  assert.equal(cards.length, 1);
+  w.add(true);
+  w.act("relay-live");
+  assert.ok(!messages.some((x) => x.action === "relay"));
+});
+test("Distinction entre la publication volontaire et la fusion dans ACE Cloud", (t) => {
+  const { w, $, messages } = ui(t);
+  w.act("relay-cloud");
+  const req = messages.at(-1);
+  assert.equal(req.op, "list");
+  w.aceReceive({
+    event: "relay",
+    request: req.request,
+    response: { id: "a", devices: [], entries: [], owner: true },
+  });
+  assert.ok($("[data-do=relay-invite]"));
+  assert.ok(!messages.some((x) => x.op === "write"));
+});
+test("Le verrou au démarrage nécessite une vérification native", (t) => {
+  const { w, $, messages } = ui(t);
+  w.act("orb-gate");
+  assert.equal(w.eval("profileGate"), false);
+  $("[data-do=orb-authorize]").click();
+  assert.equal(messages.at(-1).action, "profile-gate");
+  assert.equal(w.eval("profileGate"), false);
+  w.aceReceive({ event: "profile-gate", enabled: true });
+  assert.equal(w.eval("profileGate"), true);
+});
+test("Le budget d’onglets protège les pages visibles et la lecture audio", (t) => {
+  const { w, messages } = ui(t, { maxAwake: 1 });
+  for (let i = 0; i < 4; i++) w.add(false, "https://example.org/" + i);
+  w.eval(
+    "s.tabs.forEach(t=>{t.used=1;t.loading=false});s.tabs[1].playing=true",
+  );
+  w.enforceLimit();
+  const ids = messages.filter((m) => m.action === "sleep").map((m) => m.id);
+  assert.ok(ids.length > 0);
+  assert.ok(!ids.includes(w.eval("s.tabs[1].id")));
+  assert.ok(!ids.includes(w.eval("s.active")));
+});
+
+test("La barre conserve les nœuds non modifiés et réagit au regroupement", (t) => {
+  const { w, $ } = ui(t);
+  w.add(false, "https://a.example");
+  w.add(false, "https://b.example");
+  const first = $(".tab"),
+    id = first.dataset.id;
+  w.eval("active().title='Mis à jour';strip()");
+  assert.equal($(".tab"), first);
+  assert.equal($(".tab.active span").textContent, "Mis à jour");
+  w.eval("active().group='Documentation';strip()");
+  assert.ok(
+    [...w.document.querySelectorAll(".label")].some(
+      (e) => e.textContent === "Documentation",
+    ),
+  );
+  assert.equal($(".tab").dataset.id, id);
+});
+test("L’exemple Infinity se crée sur un tableau vide et préserve ensuite les cartes", (t) => {
+  const { w, $, last } = ui(t);
+  w.act("desk-board");
+  $("[data-do=inf-example]").click();
+  assert.equal(last().board.length, 3);
+  w.act("inf-example");
+  assert.equal(last().board.length, 3);
 });

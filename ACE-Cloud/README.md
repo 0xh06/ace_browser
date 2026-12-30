@@ -1,0 +1,53 @@
+# ACE Cloud et compagnon web 3.0.0
+
+Ce relais facultatif permet de relier plusieurs installations d’ACE et des compagnons web dans un même groupe. Il utilise Node.js 24 et SQLite. Il fonctionne indépendamment du site Astro. Aucun serveur public et aucun compte préconfiguré ne sont fournis.
+
+## Essai sur un seul PC
+
+Depuis ce dossier dans PowerShell, lance le relais au premier plan.
+
+```powershell
+node server.mjs
+```
+
+Dans un second terminal, toujours depuis ce dossier, crée un groupe.
+
+```powershell
+node server.mjs --create
+```
+
+Le terminal affiche une invitation privée à usage unique valable dix minutes. Dans ACE, ouvre **Ctrl+K → ACE Cloud**, saisis un nom d’appareil, colle le lien et confirme. L’invitation devient inutilisable après la première liaison. Ne la publie pas. Relancer la commande de création génère un autre groupe.
+
+Dans ce mode, l’adresse de bouclage ne fonctionne que sur ce PC. Pour essayer le compagnon sur le même ordinateur, génère une invitation supplémentaire depuis ACE Cloud et ouvre son lien dans un autre profil de navigateur. Le premier appareil est propriétaire du groupe. Conserve son profil. Déconnecter le propriétaire sans conserver ses données locales empêche de gérer ce groupe.
+
+## Accès depuis un téléphone
+
+Héberge le relais sur une machine de confiance. Le processus écoute uniquement sur 127.0.0.1. Configure un proxy HTTPS avec un certificat valide et une origine dédiée qui transmet la racine du site et `/api` au relais. Prévois une limite de corps HTTP d’au moins 5,6 Mo et évite de journaliser les autorisations et le contenu des requêtes. Ne publie jamais le fichier SQLite. Définis les mêmes variables dans les deux terminaux avant le lancement et la création du groupe.
+
+```powershell
+$env:ACE_ORIGIN = 'https://cloud.example.org'
+$env:PORT = '3981'
+$env:ACE_DB = Join-Path $HOME 'ace-cloud.sqlite'
+```
+
+Remplace le domaine d’exemple par celui du relais. L’origine sert à construire le lien d’invitation. Elle ne configure pas le proxy. Le propriétaire peut ensuite choisir **Associer un appareil par QR code**. Sur Android, scanne le code, vérifie le domaine et choisis un nom. Ouvre le menu de ton navigateur pour ajouter le compagnon à l’accueil si cette option est proposée. Le compagnon est une application web, sans APK.
+
+## Échanges et conservation
+
+- **Liens** affiche les 50 derniers liens du groupe.
+- **Live** partage les notes et les liens d’Infinity, jusqu’à 40 cartes. Le téléphone peut ajouter une note. La vue vérifie les changements toutes les douze secondes lorsqu’elle est ouverte. Sur Windows, importer ajoute les cartes inconnues. Publier remplace le tableau partagé après confirmation. Une version obsolète est refusée. Actualise avant de réessayer.
+- **Copies** conserve la dernière copie par appareil et les trois versions précédentes. Les réglages sélectionnés, notes, favoris, projets et sessions enregistrées sont partagés avec tout le groupe. L’envoi périodique toutes les cinq minutes est facultatif et la fusion reste manuelle. La taille limite d’une copie est de 4 Mo avant chiffrement.
+- Le serveur conserve les noms des appareils, dates, versions et contenus chiffrés. Les clés sont partagées entre membres du groupe. Le PC conserve ses accès via DPAPI dans le profil Windows. Le compagnon utilise le stockage local de son origine. Le serveur fournit aussi le code du compagnon, il doit donc être digne de confiance.
+- Révoquer un appareil supprime son accès au relais et ses copies sur le serveur. Les données déjà reçues et la clé de groupe restent sur l’appareil. Crée un nouveau groupe pour changer de clé. Les liens et les cartes déjà partagés restent dans le groupe.
+- Cette version s’adresse aux petits groupes de confiance. Elle ne fournit ni hébergement géré, ni récupération du propriétaire, ni modération publique. Sauvegarde la base hors ligne avant toute migration.
+
+## Tests
+
+```powershell
+node --test test.mjs
+$env:ACE_TEST_DESKTOP = '1'
+node --test test.mjs
+Remove-Item Env:ACE_TEST_DESKTOP
+```
+
+La seconde commande ajoute le client Rust sur Windows. Le test ouvre un relais temporaire sur la boucle locale, utilise SQLite en mémoire et vérifie un échange chiffré avec Web Crypto. Les tests d’interface dans `ACE/app` exécutent également le code de deux compagnons simulés. Ils ne remplacent pas un essai sur un téléphone physique.

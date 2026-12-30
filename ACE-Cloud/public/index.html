@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#10253c" />
+    <title>ACE · Compagnon</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <img src="/icon.svg" alt="ACE" width="38" /><b>Compagnon</b
+      ><button id="logout" hidden>Déconnecter</button>
+    </header>
+    <main>
+      <h1>À reprendre</h1>
+      <p role="status" id="status"></p>
+      <form id="pair" hidden>
+        <p>
+          Ouvre ACE Cloud sur ton PC et scanne le QR code d’invitation. Ce
+          groupe pourra voir le nom de ton appareil.
+        </p>
+        <input
+          name="name"
+          placeholder="Nom de l’appareil"
+          maxlength="36"
+          required
+        /><input
+          name="invite"
+          placeholder="Invitation"
+          required
+          type="password"
+          autocomplete="off"
+        /><button>Rejoindre</button>
+      </form>
+      <section id="desk" hidden>
+        <nav>
+          <button data-view="links">Liens</button
+          ><button data-view="board">Live</button
+          ><button data-view="copies">Copies</button>
+        </nav>
+        <form id="post">
+          <input
+            name="entry"
+            required
+            maxlength="2000"
+            placeholder="https://…"
+          /><button>Ajouter</button>
+        </form>
+        <div id="feed"></div>
+        <button id="reload">Actualiser</button>
+      </section>
+    </main>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

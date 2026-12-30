@@ -11,6 +11,7 @@ mod links;
 mod mechanics;
 mod page;
 mod profiles;
+mod relay;
 mod search;
 mod self_test;
 mod services;

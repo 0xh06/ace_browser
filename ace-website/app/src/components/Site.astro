@@ -13,7 +13,7 @@ const { route, lang = 'fr' } = Astro.props;
 const { t, path } = locale(lang);
 const pages = {
   '': {
-    title: t('Un navigateur Windows pour vos projets', 'A Windows browser for your projects'),
+    title: t('ACE Infinity pour Windows', 'ACE Infinity for Windows'),
     description: t(
       'Découvrez ACE pour Windows x64. Organisez vos onglets par projet, comparez jusqu’à quatre pages côte à côte et personnalisez vos espaces de travail.',
       'Discover ACE for Windows x64. Group tabs by project, compare up to four pages side by side and customize your workspaces.',
@@ -54,6 +54,10 @@ const pages = {
     title: t('Nouveautés', 'What’s new'),
     description: 'ACE ' + version + ' · Windows x64',
     sections: [
+      [
+        t('ACE 3.0.0 · Infinity', 'ACE 3.0.0 · Infinity'),
+        t('Infinity ajoute le déplacement libre, le zoom, les notes Markdown et les annotations de pages PDF. L’agenda, Memory et les routines réunissent lectures et projets. ACE Agent demande confirmation avant ses actions. Le relais Cloud facultatif relie plusieurs appareils et le compagnon web.', 'Infinity adds free panning, zoom, Markdown notes and PDF page annotations. The planner, Memory and routines bring reading and projects together. ACE Agent asks before performing actions. An optional Cloud relay connects devices and the web companion.'),
+      ],
       [
         t('ACE 2.0.0 · Canvas et espaces de travail', 'ACE 2.0.0 · Canvas and workspaces'),
         t('Rassemblez des pages, images, notes et PDF dans Canvas. Split affiche jusqu’à quatre pages. Workspaces enregistre une fenêtre, Timeline retrouve un état précédent et Ctrl+K lance ACE Command. Mini, Studio, les résumés de documents, les copies chiffrées par appareil et les premières traductions anglaises et arabes complètent cette version.', 'Combine pages, images, notes and PDFs in Canvas. Split shows up to four pages. Workspaces saves a window, Timeline recalls a previous state and Ctrl+K opens ACE Command. This release also brings Mini, Studio, document summaries, encrypted device copies and initial English and Arabic translations.'),
@@ -325,6 +329,10 @@ const pages = {
     ),
     sections: [
       [
+        t('Partage facultatif avec ACE Cloud', 'Optional sharing with ACE Cloud'),
+        t('Les liens Flow 2, les cartes publiées et les copies sont chiffrés avant envoi. Le relais connaît les noms des appareils, les dates et les tailles. Tous les membres du groupe partagent la clé. Le compagnon web conserve ses accès dans le stockage local. Utilisez un hébergeur de confiance. L’archivage hors connexion conserve le texte de la page localement jusqu’à suppression de la copie.', 'Flow 2 links, published cards and snapshots are encrypted before upload. The relay sees device names, dates and sizes. All members share the key. The web companion saves access in local storage. Use a trusted host. Offline reading keeps page text locally until you delete the copy.'),
+      ],
+      [
         t('Vos données dans ACE 2.0', 'Your data in ACE 2.0'),
         t('Canvas et les instantanés restent sur le PC. La copie par appareil est facultative et chiffrée dans votre dossier synchronisé. Elle contient favoris, notes, préférences, projets et sessions enregistrées. Les appareils liés partagent la clé. Le nettoyage à la fermeture normale de la dernière fenêtre conserve les projets enregistrés et les fichiers téléchargés.', 'Canvas and snapshots stay on your PC. Optional device copies are encrypted in your synced folder and include bookmarks, notes, preferences, projects and saved sessions. Paired devices share the key. Clearing data on normal exit from the last window keeps saved projects and downloaded files.'),
       ],
@@ -398,6 +406,34 @@ const pages = {
     ],
     link: [path('about'), t('À propos d’ACE', 'About ACE')],
   },
+  cloud: {
+    title: t('ACE Cloud et son compagnon', 'ACE Cloud and its companion'),
+    description: t('Un relais privé à héberger pour relier Windows et votre téléphone. Le navigateur fonctionne aussi sans compte.', 'A self-hosted private relay connects Windows and your phone. The browser also works without an account.'),
+    sections: [
+      [t('Créer un groupe', 'Create a group'), t('Démarrez le relais ACE Cloud avec Node.js 24 sur votre propre serveur. Pour un téléphone, utilisez une adresse HTTPS accessible depuis celui-ci. Générez une invitation propriétaire sur le serveur. Elle expire après dix minutes.', 'Run the ACE Cloud relay with Node.js 24 on your own server. For a phone, use an HTTPS address it can reach. Create an owner invitation on the server. It expires in ten minutes.')],
+      [t('Associer un appareil', 'Pair a device'), t('Dans ACE, appuyez sur Ctrl+K, ouvrez ACE Cloud et saisissez votre invitation. Utilisez ensuite le QR code pour associer un second appareil. Sur Android, ouvrez le lien et installez le compagnon web depuis le menu du navigateur.', 'In ACE, press Ctrl+K, open ACE Cloud and enter the invitation. Use the QR code to pair a second device. On Android, open the link and install the web companion from the browser menu.')],
+      [t('Reprendre une lecture', 'Continue reading'), t('Envoyez un lien avec Flow 2 ou publiez les notes et liens du tableau avec Live. Tous les membres du groupe peuvent les consulter. Live vérifie les changements toutes les douze secondes quand il est ouvert. La publication remplace le tableau partagé après confirmation.', 'Send a link using Flow 2 or publish board notes and links with Live. All group members can read them. Live checks for changes every twelve seconds while open. Publishing replaces the shared board after confirmation.')],
+      [t('Gérer les copies', 'Manage copies'), t('Vous pouvez publier vos copies manuellement ou toutes les cinq minutes. Les trois versions précédentes sont conservées. Examinez les données avant fusion. Le propriétaire peut révoquer un appareil et retirer ses copies du serveur. Les fichiers déjà téléchargés restent accessibles sur cet appareil.', 'Publish manually or every five minutes. The previous three copies are retained. Review before merging. The owner can revoke a device and remove its copies from the server. Previously downloaded files stay accessible on that device.')],
+    ],link:[repo + '/tree/master/ACE-Cloud',t('Lire le guide du serveur','Read the server guide')],
+  },
+  support: {
+    title: t('Centre d’assistance','Help center'),
+    description: t('Les premiers gestes pour résoudre un problème dans ACE 3.0.', 'First steps to troubleshoot ACE 3.0.'),
+    sections:[
+      [t('ACE ne démarre pas','ACE will not start'),t('Vérifiez que Windows est en version x64 et que le runtime Microsoft Edge WebView2 est installé. Si le verrou au lancement est actif, vérifiez Windows Hello dans les paramètres de connexion de Windows.', 'Check that Windows is x64 and Microsoft Edge WebView2 Runtime is installed. When launch lock is enabled, review Windows Hello under Windows sign-in options.')],
+      [t('Le modèle local ne répond pas','The local model does not respond'),t('Vérifiez que le service Ollama est actif et que le modèle choisi a été téléchargé. ACE Vision utilise gemma3:4b. La lecture vocale nécessite une voix Windows installée dans la langue sélectionnée.', 'Check that Ollama is running and the selected model has downloaded. ACE Vision uses gemma3:4b. Text-to-speech needs an installed Windows voice for the selected language.')],
+      [t('Signaler un problème','Report a problem'),t('Ouvrez À propos. Notez la version et les étapes de reproduction. Supprimez les adresses privées, codes d’invitation, QR codes et chemins personnels avant de poster un rapport public.', 'Open About. Record the version and steps to reproduce. Remove private addresses, invitation codes, QR codes and personal paths before posting publicly.')],
+    ],link:[repo+'/issues',t('Voir les signalements','Browse issues')],
+  },
+  roadmap: {
+    title:t('Feuille de route','Roadmap'),
+    description:t('Les prochaines étapes proposées après ACE 3.0.', 'Proposed work after ACE 3.0.'),
+    sections:[
+      [t('Priorité à la stabilité','Stability first'),t('Nous voulons tester davantage de configurations Windows, les longues sessions, la consommation sur batterie et les traductions.', 'We plan to test more Windows configurations, longer sessions, battery use and translations.')],
+      [t('Versions d’essai','Test builds'),t('Les branches de développement sont visibles sur GitHub. Les essais mobiles et la publication de thèmes par la communauté restent en préparation. Les versions stables restent proposées sur la page de téléchargement.', 'Development branches are visible on GitHub. Mobile trials and community theme publishing are still being prepared. Stable builds remain available on the download page.')],
+      [t('Proposer une idée','Suggest a feature'),t('Sur GitHub, recherchez une demande similaire et ajoutez une réaction pour la soutenir. Pour une nouvelle idée, décrivez le problème que vous souhaitez résoudre.', 'Look for a similar GitHub issue and add a reaction to support it. For new ideas, describe the problem you want to solve.')],
+    ],link:[repo+'/issues',t('Participer sur GitHub','Participate on GitHub')],
+  },
   guide: {
     title: t('Bien démarrer avec ACE', 'Get started with ACE'),
     description: t('Du premier onglet à la restauration de votre projet sur Windows 10 ou 11 x64.', 'From your first tab to restoring a project on Windows 10 or 11 x64.'),
@@ -406,8 +442,9 @@ const pages = {
        t('Lancez le MSI pour définir ACE comme navigateur par défaut dans Windows ou ouvrez ACE.exe pour un essai sans installation. Exportez vos favoris Chrome, Edge ou Firefox au format HTML, puis choisissez Importer les favoris dans ACE. Les doublons sont ignorés.', 'Run the MSI to register ACE as a browser in Windows or open ACE.exe to try it without installation. Export your Chrome, Edge or Firefox bookmarks as HTML, then choose Import bookmarks in ACE. Duplicate links are skipped.')],
       [t('Trouver une commande', 'Find a command'),
        t('Appuyez sur Ctrl+K et saisissez Canvas, Studio ou Timeline. Vous pouvez aussi rechercher un onglet ou un favori. Ctrl+L sélectionne la barre d’adresse. Ctrl+Maj+M ouvre Mini. Si ACE est lancé et le raccourci disponible, Alt+Maj+M fonctionne depuis une autre application.', 'Press Ctrl+K and type Canvas, Studio or Timeline. You can also find a tab or bookmark. Ctrl+L selects the address bar. Ctrl+Shift+M opens Mini. While ACE is running, Alt+Shift+M works from another app if the shortcut is available.')],
-      [t('Préparer un tableau dans Canvas', 'Build a Canvas board'),
-       t('Sur l’accueil, ouvrez Canvas. Ajoutez une note, une image, un PDF ou une page web et déplacez chaque carte par son titre. Chargez jusqu’à quatre pages sur le tableau. Un PDF est copié dans le profil local. Gardez son original.', 'Open Canvas on the home page. Add a note, image, PDF or web page and drag each card by its title. Load up to four pages on the board. A PDF is copied to your local profile. Keep the original.')],
+      [t('Trouver une lecture et préparer une routine','Find reading and set up a routine'),t('Utilisez Ctrl+K puis Enregistrer hors connexion pour garder le texte de la page. Memory recherche les passages enregistrés, les notes, les projets et les favoris. Dans Automations, mémorisez les pages standard de la fenêtre puis vérifiez la liste avant de les rouvrir.', 'Choose Save offline from Ctrl+K to keep page text. Memory searches saved passages, notes, projects and bookmarks. In Automations, save the standard pages in a window and check the list before reopening them.')],
+      [t('Préparer un tableau dans Infinity', 'Build an Infinity board'),
+       t('Sur l’accueil, ouvrez Infinity. Faites glisser le fond pour déplacer le tableau et utilisez Ctrl avec la molette pour zoomer. Ajoutez une note, une image, un PDF ou une page web et déplacez chaque carte par son titre. Chargez jusqu’à quatre pages sur le tableau. Un PDF est copié dans le profil local. Gardez son original.', 'Open Infinity on the home page. Drag the background to pan and use Ctrl and the scroll wheel to zoom. Add a note, image, PDF or web page and drag each card by its title. Load up to four pages on the board. A PDF is copied to your local profile. Keep the original.')],
       [t('Comparer et enregistrer', 'Compare and save'),
        t('Ouvrez plusieurs sites dans le même espace, puis cherchez Split dans Ctrl+K. Choisissez les pages et ajustez les proportions. Ouvrez Workspaces et donnez un nom à la fenêtre. Un projet conserve jusqu’à 100 pages standard et la disposition de la mosaïque.', 'Open several sites in one space, then search for Split with Ctrl+K. Select pages and adjust the proportions. Open Workspaces and name the window. A project keeps up to 100 standard pages and the split layout.')],
       [t('Revenir à une session', 'Revisit a session'),
@@ -417,19 +454,23 @@ const pages = {
       [t('Relier deux PC', 'Pair two PCs'),
        t('Dans Synchroniser les favoris, créez un compte facultatif avec un dossier privé synchronisé sur les deux PC. Reliez le second avec le code, puis ouvrez Mes appareils et sauvegardes. Nommez le PC, partagez une copie et vérifiez le récapitulatif sur le second PC avant de fusionner les données. Retirer une copie ne révoque pas le code partagé.', 'Under Sync bookmarks, create an optional account using a private folder synced across both PCs. Pair the second with your code, then open Devices and backups. Name your PC, share a copy and review the summary on the second PC before merging. Removing a copy does not revoke the shared code.')],
       [t('Sauvegarder et restaurer', 'Back up and restore'),
-       t('Dans Mes appareils et sauvegardes, sauvegardez un fichier .ace. Restaurez-le avec le même compte Windows sur ce PC. Cookies, mots de passe, PDF, historiques, discussions et coffre restent exclus. Fermer la session ACE verrouillée puis relancer le navigateur met fin au verrou Windows Hello.', 'Save an .ace file under Devices and backups. Restore it with the same Windows account on this PC. Cookies, passwords, PDFs, histories, chats and the vault are excluded. The Windows Hello session lock ends when ACE exits.')],
+       t('Dans Mes appareils et sauvegardes, sauvegardez un fichier .ace. Restaurez-le avec le même compte Windows sur ce PC. Cookies, mots de passe, PDF, historiques, discussions et coffre restent exclus. Pour protéger chaque lancement, activez Windows Hello au démarrage dans ACE Shield. Ce verrou ne chiffre pas les fichiers du profil.', 'Save an .ace file under Devices and backups. Restore it with the same Windows account on this PC. Cookies, passwords, PDFs, histories, chats and the vault are excluded. Enable Windows Hello at startup under ACE Shield for a prompt on each launch. This lock does not encrypt profile files.')],
       [t('Diagnostiquer un ralentissement', 'Investigate a slowdown'),
        t('Ouvrez Processus et performances pour repérer une page gourmande en mémoire ou en processeur. Plusieurs pages peuvent partager un processus. Essayez la veille adaptative. Dans À propos, vérifiez la version et le diagnostic avant de signaler un problème.', 'Open Processes and performance to find pages using more memory or CPU. Pages may share a process. Try adaptive sleep. In About, check the version and diagnostics before reporting an issue.')],
     ],
     link: [path('mods'), t('Explorer les thèmes et extensions', 'Explore themes and extensions')],
   },
   mods: {
-    title: t('Personnaliser ACE', 'Customize ACE'),
+    title: t('ACE Store et personnalisation', 'ACE Store and customization'),
     description: t(
       'Adaptez le navigateur à vos habitudes avec les réglages intégrés.',
       'Use the built-in settings to adapt ACE to your workflow.',
     ),
     sections: [
+      [
+        t('Décors par espace', 'Per-space backgrounds'),
+        t('Ouvrez ACE Store avec Ctrl+K. Essayez Aube, Récif, Polaire, Braise ou Éclipse. Le décor suit votre espace. Le bouton Fond global permet de retrouver le fond de Studio.', 'Press Ctrl+K and open ACE Store. Choose Dawn, Reef, Polar, Ember or Eclipse for your current space. Use Default background to return to your Studio wallpaper.'),
+      ],
       [
         t('Extensions intégrées', 'Bundled extensions'),
         t('Activez les extensions, redémarrez ACE et ouvrez Bibliothèque d’extensions dans Ctrl+K. Vérifiez les accès avant installation. Lisibilité ajuste le texte avec Alt+Maj+L. Copier le titre crée un lien Markdown avec Alt+Maj+C sur les pages compatibles.', 'Enable extensions, restart ACE and open Extension library with Ctrl+K. Review access before installing. Readability adjusts the text with Alt+Shift+L. Copy title makes a Markdown link with Alt+Shift+C on supported pages.'),

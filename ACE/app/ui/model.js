@@ -168,6 +168,20 @@ function restore(raw = {}) {
     timeline: [],
     projects: [],
     board: [],
+    tasks: [],
+    library: [],
+    routines: [],
+    pinnedTools: [],
+    weeklyShield: false,
+    musicSky: false,
+    maxAwake: 0,
+    memoryOptIn: false,
+    autoLive: false,
+    voiceReply: false,
+    spaceLooks: {},
+    compactHome: false,
+    quietMode: false,
+    reminders: true,
     recordTime: false,
     language: "fr",
     translateTo: "fr",
@@ -233,8 +247,17 @@ function restore(raw = {}) {
     spaces: ["Personnel"],
     ...raw,
   };
-  for (const key of ["timeline", "projects", "board"])
+  for (const key of [
+    "timeline",
+    "projects",
+    "board",
+    "tasks",
+    "library",
+    "routines",
+    "pinnedTools",
+  ])
     if (!Array.isArray(s[key])) s[key] = [];
+  if (!["fr", "en", "ar"].includes(s.language)) s.language = "fr";
   if (!Array.isArray(s.notes)) s.notes = [];
   if (!Array.isArray(s.chats)) s.chats = [];
   if (typeof s.weatherCity !== "string") s.weatherCity = "";

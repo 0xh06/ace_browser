@@ -8,3 +8,4 @@
 /ACE/app/node_modules/
 *.log
 *.tmp
+/ACE-Cloud/*.sqlite*

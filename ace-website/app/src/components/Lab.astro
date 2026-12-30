@@ -4,11 +4,11 @@ interface Props { lang: Language; compact?: boolean }
 const { lang, compact = false } = Astro.props;
 const { t, path } = locale(lang);
 const looks = [t('Alpes','Alps'),t('Lagune','Lagoon'),t('Orbite','Orbit'),t('Graphite','Graphite')];
-const metrics = [[10,1167,722,516.5],[50,745,592,610.7],[100,684,752,639.6]];
+const metrics = [[10,1280,1339,512.6],[50,882,807,587.1],[100,718,724,606.2],[500,745,762,621.7]];
 ---
 <div class:list={['lab', { wrap: !compact, small: compact }]} id="studio">
   <div class="copy">
-    <strong>ACE STUDIO &nbsp; / &nbsp; 2.0</strong>
+    <strong>ACE STUDIO &nbsp; / &nbsp; 3.0</strong>
     <h2>{t('À vous de jouer','Make it yours')}</h2>
     <p>{t('Choisissez une palette et réglez la largeur des pages. Pour retrouver ce style dans ACE, ouvrez Studio avec Ctrl+K.', 'Pick a palette and adjust the width of the pages. To use this look in ACE, open Studio with Ctrl+K.')}</p>
     <div class="choices" role="group" aria-label={t('Thèmes', 'Themes')}>
@@ -29,14 +29,14 @@ const metrics = [[10,1167,722,516.5],[50,745,592,610.7],[100,684,752,639.6]];
 </div>
 {!compact && <section class="bench wrap">
   <div><strong>WEBVIEW2 &nbsp; / &nbsp; WINDOWS x64</strong>
-  <h2>{t('Rouvrir 100 onglets','Restoring 100 tabs')}</h2>
+  <h2>{t('Rouvrir 500 onglets','Restoring 500 tabs')}</h2>
   <p>{t('Au démarrage, ACE charge la page active. Les autres attendent votre premier clic.', 'At startup, ACE loads the active page. The others wait for your first click.')}</p></div>
   <div>
     <table>
       <thead><tr><th>{t('Onglets','Tabs')}</th><th>{t('Essai 1','Run 1')}</th><th>{t('Essai 2','Run 2')}</th><th>{t('Mémoire¹','Memory¹')}</th></tr></thead>
       <tbody>{metrics.map(([n,a,b,m]) => <tr><th>{n}</th><td>{a} ms</td><td>{b} ms</td><td>{m.toLocaleString(lang)} {t('Mio','MiB')}</td></tr>)}</tbody>
     </table>
-    <p class="fine">{t('¹ Deux séries sur le même PC, dans l’ordre indiqué. Durée jusqu’au premier enregistrement de l’interface avec une page de diagnostic locale. Au second essai, somme des mémoires résidentes d’ACE et de son environnement WebView2, pages partagées comptées plusieurs fois. Les résultats varient selon le PC et les sites.', '¹ Two runs on one PC, in the order shown. Time to the first interface state save using a local diagnostic page. Run 2 sums the working sets of ACE and its WebView2 environment, counting shared pages more than once. Results vary by PC and site.')}</p>
+    <p class="fine">{t('¹ ACE 3.0.0, deux séries sur le même PC, dans l’ordre indiqué. Durée jusqu’au premier enregistrement de l’interface avec une page de diagnostic locale. Au second essai, somme des mémoires résidentes d’ACE et de son environnement WebView2, pages partagées comptées plusieurs fois. Les résultats varient selon le PC et les sites.', '¹ ACE 3.0.0, two runs on one PC, in the order shown. Time to the first interface state save using a local diagnostic page. Run 2 sums the working sets of ACE and its WebView2 environment, counting shared pages more than once. Results vary by PC and site.')}</p>
   </div>
 </section>}
 <script>

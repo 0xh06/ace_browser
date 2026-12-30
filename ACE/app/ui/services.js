@@ -215,6 +215,13 @@ function securityMenu() {
   popup(
     "security",
     "<h2>Données et confidentialité</h2>" +
+      btn(
+        "orb-gate",
+        profileGate
+          ? "Désactiver le verrou au démarrage"
+          : "Activer Windows Hello au démarrage",
+        "lock",
+      ) +
       btn("desk-lock", "Verrouiller avec Windows Hello", "lock") +
       setting("Nettoyer à la fermeture", "clearOnExit", onOff) +
       '<p class="muted">À la fermeture normale de la dernière fenêtre, efface cookies, stockage des sites, cache, historique, chronologie et onglets du profil. Les sessions enregistrées restent disponibles.</p>' +
@@ -283,6 +290,7 @@ function chatPanel() {
         )
         .join("") +
       '</div><form id="assistant-line"><input class="field" required maxlength="1200" placeholder="Poser une question…"><button class="primary">Envoyer</button></form>' +
+      assistantExtras() +
       btn("desk-document", "Résumer un document", "document") +
       btn("desk-history", "Rechercher dans l’historique", "history") +
       btn("desk-organize", "Classer les favoris", "folder") +
@@ -394,7 +402,7 @@ function serviceForm(f, val) {
   switch (f.id) {
     case "assistant-line":
       if (!val || active().private) return true;
-      if (proposeAction(val)) return true;
+      if (agentProposal(val) || proposeAction(val)) return true;
       chatThread.push({ role: "user", text: val });
       chatThread = chatThread.slice(-16);
       send("chat", {
@@ -442,7 +450,7 @@ function serviceAction(a, v) {
     case "desk-lock":
       popup(
         "lock-ask",
-        "<h2>Verrouiller les fenêtres du profil ?</h2><p>Windows Hello sera nécessaire pour reprendre cette session. En cas d’indisponibilité, quitte puis relance ACE.</p>" +
+        "<h2>Verrouiller les fenêtres du profil ?</h2><p>Windows Hello sera nécessaire pour reprendre cette session. Si le verrou au démarrage est activé, ACE le demandera aussi après une relance.</p>" +
           btn("desk-lock-now", "Verrouiller", "lock") +
           btn("cancel", "Annuler", "stop"),
       );
@@ -632,6 +640,7 @@ function serviceMessage(m) {
       }
       if (active().private) break;
       chatThread.push({ role: "bot", text: m.text });
+      if (s.voiceReply && side?.chat) speakReply(m.text);
       if (s.chatHistory) {
         s.chats = [
           {
@@ -697,9 +706,14 @@ function lockScreen(locked) {
   if (locked) {
     if (dialog) dismiss();
     if (side) closeSide();
+    window.speechSynthesis?.cancel();
     chatThread = [];
     chatRequest++;
     prevLayout = "";
+    planSteps = [];
+    relayPending = null;
+    remoteBoard = [];
+    remoteRev = null;
     document.body.classList.add("locked");
     $("#lock-screen").hidden = false;
     $("#unlock").focus();
@@ -707,13 +721,20 @@ function lockScreen(locked) {
     document.body.classList.remove("locked");
     $("#lock-screen").hidden = true;
     prevLayout = "";
-    render(false);
+    if (s) render(false);
+    else send("ready");
   }
 }
 document.addEventListener(
   "keydown",
   (e) => {
-    if (sessionLocked) e.stopImmediatePropagation();
+    if (sessionLocked) {
+      e.stopImmediatePropagation();
+      if (e.key === "Enter" && !e.repeat && e.target.id === "unlock") {
+        e.preventDefault();
+        send("unlock");
+      }
+    }
   },
   true,
 );

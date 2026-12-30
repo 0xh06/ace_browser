@@ -1,0 +1,75 @@
+---
+import {locale} from '../data/siteContent';
+const {t,path}=locale(Astro.props.lang);
+---
+<section id="infinity" class="wrap">
+  <div class="intro3">
+    <h2>ACE Infinity</h2>
+    <p>{t('Organisez votre prochaine randonnée. Déplacez les cartes par leur titre ou utilisez les flèches du clavier.', 'Plan your next hike. Drag cards by their titles or use the arrow keys.')}</p>
+    <button id="reset-tiles">{t('Replacer les cartes','Reset cards')} ↺</button>
+  </div>
+  <div class="map3">
+    <div class="tile3">
+      <button>{t('Lac Blanc','Lac Blanc')} <span>✥</span></button>
+      <div class="lake"><strong>2 352 m</strong></div>
+    </div>
+    <div class="tile3">
+      <button>{t('Dans mon sac','Packing list')} <span>✥</span></button>
+      {['Carte hors ligne','Lampe frontale','Gourde'].map((label,i)=><label><input type="checkbox" checked={i===0}/>{t(label,['Offline map','Headlamp','Water bottle'][i])}</label>)}
+    </div>
+    <div class="tile3">
+      <button>{t('Départ','Meeting point')} <span>✥</span></button>
+      <strong>06:40</strong><p>{t('Gare de Chamonix','Chamonix station')}</p>
+    </div>
+  </div>
+  <div class="links"><a href={path('guide')}>{t('Guide Windows','Windows guide')} ↗</a><a href={path('cloud')}>{t('Relier un téléphone','Pair a phone')} ↗</a></div>
+</section>
+<script>
+ const map=document.querySelector<HTMLElement>('.map3')!;
+ const tiles=Array.from(map.querySelectorAll<HTMLElement>('.tile3'));
+ let front=3;
+ for(const tile of tiles){
+   const grip=tile.querySelector('button')!;
+   function place(x:number,y:number){
+     tile.style.left=Math.max(0,Math.min(x,map.clientWidth-tile.offsetWidth))+'px';
+     tile.style.top=Math.max(0,Math.min(y,map.clientHeight-tile.offsetHeight))+'px';
+   }
+   grip.addEventListener('pointerdown',e=>{
+     const dx=e.clientX-tile.offsetLeft,dy=e.clientY-tile.offsetTop;
+     tile.style.zIndex=String(++front);
+     grip.setPointerCapture(e.pointerId);
+     grip.onpointermove=event=>place(event.clientX-dx,event.clientY-dy);
+     grip.onlostpointercapture=()=>{grip.onpointermove=null};
+   });
+   grip.onkeydown=e=>{
+     if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;
+     e.preventDefault();tile.style.zIndex=String(++front);
+     place(tile.offsetLeft+(e.key==='ArrowLeft'?-12:e.key==='ArrowRight'?12:0),tile.offsetTop+(e.key==='ArrowUp'?-12:e.key==='ArrowDown'?12:0));
+   };
+ }
+ function reset(){for(const tile of tiles)tile.removeAttribute('style')}
+ document.querySelector('#reset-tiles')!.addEventListener('click',reset);
+ window.addEventListener('resize',reset);
+</script>
+<style>
+ #infinity{margin-top:96px;scroll-margin-top:40px}
+ .intro3,.links{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+ .intro3 p{max-width:390px;color:var(--quiet)}
+ .intro3 button{margin-left:auto;color:var(--ink);text-decoration:underline;text-underline-offset:5px}
+ .map3{position:relative;margin:30px 0 18px;height:clamp(390px,40vw,480px);border-radius:26px;overflow:hidden;color:#f6f9fc;background:radial-gradient(circle,#d0e0ff38 1px,transparent 1.2px) 0 0/22px 22px,#101e2e;isolation:isolate}
+ .tile3{position:absolute;top:14%;left:7%;background:#273c51;width:42%;border-radius:17px;box-shadow:0 18px 28px #04112040;overflow:hidden}
+ .tile3 button{padding:12px 18px;display:flex;justify-content:space-between;align-items:center;width:100%;font-weight:600;cursor:grab;touch-action:none;background:#ffffff18}
+ .tile3 button:focus-visible{outline-offset:-4px}
+ .tile3 span{font-size:21px}
+ .lake{background:linear-gradient(transparent,#0a1f4066),url('/images/alpes-night.webp') center/cover;height:clamp(190px,22vw,284px);display:flex;align-items:flex-end}
+ .tile3 strong{display:block;font-size:clamp(32px,4.4vw,60px);line-height:1;letter-spacing:-.06em;padding:20px}
+ .tile3:nth-child(2){top:11%;left:61%;width:30%;background:#f6dfb3;color:#222f3c;padding-bottom:15px}
+ .tile3:nth-child(2) button{background:#fffbeb70}
+ .tile3:nth-child(3){left:44%;top:55%;width:29%;background:#2d5d61}
+ .tile3 p{padding:0 18px 18px}
+ label{display:block;margin:12px 15px;cursor:pointer}
+ input{accent-color:#14464f;margin-right:10px}
+ label:has(:checked){text-decoration:line-through}
+ .links a{text-decoration:underline;text-underline-offset:5px}
+ @media(max-width:680px){.map3{height:550px}.tile3{top:4%;left:5%;width:84%}.tile3:nth-child(2){left:30%;top:40%;width:67%}.tile3:nth-child(3){left:5%;top:69%;width:70%}.intro3 button{margin:0}.intro3{gap:12px}.links{font-size:15px}}
+</style>

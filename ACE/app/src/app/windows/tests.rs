@@ -190,7 +190,7 @@ fn session_benchmark() {
     let mut events = EventLoopBuilder::<(u64, Event)>::with_user_event()
         .with_any_thread(true)
         .build();
-    for count in [10, 50, 100] {
+    for count in [10, 50, 100, 500] {
         let start = std::time::Instant::now();
         let session = crate::profiles::Session::open().unwrap();
         let rows:Vec<_>=(1..=count).map(|id|json!({"id":id,"title":format!("Test {id}"),"url":format!("https://diagnostic.ace.invalid/{id}"),"space":"Personnel"})).collect();

@@ -1,5 +1,8 @@
 "use strict";
 const deskTools = [
+  ...infinityTools,
+  ...orbitTools,
+  ...relayTools,
   ["desk-board", "ACE Canvas", "space"],
   ["desk-snap", "ACE Workspaces", "folder"],
   ["desk-time", "ACE Timeline", "history"],
@@ -170,12 +173,12 @@ function boardAdd(kind, text, url = "") {
   if (active().private || s.board.length >= 40)
     return toast("Tableau indisponible ou complet.");
   const n = s.board.length;
+  const pos = placeCard(n);
   s.board.push({
     kind,
     text,
     url,
-    x: 30 + (n % 3) * 305,
-    y: 24 + Math.floor(n / 3) * 245,
+    ...pos,
     id: newItemId(),
   });
   if (active().view !== "canvas") show("canvas");
@@ -187,19 +190,19 @@ function board() {
     .map((c) => {
       let body = "";
       if (c.kind === "note")
-        body =
-          '<textarea data-note="' +
-          c.id +
-          '" maxlength="3000" placeholder="Écrire une note…">' +
-          esc(c.text) +
-          "</textarea>";
+        body = c.preview
+          ? markdownCard(c)
+          : '<textarea data-note="' +
+            c.id +
+            '" maxlength="3000" placeholder="Écrire une note…">' +
+            esc(c.text) +
+            "</textarea>";
       if (
         c.kind === "image" &&
         /^data:image\/jpeg;base64,[\w+/=]+$/.test(c.text)
       )
         body = '<img alt="Image locale" src="' + c.text + '">';
-      if (c.kind === "pdf")
-        body = btn("desk-openfile", c.text, "document", "", c.id);
+      if (c.kind === "pdf") body = pdfCard(c);
       if (c.kind === "url" && web(c.url)) {
         const id = canvasViews.get(c.id);
         body = id
@@ -228,7 +231,9 @@ function board() {
                 ? "Image"
                 : "Note",
         ) +
-        '</strong><button data-do="desk-remove" data-val="' +
+        "</strong>" +
+        cardTools(c) +
+        '<button data-do="desk-remove" data-val="' +
         c.id +
         '" aria-label="Supprimer">' +
         icon("stop") +
@@ -239,7 +244,8 @@ function board() {
     })
     .join("");
   return (
-    '<section class="board"><div class="boardbar"><strong>ACE Canvas</strong>' +
+    '<section class="board"><div class="boardbar"><strong>ACE Infinity</strong>' +
+    boardControls() +
     [
       ["desk-note", "Note"],
       ["desk-url", "Page web"],
@@ -253,35 +259,22 @@ function board() {
       .join("") +
     '</div><div class="paper"><div class="surface">' +
     (cards ||
-      '<p class="boardempty">Ajoute une note ou une page, puis déplace-la par son titre.</p>') +
+      '<div class="boardempty"><div class="board-symbol" aria-hidden="true"><i></i><i>∞</i><i></i></div><h2>ACE Infinity</h2><p>Ajoute une note ou une page, puis déplace-la par son titre.</p><p>Fais glisser le fond pour te déplacer et utilise Ctrl + molette pour zoomer.</p><div class="board-cta"><button class="primary" data-do="desk-note">Ajouter une note</button><button data-do="inf-example">Essayer un exemple</button></div></div>') +
     "</div></div></section>"
   );
 }
 document.addEventListener("pointerdown", (e) => {
   const grip = e.target.closest("[data-move]");
   if (!grip || e.target.closest("button")) return;
-  const c = s.board.find((x) => x.id === grip.dataset.move),
-    dx = e.clientX - c.x,
-    dy = e.clientY - c.y;
-  grip.setPointerCapture(e.pointerId);
-  grip.onpointermove = (ev) => {
-    c.x = Math.min(2070, Math.max(0, ev.clientX - dx));
-    c.y = Math.min(3150, Math.max(0, ev.clientY - dy));
-    Object.assign(grip.parentElement.style, {
-      left: c.x + "px",
-      top: c.y + "px",
-    });
-    layout();
-  };
-  grip.onlostpointercapture = () => {
-    grip.onpointermove = null;
-    save();
-  };
+  dragCard(e, grip);
 });
 document.addEventListener("input", (e) => {
   if (e.target.dataset.note) {
     const c = s.board.find((x) => x.id === e.target.dataset.note);
-    if (c) c.text = e.target.value;
+    if (c) {
+      c.text = e.target.value;
+      queueBoardSave();
+    }
   }
   if (e.target.id === "pref-search") filterPrefs(e.target.value);
 });
@@ -346,6 +339,8 @@ function studio() {
         left: "À gauche",
         right: "À droite",
       }) +
+      btn("orb-launcher", "Raccourcis de l’accueil", "settings") +
+      btn("orb-store", "ACE Store", "extension") +
       btn("custom", "Choisir mon fond d’écran", "edit") +
       btn("customize-tools", "Personnaliser la barre d’outils", "settings"),
   );
@@ -353,6 +348,7 @@ function studio() {
 function setLook(k) {
   if (!Object.hasOwn(looks, k)) return;
   s.look = k;
+  s.spaceLooks = { ...s.spaceLooks, [s.space]: "" };
   s.wallpaper = looks[k][2];
   s.matchWall = s.siteTheme = false;
   s.customColors = { ...s.customColors, [s.space]: looks[k][1] };
@@ -361,7 +357,7 @@ function setLook(k) {
 function prefsHTML() {
   const template = document.createElement("template");
   template.innerHTML =
-    "<h2>ACE 2.0</h2>" +
+    "<h2>ACE 3.0</h2>" +
     setting("Langue", "language", {
       fr: "Français",
       en: "English",
@@ -382,6 +378,7 @@ function prefsHTML() {
       de: "Deutsch",
       it: "Italiano",
     }) +
+    orbitSettings() +
     settings();
   let headers = "",
     i = -1;

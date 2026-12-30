@@ -100,7 +100,11 @@ static BUSY: AtomicBool = AtomicBool::new(false);
 
 static INSTALLING: AtomicBool = AtomicBool::new(false);
 pub fn install(p: Proxy, msg: &Value) {
-    let name = model(msg);
+    let name = if msg["model"] == "gemma3:4b" {
+        "gemma3:4b"
+    } else {
+        model(msg)
+    };
     if INSTALLING.swap(true, Ordering::AcqRel) {
         emit(&p, json!({"event":"model-status","busy":true}));
         return;
@@ -445,6 +449,49 @@ pub fn desk(msg: &Value, p: Proxy) -> Result<()> {
             })
         };
         emit(&p, json!({"event":"chat","request":request,"text":result}));
+    });
+    Ok(())
+}
+pub fn vision(msg: &Value, p: Proxy) -> Result<()> {
+    use base64::Engine;
+    let data = msg["image"]
+        .as_str()
+        .filter(|x| x.len() < 4_000_000)
+        .ok_or("Image trop grande")?;
+    let bytes = base64::engine::general_purpose::STANDARD.decode(data)?;
+    if !bytes.starts_with(&[255, 216, 255]) {
+        return Err("Image invalide".into());
+    }
+    let question = msg["question"]
+        .as_str()
+        .unwrap_or("Décris cette image")
+        .chars()
+        .take(1000)
+        .collect::<String>();
+    let body = json!({"model":"gemma3:4b","stream":false,"prompt":question,"images":[data],"options":{"num_predict":800}});
+    let request = msg["request"].clone();
+    std::thread::spawn(move || {
+        let ask = || -> Result<String> {
+            let response = reqwest::blocking::Client::builder()
+                .no_proxy()
+                .redirect(reqwest::redirect::Policy::none())
+                .timeout(Duration::from_secs(150))
+                .build()?
+                .post(ENDPOINT)
+                .header("Content-Type", "application/json")
+                .body(body.to_string())
+                .send()?
+                .error_for_status()?;
+            let result: Value = serde_json::from_reader(response.take(256 * 1024))?;
+            Ok(result["response"]
+                .as_str()
+                .ok_or("Réponse vide")?
+                .to_owned())
+        };
+        let text = ask().unwrap_or_else(|_| {
+            "Modèle de vision indisponible. Lance Ollama et installe gemma3:4b.".into()
+        });
+        emit(&p, json!({"event":"chat","request":request,"text":text}));
     });
     Ok(())
 }

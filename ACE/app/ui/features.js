@@ -533,6 +533,7 @@ function syncResult(m) {
 function boostPanel(rows) {
   const list = s.tabs.filter((t) => t.url && t.private === active().private);
   return (
+    performanceGraph(rows) +
     processSummary(rows) +
     '<h2>ACE Boost</h2><p class="muted">Mémoire et part du processeur utilisée par les processus de rendu. Mesure toutes les deux secondes. Un processus partagé est indiqué sur chaque onglet concerné. Les autres processus du navigateur sont exclus.</p>' +
     (list
@@ -907,6 +908,7 @@ function featureMessage(m) {
       }
       if (t && !t.private) {
         profileBlocked++;
+        countBlock();
         if (m.host && (blockedTotals.size < 1000 || blockedTotals.has(m.host)))
           blockedTotals.set(m.host, (blockedTotals.get(m.host) || 0) + 1);
       }
@@ -1010,6 +1012,7 @@ function featureMessage(m) {
     case "audio":
       if (t) {
         t.playing = m.playing;
+        orbitAppearance();
         if (t.playing) t.pausedByAce = false;
         island();
       }

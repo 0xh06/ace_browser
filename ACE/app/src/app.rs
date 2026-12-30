@@ -193,13 +193,18 @@ impl Browser {
                     view.evaluate_script(&script)?;
                 }
             }
-            "reader" => {
+            "reader" | "archive" => {
+                let event = if msg["action"] == "archive" {
+                    "archive"
+                } else {
+                    "reader"
+                };
                 if let Some(view) = self.views.get(&id) {
                     let p = self.proxy.clone();
                     let expected = url.to_owned();
                     view.evaluate_script_with_callback(include_str!("../ui/reader.js"),move|result|{
                         let data:Value=serde_json::from_str(&result).unwrap_or_default();
-                        if data["url"]==expected {emit(&p,json!({"event":"reader","id":id,"url":expected,"text":data["text"]}));}
+                        if data["url"]==expected {emit(&p,json!({"event":event,"id":id,"url":expected,"text":data["text"]}));}
                     })?;
                 }
             }
@@ -254,6 +259,23 @@ impl Browser {
                 if let Some(view) = self.views.get(&id) {
                     // Quality enhancement is optional on older WebView2 runtimes.
                     let _ = engine::site_icon(view, id, url, self.proxy.clone());
+                }
+            }
+            "relay" => crate::relay::relay(msg, self.proxy.clone()),
+            "vision" => crate::assistant::vision(&msg, self.proxy.clone())?,
+            "sound-mix" => {
+                if let Some(view) = self.views.get(&id) {
+                    let volume = msg["volume"].as_u64().unwrap_or(100).min(100);
+                    let bass = msg["bass"].as_i64().unwrap_or(0).clamp(-10, 10);
+                    let high = msg["high"].as_i64().unwrap_or(0).clamp(-10, 10);
+                    let script = include_str!("../ui/sound.js")
+                        .replace("VOLUME_ARG", &volume.to_string())
+                        .replace("BASS_ARG", &bass.to_string())
+                        .replace("HIGH_ARG", &high.to_string());
+                    let p = self.proxy.clone();
+                    view.evaluate_script_with_callback(&script, move |raw| {
+                        emit(&p, json!({"event":"sound","ok":raw=="true"}))
+                    })?;
                 }
             }
             "picture" => {

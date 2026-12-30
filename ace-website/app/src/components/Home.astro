@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import InfinityDemo from './InfinityDemo.astro';
 import Lab from './Lab.astro';
 import Demo from './Demo.astro';
 import { locale, version, installer } from '../data/siteContent';
@@ -44,11 +45,11 @@ const faq = [
       <i></i>ACE {version}
       <Icon name="arrow" size={15} />
     </a>
-    <h1>{t('Vos projets, côte à côte', 'Your projects, side by side')}<span>.</span></h1>
+    <h1>{t('Le web sur un tableau', 'Your web on one canvas')}<span>.</span></h1>
     <p>
       {t(
-        'Réunissez pages, notes et PDF dans Canvas. Comparez jusqu’à quatre sites et retrouvez votre espace de travail en un clic.',
-        'Bring pages, notes and PDFs together in Canvas. Compare up to four sites and reopen your workspace in one click.',
+        'Sur le tableau Infinity, déplacez vos pages, annotez vos PDF et retrouvez vos lectures, même hors connexion.',
+        'Arrange pages, annotate PDFs and revisit saved reading offline on your Infinity board.',
       )}
     </p>
     <div class="actions">
@@ -59,7 +60,7 @@ const faq = [
           <span class="os">{t(' pour Windows', ' for Windows')}</span>
         </span>
       </a>
-      <a class="btn outline" href="#studio">
+      <a class="btn outline" href="#infinity">
         <Icon name="play" size={17} />
         {t('Voir la démo', 'Try the demo')}
       </a>
@@ -101,6 +102,7 @@ const faq = [
     />
   </dialog>
 </section>
+<InfinityDemo lang={lang} />
 <Lab lang={lang} />
 <Demo lang={lang} />
 <section class="faq wrap">

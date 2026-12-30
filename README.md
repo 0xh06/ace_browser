@@ -2,7 +2,7 @@
 
 Navigateur Windows x64 en Rust et WebView2. Le français est la langue principale. L’anglais et l’arabe couvrent les commandes principales et une partie des dialogues.
 
-**ACE 2.0.0 sur cette branche** · [MSI x64](ace-website/app/public/downloads/ACE-2.0.0-x64.msi) · [EXE autonome](ace-website/app/public/downloads/ACE.exe) · [Empreintes SHA-256](ace-website/app/public/downloads/SHA256.txt) · [Manifeste signé](ace-website/app/public/downloads/update.json)
+**ACE 3.0.0 sur cette branche** · [MSI x64](ace-website/app/public/downloads/ACE-3.0.0-x64.msi) · [EXE autonome](ace-website/app/public/downloads/ACE.exe) · [Empreintes SHA-256](ace-website/app/public/downloads/SHA256.txt) · [Manifeste signé](ace-website/app/public/downloads/update.json)
 
 Les liens ci-dessous suivent la version déployée. Pousser la branche de développement ne remplace pas la version publique.
 
@@ -12,6 +12,7 @@ Les liens ci-dessous suivent la version déployée. Pousser la branche de dével
 
 | Dossier | Contenu |
 | --- | --- |
+| [ACE-Cloud](ACE-Cloud/README.md) | Relais facultatif, compagnon web et tests d’interopérabilité |
 | [ACE/app/src](ACE/app/src) | Navigateur Windows en Rust |
 | [ACE/app/ui](ACE/app/ui) | Interface du navigateur |
 | [ACE/app/tests](ACE/app/tests) | Tests de l’interface et page de diagnostic |
@@ -24,7 +25,7 @@ Les captures, rapports et journaux de test locaux sont regroupés dans `ACE/app/
 
 ## Lancement
 
-Ouvre **À propos** dans le profil principal pour vérifier les mises à jour publiques. Pour essayer la 2.0.0 de cette branche, ferme les fenêtres ACE puis lance son MSI x64. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
+Ouvre **À propos** dans le profil principal pour vérifier les mises à jour publiques. Pour essayer la 3.0.0 de cette branche, ferme les fenêtres ACE puis lance son MSI x64. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
 
 Le runtime Microsoft Edge WebView2 est nécessaire. Le MSI et l’exécutable ne portent pas de signature Authenticode. Windows peut afficher un avertissement lors de l’installation initiale.
 
@@ -71,6 +72,33 @@ Dans **Paramètres → Mises à jour**, tu peux désactiver les vérifications a
 | Ctrl+F | Chercher dans la page web qui a le focus |
 | F11 | Basculer en plein écran |
 
+### ACE 3.0.0 · Infinity
+
+Ouvre **Infinity** depuis un nouvel onglet ou tape son nom dans **Ctrl+K**. Les tableaux créés avec Canvas 2.0 restent utilisables. Pour découvrir les commandes, clique sur **Essayer un exemple** sur un tableau vide.
+
+- **Infinity** permet de déplacer la vue en faisant glisser le fond, de zoomer avec Ctrl et la molette et de recadrer les cartes avec le bouton de pourcentage. Le tableau conserve 40 cartes dont quatre pages actives. Les notes rendent les titres, listes et passages en gras. Les annotations de PDF sont attachées à la carte et à un numéro de page. Elles ne modifient pas le document.
+- **Agenda** gère les tâches, les échéances et les rappels dans la fenêtre principale ouverte. **Memory** recherche localement dans les notes, les tâches, les projets, les cartes, les favoris et les textes archivés. L’historique est facultatif. **Enregistrer hors connexion** conserve le texte extrait de 30 pages au maximum, jusqu’à 80 000 caractères par page. Supprime les copies depuis la bibliothèque. Elles sont indépendantes de l’historique.
+- **Automations** mémorise jusqu’à 20 pages standard par routine et propose d’ouvrir ensuite l’agenda, le volet IA ou Timeline. **Agent** présente un plan limité aux actions autorisées. Il demande une confirmation et abandonne le plan si la page a changé.
+- **ACE AI** utilise Ollama. Dans Vision, sélectionne une image ou une capture pour poser une question au modèle local `gemma3:4b` après téléchargement. Utilise Windows + H pour dicter, selon tes réglages Windows. La lecture vocale recherche une voix locale. Les commandes d’Agent reposent sur des règles et une liste d’actions prédéfinies.
+- **ACE Store** propose cinq décors par espace et les deux extensions fournies avec le navigateur. **Studio** règle les raccourcis d’accueil. **ACE Gaming** regroupe le budget mémoire, le mode sans distractions, le volume des médias et un égaliseur graves/aigus pour les lecteurs compatibles. Le plafond d’onglets actifs est indicatif, avec des exceptions pour les pages visibles, épinglées, occupées ou en lecture.
+- **ACE Shield** propose le bilan hebdomadaire facultatif des blocages et le verrou Windows Hello au démarrage. Active-le uniquement si Windows Hello fonctionne sur la machine. Le verrou protège l’ouverture de l’interface. Il ne chiffre pas les fichiers locaux et ne protège pas contre une personne ayant déjà accès au compte Windows.
+- **ACE Cloud**, **Live** et **Flow 2** fonctionnent avec le [relais et le compagnon web](ACE-Cloud/README.md). Le dossier synchronisé de la 2.0 reste disponible. Le partage est facultatif. Tous les appareils du groupe ont accès aux données publiées. La découverte des changements sur Live se fait toutes les douze secondes. La fusion et la publication du tableau se confirment manuellement.
+
+#### Vérification de la 3.0.0
+
+Mesures locales sur le PC de développement avec le test `session_benchmark`. Deux séries de restauration dans l’ordre 10, 50, 100 et 500 onglets, avec une page de diagnostic locale chargée au départ. Le temps mesuré s’arrête au premier enregistrement de l’interface. La mémoire correspond à la somme des mémoires résidentes accessibles du processus de test et de WebView2. Les pages mémoire partagées peuvent être comptées plusieurs fois.
+
+| Onglets | Essai 1 | Essai 2 | Mémoire, essai 2 |
+| --- | ---: | ---: | ---: |
+| 10 | 1 280 ms | 1 339 ms | 512,6 Mio |
+| 50 | 882 ms | 807 ms | 587,1 Mio |
+| 100 | 718 ms | 724 ms | 606,2 Mio |
+| 500 | 745 ms | 762 ms | 621,7 Mio |
+
+La barre réutilise les éléments inchangés. À 500 onglets, le test de 20 rafraîchissements sans modification a mesuré 1,23 et 1,33 ms par appel. Cette mesure ne permet pas de déduire la fluidité des pages web ni la consommation de 500 sites chargés.
+
+La distribution contient un manifeste signé. Les binaires ne portent pas de signature Authenticode. L’authentification Windows Hello, l’analyse avec un vrai modèle Ollama et l’utilisation sur un téléphone physique restent à valider. Le compagnon est une application web. Le catalogue local ne permet pas encore la publication communautaire. Les essais de navigation courte ne valident pas l’objectif de 24 heures. L’interface reste partiellement traduite en anglais et en arabe.
+
 ### ACE 2.0.0
 
 La 2.0.0 regroupe les travaux depuis la 1.4.0. Le site inclut un guide en français et anglais, une démonstration de Split, quatre aperçus de thèmes et les notes des versions précédentes.
@@ -83,7 +111,7 @@ La 2.0.0 regroupe les travaux depuis la 1.4.0. Le site inclut un guide en franç
 - **Mes appareils et sauvegardes** utilise un dossier privé synchronisé par le service de ton choix, avec le compte ACE facultatif. La copie chiffrée partage favoris, notes, préférences choisies, projets et sessions. L’envoi périodique est facultatif, la fusion se confirme sur le PC de destination. Supprimer une copie ne révoque pas la clé partagée. Le fichier de sauvegarde locale .ace est lié au compte Windows sur ce PC. Il exclut cookies, mots de passe, PDF, historiques, conversations et coffre.
 - **Bibliothèque d’extensions** propose Lisibilité et Copier le titre. Active les extensions puis redémarre ACE avant installation. Vérifie les autorisations demandées. L’import de favoris accepte les exports HTML de Chrome, Edge et Firefox et certains fichiers JSON.
 
-#### Mesures sur le PC de développement
+#### Mesures de la 2.0.0 sur le PC de développement
 
 Deux séries de restauration dans l’ordre 10, 50, 100 avec le test WebView2 en compilation optimisée. Chaque série démarre avec un profil temporaire neuf. Le chronomètre démarre avant l’ouverture de la session et s’arrête au premier enregistrement de l’interface. Une seule page de diagnostic est chargée, les autres restent en attente. Le second essai somme les mémoires résidentes du processus de test ACE et des processus de son environnement WebView2 accessibles. Les pages mémoire partagées peuvent être comptées plusieurs fois.
 

@@ -19,6 +19,7 @@ const wordmark = () =>
   mark() +
   '<span aria-hidden="true">CE</span></b>';
 const paths = {
+  check: "M4 12l5 5L20 6",
   window: "M4 5h11v4m4 4v7H4V5m15-3v7M15.5 5.5h7",
   extension:
     "M4 4h6a2.5 2.5 0 1 1 5 0h5v6a2.5 2.5 0 1 0 0 5v5h-6a2.5 2.5 0 1 0-5 0H4z",
@@ -101,7 +102,7 @@ const colors = [
   "#848ef3",
 ];
 const views = {
-  canvas: "ACE Canvas",
+  canvas: "ACE Infinity",
   search: "ACE Search",
   history: "Historique",
   bookmarks: "Favoris",
@@ -141,7 +142,7 @@ function save() {
   const changes = windowChanges(state);
   // Large local collections only cross the IPC bridge on edits.
   if (windowId)
-    for (const key of ["chats", "notes", "siteIcons"])
+    for (const key of ["chats", "notes", "siteIcons", "board", "library"])
       if (!changes.changed.includes(key)) delete state[key];
   send("save", { state, ...changes });
 }
@@ -161,6 +162,7 @@ function appearance() {
   );
   document.body.classList.toggle("horizontal", !s.vertical_tabs);
   environment();
+  orbitAppearance();
   featureAppearance();
   applyTools();
   document.body.classList.toggle("collapsed", s.collapsed && s.vertical_tabs);
@@ -206,7 +208,64 @@ function tab(t) {
     "</button></div>"
   );
 }
+// Retain unchanged tab nodes on frequent progress and audio updates.
+// Rebuild the container only if the order, group or orientation changes.
+let stripCache = null;
 function strip() {
+  const tabs = local();
+  const rows = tabs.map((t) => ({
+    id: t.id,
+    group: t.pin ? "Épinglés" : t.group || "Onglets",
+    pin: t.pin,
+    title: t.title,
+    icon: t.url ? bestIcon(t) : "",
+    private: t.private,
+    view: t.view,
+    asleep: t.asleep,
+    url: t.url,
+    selected: t.id === s.active,
+  }));
+  const previous = stripCache;
+  if (
+    previous &&
+    previous.vertical === s.vertical_tabs &&
+    previous.space === s.space &&
+    previous.rows.length === rows.length &&
+    rows.every(
+      (r, i) =>
+        r.id === previous.rows[i].id && r.group === previous.rows[i].group,
+    )
+  ) {
+    let reveal = false;
+    rows.forEach((row, i) => {
+      const old = previous.rows[i];
+      if (
+        row.title === old.title &&
+        row.icon === old.icon &&
+        row.pin === old.pin &&
+        row.private === old.private &&
+        row.view === old.view &&
+        row.asleep === old.asleep &&
+        row.url === old.url &&
+        row.selected === old.selected
+      )
+        return;
+      const element = $('.tab[data-id="' + Number(row.id) + '"]');
+      if (element) element.outerHTML = tab(tabs[i]);
+      if (row.selected) reveal = true;
+    });
+    previous.rows = rows;
+    if (reveal && !s.vertical_tabs)
+      $("#strip .tab.active")?.scrollIntoView({
+        block: "nearest",
+        inline: "nearest",
+      });
+    return;
+  }
+  stripCache = { vertical: s.vertical_tabs, space: s.space, rows };
+  rebuildStrip();
+}
+function rebuildStrip() {
   $("#space").innerHTML =
     icon("space") + "<span>" + esc(s.space) + "</span>" + icon("down");
   const groups = new Map();
@@ -400,6 +459,7 @@ function render(persist = true) {
   main.innerHTML = t.url ? gridMarkup(panes) : page(t);
   main.scrollTop = 0;
   if (t.view === "home") positionWidgets();
+  if (t.view === "canvas") paintBoard();
   layout();
   if (persist) save();
 }
@@ -490,7 +550,7 @@ function navigate(input) {
   const internal = input
     .trim()
     .match(
-      /^(?:ace|about):(?:\/\/)?(history|bookmarks|settings|downloads|about|newtab|home|search)$/,
+      /^(?:ace|about):(?:\/\/)?(history|bookmarks|settings|downloads|about|newtab|home|search|canvas)$/,
     );
   if (internal) {
     show(internal[1] === "newtab" ? "home" : internal[1]);
@@ -568,9 +628,7 @@ function home(t) {
     '"><button title="Ouvrir">' +
     icon("forward") +
     '</button></form><div class="search-tools">' +
-    (!t.private
-      ? '<button data-do="desk-board">' + icon("space") + "Canvas</button>"
-      : "") +
+    (!t.private ? infinityHome() : "") +
     '<button data-do="search">' +
     icon("search") +
     'ACE Search</button><button data-do="engines">' +
@@ -944,6 +1002,9 @@ function act(a, v = "") {
     other = byId(v),
     i = Number(v);
   if (
+    infinityAction(a, v) ||
+    orbitAction(a, v) ||
+    relayAction(a, v) ||
     deskAction(a, v) ||
     hubAction(a, v) ||
     productivityAction(a, v) ||
@@ -1194,6 +1255,7 @@ function act(a, v = "") {
       s.history = [];
       blockedTotals.clear();
       profileBlocked = 0;
+      s.shieldWeek = [];
       s.siteIcons = {};
       render();
       break;
@@ -1472,7 +1534,14 @@ document.addEventListener("submit", (e) => {
   const f = e.target,
     inputs = Array.from(f.querySelectorAll("input")),
     val = inputs[0]?.value.trim() || "";
-  if (deskForm(f, val) || hubForm(f, val)) return;
+  if (
+    infinityForm(f, val) ||
+    orbitForm(f, val) ||
+    relayForm(f, val) ||
+    deskForm(f, val) ||
+    hubForm(f, val)
+  )
+    return;
   if (f.id === "account-form") {
     if (!val || syncPending) return;
     const account = f.dataset.mode === "create" ? { name: val } : { code: val };
@@ -1558,6 +1627,11 @@ document.addEventListener("change", (e) => {
   if (k === "widgetSide") s.widgetPositions = {};
   if (k === "language") changeLanguage();
   if (k === "battery") send("power");
+  if (k === "weeklyShield") {
+    if (!s.weeklyShield) s.shieldWeek = [];
+    reportWeek();
+  }
+  if (k === "memoryOptIn" && dialog === "memory") memory(false);
   if (k === "vertical_tabs") s.collapsed = false;
   if (["passwords", "autofill", "block_ads"].includes(k)) {
     sendPolicy();
@@ -1662,6 +1736,10 @@ $("#resize").onpointerdown = (e) => {
   };
 };
 window.aceReceive = (m) => {
+  if (!s && m.event === "error") {
+    toast(m.message);
+    return;
+  }
   if (m.event === "lock") {
     lockScreen(m.locked);
     return;
@@ -1695,6 +1773,7 @@ window.aceReceive = (m) => {
     if (m.profiles) profiles = m.profiles;
     extensionsActive = !!m.extensions;
     updatesEnabled = !!m.updates && !capture;
+    stripCache = null;
     s = restore({ suspend: true, ...m.state });
     if (!braveApi && s.search_engine === "ace") s.search_engine = "brave";
     seq = s.tabs.reduce((max, t) => Math.max(max, t.id), 0);
@@ -1714,6 +1793,7 @@ window.aceReceive = (m) => {
       }
     }
     startServices(m);
+    startOrbit(m);
     if (m.view === "diagnostic" && capture)
       add(true, "https://diagnostic.ace.invalid/");
     else if (
@@ -1733,6 +1813,8 @@ window.aceReceive = (m) => {
     }
     startUpdateChecks();
     if (s.syncOn && windowId <= 1) syncNow();
+    if (m.savedTabs && ["inf-plan", "desk-ai", "desk-time"].includes(m.after))
+      act(m.after);
     if (m.first) welcome();
     else if (m.interrupted && !capture && s.restore)
       toast("Session récupérée après une fermeture inattendue.");
@@ -1757,7 +1839,8 @@ window.aceReceive = (m) => {
   ) {
     setWebFullscreen(m.id, false);
   }
-  if (serviceMessage(m)) return;
+  if (infinityEvent(m) || orbitEvent(m) || relayEvent(m) || serviceMessage(m))
+    return;
   hubMessage(m);
   if (workspaceMessage(m) || featureMessage(m)) return;
   if (m.event === "update") {

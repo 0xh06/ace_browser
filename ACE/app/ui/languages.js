@@ -2,6 +2,69 @@
 // Text only. Do not translate user-entered values, site titles or document content.
 const messages = new Map(
   (
+    "Agenda|Planner|الأجندة\n" +
+    "Agenda et rappels|Planner and reminders|الأجندة والتذكيرات\n" +
+    "Aperçu|Preview|معاينة\n" +
+    "Annoter|Annotate|تعليق\n" +
+    "Éditer|Edit|تحرير\n" +
+    "Rappel|Reminder|تذكير\n" +
+    "Quelle est la prochaine étape ?|What’s next?|ما هي الخطوة التالية؟\n" +
+    "Enregistrer hors connexion|Save offline|حفظ دون اتصال\n" +
+    "Bibliothèque hors connexion|Offline library|مكتبة دون اتصال\n" +
+    "Supprimer cette copie|Delete this copy|حذف هذه النسخة\n" +
+    "Inclure l’historique local|Include local history|تضمين السجل المحلي\n" +
+    "Accueil épuré|Minimal home page|صفحة رئيسية مبسطة\n" +
+    "Rappels de l’agenda|Planner reminders|تذكيرات الأجندة\n" +
+    "Lire les réponses à voix haute|Read replies aloud|قراءة الردود بصوت عالٍ\n" +
+    "Animation pendant la lecture|Animate during playback|الحركة أثناء التشغيل\n" +
+    "Onglets actifs par fenêtre|Active tabs per window|علامات التبويب النشطة لكل نافذة\n" +
+    "Raccourcis de l’accueil|Home shortcuts|اختصارات الصفحة الرئيسية\n" +
+    "Analyse en cours…|Analysing…|جارٍ التحليل…\n" +
+    "Analyser une image|Analyze an image|تحليل صورة\n" +
+    "Analyser|Analyze|تحليل\n" +
+    "Préparer des actions|Prepare actions|إعداد الإجراءات\n" +
+    "Vérifier le plan|Review plan|مراجعة الخطة\n" +
+    "Confirmer ces actions ?|Confirm these actions?|تأكيد هذه الإجراءات؟\n" +
+    "Lancer les actions|Run actions|تنفيذ الإجراءات\n" +
+    "Dicter avec Windows|Dictate with Windows|الإملاء عبر ويندوز\n" +
+    "Lire ou arrêter la lecture|Read aloud or stop|قراءة أو إيقاف\n" +
+    "Windows Hello au démarrage|Windows Hello at startup|Windows Hello عند بدء التشغيل\n" +
+    "Activer le verrou|Enable lock|تفعيل القفل\n" +
+    "Désactiver le verrou|Disable lock|إيقاف القفل\n" +
+    "Bilan des sept derniers jours|Last seven days|آخر سبعة أيام\n" +
+    "Profils isolés|Isolated profiles|ملفات شخصية منفصلة\n" +
+    "Mode cinéma|Cinema mode|وضع السينما\n" +
+    "Son de cette page|Page audio|صوت الصفحة\n" +
+    "Graves|Bass|صوت منخفض\n" +
+    "Aigus|Treble|صوت مرتفع\n" +
+    "Appliquer|Apply|تطبيق\n" +
+    "Vidéo flottante|Picture in picture|صورة داخل صورة\n" +
+    "Réduire les distractions|Reduce distractions|تقليل المشتتات\n" +
+    "Nom de cet appareil|Device name|اسم الجهاز\n" +
+    "Relier cet appareil|Pair this device|ربط الجهاز\n" +
+    "Déconnecter ce PC|Disconnect this PC|فصل هذا الحاسوب\n" +
+    "Publier toutes les cinq minutes|Publish every five minutes|النشر كل خمس دقائق\n" +
+    "Partager une copie chiffrée|Share an encrypted copy|مشاركة نسخة مشفرة\n" +
+    "Associer un appareil par QR code|Pair a device using a QR code|ربط جهاز عبر رمز QR\n" +
+    "Examiner la copie|Review copy|مراجعة النسخة\n" +
+    "Révoquer|Revoke|إلغاء الوصول\n" +
+    "Connexion…|Connecting…|جارٍ الاتصال…\n" +
+    "Essayer un exemple|Try an example|جرّب مثالاً\n" +
+    "Fais glisser le fond pour te déplacer et utilise Ctrl + molette pour zoomer.|Drag the background to pan. Use Ctrl and the scroll wheel to zoom.|اسحب الخلفية للتحريك واستخدم Ctrl مع عجلة الماوس للتكبير.\n" +
+    "Aucun résultat.|No results.|لا توجد نتائج.\n" +
+    "Nom de la routine|Routine name|اسم الروتين\n" +
+    "Mémoriser ces pages|Remember these pages|تذكر هذه الصفحات\n" +
+    "Ouvrir ces pages|Open these pages|فتح هذه الصفحات\n" +
+    "Zoom avant|Zoom in|تكبير\n" +
+    "Zoom arrière|Zoom out|تصغير\n" +
+    "Revenir à l’origine|Reset view|إعادة ضبط العرض\n" +
+    "Cadrer toutes les cartes|Fit all cards|عرض كل البطاقات\n" +
+    "Extensions intégrées|Bundled extensions|الإضافات المدمجة\n" +
+    "Configurer l’accueil|Customize home|تخصيص الرئيسية\n" +
+    "Égaliseur et volume de la page|Page volume and equalizer|مستوى الصوت ومعادل الصفحة\n" +
+    "Gérer mes extensions|Manage extensions|إدارة الإضافات\n" +
+    "Fond global|Default background|الخلفية الافتراضية\n" +
+    "Ajouter une note|Add a note|أضف ملاحظة\n" +
     "Nouvel onglet|New tab|علامة تبويب جديدة\n" +
     "Langue|Language|اللغة\n" +
     "Installer|Install|تثبيت\n" +
