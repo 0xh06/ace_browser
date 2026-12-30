@@ -59,3 +59,18 @@ Remove-Item Env:ACE_TEST_DESKTOP
 ```
 
 La seconde commande ajoute le client Rust sur Windows. Le test ouvre un relais temporaire sur la boucle locale, utilise SQLite en mémoire et vérifie un échange chiffré avec Web Crypto. Les tests d’interface dans `ACE/app` exécutent également le code de deux compagnons simulés. Ils ne remplacent pas un essai sur un téléphone physique.
+
+## Tableau de bord ACE Web
+
+Par défaut, le relais accepte son propre compagnon. Pour utiliser également le tableau de bord du site, le propriétaire du relais peut autoriser une seule origine de confiance. Dans le terminal du serveur, après la configuration HTTPS, définir la variable avant de démarrer ou redémarrer le relais.
+
+```powershell
+$env:ACE_SITE_ORIGIN = 'https://ace-browser-rho.vercel.app'
+node server.mjs
+```
+
+Utiliser exactement l’origine du site, sans chemin ni barre finale. `ACE_ORIGIN` désigne toujours le relais. Supprimer `ACE_SITE_ORIGIN` puis redémarrer pour désactiver cet accès. Cette autorisation CORS ne remplace pas l’authentification des requêtes.
+
+Depuis ACE, générer une invitation privée et la coller dans [Mon espace](https://ace-browser-rho.vercel.app/account/). Le tableau de bord devient un appareil du groupe. La session et la clé sont conservées dans `sessionStorage` pour cet onglet. Créer et conserver hors ligne un lien de récupération avant de le fermer, surtout pour un propriétaire. Utiliser le lien remplace l’accès précédent de cet appareil. Fermer la session ne révoque pas l’appareil.
+
+Le site déchiffre localement les sauvegardes avant téléchargement. Le fichier JSON obtenu contient des données privées en clair. La révocation supprime les copies de l’appareil sur le relais, y compris les versions antérieures. Les fichiers déjà téléchargés restent sur les appareils.

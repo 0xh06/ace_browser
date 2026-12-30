@@ -14,7 +14,7 @@ const files = new Map([
   ["/sw.js", "text/javascript"],
   ["/manifest.webmanifest", "application/manifest+json"],
 ]);
-export function relay(file) {
+export function relay(file, siteOrigin = process.env.ACE_SITE_ORIGIN) {
   const db = new DatabaseSync(file);
   db.exec(`PRAGMA busy_timeout=3000;
  CREATE TABLE IF NOT EXISTS recovery(device TEXT PRIMARY KEY, digest TEXT UNIQUE NOT NULL);
@@ -184,6 +184,26 @@ export function relay(file) {
       "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
     );
     try {
+      // Only the explicitly trusted site may use this relay cross-origin.
+      // Authentication still requires a bearer token on every request.
+      if (
+        req.url === "/api" &&
+        siteOrigin &&
+        req.headers.origin === siteOrigin &&
+        siteOrigin !== "null"
+      ) {
+        res.setHeader("Vary", "Origin");
+        res.setHeader("Access-Control-Allow-Origin", siteOrigin);
+        if (req.method === "OPTIONS") {
+          res.setHeader(
+            "Access-Control-Allow-Headers",
+            "Authorization, Content-Type",
+          );
+          res.setHeader("Access-Control-Allow-Methods", "POST");
+          res.writeHead(204).end();
+          return;
+        }
+      }
       if (req.method === "GET" && files.has(req.url)) {
         const data = readFileSync(
           new URL(

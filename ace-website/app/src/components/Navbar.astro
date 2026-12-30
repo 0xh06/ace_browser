@@ -1,51 +1,78 @@
 ---
-import { locale } from '../data/siteContent';
+import { locale, locales } from '../data/siteContent';
+import { languages } from '../data/words';
 import LogoMark from './LogoMark.astro';
 import Icon from './Icon.astro';
 const { lang, route } = Astro.props;
-const { t, path } = locale(lang);
-const links = [
-  [t('Fonctionnalités', 'Features'), path() + '#features'],
-  [t('Nouveautés', 'What’s new'), path('release-notes')],
-  [t('À propos', 'About'), path('about')],
-  [t('Guide', 'Guide'), path('guide')],
-];
+const { path, w } = locale(lang);
 ---
 
 <header class="top">
   <div class="navwrap">
     <a href={path()} class="logo">
-      <LogoMark size={38} />
+      <LogoMark size={34} />
     </a>
-    <nav id="navigation" aria-label={t('Navigation principale', 'Main navigation')}>
-      <a class="mobile-download" href={path('download')} aria-current={route === 'download' ? 'page' : undefined}>
-        {t('Télécharger ACE', 'Download ACE')} <Icon name="down" size={16} />
+    <nav id="navigation" aria-label="ACE">
+      <a class="mobile-download" href={path('download')}>
+        {w.download}
+        <Icon name="down" size={16} />
       </a>
-      {links.map(([title, url]) => (
-        <a href={url} aria-current={url === path(route) ? 'page' : undefined}>
-          {title}
-        </a>
-      ))}
+      <a href={path() + '#features'}>{w.features}</a>
+      <details class="drop">
+        <summary>{w.explore}</summary>
+        <div>
+          {['themes', 'extensions', 'compare', 'news', 'roadmap', 'release-notes'].map((k) => (
+            <a href={path(k)}>{w[k]}</a>
+          ))}
+        </div>
+      </details>
+      <details class="drop">
+        <summary>{w.resources}</summary>
+        <div>
+          {['guide', 'support', 'cloud', 'security', 'status', 'developers', 'brand', 'about'].map(
+            (k) => (
+              <a href={path(k)}>{w[k]}</a>
+            ),
+          )}
+        </div>
+      </details>
+      <a href={path('download')}>{w.download}</a>
+      <a class="mobile-user" href={path('account')}>
+        {w.account}
+      </a>
     </nav>
     <div class="tools">
-      <a
-        class="lang"
-        href={path(route, t('en', 'fr') as 'en' | 'fr')}
-        aria-label={t('View in English', 'Voir en français')}
-        lang={t('en', 'fr')}
-      >
-        {t('EN', 'FR')}
-      </a>
-      <button
-        class="theme-toggle"
-        aria-label={t('Thème sombre', 'Dark theme')}
-        title={t('Changer de thème', 'Switch theme')}
-      >
-        <Icon name="moon" />
-        <Icon name="sun" />
-      </button>
-      <a class="btn compact" href={path('download')}>
-        {t('Télécharger', 'Download')} <Icon name="down" size={16} />
+      <details class="drop languages">
+        <summary aria-label={w.lang}>
+          <Icon name="globe" size={17} />
+          {lang.toUpperCase()}
+        </summary>
+        <div>
+          {locales.map((code, i) => (
+            <a
+              data-lang={code}
+              lang={code}
+              href={path(route, code)}
+              aria-current={code === lang ? 'page' : undefined}
+            >
+              {languages[i]}
+            </a>
+          ))}
+        </div>
+      </details>
+      <details class="drop mode">
+        <summary aria-label={w.appearance}>
+          <Icon name="theme" />
+        </summary>
+        <div>
+          {['system', 'light', 'dark'].map((k) => (
+            <button data-mode={k}>{w[k]}</button>
+          ))}
+        </div>
+      </details>
+      <a class="btn compact" href={path('account')}>
+        <Icon name="user" size={17} />
+        {w.account}
       </a>
       <button id="menu" aria-expanded="false" aria-controls="navigation" aria-label="Menu">
         <Icon name="menu" />
@@ -55,39 +82,67 @@ const links = [
   </div>
 </header>
 <script>
-  const theme = document.querySelector('.theme-toggle')!;
-  const root = document.documentElement;
-  const sync = () => theme.setAttribute('aria-pressed', String(root.classList.contains('dark')));
-  sync();
-  theme.addEventListener('click', () => {
-    const dark = root.classList.toggle('dark');
-    sync();
-    try {
-      localStorage.setItem('ace-theme', dark ? 'dark' : 'light');
-    } catch {}
-  });
-  const menu = document.querySelector('#menu')!;
-  const nav = document.querySelector('#navigation')!;
-  function open(value: boolean) {
-    nav.classList.toggle('open', value);
-    menu.setAttribute('aria-expanded', String(value));
+  const root = document.documentElement,
+    media = matchMedia('(prefers-color-scheme: dark)');
+  const menu = document.querySelector<HTMLButtonElement>('#menu')!,
+    nav = document.querySelector('#navigation')!;
+  const drops = [...document.querySelectorAll<HTMLDetailsElement>('.top details')];
+  function closeMenu() {
+    nav.classList.remove('open');
+    menu.setAttribute('aria-expanded', 'false');
   }
-  menu.addEventListener('click', () => {
-    const active = !nav.classList.contains('open');
-    open(active);
-    if (active) Array.from(nav.querySelectorAll('a')).find(link => link.getClientRects().length)?.focus({ preventScroll: true });
+  menu.onclick = () => {
+    const open = nav.classList.toggle('open');
+    menu.setAttribute('aria-expanded', String(open));
+    if (open) nav.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true });
+  };
+  document.addEventListener('click', (e) => {
+    const target = e.target as Node;
+    for (const d of drops)
+      if (!d.contains(target) || target instanceof HTMLButtonElement) d.open = false;
+    if (!menu.contains(target) && (!nav.contains(target) || (target as Element).closest('a')))
+      closeMenu();
   });
-  document.addEventListener('click', (event) => {
-    if (!menu.contains(event.target as Node)) open(false);
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && nav.classList.contains('open')) {
-      open(false);
-      (menu as HTMLElement).focus();
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const current = drops.find((d) => d.open);
+      if (current) {
+        current.open = false;
+        current.querySelector('summary')?.focus();
+      } else if (nav.classList.contains('open')) {
+        closeMenu();
+        menu.focus();
+      }
     }
   });
-  document.addEventListener('focusin', (event) => {
-    if (!event.target || (!nav.contains(event.target as Node) && event.target !== menu)) open(false);
+  document.addEventListener('focusin', (e) => {
+    for (const d of drops) if (!d.contains(e.target as Node)) d.open = false;
+    if (!menu.contains(e.target as Node) && !nav.contains(e.target as Node)) closeMenu();
   });
-  matchMedia('(max-width: 880px)').addEventListener('change', () => open(false));
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-mode]');
+  function apply() {
+    const mode = root.dataset.mode || 'system';
+    root.classList.toggle('dark', mode === 'dark' || (mode === 'system' && media.matches));
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(mode === b.dataset.mode)));
+  }
+  buttons.forEach(
+    (b) =>
+      (b.onclick = () => {
+        root.dataset.mode = b.dataset.mode;
+        try {
+          localStorage.setItem('ace-theme', root.dataset.mode!);
+        } catch {}
+        apply();
+      }),
+  );
+  media.addEventListener('change', apply);
+  apply();
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach(
+    (a) =>
+      (a.onclick = () => {
+        try {
+          localStorage.setItem('ace-lang', a.dataset.lang!);
+        } catch {}
+      }),
+  );
 </script>

@@ -4,20 +4,44 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const routes = ['', 'about', 'download', 'release-notes', 'donate', 'guide', 'support', 'roadmap', 'cloud', 'mods', 'privacy-policy'];
+const routes = [
+  '',
+  'about',
+  'download',
+  'release-notes',
+  'donate',
+  'guide',
+  'support',
+  'roadmap',
+  'cloud',
+  'mods',
+  'privacy-policy',
+  'news',
+  'themes',
+  'extensions',
+  'developers',
+  'brand',
+  'compare',
+  'status',
+  'security',
+  'account',
+];
 const read = (...parts) => readFileSync(join('dist', ...parts), 'utf8');
 
-for (const lang of ['fr', 'en']) {
-  const prefix = lang === 'fr' ? '' : 'en';
+for (const lang of ['fr', 'en', 'es', 'de', 'pt', 'ar']) {
+  const prefix = lang === 'fr' ? '' : lang;
   for (const route of routes) {
     test(lang + ' /' + route + ' has metadata and valid local links', () => {
       const html = read(prefix, route, 'index.html');
       assert.ok(html.includes('<html lang="' + lang + '"'));
+      assert.ok(html.includes('dir="' + (lang === 'ar' ? 'rtl' : 'ltr') + '"'));
+      assert.equal(html.match(/hreflang=/g)?.length, 7);
+      assert.match(html, /<link rel="canonical" href="https:\/\//);
       assert.match(html, /<title>[^<]+<\/title>/);
       assert.match(html, /<meta name="description" content="[^"]+"/);
       assert.equal(html.match(/<h1\b/g)?.length, 1);
       const mobile = html.match(/<a class="mobile-download" href="([^"]+)"/)?.[1];
-      assert.equal(mobile, lang === 'fr' ? '/download/' : '/en/download/');
+      assert.equal(mobile, lang === 'fr' ? '/download/' : '/' + lang + '/download/');
       assert.doesNotMatch(html, /\bZen Browser\b/i);
       const names = html.match(/<span class="ace-name"[^>]*>.*?<\/span>\s*<\/span>/gs) || [];
       assert.equal(names.length, route === '' || route === 'download' ? 3 : 2);
@@ -29,7 +53,11 @@ for (const lang of ['fr', 'en']) {
       assert.doesNotMatch(html, /CE<\/span>\s*<\/span>\s*ACE/);
       for (const [, link] of html.matchAll(/\s(?:href|src)="(\/[^"]*)"/g)) {
         const { pathname } = new URL(link, 'https://example.org');
-        const target = join('dist', decodeURIComponent(pathname), pathname.endsWith('/') ? 'index.html' : '');
+        const target = join(
+          'dist',
+          decodeURIComponent(pathname),
+          pathname.endsWith('/') ? 'index.html' : '',
+        );
         assert.ok(existsSync(target), 'Missing ' + target);
       }
     });
@@ -66,7 +94,7 @@ test('Aurora and Infinity keep separate release notes and installers', () => {
     assert.match(notes, /ACE 3\.0\.0 · Infinity/);
     const downloads = read(prefix, 'download', 'index.html');
     assert.match(downloads, /ACE-5\.0\.0-x64\.msi/);
-    for(const name of ['iPhone','iPad','Android','Apple Silicon','mobile.yml','aurora.yml'])
+    for (const name of ['iPhone', 'iPad', 'Android', 'Apple Silicon', 'mobile.yml', 'aurora.yml'])
       assert.ok(downloads.includes(name));
     assert.match(downloads, /ACE-4\.0\.0-x64\.msi/);
     assert.match(downloads, /ACE-3\.0\.0-x64\.msi/);

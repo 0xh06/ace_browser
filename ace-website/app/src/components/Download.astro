@@ -1,112 +1,112 @@
 ---
-import { locale, version, installer, portable, repo } from '../data/siteContent';
-import Icon from './Icon.astro';
+import { locale, version, installer, portable, archives, repo } from '../data/siteContent';
 import LogoMark from './LogoMark.astro';
+import Icon from './Icon.astro';
 const { lang } = Astro.props;
-const { t, path } = locale(lang);
-const size = (bytes: number) =>
-  (bytes / 1e6).toLocaleString(lang, { maximumFractionDigits: 1 }) + t(' Mo', ' MB');
+const { w, path, tr } = locale(lang);
+const size = (n: number) => (n / 1e6).toLocaleString(lang, { maximumFractionDigits: 1 }) + ' MB';
+const mobile = repo + '/actions/workflows/mobile.yml',
+  desktop = repo + '/actions/workflows/aurora.yml';
+const simulator = tr(
+  'Simulateur Xcode · signature Apple requise sur appareil physique|Xcode simulator · Apple signing required on physical devices|Simulador Xcode · firma de Apple necesaria en dispositivos físicos|Xcode-Simulator · Apple-Signatur für echte Geräte erforderlich|Simulador Xcode · assinatura Apple necessária em dispositivos físicos|محاكي Xcode · يلزم توقيع Apple للتثبيت على جهاز حقيقي',
+);
+const devices = [
+  [
+    'macOS',
+    'Mac',
+    'Apple Silicon · Intel · ' +
+      tr(
+        'sans notarisation|not notarized|sin notarización|nicht notarisiert|sem notarização|دون توثيق Apple',
+      ),
+    'Aurora-darwin · ZIP',
+    desktop,
+  ],
+  ['iOS', 'iPhone · iPad', 'iOS / iPadOS 17+ · ' + simulator, 'ACE-iPhone-iPad-Simulator', mobile],
+  [
+    'Android',
+    'Android',
+    'Android 11+ · ' +
+      tr(
+        'APK de développement|Debug APK|APK de desarrollo|Debug-APK|APK de desenvolvimento|نسخة APK تجريبية',
+      ),
+    'ACE-Android-debug · APK',
+    mobile,
+  ],
+  ['Linux', 'Linux', 'x64 · Chromium', 'Aurora-linux-x64 · ZIP', desktop],
+];
 ---
 
 <div class="download">
   <div class="landscape"></div>
-  <div class="download-body wrap">
-    <h1><LogoMark size={68} /> {t('pour', 'for')} Windows</h1>
-    <p>
-      ACE {version} · Windows 10 {t('et', 'and')} 11 · x64
-    </p>
-    <div class="builds">
-      <section>
-        <h2>{t('Installation classique', 'Standard installation')}</h2>
-        <p>
-          {t(
-            'Installe ACE pour votre compte Windows. Si vous voyez l’erreur MSI 1619 ou utilisez une version antérieure à la 0.4.0, fermez toutes les fenêtres ACE et lancez ce MSI une fois, sans désinstaller la version précédente.',
-            'Installs ACE for your Windows account. If you see MSI error 1619 or use a version older than 0.4.0, close all ACE windows and run this MSI once without uninstalling your previous version.',
-          )}
-        </p>
-        <a class="btn primary" href={installer.url} download>
-          <Icon name="windows" size={17} />
-          {t('Télécharger', 'Download')} .msi · {size(installer.bytes)}
-        </a>
-      </section>
-      <section>
-        <h2>{t('Sans installation', 'Standalone app')}</h2>
-        <p>
-          {t(
-            'Ouvrez ACE.exe directement ou remplacez l’ancien fichier après avoir fermé ACE. Gardez le nom ACE.exe dans un dossier où vous pouvez écrire.',
-            'Launch ACE.exe directly or replace your old copy after closing ACE. Keep the name ACE.exe in a folder you can write to.',
-          )}
-        </p>
-        <a class="btn outline" href={portable.url} download>
-          <Icon name="down" size={17} />
-          {t('Télécharger', 'Download')} .exe · {size(portable.bytes)}
-        </a>
-      </section>
-    </div>
-    <section class="devices" id="devices">
-      <header><span>ACE　/　EVERYWHERE</span><h2>{t('Sur vos autres appareils', 'On your other devices')}</h2></header>
-      {[
-        ['iPhone · iPad', t('iOS et iPadOS 17 ou plus. Projet Xcode et application pour simulateur. Une signature Apple est nécessaire sur appareil physique.', 'iOS and iPadOS 17 or later. Xcode project and simulator app. Physical devices require Apple signing.'), 'Apple', 'Xcode'],
-        ['Android', t('Android 11 ou plus. APK de développement à tester sur téléphone et tablette.', 'Android 11 or later. Development APK for phones and tablets.'), 'Android', 'APK'],
-        ['Mac · Linux', t('Chromium expérimental pour Mac Apple Silicon et Intel et Linux x64. Les archives Mac ne sont pas notariées.', 'Experimental Chromium builds for Apple Silicon and Intel Macs and Linux x64. Mac archives are not notarized.'), 'Desktop','ZIP']
-      ].map(([name,info,platform,format])=>
-        <a href={repo+(platform==='Apple'?'/tree/master/ACE-Mobile/Apple':platform==='Android'?'/actions/workflows/mobile.yml':'/actions/workflows/aurora.yml')}>
-          <strong>{name}</strong><span>{info}</span><b>{format} ↗</b>
-        </a>)}
-      <p>{t('Versions de test sur GitHub. Connectez-vous et ouvrez une exécution réussie pour télécharger ses fichiers. Le compagnon web fonctionne avec votre propre relais HTTPS.', 'Test builds on GitHub. Sign in and open a successful run to download artifacts. The web companion uses your own HTTPS relay.')}</p>
-      <a class="mobile-doc" href={repo+'/tree/master/ACE-Mobile'}>{t('Guide mobile et simulateur Apple', 'Mobile guide and Apple simulator')} ↗</a>
-    </section>
-    <div class="notice">
-      <p>{t('Les éditions Chromium pour Linux et macOS restent expérimentales. Cette page distribue l’édition Windows avec WebView2.', 'Chromium editions for Linux and macOS are experimental. This page distributes the Windows edition with WebView2.')}</p>
-      <p>
-        {t(
-          'Dès la version 0.4.0, ACE télécharge les mises à jour en arrière-plan et les installe à la fermeture. Vous pouvez désactiver cette option dans Paramètres. Vos favoris et préférences restent dans votre profil Windows.',
-          'Starting with 0.4.0, ACE downloads updates in the background and installs them when you close the browser. You can disable this in Settings. Bookmarks and preferences stay in your Windows profile.',
-        )}
-      </p>
-      <p>
-        {t(
-          'Dans « À propos », vérifiez le chemin de la copie ouverte et consultez le journal des mises à jour. L’aperçu du diagnostic vous montre exactement ce que vous pouvez copier pour demander de l’aide.',
-          'In “À propos”, check the path of the running copy and open the update log. The diagnostic preview shows exactly what you can copy when requesting help.',
-        )}
-      </p>
-      <p>
-        {t(
-          'ACE utilise Microsoft Edge WebView2 et vérifie la signature du manifeste de mise à jour. Les fichiers MSI et EXE n’ont pas de signature Authenticode. Windows peut afficher un avertissement sur l’éditeur.',
-          'ACE uses Microsoft Edge WebView2 and verifies the signed update manifest. The MSI and EXE have no Authenticode signature. Windows may display a publisher warning.',
-        )}
-      </p>
-      <div>
-        <a href="/downloads/SHA256.txt" download>
-          {t('Empreintes SHA-256', 'SHA-256 checksums')}
-        </a>
-        <a href={path('guide')}>{t('Guide de démarrage', 'Getting started')}</a>
-        <a href={path('release-notes')}>{t('Notes de version', 'Release notes')}</a>
+  <div class="wrap download-body">
+    <h1>
+      {w.download} <LogoMark size={64} />
+    </h1>
+    <p>ACE {version} · Everywhere</p>
+    <a class="btn primary" data-recommended hidden>
+      {w.match}
+    </a>
+    <section id="Windows" class="shelf" data-platform>
+      <span data-badge hidden>
+        {w.match}
+      </span>
+      <small class="eyebrow">{w.stable}</small>
+      <h2>Windows 10 / 11 · x64</h2>
+      <div class="paths">
+        {[installer, portable].map((a, i) => (
+          <a href={a.url} download>
+            <Icon name="down" />
+            {i ? 'ACE.exe · Portable' : 'ACE ' + version + ' · MSI'} <small>{size(a.bytes)}</small>
+          </a>
+        ))}
       </div>
+      <p>
+        {tr(
+          'Le manifeste est signé. Les fichiers EXE et MSI ne sont pas signés Authenticode. Windows peut afficher un avertissement.|The manifest is signed. EXE and MSI files lack Authenticode signatures. Windows may display a warning.|El manifiesto está firmado. Los archivos no tienen firma Authenticode. Windows puede mostrar un aviso.|Das Manifest ist signiert. Windows kann wegen fehlender Authenticode-Signaturen warnen.|O manifesto é assinado. Os ficheiros não têm assinatura Authenticode. O Windows pode mostrar um aviso.|البيان موقّع. قد يظهر تحذير في ويندوز لغياب توقيع Authenticode على الملفين.',
+        )}
+      </p>
+      <a class="more" href="/downloads/SHA256.txt" download>
+        {w.checked} ↗
+      </a>
+      <a class="more" href={path('security')}>
+        {w.security} →
+      </a>
+    </section>
+    <h2 class="platform-title">{w.other}</h2>
+    <p>
+      {tr(
+        'Connectez-vous à GitHub et ouvrez une exécution réussie. Dans Artifacts, choisissez le nom indiqué sur la carte.|Sign in to GitHub, open a successful run and select the listed name under Artifacts.|Inicia sesión en GitHub, abre una ejecución correcta y elige el archivo en Artifacts.|Melde dich bei GitHub an und wähle unter Artifacts den angegebenen Namen eines erfolgreichen Laufs.|Entra no GitHub e abre uma execução bem-sucedida. Escolhe o nome indicado em Artifacts.|سجّل الدخول إلى GitHub وافتح عملية بناء ناجحة واختر الاسم المحدد ضمن Artifacts.',
+      )}
+    </p>
+    <div class="device-grid">
+      {devices.map(([id, name, desc, format, link]) => (
+        <section class="shelf" id={id} data-platform>
+          <span data-badge hidden>
+            {w.match}
+          </span>
+          <small class="eyebrow">{w.trial}</small>
+          <h2>{name}</h2>
+          <p>{desc}</p>
+          <a href={link} class="more">
+            {format} ↗
+          </a>
+        </section>
+      ))}
     </div>
-    <details class="notice">
-      <summary>{t('Anciennes versions pour Windows x64', 'Previous Windows x64 releases')}</summary>
-      <p>{t('Ces archives ne reçoivent plus de correctifs. Privilégiez la dernière version.', 'These archives no longer receive fixes. Use the latest version when possible.')}</p>
-      <div>
-        {['4.0.0', '3.0.0', '2.0.0', '1.3.0', '1.1.0', '1.0.0'].map(v => <a href={'/downloads/ACE-' + v + '-x64.msi'} download>ACE {v} · MSI</a>)}
+    <details class="shelf">
+      <summary>{w.previous} · Windows</summary>
+      <div class="archive-list">
+        {archives.map((v) => (
+          <a href={'/downloads/ACE-' + v + '-x64.msi'} download>
+            ACE {v} · MSI ↓
+          </a>
+        ))}
       </div>
     </details>
+    <div class="paths">
+      {['guide', 'release-notes', 'support'].map((k) => (
+        <a href={path(k)}>{w[k]} →</a>
+      ))}
+    </div>
   </div>
 </div>
-
-<style>
-  .devices {background:#11243b;color:#f8fcff;border-radius:24px;padding:clamp(22px,4vw,40px);text-align:start;margin-block:24px}
-  .devices header {position:static;display:block;padding:0;margin-bottom:1.2rem;background:transparent;height:auto}
-  .devices header span {font-size:.69rem;letter-spacing:.16em;color:#ffab91;font-weight:750}
-  .devices h2 {font-size:clamp(1.65rem,4vw,2.45rem);letter-spacing:-.045em;margin:8px 0;color:inherit}
-  .devices a:not(.mobile-doc){display:grid;grid-template-columns:1fr 2.15fr auto;align-items:center;gap:1.3rem;border-top:1px solid #ffffff32;padding-block:1.45rem;color:inherit;text-decoration:none}
-  .devices strong {font-size:1.19rem}
-  .devices b,.devices .mobile-doc {color:#ffab91;font-weight:650}
-  .devices a:hover b,.devices a:focus-visible b{text-decoration:underline}
-  .devices a span,.devices p {font-size:.94rem;line-height:1.5;color:#d4dfeb}
-  .devices p{border-top:1px solid #ffffff32;padding-top:1.4rem;margin:0 0 .7rem}
-  @media(max-width:650px){
-    .devices a:not(.mobile-doc){grid-template-columns:1fr auto;gap:.7rem}
-    .devices a span{grid-area:2/1/3/-1}
-  }
-</style>

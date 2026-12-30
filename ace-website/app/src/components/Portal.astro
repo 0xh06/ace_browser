@@ -1,0 +1,440 @@
+---
+import { locale, repo, installer, portable } from '../data/siteContent';
+import { descriptions } from '../data/pages';
+import Studio from './Studio.astro';
+import Dashboard from './Dashboard.astro';
+const { route, lang, embedded, title, description } = Astro.props;
+const { path, w, tr } = locale(lang);
+const links = {
+  about: ['news', 'guide', 'developers'],
+  guide: ['download', 'themes', 'cloud', 'support'],
+  cloud: ['account', 'support'],
+  donate: ['developers', 'brand'],
+  security: ['privacy-policy', 'status', 'download'],
+  'privacy-policy': ['security', 'account'],
+  compare: ['security', 'guide'],
+  news: ['release-notes', 'roadmap'],
+  status: ['support', 'account'],
+  extensions: ['guide', 'security'],
+  developers: ['brand', 'cloud'],
+  brand: ['about', 'developers'],
+  mods: ['themes', 'extensions'],
+};
+const news = [
+  [
+    'Web 5.1.0',
+    tr(
+      'Le site passe à six langues. Essayez Continuity sur l’accueil et retrouvez vos appareils dans Mon espace.|The site now supports six languages. Try Continuity on the homepage and manage devices in My account.|El sitio está en seis idiomas. Prueba Continuity y gestiona tus dispositivos en Mi cuenta.|Die Website bietet sechs Sprachen. Teste Continuity und verwalte Geräte im Konto.|O site está disponível em seis idiomas. Experimenta o Continuity e gere dispositivos na conta.|الموقع متاح بست لغات. جرّب Continuity وأدر أجهزتك من حسابي.',
+    ),
+    'account',
+  ],
+  [
+    'ACE 5.0.0 · Everywhere',
+    tr(
+      'Reliez vos appareils à un relais privé pour échanger des pages, du texte et des fichiers de 2 Mio maximum.|Pair devices with a private relay to share pages, text and files up to 2 MiB.|Conecta dispositivos a un servidor privado para enviar páginas, texto y archivos de hasta 2 MiB.|Teile Seiten, Text und Dateien bis 2 MiB über deinen eigenen Server.|Partilha páginas, texto e ficheiros até 2 MiB através do servidor privado.|شارك الصفحات والنص والملفات حتى 2 ميبيبايت عبر خادم خاص.',
+    ),
+    'cloud',
+  ],
+  [
+    'ACE 4.0.0 · Aurora',
+    tr(
+      'Organisez les onglets par activité et retrouvez la grille de chaque espace.|Group tabs by activity and restore each workspace layout.|Agrupa pestañas por actividad y restaura cada espacio.|Gruppiere Tabs und stelle Arbeitsbereiche wieder her.|Agrupa separadores por atividade e recupera a disposição.|رتب علامات التبويب حسب النشاط واستعد تخطيط كل مساحة.',
+    ),
+    'mods',
+  ],
+  [
+    'ACE 3.0.0 · Infinity',
+    tr(
+      'Déplacez notes et lectures sur un tableau libre.|Move notes and readings across a freeform board.|Organiza notas y lecturas en un tablero libre.|Ordne Notizen und Texte auf einer freien Fläche an.|Organiza notas e leituras num quadro livre.|رتب الملاحظات والقراءات على لوحة حرة.',
+    ),
+    'guide',
+  ],
+];
+const providers = [
+  [
+    'Chrome',
+    'Google Account',
+    tr(
+      'Envoyer à vos appareils|Send to your devices|Enviar a tus dispositivos|An Geräte senden|Enviar para os dispositivos|إرسال إلى أجهزتك',
+    ),
+    'https://support.google.com/chrome/answer/10051760',
+  ],
+  [
+    'Firefox',
+    'Mozilla Account',
+    tr('Envoyer l’onglet|Send tab|Enviar pestaña|Tab senden|Enviar separador|إرسال التبويب'),
+    'https://support.mozilla.org/en-US/kb/send-tab-firefox-desktop-other-devices',
+  ],
+  [
+    'Edge',
+    'Microsoft Account',
+    tr(
+      'Onglets synchronisés|Synced tabs|Pestañas sincronizadas|Synchronisierte Tabs|Separadores sincronizados|علامات التبويب المتزامنة',
+    ),
+    'https://support.microsoft.com/en-us/edge/change-and-customize-sync-settings-in-microsoft-edge',
+  ],
+  [
+    'Brave',
+    'Sync Chain',
+    'QR / Sync Code',
+    'https://support.brave.com/hc/en-us/articles/360021218111-How-do-I-set-up-Sync',
+  ],
+];
+const extensions = [
+  ['Dark Reader', w.appearance, 'darkreader/darkreader'],
+  [
+    'Bitwarden',
+    tr(
+      'Gestion des mots de passe|Password management|Contraseñas|Passwörter|Palavras-passe|كلمات المرور',
+    ),
+    'bitwarden/clients',
+  ],
+  [
+    'uBlock Origin',
+    tr(
+      'Filtrage de contenu|Content filtering|Filtrado de contenido|Inhaltsfilter|Filtro de conteúdos|تصفية المحتوى',
+    ),
+    'gorhill/uBlock',
+  ],
+];
+const plans = [
+  ['ACE Continuity', news[1][1], 'ready'],
+  ['Aurora', news[2][1], 'ready'],
+  ['Infinity', news[3][1], 'ready'],
+  [
+    tr(
+      'Distribution mobile|Mobile distribution|Distribución móvil|Mobile Verteilung|Distribuição móvel|توزيع التطبيقات',
+    ),
+    'App Store · Google Play',
+    'next',
+  ],
+  [
+    w.themes,
+    tr(
+      'Publication par la communauté|Community publishing|Publicación comunitaria|Community-Veröffentlichungen|Publicação comunitária|النشر المجتمعي',
+    ),
+    'next',
+  ],
+];
+const checks = [
+  ['ACE', '/'],
+  ['MSI', installer.url],
+  ['EXE', portable.url],
+  ['JSON', '/downloads/update.json'],
+];
+const faqs = [
+  [
+    w.download,
+    tr(
+      'Sur Windows x64, utilisez le MSI. Si vous préférez la version portable, gardez le nom ACE.exe.|Use the MSI on Windows x64. For the portable app keep the name ACE.exe.|Usa el MSI en Windows x64. Para la versión portátil conserva el nombre ACE.exe.|Nutze MSI für Windows x64. Behalte bei der portablen Version den Namen ACE.exe.|Usa o MSI no Windows x64. Na versão portátil mantém o nome ACE.exe.|استخدم MSI على ويندوز x64 واحتفظ باسم ACE.exe للنسخة المحمولة.',
+    ),
+  ],
+  [
+    'ACE Cloud',
+    tr(
+      'Une invitation expire en dix minutes. Demandez-en une nouvelle au propriétaire du relais.|Invitations expire after ten minutes. Ask the relay owner for a new one.|Las invitaciones caducan en diez minutos. Pide otra al propietario.|Einladungen laufen nach zehn Minuten ab. Bitte den Besitzer um eine neue.|Os convites expiram em dez minutos. Pede outro ao proprietário.|تنتهي الدعوة بعد عشر دقائق. اطلب دعوة جديدة من المالك.',
+    ),
+  ],
+  [
+    'iPhone · iPad',
+    tr(
+      'L’archive GitHub est destinée au simulateur. Sur appareil physique, signez le projet dans Xcode.|The GitHub archive is for the simulator. Sign the project in Xcode for a physical device.|El archivo es para el simulador. Firma el proyecto en Xcode para un dispositivo físico.|Das Archiv ist für den Simulator. Signiere das Projekt in Xcode für echte Geräte.|O arquivo é para o simulador. Assina o projeto no Xcode para dispositivos físicos.|الأرشيف للمحاكي. وقّع المشروع في Xcode لتثبيته على جهاز حقيقي.',
+    ),
+  ],
+  [w.themes, w.guideTheme],
+];
+---
+
+<div class:list={['portal', { wrap: !embedded, embedded }]}>
+  {!embedded && (
+    <>
+      <a class="back" href={path()}>
+        ← {w.home}
+      </a>
+      <h1>{title}</h1>
+      <p class="lead">{description}</p>
+    </>
+  )}
+  {route === 'account' && <Dashboard lang={lang} />}
+  {(route === 'themes' || (!embedded && route === 'mods')) && <Studio lang={lang} />}
+  {(route === 'news' || (route === 'release-notes' && !embedded)) &&
+    news.map(([name, body, k]) => (
+      <div class="entry">
+        <h2>{name}</h2>
+        <p>{body}</p>
+        <a class="more" href={path(k)}>
+          {w[k]} →
+        </a>
+      </div>
+    ))}
+  {route === 'extensions' && (
+    <div data-search>
+      <input type="search" placeholder={w.filter} aria-label={w.filter} />
+      {extensions.map(([name, caption, site]) => (
+        <div data-row class="entry">
+          <h2>{name}</h2>
+          <p>{caption}</p>
+          <a class="more" href={'https://github.com/' + site}>
+            GitHub ↗
+          </a>
+          <button class="chip" data-fav={site} data-on={w.saved} data-off={w.save}>
+            {w.save}
+          </button>
+        </div>
+      ))}
+      <p hidden data-empty>
+        {w.empty}
+      </p>
+    </div>
+  )}
+  {route === 'support' && (
+    <div data-search>
+      <input type="search" placeholder={w.filter} aria-label={w.filter} />
+      {faqs.map(([name, body]) => (
+        <details data-row class="entry">
+          <summary>{name}</summary>
+          <p>{body}</p>
+        </details>
+      ))}
+      <p hidden data-empty>
+        {w.empty}
+      </p>
+      <a class="more" href={repo + '/issues'}>
+        GitHub Issues ↗
+      </a>
+    </div>
+  )}
+  {route === 'roadmap' && (
+    <div data-select>
+      <div class="swatches">
+        {['all', 'ready', 'next'].map((id, i) => (
+          <button data-option={id} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {w[id]}
+          </button>
+        ))}
+      </div>
+      {plans.map(([name, body, state]) => (
+        <div class="entry" data-value={state}>
+          <small class="eyebrow">{w[state]}</small>
+          <h2>{name}</h2>
+          <p>{body}</p>
+        </div>
+      ))}
+    </div>
+  )}
+  {route === 'compare' && (
+    <div data-select>
+      <div class="swatches">
+        {providers.map(([name], i) => (
+          <button data-option={name} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {name}
+          </button>
+        ))}
+      </div>
+      <div class="compare">
+        <div class="entry">
+          <h2>ACE</h2>
+          <p>ACE Cloud · Continuity</p>
+          <p>{news[1][1]}</p>
+          <a class="more" href={path('cloud')}>
+            {w.source} ↗
+          </a>
+        </div>
+        {providers.map(([name, login, method, href], i) => (
+          <div class="entry" data-value={name} hidden={i !== 0}>
+            <h2>{name}</h2>
+            <p>{login}</p>
+            <p>{method}</p>
+            <a class="more" href={href}>
+              {w.source} ↗
+            </a>
+          </div>
+        ))}
+      </div>
+    </div>
+  )}
+  {route === 'security' && (
+    <>
+      <div class="entry">
+        <h2>SHA-256</h2>
+        <a class="more" href="/downloads/SHA256.txt" download>
+          {w.checked} ↓
+        </a>
+        <a class="more" href="/downloads/update.json">
+          JSON ↗
+        </a>
+      </div>
+      <div class="entry">
+        <h2>ACE Cloud · AES-GCM</h2>
+        <p>
+          {tr(
+            'La clé de déchiffrement reste sur vos appareils. Le relais voit le nom des appareils, la taille et la date des copies. Toute personne détenant le lien complet peut rejoindre le groupe. Gardez-le privé.|The decryption key stays on your devices. The relay sees device names, backup sizes and timestamps. Anyone with the full invitation can join the group. Keep it private.|La clave permanece en tus dispositivos. El servidor ve nombres, tamaños y fechas de las copias. Cualquier persona con la invitación completa puede entrar en el grupo. No la compartas.|Der Schlüssel bleibt auf deinen Geräten. Der Server sieht Gerätenamen, Größe und Datum der Sicherungen. Der vollständige Einladungslink erlaubt den Beitritt. Halte ihn privat.|A chave fica nos teus dispositivos. O servidor vê os nomes, o tamanho e a data das cópias. Quem tiver o convite completo pode entrar no grupo. Mantém o convite privado.|يبقى مفتاح فك التشفير على أجهزتك. يرى الخادم أسماء الأجهزة وأحجام النسخ وتواريخها. من يملك رابط الدعوة الكامل يمكنه الانضمام إلى المجموعة. احتفظ به لنفسك.',
+          )}
+        </p>
+      </div>
+      <div class="entry">
+        <h2>500 {tr('onglets|tabs|pestañas|Tabs|separadores|علامة تبويب')}</h2>
+        <p>1 065 ms · 628.1 MiB</p>
+        <p>
+          {tr(
+            'Un PC Windows x64, une page locale active. Délai avant la première sauvegarde, puis mémoire cumulée d’ACE et WebView2 au second essai.|One Windows x64 PC, one active local page. Time to first save and combined ACE and WebView2 memory on the second run.|Un PC Windows x64, una página local. Tiempo hasta el primer guardado y memoria combinada en la segunda prueba.|Ein Windows-PC, eine lokale Seite. Zeit bis zum Speichern und gemeinsamer Speicher im zweiten Lauf.|Um PC Windows e uma página local. Tempo até guardar e memória conjunta na segunda execução.|حاسوب ويندوز بصفحة محلية واحدة. الزمن حتى أول حفظ ومجموع الذاكرة في الاختبار الثاني.',
+          )}
+        </p>
+      </div>
+    </>
+  )}
+  {route === 'status' && (
+    <div data-health data-ok={w.ready} data-bad={w.unknown}>
+      {checks.map(([name, link]) => (
+        <div class="checkline">
+          <b>{name}</b>
+          <output data-url={link}>{w.unknown}</output>
+        </div>
+      ))}
+      <button class="btn primary" id="recheck">
+        {w.retry}
+      </button>
+    </div>
+  )}
+  {route === 'developers' &&
+    [
+      ['Windows · Rust + WebView2', 'ACE/app', 'cargo test --locked'],
+      ['Android · Java', 'ACE-Mobile/Android', 'gradle :app:assembleDebug'],
+      ['iOS · SwiftUI', 'ACE-Mobile/Apple', 'xcodegen generate'],
+      ['ACE Cloud', 'ACE-Cloud', 'node --test test.mjs'],
+      ['Astro', 'ace-website/app', 'npm ci && npm test'],
+    ].map(([name, dir, cmd]) => (
+      <div class="entry">
+        <a class="more" href={repo + '/tree/master/' + dir}>
+          {name} ↗
+        </a>
+        <pre dir="ltr"><code>{cmd}</code></pre>
+      </div>
+    ))}
+  {route === 'brand' && (
+    <div class="brand-sheet">
+      <img src="/ace.svg" alt="ACE" width="135" height="135" />
+      <div>
+        <p>ACE Coral　#F45A45</p>
+        <p>Ink　#14202C</p>
+        {['svg', 'png'].map((ext) => (
+          <a download class="more" href={'/ace.' + ext}>
+            {ext.toUpperCase()} ↓
+          </a>
+        ))}
+      </div>
+    </div>
+  )}
+  {route === 'cloud' && !embedded && (
+    <a class="more" href={repo + '/tree/master/ACE-Cloud'}>
+      GitHub ↗
+    </a>
+  )}
+  {route === 'donate' && !embedded && (
+    <a class="more" href={repo + '/issues'}>
+      GitHub ↗
+    </a>
+  )}
+  {route === 'privacy-policy' && (
+    <div class="entry">
+      {embedded && <p>{tr(descriptions['privacy-policy'])}</p>}
+      <p>
+        {tr(
+          'Effacer les préférences du site ferme aussi la session ACE Cloud dans cet onglet. Conservez un lien de récupération avant de continuer.|Clearing site preferences also signs you out of ACE Cloud in this tab. Save a recovery link first.|Borrar las preferencias también cierra la sesión de ACE Cloud en esta pestaña. Guarda un enlace de recuperación.|Löschen meldet dich in diesem Tab auch von ACE Cloud ab. Sichere zuerst einen Wiederherstellungslink.|Limpar as preferências também termina a sessão do ACE Cloud neste separador. Guarda um link de recuperação.|مسح التفضيلات ينهي جلسة ACE Cloud في هذا التبويب أيضًا. احفظ رابط الاسترداد أولاً.',
+        )}
+      </p>
+      <button id="erase" class="chip" data-done={w.saved}>
+        {w.clear}
+      </button>
+    </div>
+  )}
+  {links[route] && (
+    <div class="paths">
+      {links[route].map((k) => (
+        <a href={path(k)}>{w[k]} →</a>
+      ))}
+    </div>
+  )}
+</div>
+<script>
+  for (const list of document.querySelectorAll<HTMLElement>('[data-search]')) {
+    const input = list.querySelector('input')!;
+    input.oninput = () => {
+      let any = false;
+      list.querySelectorAll<HTMLElement>('[data-row]').forEach((r) => {
+        r.hidden = !r.textContent?.toLowerCase().includes(input.value.trim().toLowerCase());
+        any ||= !r.hidden;
+      });
+      list.querySelector<HTMLElement>('[data-empty]')!.hidden = any;
+    };
+  }
+  document.querySelectorAll<HTMLButtonElement>('[data-fav]').forEach((btn) => {
+    const key = 'ace-ext-' + btn.dataset.fav;
+    function draw() {
+      let on = false;
+      try {
+        on = !!localStorage.getItem(key);
+      } catch {}
+      btn.innerText = (on ? btn.dataset.on : btn.dataset.off)!;
+      btn.setAttribute('aria-pressed', String(on));
+    }
+    draw();
+    btn.onclick = () => {
+      try {
+        if (localStorage.getItem(key)) localStorage.removeItem(key);
+        else localStorage.setItem(key, '1');
+      } catch {}
+      draw();
+    };
+  });
+  for (const list of document.querySelectorAll('[data-select]')) {
+    const choices = list.querySelectorAll<HTMLButtonElement>('[data-option]');
+    choices.forEach(
+      (btn) =>
+        (btn.onclick = () => {
+          choices.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          list
+            .querySelectorAll<HTMLElement>('[data-value]')
+            .forEach(
+              (el) =>
+                (el.hidden = btn.dataset.option !== 'all' && btn.dataset.option !== el.dataset.value),
+            );
+        }),
+    );
+  }
+  const health = document.querySelector<HTMLElement>('[data-health]');
+  if (health) {
+    const check = health.querySelector<HTMLButtonElement>('#recheck')!;
+    async function run() {
+      check.disabled = true;
+      await Promise.all(
+        [...health!.querySelectorAll<HTMLElement>('[data-url]')].map(async (el) => {
+          el.innerText = '…';
+          let ok = false;
+          try {
+            const r = await fetch(el.dataset.url!, {
+              method: 'HEAD',
+              cache: 'no-store',
+              signal: AbortSignal.timeout(8000),
+            });
+            ok =
+              r.ok && (el.dataset.url === '/' || !r.headers.get('content-type')?.includes('text/html'));
+          } catch {}
+          el.innerText = (ok ? health!.dataset.ok : health!.dataset.bad)!;
+          el.dataset.ok = String(ok);
+        }),
+      );
+      check.disabled = false;
+    }
+    check.onclick = run;
+    run();
+  }
+  document.querySelector('#erase')?.addEventListener('click', () => {
+    try {
+      for (const k of Object.keys(localStorage))
+        if (/^ace-(?:look|lang|theme|ext-.*)$/.test(k)) localStorage.removeItem(k);
+      sessionStorage.removeItem('ace-profile');
+      location.reload();
+    } catch {}
+  });
+</script>

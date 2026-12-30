@@ -1,15 +1,17 @@
 ---
 import '../styles/global.css';
+import '../styles/everywhere.css';
+import { locales, regions } from '../data/words';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import { locale } from '../data/siteContent';
 const { route, lang, title, description } = Astro.props;
-const { path, t } = locale(lang);
+const { path, w } = locale(lang);
 const absolute = (pathname: string) => (Astro.site ? new URL(pathname, Astro.site).href : pathname);
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -20,25 +22,86 @@ const absolute = (pathname: string) => (Astro.site ? new URL(pathname, Astro.sit
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={absolute('/images/ace.png')} />
-    <meta property="og:locale" content={t('fr_FR', 'en_US')} />
+    <meta property="og:locale" content={regions[locales.indexOf(lang)]} />
     {Astro.site && <link rel="canonical" href={absolute(path(route))} />}
-    <link rel="alternate" hreflang="fr" href={absolute(path(route, 'fr'))} />
-    <link rel="alternate" hreflang="en" href={absolute(path(route, 'en'))} />
+    {locales.map((code) => (
+      <link rel="alternate" hreflang={code} href={absolute(path(route, code))} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={absolute(path(route, 'fr'))} />
+    <meta property="og:url" content={absolute(path(route))} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: title,
+        inLanguage: lang,
+        url: absolute(path(route)),
+        description,
+      })}
+    />
     <link rel="icon" type="image/svg+xml" href="/ace.svg" />
     <script is:inline>
       try {
-        document.documentElement.classList.toggle('dark', localStorage.getItem('ace-theme') === 'dark');
+        const root = document.documentElement,
+          mode = localStorage.getItem('ace-theme') || 'system';
+        root.dataset.mode = mode;
+        root.classList.toggle(
+          'dark',
+          mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches),
+        );
+        if (location.pathname === '/' && !location.hash && !location.search && !document.referrer) {
+          const preferred = localStorage.getItem('ace-lang') || navigator.language.split('-')[0];
+          if (['en', 'es', 'de', 'ar', 'pt'].includes(preferred))
+            location.replace('/' + preferred + '/');
+        }
       } catch {}
     </script>
   </head>
   <body class={route ? 'inner' : 'front'}>
     <a class="skip" href="#main">
-      {t('Aller au contenu', 'Skip to content')}
+      {w.skip}
     </a>
     <Navbar lang={lang} route={route} />
     <main id="main">
       <slot />
     </main>
     <Footer lang={lang} />
+    <script>
+      const ua = navigator.userAgent;
+      const platform =
+        /iPhone|iPod|iPad/i.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1)
+          ? 'iOS'
+          : /Android/i.test(ua)
+            ? 'Android'
+            : /Macintosh/i.test(ua)
+              ? 'macOS'
+              : /Windows/i.test(ua) && !/ARM64/i.test(ua)
+                ? 'Windows'
+                : /Linux/i.test(ua) && /x86_64/i.test(ua)
+                  ? 'Linux'
+                  : '';
+      const cta = document.querySelector<HTMLAnchorElement>('[data-download]');
+      if (cta && platform !== 'Windows') {
+        cta.removeAttribute('download');
+        cta.href = cta.dataset.center! + (platform ? '#' + platform : '');
+        cta.querySelector('span')!.textContent = [cta.dataset.label, platform].join(' ');
+        cta.querySelector('svg')?.remove();
+      }
+      const selected = document.getElementById(platform);
+      if (selected?.matches('[data-platform]')) {
+        selected.classList.add('recommended');
+        const badge = selected.querySelector<HTMLElement>('[data-badge]');
+        if (badge) badge.hidden = false;
+        const pick = document.querySelector<HTMLAnchorElement>('[data-recommended]');
+        if (pick) {
+          pick.hidden = false;
+          pick.href = '#' + platform;
+          pick.append(' · ' + platform);
+        }
+      }
+    </script>
   </body>
 </html>

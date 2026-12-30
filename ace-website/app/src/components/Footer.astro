@@ -1,23 +1,28 @@
 ---
-import LogoMark from './LogoMark.astro';
 import { locale, repo, version } from '../data/siteContent';
-const { t, path } = locale(Astro.props.lang);
+import LogoMark from './LogoMark.astro';
+const { path, w } = locale(Astro.props.lang);
 ---
 
 <footer>
-  <div class="wrap foot">
-    <a class="logo" href={path()}>
-      <LogoMark size={32} />
-    </a>
-    <span>
-      v{version} · Windows x64
-    </span>
-    <a href={path('privacy-policy')}>{t('Confidentialité', 'Privacy')}</a>
-    <a href={path('mods')}>{t('Personnalisation', 'Customization')}</a>
-    <a href={path('donate')}>{t('Contribuer', 'Contribute')}</a>
-    <a href={path('cloud')}>ACE Cloud</a>
-    <a href={path('support')}>{t('Assistance', 'Support')}</a>
-    <a href={path('roadmap')}>{t('Feuille de route', 'Roadmap')}</a>
-    <a href={repo}>GitHub ↗</a>
+  <div class="wrap sitefoot">
+    <div>
+      <a class="logo" href={path()}>
+        <LogoMark size={32} />
+      </a>
+      <small>ACE {version} · Web 5.1.0</small>
+      <a href={repo}>GitHub ↗</a>
+    </div>
+    {[
+      ['download', 'themes', 'extensions', 'compare', 'mods'],
+      ['guide', 'cloud', 'support', 'security', 'status', 'privacy-policy'],
+      ['news', 'roadmap', 'release-notes', 'developers', 'brand', 'about', 'donate'],
+    ].map((list) => (
+      <div>
+        {list.map((k) => (
+          <a href={path(k)}>{w[k]}</a>
+        ))}
+      </div>
+    ))}
   </div>
 </footer>

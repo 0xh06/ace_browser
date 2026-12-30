@@ -1,7 +1,7 @@
 ---
 import { locale } from '../data/siteContent';
 import Icon from './Icon.astro';
-import LogoMark from './LogoMark.astro';
+
 const { t } = locale(Astro.props.lang);
 const items = [
   {
@@ -36,7 +36,7 @@ const names = t(
 ).split(',');
 ---
 
-<section class="features wrap" id="features">
+<section class="features wrap" id="workspaces">
   <div>
     <h2>{t('Vos onglets, bien rangés.', 'Every tab in its place.')}</h2>
     <div class="options">
@@ -78,7 +78,7 @@ const names = t(
     <div class="mini">
       <div class="rail">
         <strong>
-          <LogoMark size={20} />
+          <img src="/ace.svg" width="24" height="24" alt="ACE" />
         </strong>
         <div class="group">
           <b>

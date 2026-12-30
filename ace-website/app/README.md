@@ -1,17 +1,21 @@
-# Site d’ACE
+# ACE Web 5.1.0
 
-Le site statique utilise Astro. Les onze pages françaises sont à la racine et leurs versions anglaises sous `/en/`.
+Le site Astro sert vingt pages par langue. Le français utilise la racine, les autres langues les préfixes `/en/`, `/es/`, `/de/`, `/pt/` et `/ar/`. Les guides historiques et les notes détaillées restent disponibles intégralement en français et en anglais. Les nouvelles langues en proposent des résumés. La version du site évolue indépendamment de la version du navigateur.
 
 ## Développement
 
-Dans `ace-website/app`, exécuter `npm ci`, puis `npm run dev`. Les textes sont dans `src/components/`, les routes et les informations de version dans `src/data/siteContent.ts` et les styles dans `src/styles/global.css`.
+Depuis `ace-website/app`, lancer `npm ci` puis `npm run dev`. Les traductions sont dans `src/data/words.ts`, `src/data/pages.ts` et les composants. Respecter l’ordre français, anglais, espagnol, allemand, portugais, arabe. La liste des routes est dans `src/data/siteContent.ts`.
+
+La démo Continuity simule le transfert de lecture localement. Le site conserve la langue, le mode clair ou sombre, le thème de démonstration et les favoris dans le stockage local. La page Confidentialité permet de les effacer. La page Statut vérifie depuis le navigateur les réponses HTTP du site et des fichiers Windows.
+
+Le tableau de bord **Mon espace** utilise un [relais ACE Cloud configuré par le propriétaire](../../ACE-Cloud/README.md#tableau-de-bord-ace-web). Aucun service central de comptes n’est nécessaire. Les changements sont vérifiés toutes les 30 secondes quand l’onglet est visible.
 
 ## Vérification et publication
 
-- `npm test` construit le site et vérifie les métadonnées, les liens internes et les téléchargements dans les deux langues.
+- `npm test` construit le site et vérifie les 120 pages, les métadonnées, les liens internes et les téléchargements.
+- Pour le test facultatif sous Chromium avec Node.js 24, installer Playwright avec `python -m pip install playwright` puis `python -m playwright install chromium`. Après compilation, exécuter `python tests/browser.py`. Le test utilise deux profils et un relais éphémère en mémoire. Il couvre aussi le menu mobile arabe, Continuity et Studio.
 - `npm run preview` sert la dernière compilation en local.
-- Pour publier, définir la variable d’environnement `SITE_URL` avec l’adresse HTTPS publique du site, puis lancer `npm test`. Astro utilise cette adresse pour les liens canoniques, les variantes linguistiques et l’image de partage.
-- Héberger le contenu de `dist/` à la racine du domaine. Les liens et les ressources utilisent des chemins absolus à partir de la racine.
+- La production utilise `https://ace-browser-rho.vercel.app`. Pour un autre domaine, définir `SITE_URL` avant compilation et mettre à jour `public/robots.txt`. Publier le contenu de `dist/` à la racine.
 
 ## Version Windows
 

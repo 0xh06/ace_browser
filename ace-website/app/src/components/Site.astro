@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { locale, repo, version, type Language, type Route } from '../data/siteContent';
+import Portal from './Portal.astro';
+import { descriptions } from '../data/pages';
 import Lab from './Lab.astro';
 import Home from './Home.astro';
 import Download from './Download.astro';
@@ -10,7 +12,7 @@ interface Props {
   route: Route;
 }
 const { route, lang = 'fr' } = Astro.props;
-const { t, path } = locale(lang);
+const { t, path, tr, w } = locale(lang);
 const pages = {
   '': {
     title: t('ACE Everywhere · Windows, Mac et mobile', 'ACE Everywhere · Windows, Mac and mobile'),
@@ -439,7 +441,7 @@ const pages = {
     description:t('Les prochaines étapes proposées après ACE 5.0.', 'Proposed work after ACE 5.0.'),
     sections:[
       [t('Priorité à la stabilité','Stability first'),t('Nous voulons tester davantage de configurations Windows, les longues sessions, la consommation sur batterie et les traductions.', 'We plan to test more Windows configurations, longer sessions, battery use and translations.')],
-      [t('Versions d’essai','Test builds'),t('Les branches de développement sont visibles sur GitHub. Les essais mobiles et la publication de thèmes par la communauté restent en préparation. Les versions stables restent proposées sur la page de téléchargement.', 'Development branches are visible on GitHub. Mobile trials and community theme publishing are still being prepared. Stable builds remain available on the download page.')],
+      [t('Versions d’essai','Test builds'),t('Les branches de développement sont visibles sur GitHub. Les versions de test pour iPhone, iPad et Android sont disponibles sur GitHub. La publication de thèmes par la communauté reste à l’étude. Les versions stables restent proposées sur la page de téléchargement.', 'Development branches are visible on GitHub. Test builds for iPhone, iPad and Android are available on GitHub. Community theme publishing is under consideration. Stable builds remain available on the download page.')],
       [t('Proposer une idée','Suggest a feature'),t('Sur GitHub, recherchez une demande similaire et ajoutez une réaction pour la soutenir. Pour une nouvelle idée, décrivez le problème que vous souhaitez résoudre.', 'Look for a similar GitHub issue and add a reaction to support it. For new ideas, describe the problem you want to solve.')],
     ],link:[repo+'/issues',t('Participer sur GitHub','Participate on GitHub')],
   },
@@ -537,13 +539,14 @@ const pages = {
     link: [repo + '/issues', t('Voir les discussions sur GitHub', 'View GitHub issues')],
   },
 };
-const page = pages[route];
+const detailed = (lang==='fr'||lang==='en') && route in pages;
+const page = detailed ? pages[route as keyof typeof pages] : {title:route ? w[route] : 'Everywhere',description:route ? tr(descriptions[route]) : w.tagline};
 ---
 
 <BaseLayout
   lang={lang}
   route={route}
-  title={route === '' ? 'ACE — ' + page.title : page.title + ' · ACE'}
+  title={route === '' ? 'ACE Everywhere · ' + w.headline + ' ' + w.accent : page.title + ' · ACE'}
   description={page.description}
 >
   {route === '' ? (
@@ -551,13 +554,16 @@ const page = pages[route];
   ) : route === 'download' ? (
     <Download lang={lang} />
   ) : (
-    'sections' in page && (
+    <>
+    {!detailed && <Portal route={route} lang={lang} title={page.title} description={page.description} />}
+    {'sections' in page && (
       <article class="reading wrap">
         <a href={path()} class="back">
           <Icon name="arrow" size={16} /> {t('Accueil', 'Home')}
         </a>
         <h1>{page.title}</h1>
         <p class="lead">{page.description}</p>
+        <Portal route={route} lang={lang} embedded />
         {route === "mods" && <Lab lang={lang} compact />}
         {page.sections.map(([title, text]) => (
           <section>
@@ -569,6 +575,7 @@ const page = pages[route];
           {page.link[1]} <Icon name="arrow" size={16} />
         </a>
       </article>
-    )
+    )}
+    </>
   )}
 </BaseLayout>

@@ -1,0 +1,58 @@
+---
+import { locale } from '../data/siteContent';
+import Icon from './Icon.astro';
+const { lang } = Astro.props;
+const { w, tr } = locale(lang);
+const looks = ['Alpes', 'Lagune', 'Orbite', 'Graphite'];
+---
+
+<section class="wrap boutique" id="atelier">
+  <div>
+    <small class="eyebrow">02　/　ACE STUDIO</small>
+    <h2>{w.themes}</h2>
+    <p>{w.guideTheme}</p>
+    <div class="swatches">
+      {looks.map((name, i) => (
+        <button data-pick={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+          <i></i>
+          {name}
+        </button>
+      ))}
+    </div>
+    <button class="more" id="save-look" data-save={w.save} data-done={w.saved}>
+      {w.save}
+    </button>
+  </div>
+  <div class="sample" data-palette="0">
+    <img src="/ace.svg" width="65" height="65" alt="ACE" />
+    <div>
+      <Icon name="search" /> {w.search}
+    </div>
+  </div>
+</section>
+<script>
+  const choices = [...document.querySelectorAll<HTMLButtonElement>('[data-pick]')],
+    sample = document.querySelector<HTMLElement>('.sample')!,
+    save = document.querySelector<HTMLButtonElement>('#save-look')!;
+  let saved = '';
+  try {
+    saved = localStorage.getItem('ace-look') || '';
+  } catch {}
+  function pick(id: string) {
+    sample.dataset.palette = id;
+    choices.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.pick === id)));
+    save.innerText = (id === saved ? save.dataset.done : save.dataset.save)!;
+    save.disabled = id === saved;
+  }
+  choices.forEach((btn) => (btn.onclick = () => pick(btn.dataset.pick!)));
+  save.onclick = () => {
+    try {
+      localStorage.setItem('ace-look', sample.dataset.palette!);
+      saved = sample.dataset.palette!;
+      pick(saved);
+    } catch {
+      save.textContent = '⚠ ' + save.dataset.save;
+    }
+  };
+  pick(/^[0-3]$/.test(saved) ? saved : '0');
+</script>

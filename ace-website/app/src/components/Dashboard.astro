@@ -1,0 +1,113 @@
+---
+import { locale, repo } from '../data/siteContent';
+const { w, tr } = locale(Astro.props.lang);
+const labels = {
+  ...w,
+  logoutWarning: tr(
+    'Sans lien de récupération, vous risquez de perdre l’accès propriétaire. Fermer la session ?|Without a recovery link you could lose owner access. Sign out?|Sin enlace de recuperación puedes perder el acceso de propietario. ¿Salir?|Ohne Wiederherstellungslink kannst du den Eigentümerzugriff verlieren. Abmelden?|Sem ligação de recuperação podes perder o acesso de proprietário. Sair?|قد تفقد صلاحية المالك بدون رابط الاسترداد. هل تريد تسجيل الخروج؟',
+  ),
+  recovery: tr(
+    'Créer un lien de récupération et annuler le précédent ? Conservez le nouveau lien hors ligne. Il donne accès à votre compte.|Replace the previous recovery link? Keep the new link offline. It grants access to your account.|¿Reemplazar el enlace? Guárdalo sin conexión. Da acceso a tu cuenta.|Bisherigen Link ersetzen? Bewahre den neuen Link offline auf. Er gibt Zugriff auf das Konto.|Substituir a ligação anterior? Guarda a nova ligação offline. Dá acesso à conta.|هل تريد استبدال الرابط السابق؟ احفظ الرابط الجديد دون اتصال لأنه يمنح صلاحية الدخول لحسابك.',
+  ),
+  error: tr(
+    'Connexion impossible. Vérifiez le relais, son autorisation et votre lien.|Connection failed. Check your relay, site permission and link.|Error de conexión. Comprueba el servidor, el permiso y el enlace.|Verbindung fehlgeschlagen. Server, Berechtigung und Link prüfen.|Falha na ligação. Verifica o servidor, a permissão e a ligação.|فشل الاتصال. تحقق من الخادم والإذن والرابط.',
+  ),
+  revokeQ: tr(
+    'Retirer cet appareil et ses sauvegardes du relais ?|Remove this device and its backups from the relay?|¿Eliminar este dispositivo y sus copias del servidor?|Gerät und Sicherungen vom Server entfernen?|Remover este dispositivo e as cópias do servidor?|هل تريد إزالة الجهاز ونسخه الاحتياطية من الخادم؟',
+  ),
+  changes: tr(
+    'Changement détecté|Change detected|Cambio detectado|Änderung erkannt|Alteração detetada|تم رصد تغيير',
+  ),
+  secret: tr(
+    'Invitation privée à usage unique · 10 minutes|Private one-time invitation · 10 minutes|Invitación privada de un uso · 10 minutos|Private Einmaleinladung · 10 Minuten|Convite privado de uso único · 10 minutos|دعوة خاصة لمرة واحدة · 10 دقائق',
+  ),
+  failed: tr(
+    'Copie indisponible ou illisible|Backup missing or unreadable|Copia no disponible o ilegible|Sicherung fehlt oder ist unlesbar|Cópia indisponível ou ilegível|النسخة غير متاحة أو غير مقروءة',
+  ),
+};
+---
+
+<div class="account" data-account={JSON.stringify(labels)}>
+  <form id="signin" method="post" action="#signin">
+    <label>
+      {w.name}
+      <input name="device" required maxlength="36" autocomplete="off" />
+    </label>
+    <label>
+      {w.link}
+      <input
+        type="password"
+        name="invitation"
+        required
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="https://…/#…"
+      />
+    </label>
+    <p>
+      {tr(
+        'La session reste dans cet onglet. Fermer la session n’efface pas l’appareil du relais. Un lien de récupération invalide l’ancien accès.|Your session stays in this tab. Signing out does not remove the device. A recovery link invalidates the old login.|La sesión se guarda en esta pestaña. Salir no elimina el dispositivo. Recuperar invalida el acceso anterior.|Die Sitzung bleibt in diesem Tab. Abmelden löscht das Gerät nicht. Wiederherstellung ersetzt den alten Zugang.|A sessão fica neste separador. Sair não elimina o dispositivo. A recuperação invalida o acesso anterior.|تبقى الجلسة في علامة التبويب هذه. الخروج لا يحذف الجهاز والاسترداد يلغي الوصول السابق.',
+      )}
+    </p>
+    <button class="btn primary" disabled>
+      {w.connect}
+    </button>
+    <details class="entry">
+      <summary>ACE Cloud · HTTPS</summary>
+      <p>
+        {tr(
+          'Le propriétaire doit autoriser ce site sur le serveur du relais avant la connexion.|The owner must allow this site on the relay before sign-in.|El propietario debe autorizar el sitio en el servidor.|Der Betreiber muss diese Website auf dem Server zulassen.|O proprietário tem de autorizar o site no servidor.|يجب أن يسمح المالك بهذا الموقع على الخادم أولًا.',
+        )}
+      </p>
+      <code dir="ltr" id="origin"></code>
+      <br />
+      <a class="more" href={repo + '/tree/master/ACE-Cloud'}>
+        {w.guide} ↗
+      </a>
+    </details>
+  </form>
+  <p role="status" id="feedback"></p>
+  <div id="session" hidden>
+    <div class="checkline">
+      <strong id="server"></strong>
+      <button class="chip" id="logout">
+        {w.logout}
+      </button>
+    </div>
+    <button class="chip" id="refresh">
+      {w.retry}
+    </button>
+    <button class="chip" id="invite" hidden>
+      {w.invite}
+    </button>
+    <button class="chip" id="backup">
+      {tr(
+        'Lien de récupération|Recovery link|Enlace de recuperación|Wiederherstellungslink|Ligação de recuperação|رابط الاسترداد',
+      )}
+    </button>
+    <label hidden id="invitation-label">
+      <span id="purpose"></span>
+      <input id="secret" readonly />
+    </label>
+    <h2>{w.devices}</h2>
+    <p>{w.notice}</p>
+    <div id="device-list"></div>
+    <h2>{w.copies}</h2>
+    <p>
+      {tr(
+        'Les copies téléchargées sont déchiffrées sur cet appareil. Conservez le fichier JSON en lieu sûr.|Downloads are decrypted on this device. Keep the JSON file private.|Las copias se descifran en este dispositivo. Protege el archivo JSON.|Downloads werden hier entschlüsselt. Schütze die JSON-Datei.|As cópias são decifradas neste dispositivo. Protege o ficheiro JSON.|تُفك النسخ محليًا. احفظ ملف JSON في مكان آمن.',
+      )}
+    </p>
+    <div id="backup-list"></div>
+    <h2>{w.alerts}</h2>
+    <div id="events" aria-live="polite"></div>
+    <button id="dismiss" class="chip">
+      {w.clear}
+    </button>
+  </div>
+</div>
+<script>
+  import { dashboard } from '../scripts/dashboard';
+  const root = document.querySelector<HTMLElement>('[data-account]');
+  if (root) dashboard(root);
+</script>

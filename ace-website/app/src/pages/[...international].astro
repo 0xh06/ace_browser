@@ -1,0 +1,8 @@
+---
+import Site from '../components/Site.astro';
+import { routes, sections, locales } from '../data/siteContent';
+export function getStaticPaths(){
+ return [...sections.map(route=>({params:{international:route},props:{route,lang:'fr'}})),...locales.slice(2).flatMap(lang=>routes.map(route=>({params:{international:[lang,route].filter(Boolean).join('/')},props:{lang,route}})))];
+}
+---
+<Site {...Astro.props} />

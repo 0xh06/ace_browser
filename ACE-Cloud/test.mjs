@@ -125,3 +125,27 @@ test(
     );
   },
 );
+
+test("Accès du site limité à l’origine autorisée et aux appareils authentifiés", async (t) => {
+  const origin = "https://ace.example.org";
+  for (const allowed of ["", origin]) {
+    const { server } = relay(":memory:", allowed);
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    t.after(() => server.close());
+    const url = "http://127.0.0.1:" + server.address().port + "/api";
+    for (const from of [origin, "https://elsewhere.example.org", "null"]) {
+      const headers = { origin: from };
+      const preflight = await fetch(url, { method: "OPTIONS", headers });
+      const post = await fetch(url, { method: "POST", headers });
+      assert.equal(post.status, 403);
+      assert.equal(preflight.status, allowed === from ? 204 : 404);
+      for (const response of [preflight, post]) {
+        assert.equal(
+          response.headers.get("access-control-allow-origin"),
+          allowed === from ? from : null,
+        );
+      }
+    }
+  }
+});

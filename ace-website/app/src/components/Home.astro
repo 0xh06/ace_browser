@@ -1,135 +1,184 @@
 ---
-import Icon from './Icon.astro';
-import InfinityDemo from './InfinityDemo.astro';
-import Lab from './Lab.astro';
-import Demo from './Demo.astro';
 import { locale, version, installer } from '../data/siteContent';
+import LogoMark from './LogoMark.astro';
+import Icon from './Icon.astro';
+import Demo from './Demo.astro';
+import Lab from './Lab.astro';
+import InfinityDemo from './InfinityDemo.astro';
+import Studio from './Studio.astro';
 const { lang } = Astro.props;
-const { t, path } = locale(lang);
-const faq = [
-  [
-    t('Sur quels appareils utiliser ACE ?', 'Where can I use ACE?'),
-    t(
-      'La version principale fonctionne sous Windows 10 et 11 x64. Les versions iPhone, iPad, Android, Mac et Linux sont expérimentales. Il utilise le moteur Microsoft Edge WebView2. L’interface est en français, avec des traductions partielles en anglais et en arabe.',
-      'The primary version runs on Windows 10 and 11 x64. Builds for iPhone, iPad, Android, Mac and Linux are experimental. It uses Microsoft Edge WebView2. The interface is in French, with partial English and Arabic translations.',
-    ),
-  ],
-  [
-    t('Puis-je essayer ACE sans l’installer ?', 'Can I try ACE without installing it?'),
-    t(
-      'Oui. La page de téléchargement propose une version autonome. Ouvrez ACE.exe pour lancer le navigateur. Les préférences sont enregistrées sur votre PC.',
-      'Yes. Choose the standalone version on the download page and open ACE.exe. Preferences are saved on your computer.',
-    ),
-  ],
-  [
-    t('Comment retrouver mes onglets au démarrage ?', 'How do I restore my tabs?'),
-    t(
-      'Dans Paramètres, sélectionnez « Restaurer les onglets » dans la rubrique « Au démarrage ». Les onglets privés restent exclus de la session.',
-      'In Paramètres, choose “Restaurer les onglets” under “Au démarrage”. Private tabs are excluded from session restore.',
-    ),
-  ],
-  [
-    t('Que garde ACE après une session privée ?', 'What stays after a private session?'),
-    t(
-      'Les onglets privés ne figurent ni dans l’historique ACE ni dans la liste des onglets à rouvrir. Les fichiers téléchargés restent sur votre ordinateur.',
-      'Private tabs stay out of ACE history and the recently closed list. Downloaded files remain on your device.',
-    ),
-  ],
-];
+const { w, path, tr } = locale(lang);
 ---
 
-<section class="hero">
-  <div class="landscape"></div>
-  <div class="intro wrap">
-    <a class="release" href={path('release-notes')}>
-      <i></i>ACE {version}
-      <Icon name="arrow" size={15} />
-    </a>
-    <h1>{t('D’un écran à l’autre', 'From screen to screen')}<span>.</span></h1>
-    <p>
-      {t(
-        'Commencez une lecture sur votre téléphone et retrouvez-la sur votre ordinateur avec ACE Continuity et votre relais ACE Cloud.',
-        'Start reading on your phone and pick up on your computer with ACE Continuity and your ACE Cloud relay.',
-      )}
-    </p>
-    <div class="actions">
-      <a class="btn primary" href={installer.url} download>
-        <Icon name="windows" size={18} />
-        <span>
-          {t('Télécharger', 'Download')}
-          <span class="os">{t(' pour Windows', ' for Windows')}</span>
-        </span>
+<section class="summit">
+  <div class="ridge"></div>
+  <div class="summit-inner">
+    <div class="pitch">
+      <a class="release" href={path('release-notes')}>
+        <i></i> ACE {version}　·　Everywhere <Icon name="arrow" size={15} />
       </a>
-      <a class="btn outline" href="#infinity">
-        <Icon name="play" size={17} />
-        {t('Voir la démo', 'Try the demo')}
+      <h1>
+        {w.headline} <em>{w.accent}</em>
+      </h1>
+      <p>{w.tagline}</p>
+      <div class="primary-actions">
+        <a
+          data-download
+          class="btn primary"
+          href={installer.url}
+          download
+          data-center={path('download')}
+          data-label={w.download}
+        >
+          <Icon name="windows" size={16} />
+          <span>{w.windows}</span>
+        </a>
+        <button class="btn play-demo" data-start>
+          <Icon name="play" size={15} />
+          {w.demo}
+        </button>
+      </div>
+      <a class="format" href={path('download')}>
+        {w.other} <Icon name="arrow" size={16} />
       </a>
     </div>
-    <a class="format" href={path('download')}>
-      {t('Essais pour iPhone, iPad, Android, Mac et Linux', 'Test builds for iPhone, iPad, Android, Mac and Linux')}{' '}
-      <Icon name="arrow" size={13} />
+    <div class="duet" id="continuity" aria-label="ACE Continuity" role="group">
+      <div class="desktop">
+        <div class="tabrow">
+          <span class="signals"></span>
+          <button data-switch="false" aria-pressed="true">
+            <img src="/ace.svg" width="13" height="13" alt="" />
+            {w.newtab}
+          </button>
+          <button data-switch="true" aria-pressed="false">
+            <Icon name="globe" size={13} />
+            {w.read}
+          </button>
+        </div>
+        <div class="urlbar">
+          <Icon name="arrow" size={15} />
+          <Icon name="arrow" size={15} />
+          <span>ace://home</span>
+          <Icon name="split" size={14} />
+          <Icon name="menu" size={15} />
+        </div>
+        <div class="display">
+          <div class="startscreen">
+            <LogoMark size={60} />
+            <button class="fake-search" data-switch="true">
+              <Icon name="search" size={15} />
+              {w.read}
+              <Icon name="arrow" size={17} />
+            </button>
+            <small>Continuity　 · 　Studio　 · 　Infinity</small>
+          </div>
+          <div class="article-view" hidden>
+            <span>01　/　ALPES</span>
+            <h3>{w.read}</h3>
+            <p>{w.story}</p>
+            <button data-switch="false">{w.return} ↗</button>
+          </div>
+        </div>
+      </div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="cover">
+          <span>9:41</span>
+          <span>▴ 5G ▰</span>
+        </div>
+        <div class="phonecopy">
+          <small>01　/　ALPES</small>
+          <strong>{w.read}</strong>
+          <p>{w.story}</p>
+        </div>
+        <button data-send data-next={w.send} data-back={w.return}>
+          <Icon name="monitor" size={15} />
+          <span>{w.send}</span>
+        </button>
+      </div>
+      <div class="stage-label" role="status">
+        {w.local}
+      </div>
+    </div>
+  </div>
+</section>
+<section id="features" class="bridge wrap">
+  <div>
+    <small class="eyebrow">01　/　ACE CONTINUITY</small>
+    <h2>{w.try}</h2>
+  </div>
+  <div>
+    <p>{w.tryText}</p>
+    <div class="swatches">
+      {[
+        tr('Téléphone|Phone|Teléfono|Smartphone|Telemóvel|هاتف'),
+        tr('Tablette|Tablet|Tableta|Tablet|Tablet|جهاز لوحي'),
+      ].map((device, i) => (
+        <button data-form={i} aria-controls="continuity" aria-pressed={i === 0 ? 'true' : 'false'}>
+          {device}
+        </button>
+      ))}
+    </div>
+    <button class="more" data-start>
+      {w.demo} <Icon name="arrow" size={16} />
+    </button>{' '}
+    <a class="more" href={path('account')}>
+      {w.account} ↗
     </a>
   </div>
-  <button
-    class="preview"
-    id="enlarge"
-    aria-label={t('Agrandir la capture d’écran d’ACE', 'Enlarge ACE screenshot')}
-    aria-haspopup="dialog"
-  >
-    <img
-      src="/images/ace.png"
-      width="1920"
-      height="1230"
-      alt={t(
-          'Accueil d’ACE avec onglets en haut et choix du moteur de recherche',
-          'ACE home screen with tabs along the top and search engine selection',
-      )}
-      fetchpriority="high"
-    />
-    <span>
-      <Icon name="expand" size={19} />
-    </span>
-  </button>
-  <dialog aria-label={t('Capture d’écran d’ACE', 'ACE screenshot')}>
-    <button aria-label={t('Fermer', 'Close')}>
-      <Icon name="close" />
-    </button>
-    <img
-      src="/images/ace.png"
-      width="1920"
-      height="1230"
-      alt={t('Nouvel onglet dans ACE', 'New tab in ACE')}
-    />
-  </dialog>
 </section>
-<InfinityDemo lang={lang} />
-<Lab lang={lang} />
-<Demo lang={lang} />
-<section class="faq wrap">
-  <h2>{t('Questions fréquentes', 'Common questions')}</h2>
-  <div>
-    {faq.map(([q, a]) => (
-      <details>
-        <summary>
-          {q}
-          <Icon name="plus" />
-        </summary>
-        <p>{a}</p>
-      </details>
-    ))}
-  </div>
-</section>
-<section class="end">
-  <h2>{t('Essayez ACE', 'Try ACE')}</h2>
-  <a class="btn primary" href={path('download')}>
-    <Icon name="windows" size={18} />
-    {t('Télécharger pour Windows', 'Download for Windows')}
-  </a>
+<Studio lang={lang} />
+{(lang === 'fr' || lang === 'en') && (
+  <>
+    <Demo lang={lang} />
+    <InfinityDemo lang={lang} />
+    <Lab lang={lang} />
+  </>
+)}
+<section class="wrap paths">
+  {['security', 'compare', 'guide'].map((k) => (
+    <a href={path(k)}>
+      {w[k]}
+      <Icon name="out" />
+    </a>
+  ))}
 </section>
 <script>
-  const modal = document.querySelector('dialog')!;
-  document.querySelector('#enlarge')!.addEventListener('click', () => modal.showModal());
-  modal.addEventListener('click', (e) => {
-    if (e.target === modal || (e.target as Element).closest('button')) modal.close();
-  });
+  const stage = document.querySelector<HTMLElement>('.duet')!,
+    send = stage.querySelector<HTMLButtonElement>('[data-send]')!;
+  const forms = document.querySelectorAll<HTMLButtonElement>('[data-form]');
+  forms.forEach(
+    (button) =>
+      (button.onclick = () => {
+        stage.classList.toggle('tablet', button.dataset.form === '1');
+        forms.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        stage.scrollIntoView({ block: 'center' });
+      }),
+  );
+  function switchDevice(on: boolean) {
+    stage.classList.toggle('sent', on);
+    stage.querySelector<HTMLElement>('.article-view')!.hidden = !on;
+    stage.querySelector<HTMLElement>('.startscreen')!.hidden = on;
+    stage.querySelector('.urlbar span')!.textContent = on ? 'ace://continuity/alpes' : 'ace://home';
+    send.querySelector('span')!.textContent = (on ? send.dataset.back : send.dataset.next)!;
+    stage
+      .querySelectorAll<HTMLButtonElement>('.tabrow button')
+      .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.switch === String(on))));
+  }
+  stage.querySelectorAll<HTMLButtonElement>('[data-switch]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        switchDevice(b.dataset.switch === 'true');
+        if (b.closest('[hidden]')) send.focus({ preventScroll: true });
+      }),
+  );
+  send.onclick = () => switchDevice(!stage.classList.contains('sent'));
+  document.querySelectorAll<HTMLButtonElement>('[data-start]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        stage.scrollIntoView({ block: 'center' });
+        switchDevice(!stage.classList.contains('sent'));
+        send.focus({ preventScroll: true });
+      }),
+  );
 </script>
