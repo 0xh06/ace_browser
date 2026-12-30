@@ -20,27 +20,40 @@ jobs:
         run: |
           xcodebuild -quiet -scheme ACE -destination 'generic/platform=iOS' -derivedDataPath build/device CODE_SIGNING_ALLOWED=NO build
           xcodebuild -quiet -scheme ACE -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim build
-      - name: Launch on both simulators
-        run: |
-          set -e
-          app=build/sim/Build/Products/Debug-iphonesimulator/ACE.app
-          for family in iPhone iPad; do
-            id=$(xcrun simctl list -j devices available | python3 -c 'import json,sys; print(next(d["udid"] for v in json.load(sys.stdin)["devices"].values() for d in v if d["name"].startswith(sys.argv[1])))' "$family")
-            xcrun simctl bootstatus "$id" -b
-            xcrun simctl install "$id" "$app"
-            xcrun simctl launch "$id" app.acebrowser.everywhere
-            sleep 4
-            xcrun simctl io "$id" screenshot "$family.png"
-            xcrun simctl shutdown "$id"
-          done
-          ditto -c -k --keepParent "$app" ACE-Simulator.zip
+      - run: ditto -c -k --keepParent build/sim/Build/Products/Debug-iphonesimulator/ACE.app ACE-Simulator.zip
       - uses: actions/upload-artifact@v4
         with:
           name: ACE-iPhone-iPad-Simulator
-          path: |
-            ACE-Mobile/Apple/ACE-Simulator.zip
-            ACE-Mobile/Apple/iPhone.png
-            ACE-Mobile/Apple/iPad.png
+          path: ACE-Mobile/Apple/ACE-Simulator.zip
+          if-no-files-found: error
+  simulator:
+    needs: apple
+    runs-on: macos-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [iPhone, iPad]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ACE-iPhone-iPad-Simulator
+      - name: Launch ACE
+        env:
+          FAMILY: ${{ matrix.family }}
+        run: |
+          set -ex
+          ditto -x -k ACE-Simulator.zip .
+          id=$(xcrun simctl list -j devices available | python3 -c 'import json,sys; print(next(d["udid"] for k,v in reversed(json.load(sys.stdin)["devices"].items()) if ".iOS-" in k for d in v if d["name"].startswith(sys.argv[1])))' "$FAMILY")
+          xcrun simctl boot "$id"
+          xcrun simctl install "$id" ACE.app
+          xcrun simctl launch "$id" app.acebrowser.everywhere
+          sleep 5
+          xcrun simctl io "$id" screenshot "$FAMILY.png"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Screen-${{ matrix.family }}
+          path: '*.png'
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 18

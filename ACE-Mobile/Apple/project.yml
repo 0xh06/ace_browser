@@ -10,6 +10,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.acebrowser.everywhere
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         PRODUCT_NAME: ACE
         MARKETING_VERSION: "5.0.0"
         CURRENT_PROJECT_VERSION: 500
