@@ -4,6 +4,7 @@ let windowId = 0,
   windowIds = [],
   sharedBaseline = {};
 const localFields = new Set([
+  "spaceLayouts",
   "timeline",
   "tabs",
   "space",
@@ -24,7 +25,15 @@ function initWindow(m) {
   // Give each shell its own range so a live view keeps its id after a move.
   seq = windowId * 1_000_000;
   const selected = active();
-  for (const tab of s.tabs) tab.id = ++seq;
+  const ids = new Map();
+  for (const tab of s.tabs) {
+    ids.set(tab.id, ++seq);
+    tab.id = seq;
+  }
+  for (const l of Object.values(s.spaceLayouts)) {
+    l.active = ids.get(l.active);
+    l.grid = l.grid.map((id) => ids.get(id));
+  }
   s.active = selected.id;
   sharedBaseline = {};
   for (const [key, value] of Object.entries(s))

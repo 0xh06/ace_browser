@@ -112,7 +112,7 @@ function downloadRows(t) {
       : current.length
         ? ""
         : '<p class="muted">Aucun fichier téléchargé pendant cette session.</p>') +
-    (source
+    (source && !chromiumEdition
       ? btn(
           "native-files",
           "Afficher les téléchargements WebView2",

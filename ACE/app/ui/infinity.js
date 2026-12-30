@@ -109,6 +109,7 @@ function dragCard(e, grip) {
   if (!c || e.button !== 0) return;
   const { x, y } = c;
   grip.setPointerCapture(e.pointerId);
+  const refresh = perFrame(layout);
   grip.onpointermove = (ev) => {
     c.x = Math.round(x + (ev.clientX - e.clientX) / camera.z);
     c.y = Math.round(y + (ev.clientY - e.clientY) / camera.z);
@@ -116,7 +117,7 @@ function dragCard(e, grip) {
       left: c.x + "px",
       top: c.y + "px",
     });
-    layout();
+    refresh();
   };
   grip.onlostpointercapture = () => {
     grip.onpointermove = null;
@@ -134,10 +135,13 @@ document.addEventListener("pointerdown", (e) => {
     return;
   const { x, y } = camera;
   p.setPointerCapture(e.pointerId);
+  const refresh = perFrame(() => {
+    if (p.isConnected) paintBoard();
+  });
   p.onpointermove = (ev) => {
     camera.x = x + ev.clientX - e.clientX;
     camera.y = y + ev.clientY - e.clientY;
-    paintBoard();
+    refresh();
   };
   p.onlostpointercapture = () => {
     p.onpointermove = null;

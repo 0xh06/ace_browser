@@ -1,0 +1,61 @@
+name: ACE Aurora
+on:
+  push:
+    paths:
+      - 'ACE/app/**'
+      - 'ace-website/app/public/images/alpes*.webp'
+      - '.github/workflows/aurora.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  packages:
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, target: linux-x64}
+          - {os: windows-latest, target: win32-x64}
+          - {os: macos-latest, target: darwin-arm64}
+          - {os: macos-latest, target: darwin-x64}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: ACE/app
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/aurora.py ${{ matrix.target }}
+      - name: Sign for local testing and test the native Mac architecture
+        if: runner.os == 'macOS'
+        run: |
+          archive=(release/local-*/*-${{ matrix.target }}.zip)
+          ditto -x -k "$archive" "$RUNNER_TEMP/ace"
+          codesign --force --deep --sign - "$RUNNER_TEMP/ace/ACE.app"
+          codesign --verify --deep --strict "$RUNNER_TEMP/ace/ACE.app"
+          if [[ "${{ matrix.target }}" == "darwin-$(node -p process.arch)" ]]; then
+            "$RUNNER_TEMP/ace/ACE.app/Contents/MacOS/Electron" --smoke
+          fi
+          ditto -c -k --sequesterRsrc "$RUNNER_TEMP/ace" "$archive"
+      - name: Test the Windows archive
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Expand-Archive -Path release/local-*/*-win32-x64.zip -DestinationPath "$env:RUNNER_TEMP/ace"
+          $process = Start-Process -FilePath "$env:RUNNER_TEMP/ace/ACE.exe" -ArgumentList '--smoke' -WindowStyle Hidden -PassThru -Wait
+          exit $process.ExitCode
+      - name: Test the Linux archive
+        if: runner.os == 'Linux'
+        run: |
+          unzip -q release/local-*/*-linux-x64.zip -d "$RUNNER_TEMP/ace"
+          xvfb-run -a "$RUNNER_TEMP/ace/ACE" --smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Aurora-${{ matrix.target }}
+          path: ACE/app/release/local-*/*-${{ matrix.target }}.zip
+          if-no-files-found: error
+          compression-level: 0

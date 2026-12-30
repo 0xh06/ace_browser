@@ -1,8 +1,8 @@
 # ACE
 
-Navigateur Windows x64 en Rust et WebView2. Le français est la langue principale. L’anglais et l’arabe couvrent les commandes principales et une partie des dialogues.
+Navigateur pour Windows x64 en Rust et WebView2, avec une édition Chromium expérimentale pour Linux x64, macOS et Windows x64. Le français est la langue principale. L’anglais et l’arabe couvrent les commandes principales et une partie des dialogues.
 
-**ACE 3.0.0 sur cette branche** · [MSI x64](ace-website/app/public/downloads/ACE-3.0.0-x64.msi) · [EXE autonome](ace-website/app/public/downloads/ACE.exe) · [Empreintes SHA-256](ace-website/app/public/downloads/SHA256.txt) · [Manifeste signé](ace-website/app/public/downloads/update.json)
+**ACE 4.0.0 Aurora sur cette branche** · [MSI x64](ace-website/app/public/downloads/ACE-4.0.0-x64.msi) · [EXE autonome](ace-website/app/public/downloads/ACE.exe) · [Empreintes SHA-256](ace-website/app/public/downloads/SHA256.txt) · [Manifeste signé](ace-website/app/public/downloads/update.json)
 
 Les liens ci-dessous suivent la version déployée. Pousser la branche de développement ne remplace pas la version publique.
 
@@ -25,7 +25,7 @@ Les captures, rapports et journaux de test locaux sont regroupés dans `ACE/app/
 
 ## Lancement
 
-Ouvre **À propos** dans le profil principal pour vérifier les mises à jour publiques. Pour essayer la 3.0.0 de cette branche, ferme les fenêtres ACE puis lance son MSI x64. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
+Ouvre **À propos** dans le profil principal pour vérifier les mises à jour publiques. Pour essayer la 4.0.0 de cette branche, ferme les fenêtres ACE puis lance son MSI x64. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
 
 Le runtime Microsoft Edge WebView2 est nécessaire. Le MSI et l’exécutable ne portent pas de signature Authenticode. Windows peut afficher un avertissement lors de l’installation initiale.
 
@@ -71,6 +71,20 @@ Dans **Paramètres → Mises à jour**, tu peux désactiver les vérifications a
 | Ctrl+J | Téléchargements |
 | Ctrl+F | Chercher dans la page web qui a le focus |
 | F11 | Basculer en plein écran |
+
+### ACE 4.0.0 · Aurora
+
+Clique sur **Aurora** sous le logo de la page d’accueil ou cherche **Aurora** avec **Ctrl+K**.
+
+- Les flèches réordonnent les commandes de la barre. Clique sur un nom pour afficher ou masquer la commande. Les raccourcis d’accueil et les widgets se règlent séparément.
+- Le classement par activité distingue lecture, transferts, pages en veille, pages récentes et pages à reprendre. Les groupes manuels et les épingles gardent la priorité. Les onglets privés sont exclus du tri par activité.
+- Chaque espace reprend sa sélection et sa grille avec leurs proportions. Seules les références aux onglets restaurables sont enregistrées. Une grille visible peut charger plusieurs pages au démarrage.
+- Le mode ultra-léger coupe le décor, les widgets, les effets et les aperçus. Il abaisse à une minute le seuil de veille des pages ordinaires inactives, avec vérification toutes les 30 secondes.
+- Les commandes d’écran placent la fenêtre à gauche, au centre ou à droite. La composition des animations suit le rafraîchissement de l’écran. Les déplacements de tableau et de séparateur regroupent les mises à jour à chaque image.
+
+Sur ce PC, deux relances de 500 onglets sur la page de diagnostic ont atteint la première sauvegarde de l’interface en 580 et 544 ms, avec une seule vue web active. L’actualisation de la liste inchangée a pris respectivement 1,36 et 0,93 ms en moyenne. La deuxième série a relevé 617,8 Mio en additionnant les jeux de travail des processus, y compris les pages partagées. Ces mesures locales ne prédisent ni le temps de chargement des sites ni le débit sur un écran à 144 Hz.
+
+Les [notes techniques d’Aurora](ACE/app/aurora/README.md) décrivent la construction des archives Chromium, les tests et les différences avec l’édition Windows.
 
 ### ACE 3.0.0 · Infinity
 

@@ -133,6 +133,7 @@ const overlay = $("#overlay"),
 let saved = {};
 function save() {
   if (capture) return;
+  rememberSpace();
   const state = snapshot(s);
   for (const key of ["history", "bookmarks"]) {
     const content = JSON.stringify(state[key]);
@@ -165,6 +166,7 @@ function appearance() {
   orbitAppearance();
   featureAppearance();
   applyTools();
+  applyAurora();
   document.body.classList.toggle("collapsed", s.collapsed && s.vertical_tabs);
   document.documentElement.style.setProperty("--width", s.sidebar_width + "px");
   document.documentElement.style.setProperty(
@@ -215,7 +217,7 @@ function strip() {
   const tabs = local();
   const rows = tabs.map((t) => ({
     id: t.id,
-    group: t.pin ? "Épinglés" : t.group || "Onglets",
+    group: activityGroup(t),
     pin: t.pin,
     title: t.title,
     icon: t.url ? bestIcon(t) : "",
@@ -270,7 +272,7 @@ function rebuildStrip() {
     icon("space") + "<span>" + esc(s.space) + "</span>" + icon("down");
   const groups = new Map();
   for (const t of local()) {
-    const group = t.pin ? "Épinglés" : t.group || "Onglets";
+    const group = activityGroup(t);
     if (!groups.has(group)) groups.set(group, []);
     groups.get(group).push(t);
   }
@@ -457,13 +459,14 @@ function render(persist = true) {
   strip();
   toolbar();
   main.innerHTML = t.url ? gridMarkup(panes) : page(t);
+  limitCommands(main);
   main.scrollTop = 0;
   if (t.view === "home") positionWidgets();
   if (t.view === "canvas") paintBoard();
   layout();
   if (persist) save();
 }
-function switchTo(id) {
+function switchTo(id, resume = false) {
   if (!byId(id)) return;
   if (fullscreenOwner && id !== s.active)
     setWebFullscreen(fullscreenOwner, false, true);
@@ -480,9 +483,11 @@ function switchTo(id) {
   )
     cmd("thumbnail", previous);
   address.blur();
+  if (s.space !== byId(id).space) rememberSpace();
   s.active = id;
   s.space = byId(id).space;
   secondary = 0;
+  if (resume) restoreSpaceLayout();
   render();
   $(".tab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
@@ -611,11 +616,12 @@ function waves() {
 function home(t) {
   return (
     '<div class="home">' +
-    waves() +
-    widgets(t) +
+    (s.ultra ? "" : (s.wallpaper === "waves" ? waves() : "") + widgets(t)) +
     '<div class="center"><div class="wordmark">' +
     wordmark() +
-    "</div>" +
+    '</div><button class="aurora-badge" data-do="aurora" title="Modules, activité et écrans">AURORA ' +
+    icon("panel") +
+    "</button>" +
     (t.private
       ? '<p style="text-align:center;color:var(--accent)">' +
         icon("private") +
@@ -842,7 +848,8 @@ function page(t) {
   if (t.view === "home") return home(t);
   if (t.view === "search") return aceSearchPage(t);
   let html = "";
-  if (t.view === "settings") html = prefsHTML();
+  if (t.view === "settings")
+    html = chromiumEdition ? chromiumSettings() : prefsHTML();
   if (t.view === "about")
     html =
       '<section id="update-diagnostics">' +
@@ -861,6 +868,11 @@ function page(t) {
       updateOptions() +
       "<p>Développé en Rust avec Microsoft Edge WebView2.</p><p>Les préférences, les favoris et la session sont enregistrés sur cet ordinateur. Les onglets privés sont exclus de la session et de l’historique ACE. Les fichiers téléchargés restent sur le disque.</p>" +
       btn("settings", "Paramètres", "settings");
+  if (t.view === "about" && chromiumEdition)
+    html =
+      "<h2>ACE {{VERSION}} · Aurora</h2><p>Chromium " +
+      esc(webviewVersion) +
+      "</p><p>Édition expérimentale. La session et les favoris restent sur cet appareil. Les onglets privés utilisent une session séparée en mémoire. Les téléchargements restent sur le disque.</p>";
   if (t.view === "downloads") html = downloadPage(t);
   if (["history", "bookmarks"].includes(t.view))
     html =
@@ -907,6 +919,7 @@ function popup(type, html) {
   overlay.hidden = false;
   overlay.className = type;
   modal.innerHTML = html;
+  limitCommands(modal);
   modal.removeAttribute("style");
   layout();
   if (type !== "suggest") {
@@ -974,11 +987,15 @@ function context(t) {
   );
 }
 function chooseSpace(i) {
+  if (!s.spaces[i]) return;
+  rememberSpace();
   s.space = s.spaces[i];
   s.accent = s.accents?.[s.space] ?? 0;
-  const t = local()[0];
-  if (t) switchTo(t.id);
+  const t =
+    local().find((t) => t.id === s.spaceLayouts[s.space]?.active) || local()[0];
+  if (t) switchTo(t.id, true);
   else add();
+  enterSpace();
 }
 function zoom(delta) {
   const t = active();
@@ -989,6 +1006,8 @@ function zoom(delta) {
 }
 function act(a, v = "") {
   if (!s) return;
+  if (unavailable(a))
+    return toast("Cette fonction nécessite ACE pour Windows.");
   if (a === "update-copy-confirm") return copyDiagnostic();
   if (dialog === "menu" && ["minus", "more", "reset"].includes(a)) {
     zoom(a === "more" ? 1 : a === "minus" ? -1 : 0);
@@ -1002,6 +1021,7 @@ function act(a, v = "") {
     other = byId(v),
     i = Number(v);
   if (
+    auroraAction(a, v) ||
     infinityAction(a, v) ||
     orbitAction(a, v) ||
     relayAction(a, v) ||
@@ -1494,7 +1514,10 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (
-    (e.key === "F11" || (e.ctrlKey && !e.altKey && e.keyCode !== 70)) &&
+    (e.key === "F11" ||
+      ((e.ctrlKey || (chromiumEdition && e.metaKey)) &&
+        !e.altKey &&
+        e.keyCode !== 70)) &&
     shortcut(e.keyCode, e.shiftKey)
   ) {
     e.preventDefault();
@@ -1619,6 +1642,7 @@ document.addEventListener("change", (e) => {
         : val === "false"
           ? false
           : val;
+  if (k === "ultra" && s.ultra) for (const t of s.tabs) delete t.thumbnail;
   if (k === "cleanLinks") s.tabs.forEach(applyLinkPolicy);
   if (k === "gameMode") {
     updateGame();
@@ -1722,9 +1746,15 @@ document.addEventListener("drop", (e) => {
 $("#resize").onpointerdown = (e) => {
   const el = e.target;
   el.setPointerCapture(e.pointerId);
+  const refresh = perFrame(() =>
+    document.documentElement.style.setProperty(
+      "--width",
+      s.sidebar_width + "px",
+    ),
+  );
   el.onpointermove = (e) => {
     s.sidebar_width = Math.round(Math.min(360, Math.max(190, e.clientX)));
-    appearance();
+    refresh();
     if ($("output")) {
       $("output").textContent = s.sidebar_width + " px";
       $("[type=range]").value = s.sidebar_width;
@@ -1777,7 +1807,14 @@ window.aceReceive = (m) => {
     s = restore({ suspend: true, ...m.state });
     if (!braveApi && s.search_engine === "ace") s.search_engine = "brave";
     seq = s.tabs.reduce((max, t) => Math.max(max, t.id), 0);
+    chromiumEdition = m.runtime === "chromium";
+    if (chromiumEdition) {
+      s.previews = false;
+      s.block_ads = false;
+      if (m.state?.suspend === undefined) s.suspend = false;
+    }
     initWindow(m);
+    restoreSpaceLayout();
     if (!capture && s.gameMode === "auto") send("gaming");
     if (m.savedTabs) {
       restorePages(m.savedTabs);
@@ -1839,6 +1876,7 @@ window.aceReceive = (m) => {
   ) {
     setWebFullscreen(m.id, false);
   }
+  if (m.event === "screens") return screenList(m.items);
   if (infinityEvent(m) || orbitEvent(m) || relayEvent(m) || serviceMessage(m))
     return;
   hubMessage(m);
@@ -2006,6 +2044,7 @@ function suspendIdle(manual = false) {
       !t.pdf &&
       t.id !== s.active &&
       !paneVisible(t.id) &&
+      (manual || !s.ultra || (!t.pin && !t.private)) &&
       (!manual || t.private === active().private) &&
       (manual || Date.now() - t.used >= adaptiveDelay(t) * 60000)
     ) {
@@ -2029,4 +2068,5 @@ $("nav").innerHTML =
   btn("bookmarks", "Favoris", "star") +
   btn("settings", "Paramètres", "settings");
 setupFeatures();
+window.ipc.listen?.((m) => window.aceReceive(m));
 send("ready");

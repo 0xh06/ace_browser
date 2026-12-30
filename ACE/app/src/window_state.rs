@@ -5,6 +5,7 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashSet};
 
 const LOCAL: &[&str] = &[
+    "spaceLayouts",
     "timeline",
     "tabs",
     "active",
@@ -150,6 +151,7 @@ impl Windows {
         self.shared["shieldWeek"] = json!([]);
         self.shared["siteIcons"] = json!({});
         for window in self.panes.values_mut() {
+            window["spaceLayouts"] = json!({});
             window["timeline"] = json!([]);
             window["tabs"] = json!([]);
         }

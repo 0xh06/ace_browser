@@ -239,3 +239,10 @@ fn session_benchmark() {
         assert!(done);
     }
 }
+
+#[test]
+fn screen_placement_is_relative_to_each_display() {
+    assert_eq!(super::placement(1920, 1080, 0), (0, 54, 960, 972));
+    assert_eq!(super::placement(1920, 1080, 1), (192, 54, 1536, 972));
+    assert_eq!(super::placement(1920, 1080, 2), (960, 54, 960, 972));
+}

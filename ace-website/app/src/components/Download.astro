@@ -44,6 +44,7 @@ const size = (bytes: number) =>
       </section>
     </div>
     <div class="notice">
+      <p>{t('Les éditions Chromium pour Linux et macOS restent expérimentales. Cette page distribue l’édition Windows avec WebView2.', 'Chromium editions for Linux and macOS are experimental. This page distributes the Windows edition with WebView2.')}</p>
       <p>
         {t(
           'Dès la version 0.4.0, ACE télécharge les mises à jour en arrière-plan et les installe à la fermeture. Vous pouvez désactiver cette option dans Paramètres. Vos favoris et préférences restent dans votre profil Windows.',
@@ -74,7 +75,7 @@ const size = (bytes: number) =>
       <summary>{t('Anciennes versions pour Windows x64', 'Previous Windows x64 releases')}</summary>
       <p>{t('Ces archives ne reçoivent plus de correctifs. Privilégiez la dernière version.', 'These archives no longer receive fixes. Use the latest version when possible.')}</p>
       <div>
-        {['2.0.0', '1.3.0', '1.1.0', '1.0.0'].map(v => <a href={'/downloads/ACE-' + v + '-x64.msi'} download>ACE {v} · MSI</a>)}
+        {['3.0.0', '2.0.0', '1.3.0', '1.1.0', '1.0.0'].map(v => <a href={'/downloads/ACE-' + v + '-x64.msi'} download>ACE {v} · MSI</a>)}
       </div>
     </details>
   </div>

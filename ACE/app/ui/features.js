@@ -1012,6 +1012,7 @@ function featureMessage(m) {
     case "audio":
       if (t) {
         t.playing = m.playing;
+        if (s.activityGroups) strip();
         orbitAppearance();
         if (t.playing) t.pausedByAce = false;
         island();
@@ -1024,6 +1025,7 @@ function featureMessage(m) {
         if (m.percent == null) transfers.delete(m.transfer);
         else transfers.set(m.transfer, m);
         t.progress = transfers.values().next().value?.percent;
+        if (s.activityGroups) strip();
         refreshDownloads();
         if (t.progress != null && t.asleep) {
           t.asleep = false;

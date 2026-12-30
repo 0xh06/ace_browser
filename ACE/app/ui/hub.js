@@ -23,7 +23,7 @@ function gameOn() {
   return s.gameMode === "on" || (s.gameMode === "auto" && gameDetected);
 }
 function savingEnergy() {
-  return s.saver || gameOn() || (s.battery && onBattery);
+  return s.ultra || s.saver || gameOn() || (s.battery && onBattery);
 }
 function boostOptions() {
   return (
@@ -154,6 +154,7 @@ function weatherText() {
   return data.city + " · " + Math.round(data.temp) + " °C · " + sky;
 }
 function checkWeather() {
+  if (s.ultra) return;
   if (!s.weatherCity || capture || active().private || active().view !== "home")
     return;
   if (forecast?.city === s.weatherCity && Date.now() - forecast.at < 1800000)

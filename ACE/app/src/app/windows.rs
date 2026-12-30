@@ -329,6 +329,30 @@ impl Desktop {
             return Ok(());
         }
         match action {
+            "screens" => {
+                let b = &self.open[&id];
+                let current = b.window.current_monitor();
+                let items:Vec<_>=b.window.available_monitors().map(|m|{
+                    let size=m.size();
+                    json!({"width":size.width,"height":size.height,"scale":m.scale_factor(),"current":current.as_ref()==Some(&m)})
+                }).collect();
+                send(&b.shell, &json!({"event":"screens","items":items}));
+            }
+            "place" => {
+                let w = &self.open[&id].window;
+                if let (Some(index), Some(side @ 0..=2)) =
+                    (msg["screen"].as_u64(), msg["side"].as_u64())
+                {
+                    if let Some(m) = w.available_monitors().nth(index as usize) {
+                        let p = m.position();
+                        let size = m.size();
+                        let (x, y, width, height) = placement(size.width, size.height, side);
+                        w.set_maximized(false);
+                        w.set_outer_position(PhysicalPosition::new(p.x + x, p.y + y));
+                        w.set_inner_size(tao::dpi::PhysicalSize::new(width, height));
+                    }
+                }
+            }
             "mini" => self.mini(id, target)?,
             "lock" => {
                 if self.open.values().any(|b| !b.ready) {
@@ -595,6 +619,17 @@ impl Desktop {
         }
         Ok(())
     }
+}
+
+fn placement(width: u32, height: u32, side: u64) -> (i32, i32, u32, u32) {
+    let w = if side == 1 { width * 4 / 5 } else { width / 2 };
+    let h = height * 9 / 10;
+    let left = match side {
+        0 => 0,
+        1 => (width - w) / 2,
+        _ => width - w,
+    };
+    (left as i32, ((height - h) / 2) as i32, w, h)
 }
 
 fn reachable(left: i32, top: i32, width: i32, monitors: &[(i32, i32, u32, u32)]) -> bool {

@@ -1,5 +1,6 @@
 "use strict";
 const deskTools = [
+  ...auroraTools,
   ...infinityTools,
   ...orbitTools,
   ...relayTools,
@@ -357,7 +358,7 @@ function setLook(k) {
 function prefsHTML() {
   const template = document.createElement("template");
   template.innerHTML =
-    "<h2>ACE 3.0</h2>" +
+    "<h2>ACE 4.0</h2>" +
     setting("Langue", "language", {
       fr: "Français",
       en: "English",
@@ -378,6 +379,8 @@ function prefsHTML() {
       de: "Deutsch",
       it: "Italiano",
     }) +
+    "<h2>Aurora</h2>" +
+    auroraPrefs() +
     orbitSettings() +
     settings();
   let headers = "",

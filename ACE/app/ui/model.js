@@ -166,6 +166,10 @@ function restore(raw = {}) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) raw = {};
   const s = {
     timeline: [],
+    ultra: false,
+    activityGroups: false,
+    toolbarOrder: [],
+    spaceLayouts: {},
     projects: [],
     board: [],
     tasks: [],
@@ -355,7 +359,27 @@ function restore(raw = {}) {
     s.tabs.push(fresh(++seq, s.space));
   if (!s.tabs.some((t) => t.id === s.active && t.space === s.space))
     s.active = s.tabs.find((t) => t.space === s.space).id;
+  s.spaceLayouts = cleanLayouts(s.spaceLayouts, s.tabs);
   return s;
+}
+function cleanLayouts(raw, tabs) {
+  const result = Object.create(null);
+  const ids = new Map(tabs.map((t) => [t.id, t.space]));
+  const ratio = (n) =>
+    Number.isFinite(n) ? Math.min(75, Math.max(25, n)) : 50;
+  for (const [name, l] of Object.entries(raw || {})) {
+    if (!l || ids.get(l.active) !== name) continue;
+    const grid = Array.isArray(l.grid)
+      ? [...new Set(l.grid.filter((id) => ids.get(id) === name))].slice(0, 4)
+      : [];
+    result[name] = {
+      active: l.active,
+      grid,
+      ratio: ratio(l.ratio),
+      height: ratio(l.height),
+    };
+  }
+  return result;
 }
 function snapshot(s) {
   const tabs = s.tabs
@@ -373,7 +397,12 @@ function snapshot(s) {
     tabs.find((t) => t.id === s.active)?.id ||
     tabs.find((t) => t.space === s.space)?.id ||
     0;
-  return { ...s, tabs, active };
+  return {
+    ...s,
+    tabs,
+    active,
+    spaceLayouts: cleanLayouts(s.spaceLayouts, tabs),
+  };
 }
 function closeTab(s, id, closed, newId) {
   const i = s.tabs.findIndex((t) => t.id === id);

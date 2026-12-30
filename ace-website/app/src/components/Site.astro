@@ -13,7 +13,7 @@ const { route, lang = 'fr' } = Astro.props;
 const { t, path } = locale(lang);
 const pages = {
   '': {
-    title: t('ACE Infinity pour Windows', 'ACE Infinity for Windows'),
+    title: t('ACE Aurora pour Windows', 'ACE Aurora for Windows'),
     description: t(
       'Découvrez ACE pour Windows x64. Organisez vos onglets par projet, comparez jusqu’à quatre pages côte à côte et personnalisez vos espaces de travail.',
       'Discover ACE for Windows x64. Group tabs by project, compare up to four pages side by side and customize your workspaces.',
@@ -54,6 +54,10 @@ const pages = {
     title: t('Nouveautés', 'What’s new'),
     description: 'ACE ' + version + ' · Windows x64',
     sections: [
+      [
+        t('ACE 4.0.0 · Aurora', 'ACE 4.0.0 · Aurora'),
+        t('Depuis l’accueil, ouvrez Aurora pour classer les onglets par activité, déplacer les boutons et choisir un écran. Chaque espace retrouve son onglet actif et sa grille. Le mode ultra-léger coupe les effets et met en veille les pages inactives. Les éditions Chromium pour Linux et macOS sont expérimentales.', 'Open Aurora from the home page to group tabs by activity, reorder buttons or select a display. Each space remembers its active tab and grid. Lightweight mode disables effects and puts inactive pages to sleep. Chromium builds for Linux and macOS are experimental.'),
+      ],
       [
         t('ACE 3.0.0 · Infinity', 'ACE 3.0.0 · Infinity'),
         t('Infinity ajoute le déplacement libre, le zoom, les notes Markdown et les annotations de pages PDF. L’agenda, Memory et les routines réunissent lectures et projets. ACE Agent demande confirmation avant ses actions. Le relais Cloud facultatif relie plusieurs appareils et le compagnon web.', 'Infinity adds free panning, zoom, Markdown notes and PDF page annotations. The planner, Memory and routines bring reading and projects together. ACE Agent asks before performing actions. An optional Cloud relay connects devices and the web companion.'),
@@ -418,7 +422,7 @@ const pages = {
   },
   support: {
     title: t('Centre d’assistance','Help center'),
-    description: t('Les premiers gestes pour résoudre un problème dans ACE 3.0.', 'First steps to troubleshoot ACE 3.0.'),
+    description: t('Les premiers gestes pour résoudre un problème dans ACE 4.0.', 'First steps to troubleshoot ACE 4.0.'),
     sections:[
       [t('ACE ne démarre pas','ACE will not start'),t('Vérifiez que Windows est en version x64 et que le runtime Microsoft Edge WebView2 est installé. Si le verrou au lancement est actif, vérifiez Windows Hello dans les paramètres de connexion de Windows.', 'Check that Windows is x64 and Microsoft Edge WebView2 Runtime is installed. When launch lock is enabled, review Windows Hello under Windows sign-in options.')],
       [t('Le modèle local ne répond pas','The local model does not respond'),t('Vérifiez que le service Ollama est actif et que le modèle choisi a été téléchargé. ACE Vision utilise gemma3:4b. La lecture vocale nécessite une voix Windows installée dans la langue sélectionnée.', 'Check that Ollama is running and the selected model has downloaded. ACE Vision uses gemma3:4b. Text-to-speech needs an installed Windows voice for the selected language.')],
@@ -427,7 +431,7 @@ const pages = {
   },
   roadmap: {
     title:t('Feuille de route','Roadmap'),
-    description:t('Les prochaines étapes proposées après ACE 3.0.', 'Proposed work after ACE 3.0.'),
+    description:t('Les prochaines étapes proposées après ACE 4.0.', 'Proposed work after ACE 4.0.'),
     sections:[
       [t('Priorité à la stabilité','Stability first'),t('Nous voulons tester davantage de configurations Windows, les longues sessions, la consommation sur batterie et les traductions.', 'We plan to test more Windows configurations, longer sessions, battery use and translations.')],
       [t('Versions d’essai','Test builds'),t('Les branches de développement sont visibles sur GitHub. Les essais mobiles et la publication de thèmes par la communauté restent en préparation. Les versions stables restent proposées sur la page de téléchargement.', 'Development branches are visible on GitHub. Mobile trials and community theme publishing are still being prepared. Stable builds remain available on the download page.')],
@@ -443,6 +447,8 @@ const pages = {
       [t('Trouver une commande', 'Find a command'),
        t('Appuyez sur Ctrl+K et saisissez Canvas, Studio ou Timeline. Vous pouvez aussi rechercher un onglet ou un favori. Ctrl+L sélectionne la barre d’adresse. Ctrl+Maj+M ouvre Mini. Si ACE est lancé et le raccourci disponible, Alt+Maj+M fonctionne depuis une autre application.', 'Press Ctrl+K and type Canvas, Studio or Timeline. You can also find a tab or bookmark. Ctrl+L selects the address bar. Ctrl+Shift+M opens Mini. While ACE is running, Alt+Shift+M works from another app if the shortcut is available.')],
       [t('Trouver une lecture et préparer une routine','Find reading and set up a routine'),t('Utilisez Ctrl+K puis Enregistrer hors connexion pour garder le texte de la page. Memory recherche les passages enregistrés, les notes, les projets et les favoris. Dans Automations, mémorisez les pages standard de la fenêtre puis vérifiez la liste avant de les rouvrir.', 'Choose Save offline from Ctrl+K to keep page text. Memory searches saved passages, notes, projects and bookmarks. In Automations, save the standard pages in a window and check the list before reopening them.')],
+      [t('Aménager un espace dans Aurora', 'Set up a space in Aurora'),
+       t('Cliquez sur Aurora sous le logo. Activez le classement par activité pour séparer les médias, les transferts et les pages en veille. Les groupes manuels restent prioritaires. Les flèches déplacent les commandes dans la barre. Les trois boutons de chaque écran placent la fenêtre à gauche, au centre ou à droite.', 'Click Aurora below the logo. Turn on activity grouping to separate media, downloads and sleeping pages. Manual groups take priority. The arrows move controls in the toolbar. Use the three buttons for each display to place the window on the left, in the center or on the right.')],
       [t('Préparer un tableau dans Infinity', 'Build an Infinity board'),
        t('Sur l’accueil, ouvrez Infinity. Faites glisser le fond pour déplacer le tableau et utilisez Ctrl avec la molette pour zoomer. Ajoutez une note, une image, un PDF ou une page web et déplacez chaque carte par son titre. Chargez jusqu’à quatre pages sur le tableau. Un PDF est copié dans le profil local. Gardez son original.', 'Open Infinity on the home page. Drag the background to pan and use Ctrl and the scroll wheel to zoom. Add a note, image, PDF or web page and drag each card by its title. Load up to four pages on the board. A PDF is copied to your local profile. Keep the original.')],
       [t('Comparer et enregistrer', 'Compare and save'),

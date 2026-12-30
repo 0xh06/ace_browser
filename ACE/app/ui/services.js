@@ -267,6 +267,7 @@ function processSummary(rows) {
   );
 }
 function adaptiveDelay(t) {
+  if (s.ultra) return 1;
   if (gameOn()) return 0.5;
   if (savingEnergy()) return 2;
   const base = Number(s.sleep_minutes);

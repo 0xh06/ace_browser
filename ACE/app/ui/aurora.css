@@ -1,0 +1,146 @@
+/* Aurora. The wallpaper stays on a static layer behind the controls. */
+body:is(.glass, body)[data-wall="alpine"] .home:before,
+body[data-wall="aurora"] .home:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 74% 61% at 93% -7%,
+      transparent 44%,
+      #70fce438 64%,
+      #63f7d114 68%,
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 92% 58% at 14% -12%,
+      transparent 48%,
+      #ae9cff3b 72%,
+      transparent 82%
+    ),
+    radial-gradient(
+      ellipse 62% 56% at 50% 47%,
+      color-mix(in srgb, var(--paper) 70%, transparent),
+      transparent
+    );
+}
+.home .center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.home .center .wordmark {
+  margin-bottom: 0;
+}
+.home .aurora-badge {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  letter-spacing: 0.26em;
+  font-weight: 650;
+  font-size: 11px;
+  padding: 6px 11px 6px 14px;
+  border-radius: 16px;
+  margin: 8px 0 24px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 76%, transparent);
+  border: 1px solid var(--edge);
+}
+.home .aurora-badge svg {
+  width: 14px;
+  height: 14px;
+}
+.home .aurora-badge:hover {
+  border-color: var(--accent);
+}
+.home .center .search {
+  width: 100%;
+}
+.home .search-tools {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.aurora-list > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.aurora-list > div > :first-child {
+  flex: 1;
+  text-align: start;
+}
+.aurora-list button {
+  padding: 6px 9px;
+  border-radius: 8px;
+}
+.aurora-list [aria-pressed="false"] {
+  color: var(--muted);
+}
+.aurora-list button:disabled {
+  opacity: 0.3;
+}
+body.ultra .home {
+  background: var(--paper) !important;
+}
+body.ultra .home:before {
+  display: none;
+}
+body.ultra *,
+body.ultra *::before,
+body.ultra *::after {
+  backdrop-filter: none !important;
+  animation: none !important;
+  transition: none !important;
+  box-shadow: none !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.saver):not(.ultra) .aurora-badge {
+    transition: transform 0.16s ease-out;
+  }
+  body:not(.saver):not(.ultra) .aurora-badge:hover {
+    transform: translateY(-2px);
+  }
+}
+.chromium #caption {
+  -webkit-app-region: drag;
+}
+.chromium #caption button {
+  -webkit-app-region: no-drag;
+}
+.chromium #ask-ace,
+.chromium [data-do="extensions"],
+.chromium [data-do="protection"] {
+  display: none !important;
+}
+
+.horizontal.by-activity #top-tabs-list .label {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  margin: 0;
+  padding: 0 9px;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  border-inline-start: 1px solid var(--edge);
+  color: var(--muted);
+}
+.chromium #dialog [hidden],
+.chromium main [hidden] {
+  display: none !important;
+}
+.chromium .home:after {
+  content: "Chromium · Expérimental";
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: var(--frost);
+  color: var(--ink);
+}

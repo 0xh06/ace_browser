@@ -37,9 +37,11 @@ function ui(
     .replace("/*PRODUCTIVITY*/", () => read("ui/productivity.js"))
     .replace("/*CLEAN*/", () => read("ui/clean.js"))
     .replace("/*INFINITY*/", () => read("ui/infinity.js"))
+    .replace("/*AURORA*/", () => read("ui/aurora.js"))
     .replace("/*ORBIT*/", () => read("ui/orbit.js"))
     .replace("/*RELAY*/", () => read("ui/relay.js"))
     .replace("/*INFINITY-CSS*/", () => read("ui/infinity.css"))
+    .replace("/*AURORA-CSS*/", () => read("ui/aurora.css"))
     .replace("/*DESK*/", () => read("ui/desk.js"))
     .replace("/*SERVICES*/", () => read("ui/services.js"))
     .replace("/*LANGUAGES*/", () => read("ui/languages.js"))
@@ -2234,4 +2236,87 @@ test("L’exemple Infinity se crée sur un tableau vide et préserve ensuite les
   assert.equal(last().board.length, 3);
   w.act("inf-example");
   assert.equal(last().board.length, 3);
+});
+
+test("Aurora · la grille et la sélection survivent au changement d’espace et de fenêtre", (t) => {
+  const { w, last } = ui(t, {
+    spaces: ["A", "B"],
+    space: "A",
+    active: 2,
+    tabs: [1, 2, 3].map((id) => ({
+      id,
+      space: id === 3 ? "B" : "A",
+      url: "https://example.org/" + id,
+    })),
+  });
+  w.eval("gridIds=[1,2]; secondary=1; gridRatio=62;render()");
+  w.chooseSpace(1);
+  assert.equal(w.eval("s.active"), 3);
+  w.chooseSpace(0);
+  assert.equal(w.eval("s.active"), 2);
+  assert.equal(w.eval("secondary"), 1);
+  assert.equal(w.eval("gridRatio"), 62);
+  const second = ui(t, last(), false, false, undefined, { windowId: 5 });
+  assert.equal(second.w.eval("secondary"), 5000001);
+  assert.equal(second.w.eval("gridRatio"), 62);
+  w.act("private");
+  assert.ok(!JSON.stringify(last().spaceLayouts).includes('"active":4'));
+});
+test("Aurora · l’activité respecte groupes, épingles et onglets privés", (t) => {
+  const { w } = ui(t, { activityGroups: true });
+  assert.equal(w.activityGroup({ playing: true }), "En lecture");
+  assert.equal(w.activityGroup({ playing: true, private: true }), "Onglets");
+  assert.equal(w.activityGroup({ progress: 1, group: "Projet" }), "Projet");
+  assert.equal(w.activityGroup({ asleep: true, pin: true }), "Épinglés");
+  assert.equal(w.activityGroup({ asleep: true }), "En veille");
+});
+test("Aurora · modules, écrans et mode ultra-léger", (t) => {
+  const { w, $, messages, last } = ui(t);
+  $(".aurora-badge").click();
+  assert.equal(messages.at(-1).action, "screens");
+  w.aceReceive({
+    event: "screens",
+    items: [{ width: 2560, height: 1440, scale: 1.25, current: true }],
+  });
+  $("#screen-list button").click();
+  assert.equal(messages.at(-1).side, 0);
+  w.act("aurora-up", "find-tabs");
+  assert.equal(last().toolbarOrder[0], "find-tabs");
+  w.act("aurora-toggle", "split");
+  assert.ok($('#toolbar [data-do="split"]').hidden);
+  const lite = $('[data-pref="ultra"]');
+  lite.value = "true";
+  lite.dispatchEvent(new w.Event("change", { bubbles: true }));
+  assert.ok(w.document.body.classList.contains("ultra"));
+  assert.equal($(".moment"), null);
+  assert.equal(w.adaptiveDelay({}), 1);
+});
+test("Aurora · une seule mise à jour en attente par image", (t) => {
+  const { w } = ui(t);
+  const frames = [];
+  let paints = 0;
+  w.requestAnimationFrame = (cb) => frames.push(cb);
+  const update = w.perFrame(() => paints++);
+  for (let i = 0; i < 200; i++) update();
+  assert.equal(frames.length, 1);
+  frames.shift()();
+  assert.equal(paints, 1);
+  update();
+  assert.equal(frames.length, 1);
+});
+
+test("Aurora · Chromium présente les réglages pris en charge", (t) => {
+  const { w, $ } = ui(t, {}, false, false, undefined, {
+    runtime: "chromium",
+    webviewVersion: "156.0.8078.159",
+  });
+  w.act("settings");
+  assert.ok($('[data-pref="ultra"]'));
+  assert.equal($('[data-pref="block_ads"]'), null);
+  assert.equal(w.eval("s.suspend"), false);
+  w.act("about");
+  assert.match($("main").textContent, /Chromium 156/);
+  w.act("menu");
+  assert.ok($('#dialog [data-do="passwords"]').hidden);
+  assert.ok(!$('#dialog [data-do="aurora"]').hidden);
 });

@@ -435,6 +435,7 @@ function aceMenu() {
           : "Placer les onglets sur le côté",
         s.vertical_tabs ? "top" : "panel",
       ) +
+      item("aurora", "Aurora · modules et écrans", "panel") +
       item("customize-tools", "Personnaliser la barre d’outils", "panel") +
       item("palette", "Rechercher une commande", "command", "Ctrl+K") +
       item("tools", "Plus d’outils", "settings", "Ctrl+E") +
