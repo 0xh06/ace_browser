@@ -52,6 +52,12 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           unzip -q release/local-*/*-linux-x64.zip -d "$RUNNER_TEMP/ace"
+          # The runner restricts user namespaces. Configure the verified
+          # Chromium helper only in this disposable test directory.
+          helper="$RUNNER_TEMP/ace/chrome-sandbox"
+          sudo chown root:root "$helper"
+          sudo chmod 4755 "$helper"
+          trap 'sudo chmod 0755 "$helper"' EXIT
           xvfb-run -a "$RUNNER_TEMP/ace/ACE" --smoke
       - uses: actions/upload-artifact@v4
         with:
