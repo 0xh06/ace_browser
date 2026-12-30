@@ -1,0 +1,43 @@
+name: ACE Everywhere
+on:
+  push:
+    paths: ['ACE-Mobile/**', '.github/workflows/mobile.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apple:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ACE-Mobile/Apple
+    steps:
+      - uses: actions/checkout@v4
+      - run: command -v xcodegen || brew install xcodegen
+      - run: xcodegen generate
+      - name: Build for iPhone and iPad
+        run: |
+          xcodebuild -quiet -scheme ACE -destination 'generic/platform=iOS' -derivedDataPath build/device CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -quiet -scheme ACE -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim build
+      - name: Launch on both simulators
+        run: |
+          set -e
+          app=build/sim/Build/Products/Debug-iphonesimulator/ACE.app
+          for family in iPhone iPad; do
+            id=$(xcrun simctl list -j devices available | python3 -c 'import json,sys; print(next(d["udid"] for v in json.load(sys.stdin)["devices"].values() for d in v if d["name"].startswith(sys.argv[1])))' "$family")
+            xcrun simctl bootstatus "$id" -b
+            xcrun simctl install "$id" "$app"
+            xcrun simctl launch "$id" app.acebrowser.everywhere
+            sleep 4
+            xcrun simctl io "$id" screenshot "$family.png"
+            xcrun simctl shutdown "$id"
+          done
+          ditto -c -k --keepParent "$app" ACE-Simulator.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ACE-iPhone-iPad-Simulator
+          path: |
+            ACE-Mobile/Apple/ACE-Simulator.zip
+            ACE-Mobile/Apple/iPhone.png
+            ACE-Mobile/Apple/iPad.png
