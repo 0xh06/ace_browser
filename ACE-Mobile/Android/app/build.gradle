@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' version '8.9.2' }
+android {
+    namespace 'app.acebrowser.mobile'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'app.acebrowser.mobile'
+        minSdk 30
+        targetSdk 35
+        versionCode 500
+        versionName '5.0.0'
+    }
+}
