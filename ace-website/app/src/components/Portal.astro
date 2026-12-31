@@ -21,6 +21,7 @@ const links = {
   mods: ['themes', 'extensions'],
 };
 const news = [
+  ['ACE 10.0.0 · ONE',tr('Découvrez le catalogue local et ses filtres. Dans ACE pour Windows, transformez une recherche en fiche de sources ou en routine.|Explore the local directory and its filters. In ACE for Windows, turn results into a source list or a routine.|Explora el índice local y crea una lista de fuentes o una rutina en ACE para Windows.|Durchsuche den lokalen Katalog und erstelle Quellenlisten oder Routinen in ACE für Windows.|Explora o catálogo local e cria uma lista de fontes ou uma rotina no ACE para Windows.|استكشف الدليل المحلي وحوّل النتائج إلى قائمة مصادر أو روتين في ACE لويندوز.'),'search'],
   [
     'Web 5.1.0',
     tr(
@@ -98,9 +99,10 @@ const extensions = [
   ],
 ];
 const plans = [
-  ['ACE Continuity', news[1][1], 'ready'],
-  ['Aurora', news[2][1], 'ready'],
-  ['Infinity', news[3][1], 'ready'],
+  ['ACE Search', news[0][1], 'ready'],
+  ['ACE Continuity', news[2][1], 'ready'],
+  ['Aurora', news[3][1], 'ready'],
+  ['Infinity', news[4][1], 'ready'],
   [
     tr(
       'Distribution mobile|Mobile distribution|Distribución móvil|Mobile Verteilung|Distribuição móvel|توزيع التطبيقات',
@@ -235,7 +237,7 @@ const faqs = [
         <div class="entry">
           <h2>ACE</h2>
           <p>ACE Cloud · Continuity</p>
-          <p>{news[1][1]}</p>
+          <p>{news[2][1]}</p>
           <a class="more" href={path('cloud')}>
             {w.source} ↗
           </a>
@@ -296,6 +298,7 @@ const faqs = [
       </button>
     </div>
   )}
+  {route === 'developers' && <div class="entry"><h2>ACE Creator</h2><a class="more" href="/creator/">Builder · SDK · Studio ↗</a></div>}
   {route === 'developers' &&
     [
       ['Windows · Rust + WebView2', 'ACE/app', 'cargo test --locked'],

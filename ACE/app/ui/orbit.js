@@ -175,9 +175,22 @@ function performanceGraph(rows) {
   return `<section class="meters"><b>${sizeLabel(bytes)}</b> · CPU ${cpu.toFixed(1)} %<div>${data.map((x) => `<i style="height:${Math.max(3, (x.bytes / max) * 100)}%" title="${sizeLabel(x.bytes)}"></i>`).join("")}</div><small>Mémoire des moteurs de rendu · ${data.length} relevés</small></section>`;
 }
 function enforceLimit() {
-  if (!s || sessionLocked || !Number(s.maxAwake)) return;
+  if (!s || sessionLocked) return;
+  const limit = s.oneBudget
+    ? Math.min(
+        onBattery ? 4 : 16,
+        Math.max(
+          3,
+          Math.min(
+            (navigator.deviceMemory || 4) * 2,
+            navigator.hardwareConcurrency || 4,
+          ),
+        ),
+      )
+    : Number(s.maxAwake);
+  if (!limit) return;
   const live = s.tabs.filter((t) => t.live && !t.asleep);
-  let over = live.length - Number(s.maxAwake);
+  let over = live.length - limit;
   if (over <= 0) return;
   for (const t of live.sort((a, b) => a.used - b.used)) {
     if (

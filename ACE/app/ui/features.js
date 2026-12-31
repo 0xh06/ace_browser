@@ -461,6 +461,7 @@ function syncStatus() {
     : "En attente de synchronisation.";
 }
 function syncNow(choose = false, account = null) {
+  if (s.oneLocal) return toast("Mode local actif dans ACE ONE.");
   if (syncPending && !choose) {
     syncAgain = true;
     return;

@@ -15,7 +15,7 @@ const { w, path, tr } = locale(lang);
   <div class="summit-inner">
     <div class="pitch">
       <a class="release" href={path('release-notes')}>
-        <i></i> ACE {version}　·　Everywhere <Icon name="arrow" size={15} />
+        <i></i> ACE {version}　·　ONE <Icon name="arrow" size={15} />
       </a>
       <h1>
         {w.headline} <em>{w.accent}</em>
@@ -38,9 +38,11 @@ const { w, path, tr } = locale(lang);
           {w.demo}
         </button>
       </div>
+      <div class="quick-links">
+      <a class="format" href={path('search')}><Icon name="search" size={16}/> ACE Search</a>
       <a class="format" href={path('download')}>
         {w.other} <Icon name="arrow" size={16} />
-      </a>
+      </a></div>
     </div>
     <div class="duet" id="continuity" aria-label="ACE Continuity" role="group">
       <div class="desktop">

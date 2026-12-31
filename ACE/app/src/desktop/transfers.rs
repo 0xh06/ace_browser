@@ -5,7 +5,31 @@ use std::{cell::RefCell, path::Path, time::Instant};
 
 type Operations = HashMap<(u64, u64), ICoreWebView2DownloadOperation>;
 #[derive(Default, Clone)]
-pub struct Registry(Rc<RefCell<Operations>>);
+pub struct Registry(Rc<RefCell<Operations>>, pub(crate) Rc<Cell<bool>>);
+
+fn destination(path: &Path) -> Option<std::path::PathBuf> {
+    let kind = match path.extension()?.to_str()?.to_ascii_lowercase().as_str() {
+        "pdf" | "docx" | "txt" | "pptx" | "md" | "xlsx" | "csv" => "Documents",
+        "jpg" | "jpeg" | "png" | "gif" | "webp" | "avif" => "Images",
+        "mp4" | "mkv" | "webm" | "mp3" | "wav" | "flac" => "Multimédia",
+        "7z" | "zip" | "tar" | "gz" => "Archives",
+        _ => return None,
+    };
+    let folder = path.parent()?.join(format!("ACE - {kind}"));
+    if !path.is_absolute() {
+        return None;
+    }
+    std::fs::create_dir_all(&folder).ok()?;
+    if !folder.symlink_metadata().ok()?.is_dir() {
+        return None;
+    }
+    let file = folder.join(path.file_name()?);
+    if file.try_exists().ok()? {
+        None
+    } else {
+        Some(file)
+    }
+}
 
 impl Registry {
     pub fn forget(&self, id: u64) {
@@ -38,11 +62,20 @@ impl Registry {
     }
     pub fn attach(&self, view: &WebView, id: u64, p: Proxy) -> Result<()> {
         let weak = Rc::downgrade(&self.0);
+        let sort = self.1.clone();
         unsafe {
             let mut token = 0;
             view.webview().cast::<ICoreWebView2_4>()?.add_DownloadStarting(
                 &DownloadStartingEventHandler::create(Box::new(move|_,args|{
                     let (Some(args),Some(reg))=(args,weak.upgrade()) else{return Ok(())};
+                    if sort.get(){
+                        let mut raw=PWSTR::null();
+                        if args.ResultFilePath(&mut raw).is_ok(){
+                            if let Some(path)=destination(Path::new(&take_pwstr(raw))){
+                                let _=args.SetResultFilePath(&HSTRING::from(path.as_os_str()));
+                            }
+                        }
+                    }
                     let op=args.DownloadOperation()?;
                     static NEXT:std::sync::atomic::AtomicU64=std::sync::atomic::AtomicU64::new(1);
                     let transfer=NEXT.fetch_add(1,std::sync::atomic::Ordering::Relaxed);

@@ -24,7 +24,7 @@ HASHES = {
 def shell():
     html = (ROOT / 'ui/index.html').read_text(encoding='utf8')
     build = (ROOT / 'build.rs').read_text()
-    for key, path in re.findall(r'\.replace\("([^"]+)", include_str!\("([^"]+)"\)\)', build):
+    for key, path in re.findall(r'\.replace\(\s*"([^"]+)",\s*include_str!\("([^"]+)"\),?\s*\)', build):
         html = html.replace(key, (ROOT / path).read_text(encoding='utf8'))
     for key, suffix in [('ALPES', ''), ('NUIT', '-night')]:
         photo = ROOT / '../../ace-website/app/public/images' / f'alpes{suffix}.webp'

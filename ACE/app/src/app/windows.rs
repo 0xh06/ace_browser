@@ -44,6 +44,7 @@ impl Desktop {
             )),
             transfers: Default::default(),
         };
+        policy.transfers.1.set(state["oneSort"] == true);
         let gated = store::root()?.join("hello.lock").try_exists()?;
         initial["gate"] = json!(gated);
         let state = Windows::load(state);

@@ -208,7 +208,8 @@ setInterval(() => {
   if (s?.battery && !capture) send("power");
 }, 30000);
 setInterval(() => {
-  if (s?.cloudAuto && windowIds[0] === windowId) publishDevice();
+  if (!s?.oneLocal && s?.cloudAuto && windowIds[0] === windowId)
+    publishDevice();
 }, 120000);
 function securityMenu() {
   const t = active();

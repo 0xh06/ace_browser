@@ -550,6 +550,11 @@ function closeTabById(id) {
 }
 function navigate(input) {
   if (!input.trim()) return;
+  if (input.trim().toLowerCase() === "ace://one") {
+    if (!active().private) oneDashboard();
+    return;
+  }
+  recordOne(input);
   if (side && !side.chat) closeSide();
   if (active().pdf) add(true);
   const internal = input
@@ -561,8 +566,8 @@ function navigate(input) {
     show(internal[1] === "newtab" ? "home" : internal[1]);
     return;
   }
-  if (s.search_engine === "ace" && !addressUrl(input))
-    return runSearch(input.trim(), "ace");
+  if (["origin", "ace"].includes(s.search_engine) && !addressUrl(input))
+    return runSearch(input.trim(), s.search_engine);
   const url = cleanAddress(target(input, s.search_engine)),
     t = active();
   delete t.search;
@@ -635,7 +640,9 @@ function home(t) {
     icon("forward") +
     '</button></form><div class="search-tools">' +
     (!t.private
-      ? '<button data-do="everywhere">' +
+      ? '<button data-do="one">' +
+        icon("spark") +
+        'ACE ONE</button><button data-do="everywhere">' +
         icon("sync") +
         "Continuity</button>" +
         infinityHome()
@@ -755,9 +762,7 @@ function settings() {
     setting(
       "Moteur de recherche",
       "search_engine",
-      braveApi
-        ? { ...engineNames, ace: "ACE Search (API Brave)" }
-        : engineNames,
+      braveApi ? { ...engineNames, ace: "Brave API" } : engineNames,
     ) +
     setting("Suggestions de recherche", "suggestions", {
       off: "Désactivées",
@@ -906,6 +911,11 @@ function page(t) {
   );
 }
 function dismiss() {
+  if (dialog === "lab") {
+    stopOneVoice();
+    oneSerial++;
+    oneSlides = [];
+  }
   if (dialog === "find-tabs") remoteTabs.clear();
   $('[data-do="menu"]').setAttribute("aria-expanded", "false");
   cancelHints();
@@ -919,6 +929,10 @@ function dismiss() {
   layout();
 }
 function popup(type, html) {
+  if (dialog === "lab") {
+    stopOneVoice();
+    oneSerial++;
+  }
   if (type !== "suggest") cancelHints();
   dialog = type;
   overlay.hidden = false;
@@ -935,6 +949,7 @@ function popup(type, html) {
   }
 }
 const actions = [
+  ["one", "ACE ONE · toutes les applications", "spark"],
   ["tools", "Outils ACE", "spark", "Ctrl+E"],
   ["new", "Nouvel onglet", "plus", "Ctrl+T"],
   ["new-window", "Nouvelle fenêtre", "window", "Ctrl+N"],
@@ -1020,12 +1035,24 @@ function act(a, v = "") {
     return;
   }
   const searchEngine =
-    pendingHints?.input.form?.id === "ace-search" ? "ace" : s.search_engine;
+    pendingHints?.input.form?.id === "ace-search"
+      ? searchMode()
+      : s.search_engine;
+  if (
+    dialog === "one" &&
+    s.oneAdaptive &&
+    !active().private &&
+    oneApps.some((row) => row[0] === a)
+  ) {
+    s.oneUse[a] = (Number(s.oneUse[a]) || 0) + 1;
+    save();
+  }
   if (dialog) dismiss();
   const t = active(),
     other = byId(v),
     i = Number(v);
   if (
+    labAction(a, v) ||
     everywhereAction(a, v) ||
     auroraAction(a, v) ||
     infinityAction(a, v) ||
@@ -1308,6 +1335,27 @@ function act(a, v = "") {
     case "completion":
       runSearch(v, searchEngine);
       break;
+    case "one-builder":
+      if (!t.private) oneBuilder();
+      break;
+    case "one-open":
+      if (!t.private && s.originTools[i])
+        runSearch(s.originTools[i].query, "origin");
+      break;
+    case "one-remove":
+      if (!t.private && s.originTools[i]) {
+        s.originTools.splice(i, 1);
+        save();
+        oneBuilder();
+      }
+      break;
+    case "one":
+      if (!t.private) oneDashboard();
+      break;
+    case "origin-brief":
+    case "origin-routine":
+      if (!t.private) collectResearch(t, a);
+      break;
     case "provider": {
       const input = $("#ace-search input");
       if (input.value.trim()) runSearch(input.value.trim(), v);
@@ -1328,7 +1376,7 @@ function act(a, v = "") {
         "engines",
         "<h2>Moteur de recherche</h2>" +
           Object.entries(
-            braveApi ? { ...engineNames, ace: "ACE Search" } : engineNames,
+            braveApi ? { ...engineNames, ace: "Brave API" } : engineNames,
           )
             .map(([key, name]) =>
               btn(
@@ -1563,6 +1611,16 @@ document.addEventListener("submit", (e) => {
   const f = e.target,
     inputs = Array.from(f.querySelectorAll("input")),
     val = inputs[0]?.value.trim() || "";
+  if (f.id === "origin-tool") {
+    const query = inputs[1].value.trim();
+    if (!active().private && val && query) {
+      if (s.originTools.length >= 20) return toast("Limite de 20 outils.");
+      s.originTools.unshift({ name: val, query });
+      save();
+      oneBuilder();
+    }
+    return;
+  }
   if (
     infinityForm(f, val) ||
     orbitForm(f, val) ||
@@ -1595,7 +1653,7 @@ document.addEventListener("submit", (e) => {
   }
   if (f.id === "ace-search") {
     dismiss();
-    runSearch(val, "ace");
+    runSearch(val, searchMode());
     return;
   }
   if (f.id === "search" || f.id === "bar") {
@@ -1649,6 +1707,16 @@ document.addEventListener("change", (e) => {
           ? false
           : val;
   if (k === "ultra" && s.ultra) for (const t of s.tabs) delete t.thumbnail;
+  if (k === "oneLocal" && s.oneLocal) {
+    s.autoLive = false;
+    s.cloudAuto = false;
+    s.syncOn = false;
+    s.search_engine = "origin";
+    s.suggestions = "local";
+    toast(
+      "Synchronisation suspendue. Les sites ouverts et mises à jour restent en ligne.",
+    );
+  }
   if (k === "cleanLinks") s.tabs.forEach(applyLinkPolicy);
   if (k === "gameMode") {
     updateGame();
@@ -1663,7 +1731,7 @@ document.addEventListener("change", (e) => {
   }
   if (k === "memoryOptIn" && dialog === "memory") memory(false);
   if (k === "vertical_tabs") s.collapsed = false;
-  if (["passwords", "autofill", "block_ads"].includes(k)) {
+  if (["oneSort", "passwords", "autofill", "block_ads"].includes(k)) {
     sendPolicy();
     if (dialog === "privacy") act("protection");
   }
@@ -1777,6 +1845,10 @@ window.aceReceive = (m) => {
     return;
   }
   if (m.event === "lock") {
+    stopOneVoice();
+    oneCapture = null;
+    showRecording();
+    oneSlides = [];
     lockScreen(m.locked);
     return;
   }
@@ -1790,6 +1862,7 @@ window.aceReceive = (m) => {
   )
     return;
 
+  if (s && labEvent(m)) return;
   if (m.event === "window-state") {
     const b = $('#caption [data-do="maximize"]');
     b.title = m.maximized ? "Restaurer" : "Agrandir";
@@ -1811,7 +1884,7 @@ window.aceReceive = (m) => {
     updatesEnabled = !!m.updates && !capture;
     stripCache = null;
     s = restore({ suspend: true, ...m.state });
-    if (!braveApi && s.search_engine === "ace") s.search_engine = "brave";
+    if (!braveApi && s.search_engine === "ace") s.search_engine = "origin";
     seq = s.tabs.reduce((max, t) => Math.max(max, t.id), 0);
     chromiumEdition = m.runtime === "chromium";
     if (chromiumEdition) {
@@ -1842,7 +1915,7 @@ window.aceReceive = (m) => {
     else if (
       m.url &&
       (m.url === "ace://search" ||
-        (s.search_engine === "ace" && !addressUrl(m.url)))
+        (["ace", "origin"].includes(s.search_engine) && !addressUrl(m.url)))
     ) {
       add();
       navigate(m.url);

@@ -7,6 +7,7 @@ const token = () => randomBytes(32).toString("base64url");
 const digest = (value) => createHash("sha256").update(value).digest("hex");
 const files = new Map([
   ["/", "text/html"],
+  ["/rooms.js", "text/javascript"],
   ["/app.js", "text/javascript"],
   ["/apple-touch-icon.png", "image/png"],
   ["/icon.svg", "image/svg+xml"],
@@ -17,6 +18,9 @@ const files = new Map([
 export function relay(file, siteOrigin = process.env.ACE_SITE_ORIGIN) {
   const db = new DatabaseSync(file);
   db.exec(`PRAGMA busy_timeout=3000;
+ CREATE TABLE IF NOT EXISTS readers(device TEXT PRIMARY KEY);
+ CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY,room TEXT NOT NULL,channel TEXT NOT NULL,author TEXT NOT NULL,stamp INTEGER NOT NULL,nonce TEXT NOT NULL,body TEXT NOT NULL);
+ CREATE INDEX IF NOT EXISTS project_feed ON events(room,channel,seq);
  CREATE TABLE IF NOT EXISTS recovery(device TEXT PRIMARY KEY, digest TEXT UNIQUE NOT NULL);
  CREATE TABLE IF NOT EXISTS devices(id TEXT PRIMARY KEY,secret TEXT UNIQUE,room TEXT,owner INTEGER,created INTEGER,expires INTEGER,name TEXT);
  CREATE TABLE IF NOT EXISTS versions(room TEXT,slot TEXT,rev INTEGER,body TEXT,stamp INTEGER,PRIMARY KEY(room,slot,rev));
@@ -83,13 +87,66 @@ export function relay(file, siteOrigin = process.env.ACE_SITE_ORIGIN) {
       );
       return { invite };
     }
+    if (op === "room-role") {
+      if (
+        !d.owner ||
+        !db
+          .prepare(
+            "SELECT id FROM devices WHERE room=? AND id=? AND expires=0 AND owner=0",
+          )
+          .get(d.room, msg.id)
+      )
+        throw 403;
+      if (msg.reader === true)
+        db.prepare("INSERT OR IGNORE INTO readers VALUES(?)").run(msg.id);
+      else db.prepare("DELETE FROM readers WHERE device=?").run(msg.id);
+      return { ok: true };
+    }
+    if (op === "room-post" || op === "room-feed") {
+      const channel = msg.channel;
+      if (!["team", "school", "family", "studio", "meet"].includes(channel))
+        throw 400;
+      if (op === "room-post") {
+        if (db.prepare("SELECT 1 FROM readers WHERE device=?").get(d.id))
+          throw 403;
+        if (
+          typeof msg.body !== "string" ||
+          msg.body.length > 72000 ||
+          !/^[A-Za-z0-9_-]{38,}$/.test(msg.body) ||
+          typeof msg.nonce !== "string" ||
+          !/^[-a-f0-9]{36}$/.test(msg.nonce)
+        )
+          throw 400;
+        const seq = db
+          .prepare(
+            "INSERT INTO events(room,channel,author,stamp,nonce,body) VALUES(?,?,?,?,?,?)",
+          )
+          .run(d.room, channel, d.id, now, msg.nonce, msg.body).lastInsertRowid;
+        db.prepare(
+          "DELETE FROM events WHERE room=? AND channel=? AND seq NOT IN (SELECT seq FROM events WHERE room=? AND channel=? ORDER BY seq DESC LIMIT 200)",
+        ).run(d.room, channel, d.room, channel);
+        return { seq };
+      }
+      if (channel === "meet")
+        db.prepare("DELETE FROM events WHERE channel='meet' AND stamp<?").run(
+          now - 90000,
+        );
+      const after = Number.isSafeInteger(msg.after) ? msg.after : 0;
+      return {
+        events: db
+          .prepare(
+            "SELECT seq,author,stamp,nonce,body FROM events WHERE room=? AND channel=? AND seq>? ORDER BY seq LIMIT 30",
+          )
+          .all(d.room, channel, after),
+      };
+    }
     if (op === "list")
       return {
         id: d.id,
         owner: !!d.owner,
         devices: db
           .prepare(
-            "SELECT id,name,created FROM devices WHERE room=? AND expires=0",
+            "SELECT id,name,created,EXISTS(SELECT 1 FROM readers WHERE device=devices.id) AS reader FROM devices WHERE room=? AND expires=0",
           )
           .all(d.room),
         versions: db
@@ -112,6 +169,9 @@ export function relay(file, siteOrigin = process.env.ACE_SITE_ORIGIN) {
       return { invite: issue(d.room, 0) };
     }
     if (op === "revoke" && d.owner && msg.id !== d.id) {
+      db.prepare(
+        "DELETE FROM readers WHERE device IN (SELECT id FROM devices WHERE room=? AND id=?)",
+      ).run(d.room, msg.id);
       db.prepare(
         "DELETE FROM recovery WHERE device IN (SELECT id FROM devices WHERE room=? AND id=? AND owner=0)",
       ).run(d.room, msg.id);

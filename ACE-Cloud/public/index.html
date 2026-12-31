@@ -7,7 +7,7 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <meta name="theme-color" content="#10253c" />
-    <title>ACE Everywhere · Continuity</title>
+    <title>ACE ONE · Rooms et Continuity</title>
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="stylesheet" href="/style.css" />
@@ -44,7 +44,8 @@
           <button data-view="links">Liens</button
           ><button data-view="board">Live</button
           ><button data-view="copies">Copies</button>
-          <button data-view="parcel">Transfert</button>
+          <button data-view="rooms">Rooms</button
+          ><button data-view="parcel">Transfert</button>
           <button data-view="devices">Appareils</button>
         </nav>
         <form id="post">
@@ -71,6 +72,67 @@
               placeholder="Coller du texte ici"
             /><button>Partager</button>
           </form>
+        </section>
+        <section id="room" hidden>
+          <h2>ACE Rooms</h2>
+          <p>
+            Ces espaces sont visibles par tous les appareils du groupe. Seuls
+            les membres autorisés peuvent publier. Les 200 derniers événements
+            sont conservés par espace.
+          </p>
+          <select id="space" aria-label="Espace">
+            <option value="team">Équipe</option>
+            <option value="school">Classe</option>
+            <option value="family">Famille</option>
+            <option value="studio">Store du groupe</option>
+          </select>
+          <form id="speak">
+            <select name="kind" aria-label="Type de publication">
+              <option value="chat">Discussion</option>
+              <option value="comment">Commentaire sur un lien</option>
+              <option value="slide">Présenter</option>
+              <option value="note">Note sur le tableau</option>
+            </select>
+            <input
+              name="url"
+              type="url"
+              placeholder="https://… (page facultative)"
+            /><input
+              name="text"
+              maxlength="1800"
+              required
+              placeholder="Message, commentaire ou diapositive"
+            /><button>Publier</button>
+          </form>
+          <div id="room-stage" hidden></div>
+          <canvas
+            id="sketch"
+            width="720"
+            height="310"
+            aria-label="Tableau à dessiner"
+          ></canvas>
+          <button id="wipe">Effacer le dessin partagé</button>
+          <p>
+            <label
+              >Partager une mini-app ACE dans le groupe
+              <input id="publish-tool" type="file" accept=".json"
+            /></label>
+          </p>
+          <details>
+            <summary>ACE Meet · appel direct entre deux appareils</summary>
+            <p>
+              L’autre appareil doit avoir Rooms ouvert. La connexion directe
+              peut révéler ton adresse réseau à ce participant.
+            </p>
+            <select id="peer" aria-label="Appareil"></select>
+            <button id="call">Caméra et micro</button>
+            <button id="share-screen">Partager mon écran</button>
+            <button id="hangup">Raccrocher</button>
+            <div id="offer"></div>
+            <video id="stream" playsinline autoplay controls></video>
+          </details>
+          <h3>Historique du projet</h3>
+          <div id="log" aria-live="polite"></div>
         </section>
         <div id="feed"></div>
         <button id="reload">Actualiser</button>

@@ -149,3 +149,48 @@ test("Accès du site limité à l’origine autorisée et aux appareils authenti
     }
   }
 });
+
+test("Rooms : identité, droits du groupe et isolation des espaces", async (t) => {
+  const { server, create } = relay(":memory:");
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => server.close());
+  const call = async (auth, msg, status = 200) => {
+    const res = await fetch(
+      "http://127.0.0.1:" + server.address().port + "/api",
+      {
+        method: "POST",
+        headers: { Authorization: "Bearer " + auth },
+        body: JSON.stringify(msg),
+      },
+    );
+    assert.equal(res.status, status);
+    return res.json();
+  };
+  const join = (code) => call(code.split(".")[0], { op: "claim", name: "ACE" });
+  const a = await join(create()),
+    b = await join((await call(a.auth, { op: "invite" })).invite),
+    c = await join(create());
+  const post = {
+    op: "room-post",
+    channel: "team",
+    nonce: crypto.randomUUID(),
+    author: a.id,
+    body: "x".repeat(80),
+  };
+  const read = { op: "room-feed", channel: "team" };
+  await call(b.auth, post);
+  const data = await call(a.auth, read);
+  assert.equal(data.events[0].author, b.id);
+  assert.deepEqual((await call(c.auth, read)).events, []);
+  assert.deepEqual(
+    (await call(a.auth, { ...read, channel: "family" })).events,
+    [],
+  );
+  await call(b.auth, { op: "room-role", id: a.id, reader: true }, 403);
+  await call(a.auth, { op: "room-role", id: b.id, reader: true });
+  await call(b.auth, post, 403);
+  await call(b.auth, read);
+  await call(a.auth, { op: "revoke", id: b.id });
+  await call(b.auth, read, 403);
+});

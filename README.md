@@ -2,16 +2,21 @@
 
 Navigateur pour Windows x64 en Rust et WebView2, avec des éditions de test pour iPhone, iPad, Android, Linux x64 et macOS. Le français est la langue principale. L’anglais et l’arabe couvrent les commandes principales et une partie des dialogues.
 
-**ACE 5.0.0 Everywhere sur cette branche** · [MSI x64](ace-website/app/public/downloads/ACE-5.0.0-x64.msi) · [EXE autonome](ace-website/app/public/downloads/ACE.exe) · [Empreintes SHA-256](ace-website/app/public/downloads/SHA256.txt) · [Manifeste signé](ace-website/app/public/downloads/update.json)
+**ACE 10.0.0 ONE sur cette branche** · [MSI x64](ace-website/app/public/downloads/ACE-10.0.0-x64.msi) · [EXE autonome](ace-website/app/public/downloads/ACE.exe) · [Empreintes SHA-256](ace-website/app/public/downloads/SHA256.txt) · [Manifeste signé](ace-website/app/public/downloads/update.json)
 
 Les liens ci-dessous suivent la version déployée. Pousser la branche de développement ne remplace pas la version publique.
 
 [Télécharger ACE pour Windows x64](https://ace-browser-rho.vercel.app/download/) · [Version sans installation](https://ace-browser-rho.vercel.app/downloads/ACE.exe) · [SHA-256 de la version publique](https://ace-browser-rho.vercel.app/downloads/SHA256.txt)
 
+[Guide ACE ONE, étapes 6 à 10](ACE-ONE.md) · [ACE Search](https://ace-browser-rho.vercel.app/search/) · [ACE Creator](https://ace-browser-rho.vercel.app/creator/)
+
+Depuis un nouvel onglet Windows, ouvrir **ACE ONE** ou saisir `ace://one`. La version 10 regroupe Intelligence, Automate, Connect et Creator en une seule livraison. Les éditions mobiles restent en 5.0.0.
+
 ## Où trouver les fichiers
 
 | Dossier | Contenu |
 | --- | --- |
+| [ACE-Search](ACE-Search/README.md) | Index local, catalogue web et robot facultatif |
 | [ACE-Cloud](ACE-Cloud/README.md) | Relais facultatif, compagnon web et tests d’interopérabilité |
 | [ACE/app/src](ACE/app/src) | Navigateur Windows en Rust |
 | [ACE/app/ui](ACE/app/ui) | Interface du navigateur |
@@ -25,7 +30,7 @@ Les captures, rapports et journaux de test locaux sont regroupés dans `ACE/app/
 
 ## Lancement
 
-Ouvre **À propos** dans le profil principal pour vérifier les mises à jour publiques. Pour essayer la 5.0.0 de cette branche, ferme les fenêtres ACE puis lance son MSI x64. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
+Ouvre **À propos** dans le profil principal pour vérifier les mises à jour publiques. Pour essayer la 10.0.0 de cette branche, ferme les fenêtres ACE puis lance son MSI x64. Avec la version portable, remplace l’ancien **ACE.exe**. Conserve ce nom dans un dossier accessible en écriture.
 
 Le runtime Microsoft Edge WebView2 est nécessaire. Le MSI et l’exécutable ne portent pas de signature Authenticode. Windows peut afficher un avertissement lors de l’installation initiale.
 
@@ -257,9 +262,9 @@ Les espaces séparent les listes d’onglets et leur couleur. Les sites des espa
 
 Un profil neuf démarre sans raccourcis. ACE classe les sites de l’historique local par fréquence puis par dernière visite, en regroupant les pages du même site. Jusqu’à six raccourcis apparaissent avec leur icône locale ou leur initiale. « Personnaliser » permet d’épingler des adresses en premier et de désactiver le classement. Les onglets privés affichent uniquement les épingles. Effacer l’historique supprime les compteurs, les icônes mémorisées et les raccourcis automatiques.
 
-Brave Search est le moteur par défaut des nouveaux profils. Dans Paramètres → Navigation, choisis entre Brave Search, Startpage, Google, Bing et DuckDuckGo. Les suggestions utilisent les favoris et l’historique local. L’option « Locales et Startpage » transmet les termes saisis à Startpage après trois caractères et une pause de 300 ms, quel que soit le moteur de destination. Les onglets privés désactivent toutes les suggestions.
+Brave Search est le moteur par défaut des nouveaux profils. Dans Paramètres → Navigation, choisis entre ACE Search · local, Brave Search, Startpage, Google, Bing et DuckDuckGo. Les suggestions utilisent les favoris et l’historique local. L’option « Locales et Startpage » transmet les termes saisis à Startpage après trois caractères et une pause de 300 ms, sauf dans ACE Search · local. Les onglets privés désactivent toutes les suggestions.
 
-La page `ace://search` permet de lancer une recherche avec le moteur de son choix. Sans clé, Entrée ouvre Brave Search. Pour afficher les résultats directement dans ACE, définis la variable d’environnement `BRAVE_SEARCH_API_KEY` sur le PC avant de lancer ACE avec une clé personnelle compatible avec [Brave Web Search](https://api-dashboard.search.brave.com/documentation/services/web-search). Cette option envoie les recherches validées à l’API Brave et utilise le quota associé à la clé. La clé reste hors du profil et de la distribution.
+La page `ace://search` permet de lancer une recherche avec le moteur de son choix. Sans clé, Entrée consulte le catalogue local. Pour activer en complément l’option Brave API, définis la variable d’environnement `BRAVE_SEARCH_API_KEY` sur le PC avant de lancer ACE avec une clé personnelle compatible avec [Brave Web Search](https://api-dashboard.search.brave.com/documentation/services/web-search). Cette option envoie les recherches validées à l’API Brave et utilise le quota associé à la clé. La clé reste hors du profil et de la distribution.
 
 ## Profil
 

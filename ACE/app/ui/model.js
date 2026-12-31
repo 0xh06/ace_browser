@@ -1,5 +1,6 @@
 "use strict";
 const engines = {
+  origin: "https://ace-browser-rho.vercel.app/search/#q=",
   brave: "https://search.brave.com/search?q=",
   startpage: "https://www.startpage.com/sp/search?query=",
   duckduckgo: "https://duckduckgo.com/?q=",
@@ -7,6 +8,7 @@ const engines = {
   bing: "https://www.bing.com/search?q=",
 };
 const engineNames = {
+  origin: "ACE Search · local",
   brave: "Brave Search",
   startpage: "Startpage",
   google: "Google",
@@ -175,6 +177,15 @@ function restore(raw = {}) {
     board: [],
     tasks: [],
     library: [],
+    oneLocal: false,
+    oneBudget: false,
+    oneAdaptive: false,
+    oneUse: {},
+    oneSort: false,
+    oneWatches: [],
+    oneJournal: [],
+    oneApps: [],
+    originTools: [],
     routines: [],
     pinnedTools: [],
     weeklyShield: false,
@@ -259,6 +270,9 @@ function restore(raw = {}) {
     "tasks",
     "library",
     "routines",
+    "oneApps",
+    "oneWatches",
+    "oneJournal",
     "pinnedTools",
   ])
     if (!Array.isArray(s[key])) s[key] = [];
@@ -281,6 +295,14 @@ function restore(raw = {}) {
     ? s.filterExceptions.filter((x) => web(x) && new URL(x).origin === x)
     : [];
   const legacy = raw.autoShortcuts === undefined;
+  s.oneApps = s.oneApps
+    .filter((x) => x && typeof x.title === "string" && web(x.url))
+    .slice(0, 30);
+  s.oneWatches = s.oneWatches.filter((x) => x && web(x.url)).slice(0, 10);
+  if (!s.oneUse || typeof s.oneUse !== "object") s.oneUse = {};
+  s.originTools = (Array.isArray(s.originTools) ? s.originTools : [])
+    .filter((x) => typeof x?.name === "string" && typeof x.query === "string")
+    .slice(0, 20);
   s.shortcuts = (Array.isArray(s.shortcuts) ? s.shortcuts : [])
     .filter(
       (item) =>

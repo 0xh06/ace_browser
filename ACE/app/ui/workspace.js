@@ -171,6 +171,7 @@ function welcome() {
         true: "Onglets sur le côté",
       }) +
       setting("Recherche", "search_engine", {
+        origin: "ACE Search · local",
         brave: "Brave Search",
         startpage: "Startpage",
         google: "Google",

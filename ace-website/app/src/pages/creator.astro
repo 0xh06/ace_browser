@@ -1,0 +1,369 @@
+---
+import '@fontsource/bricolage-grotesque/latin-500.css';
+import '@fontsource/bricolage-grotesque/latin-700.css';
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>ACE Creator · Atelier de développement</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Construisez une mini-app, un widget ou une extension avec ACE Builder. Édition locale et simulation mobile."
+    />
+    <link rel="icon" href="/ace.svg" />
+    <link rel="manifest" href="/creator/manifest.webmanifest" />
+    <style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: #111821;
+    color: #f9f8f1;
+    font:
+      500 16px/1.45 'Bricolage Grotesque',
+      sans-serif;
+  }
+  header,
+  .bar,
+  header a,
+  header div,
+  .tabs,
+  form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  header,
+  .bar {
+    justify-content: space-between;
+  }
+  header {
+    padding: 15px 3vw;
+    border-bottom: 1px solid #34404e;
+  }
+  header a {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    color: white;
+    text-decoration: none;
+  }
+  button,
+  select,
+  input,
+  textarea {
+    color: inherit;
+    background: #212d3a;
+    padding: 10px 13px;
+    border-radius: 9px;
+    border: 1px solid #374756;
+    font: inherit;
+    font-size: 14px;
+    min-width: 0;
+  }
+  button,
+  summary {
+    cursor: pointer;
+  }
+  button:hover,
+  select:hover {
+    background: #344459;
+  }
+  button[aria-pressed='true'],
+  .primary {
+    background: #ff8a68;
+    color: #141b25;
+    border-color: transparent;
+  }
+  button:focus-visible,
+  input:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid #ffb795;
+  }
+  main {
+    display: grid;
+    grid-template-columns: 232px 1.05fr 1fr;
+    min-height: calc(100vh - 76px);
+  }
+  section,
+  aside {
+    min-width: 0;
+    padding: 22px;
+    border-inline-end: 1px solid #34404e;
+  }
+  section {
+    display: flex;
+    gap: 14px;
+    flex-direction: column;
+  }
+  aside {
+    background: #17212d;
+  }
+  aside label,
+  small {
+    display: block;
+    margin: 14px 0;
+    color: #c3d3df;
+    font-size: 14px;
+  }
+  aside input,
+  aside select,
+  aside > button {
+    display: block;
+    width: 100%;
+    margin: 5px 0;
+  }
+  input[type='color'] {
+    height: 36px;
+    padding: 4px;
+  }
+  small {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 11px;
+    color: #ffa88a;
+    margin: 24px 0 10px;
+  }
+  small:first-child {
+    margin-top: 8px;
+  }
+  .tools {
+    display: grid;
+    gap: 6px;
+  }
+  .tools button {
+    text-align: left;
+    padding: 6px 10px;
+  }
+  h1,
+  h2 {
+    font-size: 22px;
+    margin: 0;
+    letter-spacing: -0.04em;
+  }
+  .bar {
+    min-height: 44px;
+  }
+  textarea {
+    flex: 1 1 auto;
+    font:
+      14px/1.75 Consolas,
+      monospace;
+    resize: vertical;
+    min-height: 320px;
+    tab-size: 2;
+    background: #0b111a;
+    color: #bbded7;
+    padding: 18px;
+  }
+  form input {
+    flex: 1;
+  }
+  form span {
+    font: 16px monospace;
+    color: #ffad8c;
+  }
+  output {
+    min-height: 64px;
+    max-height: 180px;
+    overflow: auto;
+    font: 13px/1.6 monospace;
+    color: #bcd3eb;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .view {
+    background: #1a2531;
+  }
+  .viewport {
+    display: flex;
+    align-items: stretch;
+    min-height: 400px;
+    overflow: auto;
+    flex: 1;
+    background: radial-gradient(#435367 1px, transparent 1px) 0 0/17px 17px;
+    border-radius: 14px;
+  }
+  iframe {
+    flex: none;
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+    background: #fffaf0;
+    margin: auto;
+    min-height: 100%;
+    height: 100%;
+  }
+  details {
+    margin: 12px 0;
+    font-size: 14px;
+    color: #cad5df;
+  }
+  a {
+    color: #ffad8c;
+  }
+  summary {
+    color: #fff;
+  }
+  @media (max-width: 970px) {
+    main {
+      grid-template-columns: 202px 1fr;
+    }
+    .view {
+      grid-column: 1/-1;
+    }
+  }
+  @media (max-width: 650px) {
+    main {
+      display: block;
+    }
+    .tools {
+      grid-template-columns: 1fr 1fr;
+    }
+    section,
+    aside {
+      padding: 17px;
+    }
+    header div {
+      gap: 5px;
+    }
+    header button {
+      padding: 8px;
+      font-size: 13px;
+    }
+  }
+</style>
+  </head>
+  <body>
+    <header>
+      <a href="/">
+        <img src="/ace.svg" width="32" height="32" alt="ACE" />
+        Creator
+      </a>
+      <div>
+        <button id="load">Importer</button>
+        <input type="file" accept=".json" id="file" hidden />
+        <button id="save">Enregistrer</button>
+        <button id="export">Exporter</button>
+        <button id="run" class="primary">
+          ▶ Exécuter
+        </button>
+      </div>
+    </header>
+    <main>
+      <aside>
+        <small>01　/　Projet</small>
+        <label>
+          Nom
+          <input id="name" maxlength="48" value="Ma pause" />
+        </label>
+        <label>
+          Format
+          <select id="format">
+            <option value="widget">Widget</option>
+            <option value="app">Mini-application</option>
+            <option value="extension">Extension MV3</option>
+          </select>
+        </label>
+        <label>
+          Couleur
+          <input type="color" id="color" value="#dc5a37" />
+        </label>
+        <small>02　/　Builder</small>
+        <div class="tools">
+          <button data-add="title">＋ Titre</button>
+          <button data-add="body">＋ Texte</button>
+          <button data-add="clock">＋ Horloge</button>
+          <button data-add="counter">＋ Compteur</button>
+          <button data-add="task">＋ Tâche</button>
+          <button data-add="button">＋ Action</button>
+        </div>
+        <small>03　/　Bibliothèque</small>
+        <select id="projects" aria-label="Projets enregistrés">
+          <option value="">Mes projets…</option>
+        </select>
+        <button id="remove">Supprimer la copie locale</button>
+        <details>
+          <summary>Partager dans ACE Store</summary>
+          <label>
+            Lien de soutien facultatif
+            <input type="url" id="tip" placeholder="https://…" maxlength="500" />
+          </label>
+          <p>
+            Exporte un projet JSON et publie-le dans Rooms → Store du groupe. Les dons sont traités sur
+            le site externe choisi par le créateur.
+          </p>
+          <a id="support" hidden target="_blank" rel="noopener noreferrer">
+            Soutenir le créateur ↗
+          </a>
+        </details>
+      </aside>
+      <section>
+        <div class="bar">
+          <h1>Code</h1>
+          <div class="tabs">
+            <button data-tab="html" aria-pressed="true">
+              HTML
+            </button>
+            <button data-tab="css">CSS</button>
+            <button data-tab="js">JS</button>
+          </div>
+        </div>
+        <textarea
+          id="code"
+          aria-label="Code source"
+          spellcheck="false"
+          maxlength="30000"
+          autocomplete="off"
+        ></textarea>
+        <form id="terminal">
+          <span>ace ›</span>
+          <input
+            aria-label="Console ACE"
+            placeholder="help, run, audit, size, save, clear"
+            autocomplete="off"
+          />
+        </form>
+        <output id="log" role="status"></output>
+      </section>
+      <section class="view">
+        <div class="bar">
+          <h2>Aperçu</h2>
+          <select id="size" aria-label="Taille de l’écran">
+            <option value="100%">Adaptatif</option>
+            <option value="320px">320 px</option>
+            <option value="390px">390 px</option>
+            <option value="768px">768 px</option>
+          </select>
+        </div>
+        <div class="viewport">
+          <iframe sandbox="allow-scripts" referrerpolicy="no-referrer" title="Projet isolé"></iframe>
+        </div>
+        <div class="bar">
+          <button id="audit">Accessibilité et temps de rendu</button>
+          <button id="pack">Créer le ZIP</button>
+        </div>
+        <details>
+          <summary>SDK public · version 1</summary>
+          <p>
+            Dans le JavaScript de ton projet, utilise <code>ACE.log(texte)</code>,{' '}
+            <code>ACE.on(id, événement, fonction)</code> et <code>ACE.text(id, valeur)</code>. La console
+            accepte des commandes de projet uniquement. Vérifie le code importé avant de l’exécuter ou de
+            l’installer.
+          </p>
+          <a href="/creator/sdk.js" download>
+            Télécharger le SDK
+          </a>
+        </details>
+      </section>
+    </main>
+    <script>
+      import '../scripts/creator.js';
+    </script>
+  </body>
+</html>

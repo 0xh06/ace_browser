@@ -241,6 +241,7 @@ body {
   transform: translateY(-3px);
   box-shadow: 0 10px 22px #11223922;
 }
+.quick-links {display:flex;gap:20px;flex-wrap:wrap}
 .pitch .format {
   margin-top: 20px;
   color: var(--ink);
@@ -651,6 +652,7 @@ body {
   }
 }
 @media (max-width: 960px) {
+  .quick-links {justify-content:center}
   :root {
     --header: 88px;
   }

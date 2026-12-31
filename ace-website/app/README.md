@@ -1,6 +1,6 @@
-# ACE Web 5.1.0
+# ACE Web 10.0.0
 
-Le site Astro sert vingt pages par langue. Le français utilise la racine, les autres langues les préfixes `/en/`, `/es/`, `/de/`, `/pt/` et `/ar/`. Les guides historiques et les notes détaillées restent disponibles intégralement en français et en anglais. Les nouvelles langues en proposent des résumés. La version du site évolue indépendamment de la version du navigateur.
+Le site Astro sert vingt et une pages par langue et l’atelier francophone `/creator/`. Le français utilise la racine, les autres langues les préfixes `/en/`, `/es/`, `/de/`, `/pt/` et `/ar/`. Les guides historiques et les notes détaillées restent disponibles intégralement en français et en anglais. Les nouvelles langues en proposent des résumés. La version du site évolue indépendamment de la version du navigateur.
 
 ## Développement
 
@@ -12,8 +12,8 @@ Le tableau de bord **Mon espace** utilise un [relais ACE Cloud configuré par le
 
 ## Vérification et publication
 
-- `npm test` construit le site et vérifie les 120 pages, les métadonnées, les liens internes et les téléchargements.
-- Pour le test facultatif sous Chromium avec Node.js 24, installer Playwright avec `python -m pip install playwright` puis `python -m playwright install chromium`. Après compilation, exécuter `python tests/browser.py`. Le test utilise deux profils et un relais éphémère en mémoire. Il couvre aussi le menu mobile arabe, Continuity et Studio.
+- `npm test` construit le site et vérifie les 126 pages localisées, les métadonnées, les liens internes et les téléchargements.
+- Pour le test facultatif sous Chromium avec Node.js 24, installer Playwright avec `python -m pip install playwright` puis `python -m playwright install chromium`. Après compilation, exécuter `python tests/browser.py`. Le test utilise deux profils et un relais éphémère en mémoire. Il couvre aussi le menu mobile arabe, ACE Search, Continuity et Studio. Exécuter aussi `python -B tests/one.py` pour Creator, les présentations et un appel WebRTC à deux profils simulés.
 - `npm run preview` sert la dernière compilation en local.
 - La production utilise `https://ace-browser-rho.vercel.app`. Pour un autre domaine, définir `SITE_URL` avant compilation et mettre à jour `public/robots.txt`. Publier le contenu de `dist/` à la racine.
 

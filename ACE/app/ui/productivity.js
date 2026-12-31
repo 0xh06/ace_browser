@@ -426,6 +426,7 @@ function productivityForm(f, val) {
       return true;
     }
     dismiss();
+    if (!tabs.some((p) => p.id === s.active)) switchTo(tabs[0].id);
     analyze("multi", val, tabs);
     return true;
   }

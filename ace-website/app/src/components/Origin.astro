@@ -1,0 +1,207 @@
+---
+import { locale } from '../data/siteContent';
+import Icon from './Icon.astro';
+const { tr, w } = locale(Astro.props.lang);
+const categories = [
+  ['all', tr('Tout|All|Todo|Alle|Tudo|الكل')],
+  ['ace', 'ACE'],
+  ['web', 'Web'],
+  ['images', tr('Images|Images|Imágenes|Bilder|Imagens|صور')],
+  ['videos', tr('Vidéos|Videos|Vídeos|Videos|Vídeos|فيديو')],
+  ['news', tr('Actualités|News|Noticias|Nachrichten|Notícias|أخبار')],
+];
+const empty = tr(
+  'Aucune correspondance locale. Essayez un mot plus court ou changez de rubrique.|No local match. Try a shorter term or another category.|Sin resultados locales. Prueba otra palabra o categoría.|Keine lokalen Treffer. Suchwort kürzen oder Kategorie wechseln.|Sem resultados locais. Tenta outra palavra ou categoria.|لا نتائج محلية. جرّب كلمة أقصر أو فئة أخرى.',
+);
+---
+
+<section class="origin" data-empty={empty}>
+  <div class="intro">
+    <p class="eyebrow">
+      ORIGIN &nbsp; / &nbsp; <span id="total"></span>{' '}
+      {tr('entrées|entries|entradas|Einträge|entradas|مدخلات')}
+    </p>
+    <h1 dir="ltr">
+      ACE <em>Search</em>
+    </h1>
+    <p>
+      {tr(
+        'Une sélection du Web, consultée sur votre appareil.|A curated web directory, searched on your device.|Una selección de la web, consultada en tu dispositivo.|Eine Webauswahl, direkt auf deinem Gerät durchsucht.|Uma seleção da Web, pesquisada no teu dispositivo.|ابحث على جهازك في مجموعة مختارة من مواقع الويب.',
+      )}
+    </p>
+  </div>
+  <form role="search" autocomplete="off">
+    <Icon name="search" size={23} />
+    <input
+      type="search"
+      aria-label={w.search}
+      maxlength="200"
+      placeholder={w.search}
+      dir="auto"
+      list="terms"
+    />
+    <datalist id="terms"></datalist>
+    <button aria-label={w.search}>
+      <Icon name="arrow" size={22} />
+    </button>
+  </form>
+  <div class="filters">
+    {categories.map(([id, name]) => (
+      <button type="button" data-category={id} aria-pressed={id === 'all' ? 'true' : 'false'}>
+        {name}
+      </button>
+    ))}
+  </div>
+  <div id="examples">
+    {['Python', 'ACE Cloud', 'site:mozilla.org', '12 × (5 + 3)'].map((q) => (
+      <button dir="ltr">{q}</button>
+    ))}
+  </div>
+  <div role="status" id="answer"></div>
+  <div id="matches"></div>
+  <button id="more" hidden>
+    {tr('Voir plus|Show more|Ver más|Mehr anzeigen|Ver mais|عرض المزيد')}
+  </button>
+  <p class="note">
+    {tr(
+      'Les rubriques répertorient des sites, sans flux en direct. La saisie reste ici. Ouvrir un résultat contacte le site choisi.|Categories list websites, not live feeds. Typing stays local. Opening a result contacts the selected site.|Las categorías incluyen sitios sin contenido en directo. La consulta es local. Abrir un resultado contacta con el sitio.|Kategorien zeigen Websites ohne Livefeeds. Die Suche bleibt lokal. Ein Klick verbindet dich mit der Website.|As categorias listam sites sem dados em direto. A pesquisa é local. Abrir um resultado contacta o site.|تعرض الفئات مواقع مختارة دون تغذية مباشرة. البحث محلي وفتح النتيجة يتصل بالموقع.',
+    )}
+  </p>
+</section>
+<script is:inline src="/origin/catalog.js" defer></script>
+<script is:inline src="/origin/engine.js" defer></script>
+<script is:inline src="/origin/results.js" defer></script>
+<style>
+  .origin {
+    max-width: 800px;
+    width: 90%;
+    margin: clamp(38px, 8vh, 100px) auto 100px;
+    color: var(--ink);
+    min-height: 61vh;
+  }
+  .intro {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .intro h1 {
+    font-size: clamp(46px, 8vw, 92px);
+    margin: 12px 0;
+    line-height: 1.08;
+    letter-spacing: -0.06em;
+  }
+  .intro em {
+    color: var(--action);
+    font-family: Georgia, serif;
+    font-weight: 400;
+  }
+  .intro p,
+  .note {
+    color: var(--quiet);
+  }
+  form {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 10px 10px 10px 23px;
+    border: 1px solid var(--line);
+    background: var(--glass);
+    border-radius: 42px;
+    box-shadow: 0 10px 30px #1a304110;
+    direction: ltr;
+  }
+  form:focus-within {
+    outline: 2px solid var(--action);
+  }
+  form input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 19px;
+  }
+  form button {
+    display: grid;
+    place-items: center;
+    background: var(--ink);
+    color: var(--paper);
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+  }
+  .filters,
+  #examples {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 18px 0 35px;
+  }
+  .filters button,
+  #examples button,
+  #more {
+    padding: 9px 14px;
+    font-weight: 600;
+    border-radius: 30px;
+  }
+  .filters button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  #examples button,
+  #more {
+    border: 1px solid var(--line);
+  }
+  #examples[hidden],
+  #more[hidden] {
+    display: none;
+  }
+  #answer {
+    font-size: 21px;
+    margin: 24px 0;
+  }
+  #matches :global(a) {
+    display: grid;
+    gap: 5px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
+  }
+  #matches :global(strong) {
+    font-size: 24px;
+    line-height: 1.18;
+    color: var(--action);
+  }
+  #matches :global(a:hover strong) {
+    text-decoration: underline;
+  }
+  #matches :global(small) {
+    color: var(--quiet);
+    font-size: 14px;
+  }
+  #more {
+    margin-top: 24px;
+  }
+  .note {
+    text-align: center;
+    max-width: 58ch;
+    font-size: 14px;
+    margin: 46px auto;
+    line-height: 1.6;
+  }
+  @media (max-width: 580px) {
+    .filters button {
+      padding: 8px 10px;
+      font-size: 14px;
+    }
+    form {
+      padding: 7px 7px 7px 15px;
+      gap: 8px;
+    }
+    form input {
+      font-size: 16px;
+    }
+  }
+</style>

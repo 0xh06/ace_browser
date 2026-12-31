@@ -6,6 +6,7 @@ export const repo = 'https://github.com/0xh06/ace_browser';
 import { locales, words, translate, type Language } from './words';
 export { locales, type Language };
 export const sections = [
+  'search',
   'news',
   'themes',
   'extensions',

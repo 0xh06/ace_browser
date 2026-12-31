@@ -33,6 +33,13 @@ function ui(
     .replace("/*SHORTCUTS*/", () => read("ui/shortcuts.js"))
     .replace("/*MODEL*/", () => read("ui/model.js"))
     .replace("/*WINDOWS*/", () => read("ui/windows.js"))
+    .replace("/*CATALOG*/", () =>
+      read("../../ace-website/app/public/origin/catalog.js"),
+    )
+    .replace("/*ORIGIN*/", () =>
+      read("../../ace-website/app/public/origin/engine.js"),
+    )
+    .replace("/*ONE*/", () => read("ui/one.js"))
     .replace("/*SEARCH*/", () => read("ui/search.js"))
     .replace("/*PRODUCTIVITY*/", () => read("ui/productivity.js"))
     .replace("/*CLEAN*/", () => read("ui/clean.js"))
@@ -284,7 +291,7 @@ test("Sélecteur de moteur, saisie et recherche depuis l'accueil", (t) => {
   const { w, $, last, messages } = ui(t);
   type(w, $("#search input"), "pomme");
   $("[data-do=engines]").click();
-  assert.equal(w.document.querySelectorAll("[data-do=engine]").length, 5);
+  assert.equal(w.document.querySelectorAll("[data-do=engine]").length, 6);
   $("[data-do=engine][data-val=startpage]").click();
   assert.equal(last().search_engine, "startpage");
   assert.equal($("#search input").value, "pomme");
@@ -395,7 +402,7 @@ test("Le logo fournit le A dans la barre latérale, l’accueil et ACE Search", 
   check("#brand");
   check(".wordmark");
   w.act("bar-engines");
-  check('[data-do="bar-engine"][data-val="ace"]');
+  check('[data-do="bar-engine"][data-val="origin"]');
   w.act("cancel");
   w.navigate("ace://search");
   check(".results h1");
@@ -404,16 +411,14 @@ test("Le logo fournit le A dans la barre latérale, l’accueil et ACE Search", 
   w.welcome();
   check(".welcome-art");
 });
-test("ACE Search sans clé ouvre Brave et propose les cinq moteurs", (t) => {
+test("ACE Search sans clé reste local et propose les cinq moteurs externes", (t) => {
   const { w, $, messages } = ui(t);
   w.navigate("ace://search");
   assert.equal(w.document.querySelectorAll(".providers button").length, 5);
   type(w, $("#ace-search input"), "mon test");
   submit(w, $("#ace-search"));
-  assert.equal(
-    messages.find((m) => m.action === "open").url,
-    target("mon test"),
-  );
+  assert.ok(!messages.some((m) => m.action === "open"));
+  assert.match($("#hits").textContent, /Aucun résultat/);
   assert.ok(!messages.some((m) => m.action === "search"));
 });
 test("ACE Search affiche le dernier résultat, garde les résultats hors session et gère les erreurs", (t) => {
@@ -2373,4 +2378,134 @@ test("Continuity · vérifie l’origine du compagnon avant la transmission", (t
   ])
     assert.equal(w.validRelay(x), false);
   assert.equal(w.validRelay("https://mobile.example.org"), true);
+});
+
+test("ONE : recherche locale, carnet, routine et outil personnalisé", async (t) => {
+  const { w, $, messages, last } = ui(t, {
+    search_engine: "origin",
+    suggestions: "online",
+  });
+  type(w, $("#search input"), "python");
+  await delay();
+  assert.match($("#dialog").textContent, /Python/);
+  submit(w, $("#search"));
+  assert.match($(".hit strong").textContent, /Python/);
+  assert.ok(
+    !messages.some((m) => ["suggest", "search", "open"].includes(m.action)),
+  );
+  w.act("origin-routine");
+  assert.ok(last().routines[0].pages[0].url.startsWith("https://"));
+  w.act("cancel");
+  w.act("origin-brief");
+  assert.match(last().board.at(-1).text, /python.org/);
+  w.act("one");
+  w.act("one-builder");
+  const inputs = w.document.querySelectorAll("#origin-tool input");
+  type(w, inputs[0], "Code");
+  type(w, inputs[1], "site:python.org");
+  submit(w, $("#origin-tool"));
+  w.act("one-open", "0");
+  assert.match($(".hit small").textContent, /python.org/);
+  w.navigate("2*(3+4)");
+  assert.match($("#hits").textContent, /14/);
+});
+
+test("Intelligence : consentement, calcul et synthèse locale", (t) => {
+  const { w, $, messages } = ui(t);
+  w.act("lab-editor");
+  const f = $("#one-doc");
+  f.elements.text.value = "Quantité;Prix\n1;10,5\n2;12";
+  f.elements.mode.value = "table";
+  submit(w, f);
+  assert.match($("#one-output").value, /22.5/);
+  f.elements.mode.value = "meeting";
+  submit(w, f);
+  assert.ok(!messages.some((m) => m.action === "one-text"));
+  f.elements.consent.checked = true;
+  submit(w, f);
+  const request = messages.findLast((m) => m.action === "one-text");
+  assert.equal(request.mode, "meeting");
+  w.aceReceive({
+    event: "one-text",
+    request: request.request,
+    text: "Compte rendu",
+  });
+  assert.equal($("#one-output").value, "Compte rendu");
+});
+test("Automate : permissions, exécution unique, journal et baisse de prix", (t) => {
+  const { w, $, messages, last } = ui(t);
+  w.navigate("https://example.org/");
+  w.act("lab-schedule");
+  const f = $("#lab-plan");
+  f.elements.title.value = "Matin";
+  f.elements.at.value = "08:15";
+  f.elements.page.checked = true;
+  submit(w, f);
+  const id = last().routines[0].id;
+  w.oneTick(new Date(2026, 0, 1, 8, 15));
+  assert.ok(!messages.some((m) => m.action === "restore-group"));
+  w.act("lab-toggle", id);
+  w.oneTick(new Date(2026, 0, 1, 8, 15));
+  w.oneTick(new Date(2026, 0, 1, 8, 15));
+  assert.equal(messages.filter((m) => m.action === "restore-group").length, 1);
+  w.act("lab-price");
+  const watch = messages.findLast((m) => m.action === "one-watch");
+  for (const text of ["Prix 320,50 €", "Prix 315,00 €"])
+    w.aceReceive({ ...watch, event: "one-watch", text });
+  assert.match(last().oneJournal[0].text, /Baisse/);
+});
+
+test("ONE : mode local, classement facultatif et cartes au clavier", (t) => {
+  const { w, $, last, messages } = ui(t, { oneAdaptive: true });
+  w.navigate("ace://one");
+  const local = $('[data-pref="oneLocal"]');
+  local.value = "true";
+  local.dispatchEvent(new w.Event("change", { bubbles: true }));
+  assert.equal(last().search_engine, "origin");
+  assert.equal(last().oneLocal, true);
+  w.act("lab-global");
+  assert.ok(!messages.some((m) => m.action === "relay"));
+  w.act("cancel");
+  w.boardAdd("note", "Ma carte");
+  const header = $(".card2 header[data-move]");
+  const before = last().board[0].x;
+  header.dispatchEvent(
+    new w.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+  );
+  assert.equal(last().board[0].x, before + 12);
+});
+
+test("ONE : capture volontaire des adresses publiques et arrêt explicite", (t) => {
+  const { w, $ } = ui(t);
+  w.act("lab-record");
+  assert.equal($("#one-record").hidden, false);
+  w.navigate("https://example.org/a?q=secret");
+  w.navigate("https://example.org/path");
+  w.navigate("https://example.org/path");
+  w.act("lab-record");
+  assert.equal($("#one-record").hidden, true);
+  assert.equal(w.document.querySelectorAll("#lab-plan [name=page]").length, 1);
+  assert.ok(!$("#lab-plan").textContent.includes("secret"));
+});
+test("Intelligence : micro simulé, accord et arrêt à la fermeture", (t) => {
+  const { w, $ } = ui(t);
+  let started = false;
+  w.SpeechRecognition = class {
+    processLocally = false;
+    start() {
+      assert.equal(this.processLocally, true);
+      started = true;
+    }
+    abort() {
+      started = false;
+    }
+  };
+  w.act("lab-editor");
+  $("#listen").click();
+  assert.equal(started, false);
+  $("#one-doc").elements.consent.checked = true;
+  $("#listen").click();
+  assert.equal(started, true);
+  w.act("cancel");
+  assert.equal(started, false);
 });

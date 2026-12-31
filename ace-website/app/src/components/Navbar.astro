@@ -21,6 +21,8 @@ const { path, w } = locale(lang);
       <details class="drop">
         <summary>{w.explore}</summary>
         <div>
+          <a href={path('search')}>ACE Search</a>
+          <a href="/creator/">ACE Creator</a>
           {['themes', 'extensions', 'compare', 'news', 'roadmap', 'release-notes'].map((k) => (
             <a href={path(k)}>{w[k]}</a>
           ))}

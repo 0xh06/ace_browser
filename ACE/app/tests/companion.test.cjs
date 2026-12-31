@@ -17,7 +17,7 @@ test("Deux compagnons envoient des notes chiffrées sur le relais local", async 
   t.after(() => server.close());
   const url = "http://127.0.0.1:" + server.address().port;
   async function waitUntil(w, check) {
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < 200; i++) {
       if (check()) return;
       await new Promise((r) => setTimeout(r, 20));
     }
@@ -26,6 +26,7 @@ test("Deux compagnons envoient des notes chiffrées sur le relais local", async 
   function launch(pair = "", record = "") {
     const dom = new JSDOM(asset("index.html"), {
       url: url + "/" + pair,
+      pretendToBeVisual: true,
       runScripts: "outside-only",
       virtualConsole: new VirtualConsole(),
     });
@@ -36,7 +37,11 @@ test("Deux compagnons envoient des notes chiffrées sur le relais local", async 
     w.TextDecoder = TextDecoder;
     w.fetch = (route, options) => fetch(url + route, options);
     if (record) w.localStorage.setItem("ace.pair", record);
-    w.eval(asset("app.js"));
+    w.eval(
+      asset("rooms.js").replace("export function", "function") +
+        "\n" +
+        asset("app.js").replace(/^import .*rooms\.js.*$/m, ""),
+    );
     return w;
   }
   async function pair(code) {
@@ -73,6 +78,21 @@ test("Deux compagnons envoient des notes chiffrées sur le relais local", async 
     "Lecture <b>demain</b>",
   );
   assert.equal(owner.document.querySelector("#feed b"), null);
+  for (const w of [owner, phone]) {
+    w.document.querySelector('[data-view="rooms"]').click();
+    await waitUntil(w, () =>
+      w.document.querySelector("#status").textContent.includes("connecté"),
+    );
+  }
+  const chat = phone.document.querySelector("#speak");
+  chat.elements.text.value = "Équipe <i>ACE</i>";
+  chat.requestSubmit();
+  await waitUntil(owner, () => owner.document.querySelector("#log article"));
+  assert.match(
+    owner.document.querySelector("#log").textContent,
+    /Équipe <i>ACE/,
+  );
+  assert.equal(owner.document.querySelector("#log i"), null);
   const paired = phone.localStorage.getItem("ace.pair");
   const handoff = launch(
     "#ace=" +

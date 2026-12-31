@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { locale, repo, version, type Language, type Route } from '../data/siteContent';
+import Origin from './Origin.astro';
 import Portal from './Portal.astro';
 import { descriptions } from '../data/pages';
 import Lab from './Lab.astro';
@@ -15,14 +16,14 @@ const { route, lang = 'fr' } = Astro.props;
 const { t, path, tr, w } = locale(lang);
 const pages = {
   '': {
-    title: t('ACE Everywhere · Windows, Mac et mobile', 'ACE Everywhere · Windows, Mac and mobile'),
+    title: t('ACE ONE · Windows, Mac et mobile', 'ACE ONE · Windows, Mac and mobile'),
     description: t(
       'Découvrez ACE pour Windows x64. Organisez vos onglets par projet, comparez jusqu’à quatre pages côte à côte et personnalisez vos espaces de travail.',
       'Discover ACE for Windows x64. Group tabs by project, compare up to four pages side by side and customize your workspaces.',
     ),
   },
   download: {
-    title: t('Télécharger ACE Everywhere', 'Download ACE Everywhere'),
+    title: t('Télécharger ACE ONE', 'Download ACE ONE'),
     description: t(
       'Téléchargez ACE pour Windows x64 avec le programme d’installation MSI ou ouvrez la version autonome EXE.',
       'Get ACE for Windows x64 as an MSI installer or a standalone EXE.',
@@ -56,6 +57,26 @@ const pages = {
     title: t('Nouveautés', 'What’s new'),
     description: 'ACE ' + version + ' · Windows x64',
     sections: [
+      [
+        'ACE 10.0.0 · ONE',
+        t('Ouvrez ACE ONE sur un nouvel onglet. ACE Search consulte son catalogue sur votre appareil, sans clé API. Enregistrez une recherche dans Builder, rassemblez les cinq premières sources sur le tableau ou créez une routine. Pour utiliser cet index dans la barre d’adresse, choisissez ACE Search · local comme moteur.', 'Open ACE ONE on a new tab. ACE Search queries a local directory without an API key. Save a search in Builder, collect the first five sources on the board or create a routine. Choose ACE Search · local in the engine menu to use the index in the address bar.'),
+      ],
+      [
+        'Creator · 9',
+        t('Ouvrez Creator depuis ONE pour écrire une mini-app, tester trois largeurs mobiles ou exporter un widget et une extension. L’import ne lance pas le projet. Le Store de groupe passe par Rooms.', 'Open Creator from ONE to write a mini app, try three mobile widths or export a widget or extension. Imported projects do not run automatically. Share projects in Rooms.'),
+      ],
+      [
+        'Connect · 8',
+        t('Sur votre relais, le compagnon Rooms réunit discussions, annotations de liens, tableau et présentations. Les appels et le partage d’écran dépendent de la connexion directe entre deux appareils.', 'On your relay, Rooms brings together chat, comments on links, a canvas and slides. Calls and screen sharing require direct connectivity between peers.'),
+      ],
+      [
+        'Automate · 7',
+        t('Composez des routines de pages HTTPS, choisissez une heure locale et autorisez chaque lancement. ACE peut détecter les changements et les baisses de prix sur les pages ouvertes. Consultez le journal dans Automate.', 'Build routines from HTTPS pages, select a local time and grant permission per routine. Monitor open pages for changes and price drops. Review the Automate log.'),
+      ],
+      [
+        'Intelligence · 6',
+        t('Comparez de deux à quatre onglets. Créez un document, une présentation ou un compte rendu avec consentement. La génération nécessite Ollama. La reconnaissance vocale dépend du moteur local et des langues disponibles.', 'Compare two to four tabs. Create documents, slides or meeting notes with consent. Generation requires Ollama. Voice recognition depends on local engine and language availability.'),
+      ],
       [
         t('ACE 5.0.0 · Everywhere', 'ACE 5.0.0 · Everywhere'),
         t('Continuity réunit les 50 dernières pages partagées. Avec un relais ACE Cloud, envoyez un texte, un fichier de 2 Mio au maximum ou une vidéo avec sa position de lecture. Le lien de récupération remplace l’accès perdu. Les éditions de test pour iPhone, iPad et Android ajoutent les favoris, la lecture de texte hors ligne et le verrouillage par le système.', 'Continuity collects the last 50 shared pages. With an ACE Cloud relay, send text, a file of up to 2 MiB or a video with its playback position. A recovery link replaces a lost login. Test versions for iPhone, iPad and Android include bookmarks, offline text and device authentication.'),
@@ -294,10 +315,10 @@ const pages = {
         ),
       ],
       [
-        t('Brave Search et Startpage', 'Brave Search and Startpage'),
+        t('ACE Search et moteurs externes', 'ACE Search and external providers'),
         t(
-          'Brave Search est le moteur par défaut. ACE conserve votre choix lors des mises à jour. Ouvrez ACE Search pour choisir parmi cinq moteurs à chaque recherche.',
-          'Brave Search is the default. Updates preserve your chosen search engine. Open ACE Search to choose from five engines for each query.',
+          'Brave Search est le moteur par défaut. ACE conserve votre choix lors des mises à jour. Choisissez ACE Search · local pour interroger le catalogue hors connexion. Les boutons des cinq moteurs externes ouvrent la recherche sur leurs sites.',
+          'Brave Search is the default. Updates preserve your chosen search engine. Choose ACE Search · local to search the offline directory. The five provider buttons open searches on external sites.',
         ),
       ],
       [
@@ -395,8 +416,8 @@ const pages = {
       [
         t('Recherches', 'Searches'),
         t(
-          'Les recherches sont envoyées au moteur choisi parmi Brave Search, Startpage, Google, Bing et DuckDuckGo. Avec une clé API personnelle, ACE Search peut aussi afficher les résultats fournis par Brave directement dans le navigateur.',
-          'Searches go to your chosen engine among Brave Search, Startpage, Google, Bing and DuckDuckGo. With a personal API key, ACE Search can also display Brave results directly in the browser.',
+          'ACE Search · local traite la saisie sur votre appareil et désactive les suggestions en ligne. Une recherche externe envoie les mots saisis au moteur choisi. Avec une clé API personnelle, ACE Search peut aussi afficher les résultats fournis par Brave directement dans le navigateur.',
+          'ACE Search · local processes input on this device and disables online suggestions. External searches send the query to your chosen provider. With a personal API key, ACE Search can also display Brave results directly in the browser.',
         ),
       ],
       [
@@ -546,11 +567,13 @@ const page = detailed ? pages[route as keyof typeof pages] : {title:route ? w[ro
 <BaseLayout
   lang={lang}
   route={route}
-  title={route === '' ? 'ACE Everywhere · ' + w.headline + ' ' + w.accent : page.title + ' · ACE'}
+  title={route === 'search' ? 'ACE Search · Origin' : route === '' ? 'ACE ONE · ' + w.headline + ' ' + w.accent : page.title + ' · ACE'}
   description={page.description}
 >
   {route === '' ? (
     <Home lang={lang} />
+  ) : route === 'search' ? (
+    <Origin lang={lang} />
   ) : route === 'download' ? (
     <Download lang={lang} />
   ) : (

@@ -1,6 +1,7 @@
 "use strict";
 function sendPolicy() {
   send("policy", {
+    organize: s.oneSort,
     passwords: s.passwords,
     autofill: s.autofill,
     block: s.block_ads,

@@ -80,6 +80,7 @@ function sharedMessage(m) {
     refresh = true;
   }
   if (!refresh) return;
+  if ("oneSort" in m.patch) sendPolicy();
   if ("language" in m.patch) changeLanguage();
   if ("board" in m.patch && active().view === "canvas") {
     for (const [card, id] of canvasViews)

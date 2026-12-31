@@ -16,6 +16,7 @@ const routes = [
   'cloud',
   'mods',
   'privacy-policy',
+  'search',
   'news',
   'themes',
   'extensions',

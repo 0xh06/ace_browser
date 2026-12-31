@@ -74,3 +74,15 @@ Utiliser exactement l’origine du site, sans chemin ni barre finale. `ACE_ORIGI
 Depuis ACE, générer une invitation privée et la coller dans [Mon espace](https://ace-browser-rho.vercel.app/account/). Le tableau de bord devient un appareil du groupe. La session et la clé sont conservées dans `sessionStorage` pour cet onglet. Créer et conserver hors ligne un lien de récupération avant de le fermer, surtout pour un propriétaire. Utiliser le lien remplace l’accès précédent de cet appareil. Fermer la session ne révoque pas l’appareil.
 
 Le site déchiffre localement les sauvegardes avant téléchargement. Le fichier JSON obtenu contient des données privées en clair. La révocation supprime les copies de l’appareil sur le relais, y compris les versions antérieures. Les fichiers déjà téléchargés restent sur les appareils.
+
+## Rooms et Meet
+
+Mettre à jour le serveur et les fichiers de `public/` ensemble. Le serveur crée automatiquement deux tables SQLite pour les droits et l’historique des projets. Les anciens enregistrements de sauvegarde restent utilisables. Depuis le compagnon web associé au groupe, ouvrir **Rooms**. Donner à chaque appareil une invitation distincte.
+
+Les espaces Équipe, Classe, Famille et Store sont visibles par tous les membres associés au groupe. Pour séparer deux équipes, créer deux groupes. Par défaut, les membres peuvent publier. Dans **Appareils**, le propriétaire peut limiter un membre à la lecture dans Rooms, rétablir son accès ou le révoquer. Les droits de publication Rooms sont indépendants des échanges existants dans Live et Continuity.
+
+Les messages, commentaires, diapositives, dessins et fichiers de projet sont chiffrés sur l’appareil. Le serveur attribue l’auteur à partir du jeton et conserve jusqu’à 200 événements par rubrique. Les métadonnées de groupe, d’appareil, d’espace, d’heure et de taille restent visibles côté serveur. Effacer le dessin réinitialise la vue, sans supprimer immédiatement les événements passés. L’actualisation a lieu toutes les 1,5 secondes lorsque l’espace est affiché.
+
+Pour Meet, les deux participants ouvrent Rooms sur la même origine HTTPS ou en local. Sélectionner un appareil puis **Caméra et micro** ou **Partager mon écran**. L’autre appareil doit accepter. La signalisation chiffrée transite par le relais. Les événements de signalisation de plus de 90 secondes sont purgés à la lecture du canal. Les médias utilisent WebRTC en liaison directe et ne sont pas archivés par le serveur. Sans relais TURN, une connexion peut échouer selon les réseaux. Raccrocher ou quitter Rooms arrête les pistes locales.
+
+Pour le Store du groupe, exporter un JSON dans [Creator](https://ace-browser-rho.vercel.app/creator/), puis le publier dans Rooms. La taille maximale est de 42 Ko. Le destinataire importe volontairement le JSON et examine son code avant exécution. Les projets sont partagés entre membres et ne font pas l’objet d’une certification ACE.

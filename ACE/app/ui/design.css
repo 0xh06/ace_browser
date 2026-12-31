@@ -1440,3 +1440,16 @@ main:has(#reader-view) {
   cursor: pointer;
   color: var(--mute);
 }
+
+#one-record:not([hidden]){color:var(--accent);font-size:12px;padding-inline:9px;white-space:nowrap}
+#overlay.one #dialog,#overlay.lab #dialog{width:min(790px,93vw);max-height:85vh;overflow:auto;padding:24px}
+#overlay.one h2,#overlay.lab h2{font-size:24px;letter-spacing:-.03em;margin-block:10px 14px}
+#dialog .one-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(212px,1fr));gap:6px;margin:12px 0}
+#dialog .one-grid .item{display:grid;grid-template-columns:23px 1fr;align-items:center;padding:10px;min-height:57px;text-align:left;background:rgba(128,128,128,.08);border-radius:12px}
+#dialog .one-grid .item:hover{background:rgba(128,128,128,.22)}
+#dialog .one-grid .item[hidden]{display:none}
+#dialog .one-grid kbd{grid-column:2;font-size:11px;margin:0;white-space:normal}
+#overlay.lab textarea.field{display:block;height:auto;min-height:120px;padding:12px;resize:vertical;user-select:text}
+#overlay.lab .row{flex-wrap:wrap;word-break:break-word}
+#overlay.lab button:not(.item){padding:9px 12px;border-radius:10px;background-color:rgba(128,128,128,.17)}
+#dialog .one-slide{padding:clamp(15px,5vw,56px);font-size:22px;white-space:pre-wrap;line-height:1.45;word-break:break-word}

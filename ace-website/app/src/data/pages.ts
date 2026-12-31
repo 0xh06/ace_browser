@@ -1,5 +1,6 @@
 import type { Route } from './siteContent';
 export const descriptions: Record<Exclude<Route, ''>, string> = {
+  search:'Cherchez dans le catalogue local de sites et de guides avec ACE Search.|Search the local directory of sites and guides with ACE Search.|Explora el índice local de sitios y guías con ACE Search.|Durchsuche das lokale Verzeichnis mit ACE Search.|Pesquisa no índice local de sites e guias com ACE Search.|ابحث في دليل المواقع والأدلة المحلي باستخدام ACE Search.',
   download:
     'Choisissez votre appareil et vérifiez la version proposée.|Choose your device and check the release type.|Elige tu dispositivo y revisa la versión.|Wähle dein Gerät und prüfe die Version.|Escolhe o dispositivo e verifica a versão.|اختر الجهاز وتحقق من الإصدار.',
   about:

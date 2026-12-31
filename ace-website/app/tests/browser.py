@@ -87,6 +87,20 @@ def check(browser, link):
     mobile.click("#save-look")
     mobile.reload()
     mobile.wait_for_selector('.sample[data-palette="2"]')
+    mobile.goto(SITE + "/ar/search/")
+    mobile.wait_for_selector("#total:not(:empty)")
+    requests = []
+    mobile.on("request", lambda r: requests.append(r.url))
+    mobile.fill(".origin input", "Python")
+    mobile.wait_for_selector("#matches a")
+    assert "python.org" in mobile.locator("#matches a").first.get_attribute("href")
+    mobile.fill(".origin input", "2+3*4")
+    assert "١٤" in mobile.inner_text("#answer") or "14" in mobile.inner_text("#answer")
+    mobile.fill(".origin input", "")
+    mobile.click('[data-category="images"]')
+    assert mobile.locator("#matches a").count() >= 3
+    assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert not requests, requests
     mobile.close()
 
     def connect(name, invitation):

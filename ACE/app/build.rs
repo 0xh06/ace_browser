@@ -3,6 +3,7 @@ fn main() {
     println!("cargo:rerun-if-changed=assets/mark.svg");
     println!("cargo:rerun-if-changed=../../ace-website/app/public/images/alpes.webp");
     println!("cargo:rerun-if-changed=../../ace-website/app/public/images/alpes-night.webp");
+    println!("cargo:rerun-if-changed=../../ace-website/app/public/origin");
     let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
     std::fs::write(out.join("shell.html"), build_html()).expect("Interface ACE");
     println!("cargo:rerun-if-changed=assets/ace.ico");
@@ -22,6 +23,7 @@ fn build_html() -> String {
         .replace("/*STYLE*/", include_str!("ui/style.css"))
         .replace("/*MODEL*/", include_str!("ui/model.js"))
         .replace("/*WINDOWS*/", include_str!("ui/windows.js"))
+        .replace("/*ONE*/", include_str!("ui/one.js"))
         .replace("/*SEARCH*/", include_str!("ui/search.js"))
         .replace("/*PRODUCTIVITY*/", include_str!("ui/productivity.js"))
         .replace("/*CLEAN*/", include_str!("ui/clean.js"))
@@ -56,5 +58,13 @@ fn build_html() -> String {
             &base64::engine::general_purpose::STANDARD.encode(include_bytes!(
                 "../../ace-website/app/public/images/alpes-night.webp"
             )),
+        )
+        .replace(
+            "/*ORIGIN*/",
+            include_str!("../../ace-website/app/public/origin/engine.js"),
+        )
+        .replace(
+            "/*CATALOG*/",
+            include_str!("../../ace-website/app/public/origin/catalog.js"),
         )
 }

@@ -11,6 +11,10 @@ let relayRequest = 0,
   remoteRev = null,
   autoPublishAt = 0;
 function cloudCall(op, args = {}, callback = null) {
+  if (s.oneLocal) {
+    toast("Mode local actif dans ACE ONE.");
+    return;
+  }
   if (active().private || sessionLocked || capture) return;
   if (relayPending && Date.now() - relayPending.time < 20000) {
     toast("Synchronisation en cours…");

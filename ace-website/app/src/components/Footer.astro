@@ -10,17 +10,17 @@ const { path, w } = locale(Astro.props.lang);
       <a class="logo" href={path()}>
         <LogoMark size={32} />
       </a>
-      <small>ACE {version} · Web 5.1.0</small>
+      <small>ACE {version} · Web 10.0.0</small>
       <a href={repo}>GitHub ↗</a>
     </div>
     {[
-      ['download', 'themes', 'extensions', 'compare', 'mods'],
+      ['search', 'download', 'themes', 'extensions', 'compare', 'mods'],
       ['guide', 'cloud', 'support', 'security', 'status', 'privacy-policy'],
       ['news', 'roadmap', 'release-notes', 'developers', 'brand', 'about', 'donate'],
     ].map((list) => (
       <div>
         {list.map((k) => (
-          <a href={path(k)}>{w[k]}</a>
+          <a href={path(k)}>{k==='search'?'ACE Search':w[k]}</a>
         ))}
       </div>
     ))}

@@ -117,11 +117,27 @@ async function refresh() {
     .forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === view));
   $("feed").replaceChildren();
   $("status").textContent = "Actualisation…";
+  $("room").hidden = view !== "rooms";
+  if (view === "rooms") {
+    await rooms.enter();
+    return;
+  }
+  rooms.leave();
   if (view === "devices") {
     const list = await api({ op: "list" });
     if (n !== serial) return;
     for (const d of list.devices) {
       row({ text: d.name + (d.id === list.id ? " · ici" : "") });
+      if (list.owner && d.id !== list.id)
+        action(
+          (d.reader
+            ? "Autoriser les publications Rooms · "
+            : "Lecture seule Rooms · ") + d.name,
+          async () => {
+            await api({ op: "room-role", id: d.id, reader: !d.reader });
+            await refresh();
+          },
+        );
       if (list.owner && d.id !== list.id)
         action("Révoquer " + d.name, async () => {
           if (!confirm("Retirer cet appareil et ses copies ?")) return;
@@ -181,6 +197,8 @@ async function refresh() {
         : "Hors connexion · dernière copie"
       : "Rien à afficher pour le moment.";
 }
+import { createRooms } from "./rooms.js";
+const rooms = createRooms({ $, api, crypt, link });
 const run = (fn) =>
   Promise.resolve()
     .then(fn)

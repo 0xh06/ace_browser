@@ -1,0 +1,62 @@
+web|Wikipedia|https://www.wikipedia.org/|Encyclopédie • Encyclopedia • Enciclopedia • Lexikon • موسوعة
+web|Wiktionary|https://www.wiktionary.org/|Dictionnaire • Dictionary • Diccionario • Wörterbuch • Dicionário • قاموس
+web|OpenStreetMap|https://www.openstreetmap.org/|Carte du monde • World maps • Mapas • Weltkarte • خرائط
+web|Internet Archive|https://archive.org/|Archives, livres, logiciels, films • Books, software, movies • أرشيف
+web|Project Gutenberg|https://www.gutenberg.org/|Livres numériques • Free ebooks • Libros • Bücher • Livros • كتب
+web|Gallica|https://gallica.bnf.fr/|Bibliothèque nationale de France • Livres, cartes, manuscrits
+web|Wikisource|https://wikisource.org/|Bibliothèque libre • Free library • Textes • مكتبة
+web|Khan Academy|https://www.khanacademy.org/|Éducation, maths, sciences • Education, mathematics • تعليم
+web|OpenClassrooms|https://openclassrooms.com/|Formation en ligne • Cours de programmation • Online training
+web|arXiv|https://arxiv.org/|Science, recherche, physique, informatique • Physics, research, computer science
+web|NASA|https://www.nasa.gov/|Espace, étoiles, planètes • Space, astronomy • فضاء
+web|ESA|https://www.esa.int/|Agence spatiale européenne • European Space Agency • Satellites
+web|CERN|https://home.cern/|Physique des particules • Particle physics
+web|Our World in Data|https://ourworldindata.org/|Données, statistiques, graphiques • Data, statistics, charts
+web|Open Data France|https://www.data.gouv.fr/|Données publiques françaises • Government datasets
+web|Maroc.ma|https://www.maroc.ma/|Portail du Maroc • Morocco • المغرب
+web|Météo-France|https://meteofrance.com/|Prévisions météo en France • Weather forecast
+web|Open-Meteo|https://open-meteo.com/|Météo • Weather API • Tiempo • Wetter • Tempo • الطقس
+web|DeepL|https://www.deepl.com/translator|Traduction • Translate • Traducir • Übersetzen • Traduzir • ترجمة
+web|Google Translate|https://translate.google.com/|Traduction • Translate • Traducir • Übersetzen • Traduzir • ترجمة
+web|GitHub|https://github.com/|Code source, projets et logiciels libres • Git repositories • برمجة
+web|GitLab|https://gitlab.com/|Développement collaboratif • Git, code, CI, CD
+web|Stack Overflow|https://stackoverflow.com/|Programmation • Programming questions • Développement
+web|MDN Web Docs|https://developer.mozilla.org/|HTML, CSS, JavaScript • Documentation web • Browser APIs
+web|Python|https://www.python.org/|Langage de programmation Python • Programming, installation, download
+web|Python Docs|https://docs.python.org/3/|Python 3 • Documentation, tutoriels, libraries, examples
+web|Rust|https://rust-lang.org/|Langage Rust • Programming, cargo, compilation
+web|The Rust Book|https://doc.rust-lang.org/book/|Rust • Documentation, exemples, programming tutorial
+web|Node.js|https://nodejs.org/|JavaScript runtime • Téléchargement, download, npm
+web|SQLite|https://sqlite.org/|Base de données • SQL database • Full text search FTS5
+web|Ollama|https://ollama.com/|Intelligence artificielle locale • Local AI models • LLM
+web|Hugging Face|https://huggingface.co/|Modèles, intelligence artificielle • AI models, datasets
+web|OpenAI|https://openai.com/|Intelligence artificielle • AI • ChatGPT
+web|Mozilla Firefox|https://www.mozilla.org/firefox/|Navigateur • Web browser • Navegador • متصفح
+web|Google Chrome|https://www.google.com/chrome/|Navigateur • Web browser • Navegador • متصفح
+web|Brave|https://brave.com/|Navigateur • Web browser • Navegador • متصفح
+web|Microsoft Learn|https://learn.microsoft.com/|Windows, WebView2, Azure • Documentation
+web|Apple Developer|https://developer.apple.com/|iPhone, iPad, macOS, iOS, Xcode • Swift documentation
+web|Android Developers|https://developer.android.com/|Android Studio, Kotlin, Java • Documentation
+web|Linux Kernel|https://kernel.org/|Linux • Noyau, code source, documentation
+web|Ubuntu|https://ubuntu.com/|Linux • Système, serveur, desktop, download
+web|VLC|https://www.videolan.org/vlc/|Lecteur multimédia • Video player • Musique
+web|Blender|https://www.blender.org/|Modélisation 3D, animation • 3D modeling
+web|Godot|https://godotengine.org/|Jeux vidéo • Game engine • Programmation
+web|Scratch|https://scratch.mit.edu/|Jeux vidéo, programmation • Games, learn to code
+web|LibreOffice|https://www.libreoffice.org/|Bureautique • Office suite • Documents
+images|Wikimedia Commons|https://commons.wikimedia.org/|Images, photos, sons • Pictures • صور
+images|Unsplash|https://unsplash.com/|Photographie • Photos, images, wallpapers • صور
+images|NASA Images|https://images.nasa.gov/|Espace, photos, images • Space pictures • صور
+images|Openverse|https://openverse.org/|Images, illustrations, audio • صور
+images|Pexels|https://www.pexels.com/|Photos, images, vidéos • Videos • صور
+videos|YouTube|https://www.youtube.com/|Vidéos, musique • Videos, music • فيديو
+videos|Vimeo|https://vimeo.com/|Vidéos, films • Videos • فيديو
+videos|TED|https://www.ted.com/talks|Conférences • Talks, videos • فيديو
+videos|PeerTube|https://joinpeertube.org/|Vidéos décentralisées • Video • فيديو
+news|France 24|https://www.france24.com/|Actualités internationales • World news • أخبار
+news|Le Monde|https://www.lemonde.fr/|Actualités, journal, France • News
+news|BBC News|https://www.bbc.com/news|Actualités • World news • أخبار
+news|Deutsche Welle|https://www.dw.com/|Nachrichten, actualités • News • أخبار
+news|Al Jazeera|https://www.aljazeera.net/|أخبار العالم • Actualités • News
+news|El País|https://elpais.com/|Noticias, España • News • Actualités
+news|RTP Notícias|https://www.rtp.pt/noticias/|Notícias de Portugal • News • Actualités

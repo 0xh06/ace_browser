@@ -230,7 +230,8 @@ fn analyze(p: Proxy, mut reply: Value, doc: Value, question: String, name: &'sta
         let instruction =
             format!("Traduis intégralement le passage en {lang}. Conserve les paragraphes.");
         let prompt=match mode.as_str(){
-            "ask"|"multi"=>query.as_str(),
+            "multi"=>&format!("Compare les sources, cite chaque affirmation avec [Page n], relève les contradictions et les incertitudes puis rédige un rapport structuré. Question : {query}"),
+            "ask"=>query.as_str(),
             "correct"=>"Corrige l’orthographe et la grammaire du passage. Renvoie uniquement le texte corrigé.",
             "rewrite"=>"Reformule le passage en français clair, sans ajouter de faits. Renvoie uniquement le texte reformulé.",
             "summary"|"video"=>"Résume fidèlement les idées principales en cinq phrases maximum.",
@@ -504,6 +505,41 @@ fn language(tag: &Value) -> &'static str {
         Some("de") => "allemand",
         _ => "français",
     }
+}
+
+// Free-form document tools share the same loopback-only Ollama transport as page analysis.
+pub fn compose(proxy: Proxy, msg: &Value) {
+    let mode = msg["mode"].clone();
+    let request = msg["request"].clone();
+    let mut response = json!({"event":"one-text","mode":mode,"request":request});
+    let prompt = match mode.as_str() {
+        Some("write") => "Rédige un document en Markdown sur le sujet indiqué. Distingue les hypothèses des faits.",
+        Some("slides") => "Crée une présentation courte en Markdown, avec une ligne --- entre les diapositives.",
+        Some("meeting") => "Résume la réunion. Identifie les décisions, les actions et les questions ouvertes. Ne déduis pas les noms absents.",
+        Some("code") => "Explique le code, repère les problèmes de qualité et propose une correction lisible. Ne lance rien.",
+        Some("interpret" | "translate") => "Traduis uniquement le texte en français.",
+        _ => return,
+    };
+    let name = model(msg);
+    let text: String = msg["text"]
+        .as_str()
+        .unwrap_or_default()
+        .chars()
+        .take(16000)
+        .collect();
+    if BUSY.swap(true, Ordering::AcqRel) {
+        response["error"] = json!("Ollama est occupé. Réessaie dans un instant.");
+        emit(&proxy, response);
+        return;
+    }
+    std::thread::spawn(move || {
+        match generate(ENDPOINT, prompt, &text, name) {
+            Ok(answer) => response["text"] = json!(answer),
+            Err(_) => response["error"] = json!("Vérifie Ollama et le modèle choisi sur ce PC."),
+        }
+        BUSY.store(false, Ordering::Release);
+        emit(&proxy, response);
+    });
 }
 
 #[cfg(test)]

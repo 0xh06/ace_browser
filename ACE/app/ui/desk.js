@@ -218,7 +218,7 @@ function board() {
         Number(c.x) +
         "px;top:" +
         Number(c.y) +
-        'px"><header data-move="' +
+        'px"><header tabindex="0" aria-label="Déplacer avec les flèches" data-move="' +
         c.id +
         '">' +
         icon(c.kind === "note" ? "edit" : "document") +
@@ -358,7 +358,7 @@ function setLook(k) {
 function prefsHTML() {
   const template = document.createElement("template");
   template.innerHTML =
-    "<h2>ACE 5.0 · Everywhere</h2>" +
+    "<h2>ACE 10.0 · ONE</h2>" +
     setting("Langue", "language", {
       fr: "Français",
       en: "English",

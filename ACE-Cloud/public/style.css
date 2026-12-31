@@ -152,3 +152,14 @@ input {
     grid-column: 1/-1;
   }
 }
+
+#room{padding-top:15px}
+#room select,#room input{font:inherit;max-width:100%;border:1px solid #a0aebc;padding:10px;border-radius:12px}
+#sketch,#stream{width:100%;border-radius:18px;background:white;margin-block:15px}
+#sketch{touch-action:none;border:1px solid #bdd0df;cursor:crosshair}
+#stream:not([src]){max-height:360px}
+#room-stage article{background:#18344c;color:#fff;padding:30px;font-size:1.25rem}
+#room-stage a{color:#ffe7c3}
+#room article{border-radius:16px;margin-bottom:10px;overflow-wrap:anywhere}
+#room details{margin:20px 0}
+#room button{margin:4px 0}

@@ -193,8 +193,30 @@ impl Browser {
                     view.evaluate_script(&script)?;
                 }
             }
-            "reader" | "archive" => {
-                let event = if msg["action"] == "archive" {
+            "one-text" => crate::assistant::compose(self.proxy.clone(), &msg),
+            "one-export" => {
+                if let Some(text) = msg["text"].as_str().filter(|x| x.len() <= 128000) {
+                    if let Some(path) = rfd::FileDialog::new()
+                        .add_filter("Markdown", &["md"])
+                        .set_file_name("ACE.md")
+                        .save_file()
+                    {
+                        if path
+                            .extension()
+                            .is_some_and(|e| e.eq_ignore_ascii_case("md"))
+                        {
+                            std::fs::write(path, text)?;
+                        }
+                    }
+                }
+            }
+            "reader" | "archive" | "one-watch" => {
+                let event = if msg["action"] == "one-watch" {
+                    if !self.routes.contains_key(&id) {
+                        return Ok(());
+                    }
+                    "one-watch"
+                } else if msg["action"] == "archive" {
                     "archive"
                 } else {
                     "reader"
@@ -333,6 +355,7 @@ impl Browser {
             }
             "policy" => {
                 self.policy.block.set(msg["block"] != false);
+                self.policy.transfers.1.set(msg["organize"] == true);
                 self.policy.passwords = msg["passwords"] == true;
                 self.policy.autofill = msg["autofill"] != false;
                 for view in self.views.values() {

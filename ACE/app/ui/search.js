@@ -10,7 +10,7 @@ function addressHint() {
   return "Rechercher avec " + engineLabel() + " ou saisir une adresse";
 }
 function providerBadge(key) {
-  if (key === "ace") return mark();
+  if (key === "origin") return mark();
   const name = engineNames[key] || "ACE Search";
   return (
     '<span class="provider-badge" data-provider="' +
@@ -48,9 +48,7 @@ function refreshAddress() {
   $('#bar [data-do="star"]').hidden = typed || !t.url || t.private;
 }
 function addressEngines() {
-  const engines = braveApi
-    ? { ...engineNames, ace: "ACE Search" }
-    : engineNames;
+  const engines = braveApi ? { ...engineNames, ace: "Brave API" } : engineNames;
   const list = Object.entries(engines)
     .map(
       ([key, name]) =>
@@ -59,9 +57,9 @@ function addressEngines() {
         '" aria-pressed="' +
         (key === s.search_engine) +
         '">' +
-        (key === "ace" ? wordmark() : providerBadge(key)) +
+        (key === "origin" ? wordmark() : providerBadge(key)) +
         "<span>" +
-        (key === "ace" ? "Search" : esc(name)) +
+        (key === "origin" ? "Search" : esc(name)) +
         "</span>" +
         (key === s.search_engine ? "<small>Actuel</small>" : "") +
         "</button>",
@@ -79,9 +77,11 @@ function addressEngines() {
 
 function aceSearchPage(t) {
   const query = t.search?.query || "";
-  const source = braveApi
-    ? "Résultats fournis par Brave Search API"
-    : "Entrée ouvre Brave Search. Tu peux aussi choisir un autre moteur.";
+  const source =
+    !t.search?.local && searchMode() === "ace"
+      ? "Résultats fournis par Brave Search API"
+      : OriginSearch.count +
+        " entrées locales · Les boutons externes transmettent la recherche au moteur choisi.";
   return (
     '<div class="page results"><h1 aria-label="ACE Search">' +
     wordmark() +
@@ -96,6 +96,7 @@ function aceSearchPage(t) {
     "</button></form>" +
     '<div class="providers">' +
     Object.entries(engineNames)
+      .filter(([key]) => key !== "origin")
       .map(
         ([key, name]) =>
           '<button data-do="provider" data-val="' +
@@ -116,6 +117,8 @@ function aceSearchPage(t) {
 function hits(search) {
   if (!search) return "";
   if (search.loading) return "<p>Recherche en cours…</p>";
+  if (search.answer !== undefined)
+    return "<h2>= " + esc(String(search.answer)) + "</h2>";
   const items = search.items?.filter((item) => web(item.url));
   if (!items?.length)
     return (
@@ -130,25 +133,44 @@ function hits(search) {
         search.query,
       )
     );
-  return items
-    .map(
-      (item) =>
-        '<button class="hit" data-do="result" data-val="' +
-        esc(item.url) +
-        '">' +
-        "<small>" +
-        esc(new URL(item.url).hostname) +
-        "</small><strong>" +
-        esc(item.title) +
-        "</strong><span>" +
-        esc(item.description) +
-        "</span></button>",
-    )
-    .join("");
+  const actions =
+    search.local && !active().private
+      ? '<div class="providers"><button data-do="origin-brief">Synthèse sur le tableau</button><button data-do="origin-routine">Créer une routine</button></div>'
+      : "";
+  return (
+    actions +
+    items
+      .map(
+        (item) =>
+          '<button class="hit" data-do="result" data-val="' +
+          esc(item.url) +
+          '">' +
+          "<small>" +
+          esc(new URL(item.url).hostname) +
+          "</small><strong>" +
+          esc(item.title) +
+          "</strong><span>" +
+          esc(item.description) +
+          "</span></button>",
+      )
+      .join("")
+  );
 }
 
 function runSearch(query, engine) {
   if (!query) return;
+  if (engine === "origin") {
+    if (active().view !== "search") show("search");
+    address.blur();
+    active().search = {
+      query,
+      local: true,
+      answer: OriginSearch.calculate(query),
+      items: OriginSearch.find(query, { language: s.language, limit: 20 }),
+    };
+    render(false);
+    return;
+  }
   if (engine !== "ace" || !braveApi) {
     navigate(searchUrl(query, engine));
     return;
@@ -252,7 +274,15 @@ function displayHints(hints, remote = []) {
     const key = addressUrl(q) || q.toLocaleLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
-    options.push(btn("completion", q, "search", "Startpage", q));
+    options.push(
+      btn(
+        "completion",
+        q,
+        "search",
+        hints.origin ? "ACE Search" : "Startpage",
+        q,
+      ),
+    );
   }
   if (!options.length && hints.input === address) {
     const url = addressUrl(hints.query);
@@ -317,6 +347,19 @@ function suggestions(input) {
     local: localMatches(s, query),
     request: ++requestNumber,
   });
+  if (
+    (input.form?.id === "ace-search" ? searchMode() : s.search_engine) ===
+    "origin"
+  ) {
+    hints.origin = true;
+    displayHints(
+      hints,
+      OriginSearch.find(query, { language: s.language, limit: 4 }).map(
+        (r) => r.title,
+      ),
+    );
+    return;
+  }
   displayHints(hints);
   if (s.suggestions === "online" && selection < 0 && canSuggest(query)) {
     hints.timer = setTimeout(() => {
@@ -331,4 +374,60 @@ function suggestions(input) {
         cmd("suggest", t, { query, request: hints.request, private: false });
     }, 300);
   }
+}
+
+function searchMode() {
+  return braveApi && s.search_engine === "ace" ? "ace" : "origin";
+}
+
+function collectResearch(t, action) {
+  if (t.view !== "search" || !t.search?.local || !t.search.items.length) return;
+  const sources = t.search.items.slice(0, 5);
+  if (action === "origin-brief") {
+    const text =
+      "# " +
+      t.search.query.slice(0, 120) +
+      "\n\n" +
+      sources
+        .map(
+          ({ title, url, description }, i) =>
+            i + 1 + ". " + title + "\n" + description + "\n" + url,
+        )
+        .join("\n\n");
+    boardAdd("note", text);
+    return;
+  }
+  s.routines.unshift({
+    id: newItemId(),
+    name: t.search.query.slice(0, 50),
+    next: "",
+    pages: sources.map(({ url, title }, i) => ({
+      url,
+      title,
+      selected: i === 0,
+      zoom: 1,
+      space: active().space,
+      pin: false,
+      group: "",
+    })),
+  });
+  save();
+  routines();
+}
+
+function oneBuilder() {
+  const tools = s.originTools
+    .map(
+      (tool, i) =>
+        '<div class="hub-row">' +
+        btn("one-open", tool.name, "search", tool.query, String(i)) +
+        btn("one-remove", "Retirer", "trash", "", String(i)) +
+        "</div>",
+    )
+    .join("");
+  popup(
+    "builder",
+    '<h2>ACE Builder</h2><p>Crée un raccourci de recherche locale avec un sujet ou un domaine.</p><form id="origin-tool"><input class="field" required maxlength="40" placeholder="Nom de l’outil" aria-label="Nom"><input class="field" required maxlength="120" placeholder="Ex. Python ou site:mozilla.org" aria-label="Requête"><button class="primary">Enregistrer</button></form>' +
+      tools,
+  );
 }
