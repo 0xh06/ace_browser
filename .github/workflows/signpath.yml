@@ -1,0 +1,123 @@
+name: ACE Windows SignPath
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/signpath.yml'
+      - '.github/signpath/*.xml'
+      - 'ACE/app/tools/package.ps1'
+      - 'ACE/app/tools/verify-signpath.ps1'
+      - 'ACE/app/tools/ace.wxs'
+  workflow_dispatch:
+    inputs:
+      sign:
+        description: Submit EXE and MSI to SignPath for manual approval by the maintainer
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  package:
+    if: github.repository == '0xh06/ace_browser' && github.ref == 'refs/heads/master' && github.actor == '0xh06'
+    runs-on: windows-2022
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: ACE/app
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - name: Resolve version and verify WiX 3.14.1
+        id: build
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Unexpected version' }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Invoke-WebRequest https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip -OutFile wix.zip
+          if ((Get-FileHash wix.zip).Hash -ne '6AC824E1642D6F7277D0ED7EA09411A508F6116BA6FAE0AA5F2C7DAA2FF43D31') { throw 'Unexpected WiX hash' }
+          Expand-Archive wix.zip -DestinationPath target/wix/bin
+      - run: npm ci
+      - run: npm test
+      - run: cargo test --locked --all-targets
+      - run: ./tools/package.ps1 -BuildExeOnly
+      - name: Upload exe for signing
+        if: inputs.sign
+        id: exe
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: unsigned-exe
+          path: ACE/app/target/signpath/ACE.exe
+          if-no-files-found: error
+          retention-days: 1
+      - name: Request exe signature
+        if: inputs.sign
+        uses: SignPath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ace-exe
+          github-artifact-id: ${{ steps.exe.outputs.artifact-id }}
+          parameters: |
+            version: "${{ steps.build.outputs.version }}"
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: ACE/app/target/signed
+      - name: Require a signed executable before packaging
+        if: inputs.sign
+        run: |
+          ./tools/verify-signpath.ps1 -Directory target/signed -ExeOnly
+          Copy-Item -LiteralPath target/signed/ACE.exe -Destination target/signpath/ACE.exe
+      - run: ./tools/package.ps1 -BuildMsiOnly -WixBin target/wix/bin
+      - name: Test package without requesting signatures
+        if: ${{ !inputs.sign }}
+        run: ./tools/verify-signpath.ps1 -Directory target/signpath -WixBin target/wix/bin -CheckUnsigned
+      - name: Upload msi for signing
+        if: inputs.sign
+        id: msi
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: unsigned-msi
+          path: ACE/app/target/signpath/ACE-${{ steps.build.outputs.version }}-x64.msi
+          if-no-files-found: error
+          retention-days: 1
+      - name: Request msi signature
+        if: inputs.sign
+        uses: SignPath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ace-msi
+          github-artifact-id: ${{ steps.msi.outputs.artifact-id }}
+          parameters: |
+            version: "${{ steps.build.outputs.version }}"
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: ACE/app/target/signed-msi
+      - name: Check both signatures and the embedded executable
+        if: inputs.sign
+        run: |
+          Copy-Item -LiteralPath 'target/signed-msi/ACE-${{ steps.build.outputs.version }}-x64.msi' -Destination target/signed
+          ./tools/verify-signpath.ps1 -Directory target/signed -WixBin target/wix/bin
+      - name: Retain verified files for local release approval
+        if: inputs.sign
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ACE-signed-${{ steps.build.outputs.version }}
+          path: |
+            ACE/app/target/signed/ACE.exe
+            ACE/app/target/signed/ACE-${{ steps.build.outputs.version }}-x64.msi
+          if-no-files-found: error
+          retention-days: 14

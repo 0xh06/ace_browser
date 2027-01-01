@@ -2,6 +2,8 @@
 
 Navigateur pour Windows x64 en Rust et WebView2, avec des éditions de test pour iPhone, iPad, Android, Linux x64 et macOS. Le français est la langue principale. L’anglais et l’arabe couvrent les commandes principales et une partie des dialogues.
 
+[Code signing policy](CODE_SIGNING.md) · [Licence MIT](LICENSE)
+
 **ACE 10.1.0 Turbo sur cette branche** · [MSI x64](ace-website/app/public/downloads/ACE-10.1.0-x64.msi) · [EXE autonome](ace-website/app/public/downloads/ACE.exe) · [Empreintes SHA-256](ace-website/app/public/downloads/SHA256.txt) · [Manifeste signé](ace-website/app/public/downloads/update.json)
 
 Les liens ci-dessous suivent la version déployée. Pousser la branche de développement ne remplace pas la version publique.
@@ -310,6 +312,12 @@ try {
 Le test `download_pause_resume` s’exécute avec le même bloc PowerShell et un autre dossier neuf. Il télécharge 2 Mio depuis un serveur local, demande une pause puis une reprise et contrôle chaque octet.
 
 Le contrôle complet effectue 120 cycles d’une minute hors veille. Après un retard, le cycle suivant dispose toujours d’une minute complète. Pour un essai de quatre cycles de cinq secondes, remplace `native_endurance` par `native_rehearsal`. Une ligne du rapport correspond à un cycle vérifié. Le résultat final de Cargo confirme la fin du test.
+
+## Signature Windows avec SignPath
+
+[Configuration et procédure de signature](.github/signpath/README.md)
+
+Le code original d’ACE est publié sous [licence MIT](LICENSE). Les bibliothèques, ressources et logiciels tiers conservent leurs propres licences. La procédure SignPath est en préparation. Aucune signature de la Fondation n’est revendiquée pour la version 10.1.0.
 
 ## Publier une version Windows
 

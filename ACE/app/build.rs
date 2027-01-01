@@ -1,5 +1,6 @@
 fn main() {
     println!("cargo:rerun-if-changed=ui");
+    println!("cargo:rerun-if-changed=../../LICENSE");
     println!("cargo:rerun-if-changed=assets/mark.svg");
     println!("cargo:rerun-if-changed=../../ace-website/app/public/images/alpes.webp");
     println!("cargo:rerun-if-changed=../../ace-website/app/public/images/alpes-night.webp");
@@ -44,6 +45,7 @@ fn build_html() -> String {
         .replace("/*DESIGN*/", include_str!("ui/design.css"))
         .replace("/*UPDATES*/", include_str!("ui/updates.js"))
         .replace("/*APP*/", include_str!("ui/app.js"))
+        .replace("<!--LICENSE-->", include_str!("../../LICENSE"))
         .replace("<!--MARK-->", include_str!("assets/mark.svg"))
         .replace("{{VERSION}}", env!("CARGO_PKG_VERSION"))
         .replace(

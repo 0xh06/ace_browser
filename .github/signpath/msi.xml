@@ -1,0 +1,10 @@
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <msi-file path="ACE-${version}-x64.msi" subject="Navigateur ACE" author="ACE">
+      <authenticode-sign />
+    </msi-file>
+  </zip-file>
+</artifact-configuration>

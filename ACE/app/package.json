@@ -1,6 +1,7 @@
 {
   "name": "ace-ui",
   "private": true,
+  "license": "MIT",
   "version": "10.1.0",
   "scripts": {
     "test": "node --test tests/*.test.cjs",

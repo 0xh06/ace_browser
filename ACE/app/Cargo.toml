@@ -2,6 +2,7 @@
 name = "ace"
 version = "10.1.0"
 edition = "2021"
+license = "MIT"
 
 [dependencies]
 qrcode = { version="0.14",default-features=false,features=["svg"] }

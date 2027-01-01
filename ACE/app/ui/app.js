@@ -883,6 +883,11 @@ function page(t) {
       "<h2>ACE {{VERSION}} · Aurora</h2><p>Chromium " +
       esc(webviewVersion) +
       "</p><p>Édition expérimentale. La session et les favoris restent sur cet appareil. Les onglets privés utilisent une session séparée en mémoire. Les téléchargements restent sur le disque.</p>";
+  if (t.view === "about")
+    html +=
+      "<details><summary>Licence MIT</summary><p>" +
+      esc($("#ace-license").content.textContent).replaceAll("\n", "<br>") +
+      "</p></details>";
   if (t.view === "downloads") html = downloadPage(t);
   if (["history", "bookmarks"].includes(t.view))
     html =

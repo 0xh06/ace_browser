@@ -29,6 +29,7 @@ function ui(
 ) {
   const messages = [];
   const html = read("ui/index.html")
+    .replace("<!--LICENSE-->", () => read("../../LICENSE"))
     .replace("<!--MARK-->", read("assets/mark.svg"))
     .replace("/*SHORTCUTS*/", () => read("ui/shortcuts.js"))
     .replace("/*MODEL*/", () => read("ui/model.js"))
@@ -2606,4 +2607,10 @@ test("Turbo · la page protège formulaires, cadres et médias", (t) => {
   input.dispatchEvent(new w.Event("input", { bubbles: true }));
   input.remove();
   assert.equal(check(), 0);
+});
+
+test("La licence MIT est consultable hors ligne", (t) => {
+  const { w, $ } = ui(t);
+  w.show("about");
+  assert.match($("main details").textContent, /Copyright .*0xh06/);
 });
