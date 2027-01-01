@@ -175,37 +175,27 @@ function performanceGraph(rows) {
   return `<section class="meters"><b>${sizeLabel(bytes)}</b> · CPU ${cpu.toFixed(1)} %<div>${data.map((x) => `<i style="height:${Math.max(3, (x.bytes / max) * 100)}%" title="${sizeLabel(x.bytes)}"></i>`).join("")}</div><small>Mémoire des moteurs de rendu · ${data.length} relevés</small></section>`;
 }
 function enforceLimit() {
-  if (!s || sessionLocked) return;
-  const limit = s.oneBudget
-    ? Math.min(
-        onBattery ? 4 : 16,
-        Math.max(
-          3,
-          Math.min(
-            (navigator.deviceMemory || 4) * 2,
-            navigator.hardwareConcurrency || 4,
+  if (!s || sessionLocked || !s.suspend) return;
+  const limit =
+    s.oneBudget || (s.performanceMode === "eco" && !Number(s.maxAwake))
+      ? Math.min(
+          onBattery ? 4 : 16,
+          Math.max(
+            3,
+            Math.min(
+              (navigator.deviceMemory || 4) * 2,
+              navigator.hardwareConcurrency || 4,
+            ),
           ),
-        ),
-      )
-    : Number(s.maxAwake);
+        )
+      : Number(s.maxAwake);
   if (!limit) return;
   const live = s.tabs.filter((t) => t.live && !t.asleep);
   let over = live.length - limit;
   if (over <= 0) return;
   for (const t of live.sort((a, b) => a.used - b.used)) {
-    if (
-      paneVisible(t.id) ||
-      t.pin ||
-      t.playing ||
-      t.loading ||
-      t.pdf ||
-      t.progress != null ||
-      Date.now() - t.used < 15000
-    )
-      continue;
-    cmd("sleep", t);
-    t.asleep = true;
-    delete t.thumbnail;
+    if (!canSleep(t) || Date.now() - t.used < 15000) continue;
+    sleepTab(t);
     if (--over <= 0) break;
   }
   strip();

@@ -96,6 +96,7 @@ pub fn create(
     };
     let source = url.to_string();
     let view = builder
+        .with_initialization_script(include_str!("../ui/page-activity.js"))
         .with_initialization_script(r#"document.addEventListener('click',e=>{
             if (!e.isTrusted || !e.altKey || e.button!==0) return;
             const link=e.target.closest?.('a[href]');
@@ -300,19 +301,20 @@ pub fn sleep(view: &WebView, id: u64, p: Proxy) -> Result<()> {
     unsafe {
         let core = view.webview();
         let suspend = core.cast::<ICoreWebView2_3>()?;
-        // A muted video or Picture-in-Picture window need not trigger the audio event.
-        let check=HSTRING::from("!document.pictureInPictureElement && !Array.from(document.querySelectorAll('video,audio')).some(m=>!m.paused&&!m.ended)");
+        let check = HSTRING::from(include_str!("../ui/sleep-check.js"));
         let completed = ExecuteScriptCompletedHandler::create(Box::new(move |status, value| {
-            if status.is_ok() && value == "true" {
+            if status.is_ok() && (value == "1" || value == "2") {
+                let discardable = value == "2";
                 let proxy = p.clone();
-                let handler =
-                    TrySuspendCompletedHandler::create(Box::new(move |status, suspended| {
+                let handler = TrySuspendCompletedHandler::create(Box::new(
+                    move |status, suspended| {
                         emit(
                             &proxy,
-                            json!({"event":"suspended","id":id,"ok":status.is_ok() && suspended}),
+                            json!({"event":"suspended","id":id,"ok":status.is_ok() && suspended, "discardable":discardable}),
                         );
                         Ok(())
-                    }));
+                    },
+                ));
                 if suspend.TrySuspend(&handler).is_ok() {
                     return Ok(());
                 }

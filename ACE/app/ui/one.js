@@ -6,6 +6,31 @@ let oneVoice,
   oneSerial = 0,
   oneSlides = [],
   oneSlide = 0;
+// The Windows shell requests only built-in panels and never executes user paths.
+const panels = new Map();
+let pendingPanel;
+function optionalReady(name, api) {
+  panels.set(name, api);
+  const pending = pendingPanel;
+  if (pending?.name !== name) return;
+  pendingPanel = null;
+  if (
+    active()?.id === pending.id &&
+    !sessionLocked &&
+    !active().private &&
+    dialog === pending.dialog &&
+    !(name === "cloud" && s.oneLocal)
+  )
+    api[pending.method]();
+}
+function optionalPanel(name, method) {
+  if (name === "cloud" && s.oneLocal)
+    return toast("Mode local actif dans ACE ONE.");
+  pendingPanel = null;
+  if (panels.has(name)) return panels.get(name)[method]();
+  pendingPanel = { name, method, id: active().id, dialog };
+  send("optional", { name });
+}
 const oneApps = [
   ["lab-editor", "Intelligence", "spark", "Docs, réunions et données"],
   ["inf-research", "Research", "search", "Comparer 2 à 4 onglets"],
@@ -45,7 +70,7 @@ function oneDashboard() {
     tools.sort((a, b) => (s.oneUse[b[0]] || 0) - (s.oneUse[a[0]] || 0));
   popup(
     "one",
-    '<small>10.0.0　 /　 ESPACE PERSONNEL</small><h2>ACE ONE</h2><input id="one-find" class="field" type="search" aria-label="Filtrer les outils" placeholder="Rechercher un outil…"><div class="one-grid">' +
+    '<small>{{VERSION}}　 /　 ESPACE PERSONNEL</small><h2>ACE ONE</h2><input id="one-find" class="field" type="search" aria-label="Filtrer les outils" placeholder="Rechercher un outil…"><div class="one-grid">' +
       tools.map((row) => btn(...row)).join("") +
       "</div>" +
       setting("Utiliser ACE sans synchronisation", "oneLocal", onOff) +
@@ -71,129 +96,6 @@ function oneModel() {
     : gb >= 4 && cpus >= 6
       ? "qwen3:4b"
       : "qwen3:1.7b";
-}
-function tableSummary(raw) {
-  const lines = raw.trim().split(/\r?\n/);
-  if (lines.length < 2) return "Ajoute une ligne d’en-têtes puis des valeurs.";
-  const sep = ["\t", ";", ","].sort(
-    (a, b) => lines[0].split(b).length - lines[0].split(a).length,
-  )[0];
-  const labels = lines.shift().split(sep);
-  const totals = labels.map(() => ({ count: 0, total: 0 }));
-  for (const line of lines) {
-    const cells = line.split(sep);
-    if (cells.length !== labels.length || line.includes('"'))
-      return "Tableau simple attendu, sans guillemets et de largeur constante.";
-    cells.forEach((cell, i) => {
-      const n = Number(cell.trim().replace(",", "."));
-      if (cell.trim() && Number.isFinite(n)) {
-        totals[i].count++;
-        totals[i].total += n;
-      }
-    });
-  }
-  return (
-    lines.length +
-    " lignes\n" +
-    totals
-      .map(
-        ({ count, total }, i) =>
-          labels[i] +
-          " · " +
-          (count
-            ? count +
-              " nombres · somme " +
-              total +
-              " · moyenne " +
-              Number((total / count).toPrecision(8))
-            : "texte"),
-      )
-      .join("\n")
-  );
-}
-function oneEditor() {
-  popup(
-    "lab",
-    '<h2>ACE Intelligence</h2><p>Texte, code ou tableau simple. Les documents restent en mémoire jusqu’à la fermeture du panneau.</p><form id="one-doc"><select class="field" name="mode" aria-label="Outil"><option value="write">Rédiger un document</option><option value="slides">Préparer une présentation</option><option value="meeting">Compte rendu de réunion</option><option value="code">Assistant de programmation</option><option value="table">Analyser un tableau CSV / TSV</option><option value="translate">Traduire en français</option></select><textarea class="field" maxlength="16000" rows="7" name="text" required placeholder="Sujet, texte, transcription ou code" aria-label="Source"></textarea><label class="row"><input type="checkbox" name="consent">Tous les participants acceptent la transcription et le résumé.</label><div class="row"><button type="button" id="listen">Sous-titres locaux</button><button type="button" id="interpret">Interpréter en français</button><button class="primary">Analyser</button></div></form><p id="one-state" role="status"></p><textarea class="field" id="one-output" rows="6" maxlength="32000" aria-label="Document modifiable" placeholder="Résultat ou texte libre. Sépare les diapositives avec une ligne ---"></textarea><div class="row"><button id="to-board">Épingler</button><button id="present">Présenter</button><button id="doc-save">Exporter .md</button></div>' +
-      btn(
-        "lab-model",
-        "Choisir le modèle adapté à ce PC",
-        "pulse",
-        oneModel(),
-      ) +
-      "<p>Modèle actuel · " +
-      esc(s.aiModel) +
-      " · Ollama requis pour la génération. La taille recommandée est une estimation.</p>",
-  );
-  const f = $("#one-doc"),
-    out = $("#one-output"),
-    status = $("#one-state");
-  const content = () => out.value.trim() || f.elements.text.value.trim();
-  f.onsubmit = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const mode = f.elements.mode.value;
-    if (mode === "meeting" && !f.elements.consent.checked) {
-      status.textContent = "Accord de tous les participants requis.";
-      return;
-    }
-    if (mode === "table") {
-      out.value = tableSummary(f.elements.text.value);
-      return;
-    }
-    status.textContent = "Traitement local…";
-    send("one-text", {
-      mode,
-      text: f.elements.text.value,
-      model: s.aiModel,
-      request: ++oneSerial,
-    });
-  };
-  $("#listen").onclick = () => oneListen(f, false);
-  $("#interpret").onclick = () => oneListen(f, true);
-  f.elements.consent.onchange = () => {
-    if (!f.elements.consent.checked) stopOneVoice();
-  };
-  $("#to-board").onclick = () => {
-    if (content() && content().length <= 3000) {
-      dismiss();
-      boardAdd("note", content());
-    } else status.textContent = "Entre 1 et 3 000 caractères par carte.";
-  };
-  $("#doc-save").onclick = () => {
-    if (content()) send("one-export", { text: content() });
-  };
-  $("#present").onclick = () => {
-    if (content()) {
-      oneSlides = content().split(/^\s*---\s*$/m);
-      oneSlide = 0;
-      presentOne();
-    }
-  };
-}
-function presentOne() {
-  popup(
-    "lab",
-    "<small>DIAPOSITIVE " +
-      (oneSlide + 1) +
-      " / " +
-      oneSlides.length +
-      '</small><article class="one-slide">' +
-      esc(oneSlides[oneSlide]) +
-      '</article><div class="row"><button id="prev">← Précédente</button><button id="next">Suivante →</button><button data-do="cancel">Fermer</button></div>',
-  );
-  $("#prev").onclick = () => {
-    if (oneSlide) {
-      oneSlide--;
-      presentOne();
-    }
-  };
-  $("#next").onclick = () => {
-    if (oneSlide < oneSlides.length - 1) {
-      oneSlide++;
-      presentOne();
-    }
-  };
 }
 function stopOneVoice() {
   const recognizer = oneVoice;
@@ -497,6 +399,7 @@ let lastWatch = 0;
 function oneTick(date = new Date()) {
   if (
     !s ||
+    (!s.oneWatches.length && !s.routines.length) ||
     (windowIds[0] && windowIds[0] !== windowId) ||
     sessionLocked ||
     capture ||
@@ -531,87 +434,6 @@ function oneTick(date = new Date()) {
   }
 }
 setInterval(oneTick, 15000);
-function globalOne() {
-  popup(
-    "cloud",
-    "<h2>Recherche partagée</h2><p>Lecture des liens et du tableau chiffrés…</p>",
-  );
-  cloudCall("read", { slot: "links" }, (links) =>
-    cloudCall("read", { slot: "board" }, (board) => {
-      if (dialog !== "cloud") return;
-      const rows = [links.data, board.data]
-        .flatMap((data) => (Array.isArray(data) ? data : []))
-        .filter((x) => x && typeof x === "object");
-      popup(
-        "one",
-        "<h2>Recherche partagée</h2><input class='field' id='shared-q' aria-label='Recherche' placeholder='Liens et notes du groupe'><div id='shared-list'></div>",
-      );
-      const draw = () => {
-        $("#shared-list").innerHTML =
-          rows
-            .filter((x) =>
-              [x.title, x.url, x.text]
-                .join(" ")
-                .toLowerCase()
-                .includes($("#shared-q").value.toLowerCase()),
-            )
-            .slice(0, 60)
-            .map((x) =>
-              safePage(x)
-                ? btn("hub-link", String(x.title || x.url), "globe", "", x.url)
-                : "<p>" + esc(String(x.text || "")) + "</p>",
-            )
-            .join("") || "Aucun résultat.";
-      };
-      $("#shared-q").oninput = draw;
-      draw();
-      const button = document.createElement("button");
-      button.textContent =
-        "Inclure mes copies partagées (favoris, notes et projets)";
-      modal.insertBefore(button, $("#shared-list"));
-      button.onclick = () => {
-        button.disabled = true;
-        cloudCall("list", {}, (info) => {
-          const copies = info.entries.filter((x) =>
-            /^copy-[a-f0-9]{24}$/.test(x.slot),
-          );
-          const next = () => {
-            if (!button.isConnected) return;
-            if (!copies.length) {
-              button.textContent =
-                "Copies incluses jusqu’à la fermeture du panneau";
-              return;
-            }
-            const slot = copies.shift().slot;
-            cloudCall("read", { slot }, (res) => {
-              if (!button.isConnected) return;
-              const data = res.data || {};
-              for (const item of [
-                data.bookmarks,
-                data.notes,
-                ...(Array.isArray(data.projects)
-                  ? data.projects.map((p) => p?.pages)
-                  : []),
-              ]) {
-                if (Array.isArray(item))
-                  for (const row of item.slice(0, 2000)) {
-                    if (
-                      typeof row?.title === "string" ||
-                      typeof row?.text === "string"
-                    )
-                      rows.push(row);
-                  }
-              }
-              draw();
-              next();
-            });
-          };
-          next();
-        });
-      };
-    }),
-  );
-}
 function labAction(a, v) {
   if (!a.startsWith("lab-")) return false;
   if (active().private || sessionLocked) return true;
@@ -622,7 +444,7 @@ function labAction(a, v) {
   const routine = s.routines.find((x) => x.id === v);
   switch (a) {
     case "lab-editor":
-      oneEditor();
+      optionalPanel("editor", "oneEditor");
       break;
     case "lab-model":
       s.aiModel = oneModel();
@@ -689,7 +511,7 @@ function labAction(a, v) {
       oneAutomation();
       break;
     case "lab-global":
-      globalOne();
+      optionalPanel("cloud", "globalOne");
       break;
     case "lab-rooms":
       popup(

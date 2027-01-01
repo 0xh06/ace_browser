@@ -50,51 +50,7 @@ function pairMenu() {
   );
 }
 function cloudMenu() {
-  popup(
-    "cloud",
-    "<h2>ACE Cloud</h2><p>Connexion…</p>" +
-      btn("relay-disconnect", "Déconnecter ce PC", "stop"),
-  );
-  cloudCall("list", {}, (r) => {
-    if (dialog !== "cloud") return;
-    const devices = r.devices.filter((x) => /^[a-f0-9]{24}$/.test(x.id));
-    popup(
-      "cloud",
-      `<h2>ACE Cloud</h2><p>${esc(r.origin)}</p><p>Les appareils du groupe peuvent lire tes copies de favoris, notes, réglages, projets et sessions. La fusion reste manuelle.</p>` +
-        btn("everywhere", "Continuity · pages et fichiers", "forward") +
-        btn("everywhere-backup", "Lien de récupération de ce compte", "key") +
-        btn("relay-publish", "Partager une copie chiffrée", "sync") +
-        setting("Publier toutes les cinq minutes", "autoLive", onOff) +
-        btn("relay-live", "ACE Live", "space") +
-        btn("relay-links", "ACE Flow 2", "forward") +
-        (r.owner
-          ? btn("relay-invite", "Associer un appareil par QR code", "plus")
-          : "") +
-        devices
-          .map((x) => {
-            const slot = "copy-" + x.id,
-              copy = r.entries.find((e) => e.slot === slot);
-            return `<section class="note"><b>${esc(x.name)}${x.id === r.id ? " · ici" : ""}</b>${copy ? btn("relay-read", "Examiner la copie", "document", new Date(copy.stamp).toLocaleDateString(), slot) : ""}${(
-              r.versions || []
-            )
-              .filter((e) => e.slot === slot && Number.isSafeInteger(e.rev))
-              .map((e) =>
-                btn(
-                  "relay-old",
-                  "Version " + e.rev,
-                  "history",
-                  new Date(e.stamp).toLocaleString(),
-                  slot + ":" + e.rev,
-                ),
-              )
-              .join(
-                "",
-              )}${r.owner && x.id !== r.id ? btn("relay-remove", "Révoquer", "trash", "", x.id) : ""}</section>`;
-          })
-          .join("") +
-        btn("relay-disconnect", "Déconnecter ce PC", "stop"),
-    );
-  });
+  optionalPanel("cloud", "cloudMenu");
 }
 function publishOnline(auto) {
   cloudCall("list", {}, (r) => {
@@ -174,6 +130,7 @@ function showLive() {
 }
 setInterval(() => {
   if (
+    document.hidden ||
     dialog !== "live" ||
     !s ||
     active().private ||

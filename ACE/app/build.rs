@@ -17,7 +17,6 @@ fn main() {
         .expect("Icône ACE");
 }
 fn build_html() -> String {
-    use base64::Engine;
     include_str!("ui/index.html")
         .replace("/*SHORTCUTS*/", include_str!("ui/shortcuts.js"))
         .replace("/*STYLE*/", include_str!("ui/style.css"))
@@ -47,18 +46,6 @@ fn build_html() -> String {
         .replace("/*APP*/", include_str!("ui/app.js"))
         .replace("<!--MARK-->", include_str!("assets/mark.svg"))
         .replace("{{VERSION}}", env!("CARGO_PKG_VERSION"))
-        .replace(
-            "{{ALPES}}",
-            &base64::engine::general_purpose::STANDARD.encode(include_bytes!(
-                "../../ace-website/app/public/images/alpes.webp"
-            )),
-        )
-        .replace(
-            "{{NUIT}}",
-            &base64::engine::general_purpose::STANDARD.encode(include_bytes!(
-                "../../ace-website/app/public/images/alpes-night.webp"
-            )),
-        )
         .replace(
             "/*ORIGIN*/",
             include_str!("../../ace-website/app/public/origin/engine.js"),

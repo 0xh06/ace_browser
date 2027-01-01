@@ -332,11 +332,9 @@ function toolbar() {
   });
 }
 function ensure(t) {
-  if (t.asleep) {
-    cmd("wake", t);
-    t.asleep = false;
-  }
+  if (t.asleep) wakeTab(t);
   if (t.url && !t.live) {
+    delete t.unloaded;
     t.loading = true;
     t.live = true;
     cmd("open", t, { url: t.url, private: t.private });
@@ -621,7 +619,9 @@ function waves() {
 function home(t) {
   return (
     '<div class="home">' +
-    (s.ultra ? "" : (s.wallpaper === "waves" ? waves() : "") + widgets(t)) +
+    (s.performanceMode === "eco"
+      ? ""
+      : (s.wallpaper === "waves" ? waves() : "") + widgets(t)) +
     '<div class="center"><div class="wordmark">' +
     wordmark() +
     '</div><button class="aurora-badge" data-do="aurora" title="Modules, activité et écrans">AURORA ' +
@@ -1706,7 +1706,8 @@ document.addEventListener("change", (e) => {
         : val === "false"
           ? false
           : val;
-  if (k === "ultra" && s.ultra) for (const t of s.tabs) delete t.thumbnail;
+  if (k === "performanceMode" && s.performanceMode === "balanced")
+    trimPreviews();
   if (k === "oneLocal" && s.oneLocal) {
     s.autoLive = false;
     s.cloudAuto = false;
@@ -1738,7 +1739,10 @@ document.addEventListener("change", (e) => {
   if (k === "clearOnExit" && s.clearOnExit)
     toast("Les données des sites seront supprimées à la fermeture.");
   if (k === "extensions") extensionMenu();
-  if ((k === "previews" && !s.previews) || (k === "saver" && s.saver))
+  if (
+    (k === "previews" && !s.previews) ||
+    (k === "performanceMode" && savingEnergy())
+  )
     for (const t of s.tabs) delete t.thumbnail;
   if (k === "auto_updates") {
     send("update-mode", { enable: s.auto_updates });
@@ -1936,6 +1940,22 @@ window.aceReceive = (m) => {
       toast("Session récupérée après une fermeture inattendue.");
     return;
   }
+  if (
+    m.id &&
+    byId(m.id)?.unloaded &&
+    [
+      "finish",
+      "start",
+      "title",
+      "location",
+      "audio",
+      "thumbnail",
+      "suspended",
+      "close",
+      "popup",
+    ].includes(m.event)
+  )
+    return;
   if (productivityMessage(m)) return;
   if (windowMessage(m)) return;
   if (m.event === "web-fullscreen") {
@@ -2111,29 +2131,61 @@ window.aceReceive = (m) => {
       break;
   }
 };
+function canSleep(t, manual = false) {
+  return (
+    t.live &&
+    !paneVisible(t.id) &&
+    !t.loading &&
+    !t.playing &&
+    t.progress == null &&
+    !t.transfers?.size &&
+    !t.pdf &&
+    (manual ? t.private === active().private : !t.pin && !t.private)
+  );
+}
+function sleepTab(t) {
+  delete t.thumbnail;
+  delete t.suspendedAt;
+  t.asleep = true;
+  cmd("sleep", t);
+}
+function wakeTab(t) {
+  delete t.suspendedAt;
+  delete t.suspendedUrl;
+  t.asleep = false;
+  t.used = Date.now();
+  cmd("wake", t);
+}
 function suspendIdle(manual = false) {
-  if (!s || (!manual && !s.suspend && !savingEnergy())) return;
+  if (!s || (!manual && !s.suspend)) return;
+  const now = Date.now();
   let changed = false;
-  for (const t of s.tabs)
-    if (
-      t.live &&
-      !t.asleep &&
-      !t.loading &&
-      !t.playing &&
-      t.progress == null &&
-      !t.pdf &&
-      t.id !== s.active &&
-      !paneVisible(t.id) &&
-      (manual || !s.ultra || (!t.pin && !t.private)) &&
-      (!manual || t.private === active().private) &&
-      (manual || Date.now() - t.used >= adaptiveDelay(t) * 60000)
-    ) {
-      delete t.thumbnail;
-      cmd("sleep", t);
-      t.asleep = true;
-      delete t.thumbnail;
-      changed = true;
+  for (const t of s.tabs) {
+    if (!canSleep(t, manual)) continue;
+    if (t.asleep) {
+      // Only a successful native suspension of a restorable page permits eviction.
+      if (
+        manual ||
+        !t.suspendedAt ||
+        t.back ||
+        t.forward ||
+        s.performanceMode === "fast" ||
+        now - t.suspendedAt < (s.performanceMode === "eco" ? 5 : 30) * 60000 ||
+        !safePage(t) ||
+        t.url !== t.suspendedUrl
+      )
+        continue;
+      cmd("drop", t);
+      t.live = t.asleep = false;
+      t.unloaded = true;
+      delete t.suspendedAt;
+      delete t.suspendedUrl;
+    } else {
+      if (!manual && now - t.used < adaptiveDelay(t) * 60000) continue;
+      sleepTab(t);
     }
+    changed = true;
+  }
   if (changed) strip();
 }
 setInterval(suspendIdle, 30000);

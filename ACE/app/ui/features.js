@@ -79,8 +79,6 @@ function featureOptions() {
       toggle,
     ) +
     btn("hub-chats", "Consulter ou effacer les conversations", "history") +
-    setting("Économie d’énergie", "saver", toggle) +
-    '<p class="muted">Suspend les onglets inactifs après deux minutes et coupe les miniatures. Les lectures et les téléchargements restent actifs.</p>' +
     setting("Traduction automatique", "auto_translate", toggle) +
     '<p class="muted">Ollama et qwen3:4b sont nécessaires. Les pages en langue étrangère sont traduites dans le volet ACE AI. Le mode privé exclut la traduction automatique.</p>' +
     btn("assistant", "Configurer ACE AI", "spark") +
@@ -97,8 +95,12 @@ function featureAppearance() {
   document.body.classList.toggle("floating", s.floating && s.vertical_tabs);
   document.body.classList.toggle("saver", savingEnergy());
   document.body.dataset.wall =
-    s.wallpaper === "custom" ? "alpine" : s.wallpaper;
-  if (s.wallpaper === "custom" && personalWall)
+    s.performanceMode === "eco"
+      ? "plain"
+      : s.wallpaper === "custom"
+        ? "alpine"
+        : s.wallpaper;
+  if (s.performanceMode !== "eco" && s.wallpaper === "custom" && personalWall)
     document.body.style.setProperty("--sky", 'url("' + personalWall + '")');
   else document.body.style.removeProperty("--sky");
   document.body.classList.toggle(
@@ -545,20 +547,22 @@ function boostPanel(rows) {
         const size = processes.reduce((sum, row) => sum + row.bytes, 0);
         const sampled = processes.filter((r) => Number.isFinite(r.cpu));
         const cpu = sampled.reduce((sum, r) => sum + r.cpu, 0);
-        const detail = t.asleep
-          ? "En veille"
-          : !t.live
-            ? "Chargement différé"
-            : size
-              ? Math.max(1, Math.round(size / 1048576)) +
-                " Mo" +
-                (processes.some((row) => row.ids.length > 1)
-                  ? " · partagés"
-                  : "") +
-                (sampled.length
-                  ? " · CPU " + cpu.toFixed(1).replace(".", ",") + " %"
-                  : " · CPU en cours de mesure")
-              : "Mesure indisponible";
+        const detail = t.unloaded
+          ? "Libéré · rechargement au retour"
+          : t.asleep
+            ? "En veille"
+            : !t.live
+              ? "Chargement différé"
+              : size
+                ? Math.max(1, Math.round(size / 1048576)) +
+                  " Mo" +
+                  (processes.some((row) => row.ids.length > 1)
+                    ? " · partagés"
+                    : "") +
+                  (sampled.length
+                    ? " · CPU " + cpu.toFixed(1).replace(".", ",") + " %"
+                    : " · CPU en cours de mesure")
+                : "Mesure indisponible";
         const canSleep =
           t.id !== s.active &&
           !paneVisible(t.id) &&
@@ -715,15 +719,8 @@ function featureAction(a, v) {
       send("memory");
       break;
     case "snooze":
-      if (
-        tab &&
-        tab.id !== s.active &&
-        !paneVisible(tab.id) &&
-        !tab.playing &&
-        tab.progress == null
-      ) {
-        cmd("sleep", tab);
-        tab.asleep = true;
+      if (tab && !tab.asleep && canSleep(tab, true)) {
+        sleepTab(tab);
         strip();
         popup("boost", boostPanel([]));
         send("memory");
@@ -878,6 +875,14 @@ function featureAction(a, v) {
   }
   return true;
 }
+function trimPreviews(current) {
+  const limit = s.performanceMode === "fast" ? 16 : 4;
+  const stale = s.tabs
+    .filter((tab) => tab.thumbnail && tab !== current)
+    .sort((a, b) => b.thumbnailAt - a.thumbnailAt)
+    .slice(limit - (current ? 1 : 0));
+  for (const tab of stale) delete tab.thumbnail;
+}
 function featureMessage(m) {
   const t = byId(m.id) || (m.event === "progress" && backgroundTabs.get(m.id));
   if (side?.preview && m.id === side.preview) {
@@ -975,20 +980,18 @@ function featureMessage(m) {
       }
       break;
     case "suspended":
-      if (t) {
-        if (
-          !m.ok ||
-          t === active() ||
-          paneVisible(t.id) ||
-          t.playing ||
-          t.loading ||
-          t.progress != null
-        ) {
-          t.asleep = false;
-          t.used = Date.now();
-          if (m.ok) cmd("wake", t);
+      if (t && t.live) {
+        if (!m.ok || !t.asleep || !canSleep(t, true)) {
+          if (m.ok) wakeTab(t);
+          else {
+            t.asleep = false;
+            t.used = Date.now();
+          }
         } else {
-          t.asleep = true;
+          if (m.discardable && safePage(t)) {
+            t.suspendedAt = Date.now();
+            t.suspendedUrl = t.url;
+          }
           cmd("trim", t);
         }
         strip();
@@ -999,20 +1002,23 @@ function featureMessage(m) {
       }
       break;
     case "thumbnail":
-      if (t && !t.private && s.previews && !savingEnergy() && t.url === m.url) {
+      if (
+        t?.live &&
+        !t.asleep &&
+        !t.private &&
+        s.previews &&
+        !savingEnergy() &&
+        t.url === m.url
+      ) {
         t.thumbnail = m.image;
         t.thumbnailAt = Date.now();
-        // Bound preview memory even when a large session is open.
-        const stale = s.tabs
-          .filter((tab) => tab.thumbnail && tab !== t)
-          .sort((a, b) => b.thumbnailAt - a.thumbnailAt)
-          .slice(15);
-        for (const tab of stale) delete tab.thumbnail;
+        trimPreviews(t);
       }
       break;
     case "audio":
       if (t) {
         t.playing = m.playing;
+        if (t.playing && t.asleep) wakeTab(t);
         if (s.activityGroups) strip();
         orbitAppearance();
         if (t.playing) t.pausedByAce = false;
@@ -1029,8 +1035,7 @@ function featureMessage(m) {
         if (s.activityGroups) strip();
         refreshDownloads();
         if (t.progress != null && t.asleep) {
-          t.asleep = false;
-          cmd("wake", t);
+          wakeTab(t);
           strip();
         }
         island();

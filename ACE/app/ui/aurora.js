@@ -22,7 +22,7 @@ function moduleOrder() {
 }
 function applyAurora() {
   document.body.classList.toggle("by-activity", !!s.activityGroups);
-  document.body.classList.toggle("ultra", !!s.ultra);
+  document.body.classList.toggle("ultra", s.performanceMode === "eco");
   document.body.classList.toggle("chromium", chromiumEdition);
   const menu = $('#toolbar > [data-do="menu"]');
   let next = menu;
@@ -39,7 +39,12 @@ function auroraPrefs(link = true) {
       false: "Groupes manuels",
       true: "Par activité",
     }) +
-    setting("Mode ultra-léger", "ultra", onOff) +
+    setting("Profil de performances", "performanceMode", {
+      eco: "Économie",
+      balanced: "Équilibré",
+      fast: "Performance",
+    }) +
+    '<p class="muted">Économie allège l’accueil et suspend les pages après une minute. Sur Windows, les pages compatibles se rechargent au retour après 5 minutes de veille en Économie ou 30 en Équilibré. Performance les garde en mémoire. Épingle une page pour la préserver.</p>' +
     (link
       ? '<button class="row" data-do="aurora">Aurora · modules et écrans ' +
         icon("forward") +
@@ -52,7 +57,6 @@ function auroraPanel() {
     "aurora",
     `<h2>Aurora</h2>
   ${auroraPrefs(false)}
-  <p class="muted">Le mode ultra-léger coupe les effets, les aperçus et les widgets. Les pages inactives passent en veille après une minute.</p>
   <h3>Écrans</h3><div id="screen-list" class="aurora-list">Détection…</div>
   <h3>Barre d’outils</h3>
   <div class="aurora-list">${moduleOrder()

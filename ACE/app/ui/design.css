@@ -77,7 +77,7 @@ body.web-fullscreen {
   --mute: #adb0bf;
   --line: #ffffff14;
   --paper: #171920;
-  --sky: url("data:image/webp;base64,{{NUIT}}");
+  --sky: url("http://acewall.localhost/alpes-night.webp");
   --ambient:
     radial-gradient(ellipse at 15% 115%, #774232, transparent 58%),
     radial-gradient(ellipse at 90% 12%, #433259, transparent 65%), #18191e;
@@ -91,7 +91,7 @@ body.web-fullscreen {
   --mute: #60616b;
   --line: #30261b19;
   --paper: #fff4e4;
-  --sky: url("data:image/webp;base64,{{ALPES}}");
+  --sky: url("http://acewall.localhost/alpes.webp");
   --ambient:
     radial-gradient(ellipse at 15% 115%, #ffb398, transparent 58%),
     radial-gradient(ellipse at 90% 12%, #dac9ff, transparent 65%), #fbf8ed;

@@ -358,7 +358,7 @@ function setLook(k) {
 function prefsHTML() {
   const template = document.createElement("template");
   template.innerHTML =
-    "<h2>ACE 10.0 · ONE</h2>" +
+    "<h2>ACE 10.1 · Turbo</h2>" +
     setting("Langue", "language", {
       fr: "Français",
       en: "English",

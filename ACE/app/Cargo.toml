@@ -1,6 +1,6 @@
 [package]
 name = "ace"
-version = "10.0.0"
+version = "10.1.0"
 edition = "2021"
 
 [dependencies]
@@ -34,5 +34,4 @@ windows = { version = "0.62", features = [
 opt-level = 2
 
 [build-dependencies]
-base64 = "0.22"
 tauri-winres = '0.3'

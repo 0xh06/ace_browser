@@ -2,13 +2,13 @@
 
 Navigateur pour Windows x64 en Rust et WebView2, avec des éditions de test pour iPhone, iPad, Android, Linux x64 et macOS. Le français est la langue principale. L’anglais et l’arabe couvrent les commandes principales et une partie des dialogues.
 
-**ACE 10.0.0 ONE sur cette branche** · [MSI x64](ace-website/app/public/downloads/ACE-10.0.0-x64.msi) · [EXE autonome](ace-website/app/public/downloads/ACE.exe) · [Empreintes SHA-256](ace-website/app/public/downloads/SHA256.txt) · [Manifeste signé](ace-website/app/public/downloads/update.json)
+**ACE 10.1.0 Turbo sur cette branche** · [MSI x64](ace-website/app/public/downloads/ACE-10.1.0-x64.msi) · [EXE autonome](ace-website/app/public/downloads/ACE.exe) · [Empreintes SHA-256](ace-website/app/public/downloads/SHA256.txt) · [Manifeste signé](ace-website/app/public/downloads/update.json)
 
 Les liens ci-dessous suivent la version déployée. Pousser la branche de développement ne remplace pas la version publique.
 
 [Télécharger ACE pour Windows x64](https://ace-browser-rho.vercel.app/download/) · [Version sans installation](https://ace-browser-rho.vercel.app/downloads/ACE.exe) · [SHA-256 de la version publique](https://ace-browser-rho.vercel.app/downloads/SHA256.txt)
 
-[Guide ACE ONE, étapes 6 à 10](ACE-ONE.md) · [ACE Search](https://ace-browser-rho.vercel.app/search/) · [ACE Creator](https://ace-browser-rho.vercel.app/creator/)
+[Profils et mesures de mémoire](ACE/app/TURBO.md) · [Guide ACE ONE, étapes 6 à 10](ACE-ONE.md) · [ACE Search](https://ace-browser-rho.vercel.app/search/) · [ACE Creator](https://ace-browser-rho.vercel.app/creator/)
 
 Depuis un nouvel onglet Windows, ouvrir **ACE ONE** ou saisir `ace://one`. La version 10 regroupe Intelligence, Automate, Connect et Creator en une seule livraison. Les éditions mobiles restent en 5.0.0.
 

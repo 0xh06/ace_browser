@@ -169,7 +169,6 @@ function restore(raw = {}) {
   const s = {
     timeline: [],
     continuity: false,
-    ultra: false,
     activityGroups: false,
     toolbarOrder: [],
     spaceLayouts: {},
@@ -248,7 +247,6 @@ function restore(raw = {}) {
     previews: true,
     extensions: false,
     floating: true,
-    saver: false,
     restore: true,
     collapsed: false,
     shortcuts: [],
@@ -263,6 +261,10 @@ function restore(raw = {}) {
     spaces: ["Personnel"],
     ...raw,
   };
+  if (!["eco", "balanced", "fast"].includes(s.performanceMode))
+    s.performanceMode = s.ultra || s.saver ? "eco" : "balanced";
+  delete s.ultra;
+  delete s.saver;
   for (const key of [
     "timeline",
     "projects",

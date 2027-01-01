@@ -39,7 +39,11 @@ function ui(
     .replace("/*ORIGIN*/", () =>
       read("../../ace-website/app/public/origin/engine.js"),
     )
-    .replace("/*ONE*/", () => read("ui/one.js"))
+    .replace("/*ONE*/", () =>
+      ["one", "editor", "cloud-panel"]
+        .map((p) => read("ui/" + p + ".js"))
+        .join("\n"),
+    )
     .replace("/*SEARCH*/", () => read("ui/search.js"))
     .replace("/*PRODUCTIVITY*/", () => read("ui/productivity.js"))
     .replace("/*CLEAN*/", () => read("ui/clean.js"))
@@ -1734,7 +1738,7 @@ test("Une erreur de liaison ne démarre aucune synchronisation en clair", (t) =>
   assert.equal($("#account-form"), null);
 });
 
-test("La mémoire des miniatures est bornée à seize onglets", (t) => {
+test("La mémoire des miniatures est bornée à quatre onglets", (t) => {
   const { w } = ui(t, { previews: true });
   for (let i = 0; i < 20; i++) {
     w.add(false, "https://example.org/" + i);
@@ -1745,7 +1749,7 @@ test("La mémoire des miniatures est bornée à seize onglets", (t) => {
       image: "png",
     });
   }
-  assert.equal(w.eval("s.tabs.filter(t=>t.thumbnail).length"), 16);
+  assert.equal(w.eval("s.tabs.filter(t=>t.thumbnail).length"), 4);
 });
 
 test("Accueil, météo volontaire et mois du calendrier", (t) => {
@@ -2289,8 +2293,8 @@ test("Aurora · modules, écrans et mode ultra-léger", (t) => {
   assert.equal(last().toolbarOrder[0], "find-tabs");
   w.act("aurora-toggle", "split");
   assert.ok($('#toolbar [data-do="split"]').hidden);
-  const lite = $('[data-pref="ultra"]');
-  lite.value = "true";
+  const lite = $('[data-pref="performanceMode"]');
+  lite.value = "eco";
   lite.dispatchEvent(new w.Event("change", { bubbles: true }));
   assert.ok(w.document.body.classList.contains("ultra"));
   assert.equal($(".moment"), null);
@@ -2316,7 +2320,7 @@ test("Aurora · Chromium présente les réglages pris en charge", (t) => {
     webviewVersion: "156.0.8078.159",
   });
   w.act("settings");
-  assert.ok($('[data-pref="ultra"]'));
+  assert.ok($('[data-pref="performanceMode"]'));
   assert.equal($('[data-pref="block_ads"]'), null);
   assert.equal(w.eval("s.suspend"), false);
   w.act("about");
@@ -2508,4 +2512,98 @@ test("Intelligence : micro simulé, accord et arrêt à la fermeture", (t) => {
   assert.equal(started, true);
   w.act("cancel");
   assert.equal(started, false);
+});
+
+test("Turbo · décharge après confirmation et rouvre seulement à la demande", (t) => {
+  const { w, messages } = ui(t, { performanceMode: "balanced" });
+  w.add(false, "https://example.org/a");
+  const id = w.eval("s.active");
+  w.add(false, "https://example.org/b");
+  w.eval("s.tabs[1].used=1; s.tabs[1].loading=false");
+  w.suspendIdle();
+  assert.ok(messages.some((m) => m.action === "sleep" && m.id === id));
+  w.suspendIdle();
+  assert.ok(!messages.some((m) => m.action === "drop"));
+  w.aceReceive({ event: "suspended", id, ok: true, discardable: true });
+  w.eval("s.tabs[1].suspendedAt=Date.now()-29*60000");
+  w.suspendIdle();
+  assert.ok(!messages.some((m) => m.action === "drop"));
+  w.eval("s.tabs[1].suspendedAt-=61000");
+  w.suspendIdle();
+  w.suspendIdle();
+  assert.equal(
+    messages.filter((m) => m.action === "drop" && m.id === id).length,
+    1,
+  );
+  w.aceReceive({ event: "location", id, url: "https://example.org/obsolete" });
+  w.switchTo(id);
+  assert.equal(
+    messages.filter((m) => m.action === "open" && m.id === id).length,
+    2,
+  );
+  assert.equal(w.eval("active().url"), "https://example.org/a");
+  assert.ok(!w.eval("active().unloaded"));
+});
+test("Turbo · sécurité, anciens profils et limites prioritaires", (t) => {
+  const { w, messages } = ui(t, { ultra: true });
+  assert.equal(w.eval("s.performanceMode"), "eco");
+  for (let i = 0; i < 7; i++) w.add(false, "https://example.org/" + i);
+  w.eval(
+    "s.tabs.forEach(t=>{t.loading=false;t.used=1});s.tabs[1].pin=true;s.tabs[2].transfers=new Map([[1,{}]]);s.tabs[3].playing=true;s.tabs[4].private=true",
+  );
+  w.suspendIdle();
+  const ids = messages.filter((m) => m.action === "sleep").map((m) => m.id);
+  assert.deepEqual(ids, Array.from(w.eval("s.tabs.slice(5,7).map(t=>t.id)")));
+  w.aceReceive({ event: "suspended", id: ids[0], ok: true });
+  w.aceReceive({ event: "suspended", id: ids[1], ok: true, discardable: true });
+  w.eval("s.tabs[6].suspendedAt=1;s.performanceMode='fast'");
+  w.suspendIdle();
+  w.eval("s.performanceMode='eco';s.suspend=false");
+  w.suspendIdle();
+  assert.ok(!messages.some((m) => m.action === "drop"));
+  w.eval("s.suspend=true");
+  w.suspendIdle();
+  assert.deepEqual(
+    messages.filter((m) => m.action === "drop").map((m) => m.id),
+    [ids[1]],
+  );
+});
+test("Turbo · une reprise annule la libération, même si la confirmation arrive tard", (t) => {
+  const { w, messages } = ui(t);
+  w.add(false, "https://example.org/");
+  const id = w.eval("s.active");
+  w.add();
+  w.eval("s.tabs[1].loading=false");
+  w.suspendIdle(true);
+  w.switchTo(id);
+  w.aceReceive({ event: "suspended", id, ok: true, discardable: true });
+  assert.ok(!w.eval("active().asleep || active().suspendedAt"));
+  assert.ok(messages.some((m) => m.action === "wake"));
+});
+test("Turbo · la page protège formulaires, cadres et médias", (t) => {
+  const { window: w } = new JSDOM("<input value='initial'><video></video>", {
+    runScripts: "outside-only",
+  });
+  t.after(() => w.close());
+  const check = () => w.eval(read("ui/sleep-check.js"));
+  assert.equal(check(), 0);
+  w.eval(read("ui/page-activity.js"));
+  assert.equal(check(), 2);
+  const input = w.document.querySelector("input");
+  input.value = "brouillon";
+  assert.equal(check(), 0);
+  input.value = "initial";
+  const frame = w.document.createElement("iframe");
+  w.document.body.append(frame);
+  assert.equal(check(), 0);
+  frame.remove();
+  const video = w.document.querySelector("video");
+  video.srcObject = {};
+  assert.equal(check(), 0);
+  video.srcObject = null;
+  w.history.replaceState({}, "");
+  assert.equal(check(), 1);
+  input.dispatchEvent(new w.Event("input", { bubbles: true }));
+  input.remove();
+  assert.equal(check(), 0);
 });

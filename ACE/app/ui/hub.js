@@ -23,7 +23,11 @@ function gameOn() {
   return s.gameMode === "on" || (s.gameMode === "auto" && gameDetected);
 }
 function savingEnergy() {
-  return s.ultra || s.saver || gameOn() || (s.battery && onBattery);
+  return (
+    s.performanceMode === "eco" ||
+    gameOn() ||
+    (s.performanceMode !== "fast" && s.battery && onBattery)
+  );
 }
 function boostOptions() {
   return (
@@ -44,29 +48,15 @@ function boostOptions() {
   );
 }
 function pressure(rows, now = Date.now()) {
-  if (!Number(s.ramBudget) || now - lastPressure < 8000) return;
+  if (!s.suspend || !Number(s.ramBudget) || now - lastPressure < 8000) return;
   const total = rows.reduce((sum, row) => sum + (row.bytes || 0), 0);
   if (total <= Number(s.ramBudget) * 1048576) return;
   const candidate = s.tabs
-    .filter(
-      (t) =>
-        t.live &&
-        !t.pdf &&
-        !t.asleep &&
-        !t.loading &&
-        !t.playing &&
-        !t.pin &&
-        t.id !== s.active &&
-        !paneVisible(t.id) &&
-        t.progress == null &&
-        now - t.used > 15000,
-    )
+    .filter((t) => canSleep(t) && !t.asleep && now - t.used > 15000)
     .sort((a, b) => a.used - b.used)[0];
   if (!candidate) return;
   lastPressure = now;
-  delete candidate.thumbnail;
-  candidate.asleep = true;
-  cmd("sleep", candidate);
+  sleepTab(candidate);
   strip();
 }
 function updateGame() {
@@ -154,7 +144,7 @@ function weatherText() {
   return data.city + " · " + Math.round(data.temp) + " °C · " + sky;
 }
 function checkWeather() {
-  if (s.ultra) return;
+  if (s.performanceMode === "eco") return;
   if (!s.weatherCity || capture || active().private || active().view !== "home")
     return;
   if (forecast?.city === s.weatherCity && Date.now() - forecast.at < 1800000)
@@ -191,7 +181,13 @@ function widgets(t) {
   );
 }
 setInterval(() => {
-  if (!s || document.hidden) return;
+  if (
+    !s ||
+    document.hidden ||
+    active().view !== "home" ||
+    s.performanceMode === "eco"
+  )
+    return;
   if ($("#hub-clock")) $("#hub-clock").textContent = clockText();
   if ($("#hub-date")) $("#hub-date").textContent = dateText();
   if ($("#conditions")) checkWeather();

@@ -246,3 +246,89 @@ fn screen_placement_is_relative_to_each_display() {
     assert_eq!(super::placement(1920, 1080, 1), (192, 54, 1536, 972));
     assert_eq!(super::placement(1920, 1080, 2), (960, 54, 960, 972));
 }
+
+#[test]
+#[ignore = "Requires ACE_PROFILE and a Windows desktop"]
+fn turbo_lifecycle() {
+    let dir = std::path::PathBuf::from(std::env::var_os("ACE_PROFILE").unwrap());
+    assert!(dir.is_absolute() && !dir.exists());
+    let mut events = EventLoopBuilder::<(u64, Event)>::with_user_event()
+        .with_any_thread(true)
+        .build();
+    let mut desktop = Desktop::new(
+        crate::profiles::Session::open().unwrap(),
+        Database::open().unwrap(),
+        json!({"auto_updates":false,"previews":false,"suspend":true}),
+        json!({"event":"init","capture":false}),
+        events.create_proxy(),
+        false,
+    )
+    .unwrap();
+    desktop.open_initial(&events).unwrap();
+    let limit = std::time::Instant::now() + Duration::from_secs(60);
+    let mut step = 0;
+    events.run_return(|event, target, flow| {
+        *flow = ControlFlow::WaitUntil(limit);
+        if std::time::Instant::now() >= limit || step == 4 {
+            *flow = ControlFlow::Exit;
+            return;
+        }
+        let TaoEvent::UserEvent((id,event)) = event else { return };
+        if let Event::Command(m) = &event {
+            let window = &desktop.open[&1];
+            match (step, m["action"].as_str().unwrap_or_default()) {
+                (0, "save") => {
+                    step = 1;
+                    window.shell.evaluate_script(r#"
+                        (async()=>{
+                          const image = new Image();
+                          image.src="http://acewall.localhost/alpes-night.webp";
+                          await image.decode().catch(()=>{});
+                          act("lab-editor");
+                          setTimeout(()=>send("turbo-ready",{photo:image.naturalWidth,editor:!!document.getElementById("one-doc")}),1200);
+                        })()"#).unwrap();
+                }
+                (1, "turbo-ready") => {
+                    assert!(m["photo"].as_u64().unwrap_or_default() > 0, "{m}");
+                    assert_eq!(m["editor"], true);
+                    step = 2;
+                    window.shell.evaluate_script(r#"
+                        dismiss();
+                        for(let i=0;i<10;i++) add(false,"https://diagnostic.ace.invalid/"+i);
+                        setTimeout(()=>send("turbo-loaded"),4500)"#).unwrap();
+                }
+                (2, "turbo-loaded") => {
+                    assert_eq!(window.views.len(),10);
+                    println!("before_mib={:.1}", crate::desktop::benchmark_working_set(&window.shell).unwrap() as f64/1048576.);
+                    step = 3;
+                    // Diagnostic views use local HTML. Model a restorable HTTP address and advance the idle clocks.
+                    window.shell.evaluate_script(r#"
+                        for(const t of s.tabs) if(t.live) {
+                          t.url="https://diagnostic.ace.invalid/"+t.id;
+                          t.used=1; t.loading=false;
+                        }
+                        suspendIdle();
+                        const poll=setInterval(()=>{
+                          if(s.tabs.filter(t=>t.suspendedAt).length!==9) return;
+                          clearInterval(poll);
+                          for(const t of s.tabs) if(t.suspendedAt)t.suspendedAt=1;
+                          suspendIdle();
+                          setTimeout(()=>send("turbo-freed"),2500);
+                        },100);
+                    "#).unwrap();
+                }
+                (3,"turbo-freed")=>{
+                    assert_eq!(window.views.len(),1);
+                    println!("after_mib={:.1}", crate::desktop::benchmark_working_set(&window.shell).unwrap() as f64/1048576.);
+                    step=4;
+                    *flow=ControlFlow::Exit;
+                    return;
+                }
+                _=>{}
+            }
+        }
+        desktop.handle(id,event,target,flow,None).unwrap();
+    });
+    desktop.session.finish();
+    assert_eq!(step, 4);
+}

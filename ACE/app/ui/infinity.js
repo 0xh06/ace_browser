@@ -17,8 +17,7 @@ function queueBoardSave() {
   }, 350);
 }
 function infinityHome() {
-  const defaults = ["desk-board", "inf-plan", "inf-memory"];
-  return (s.pinnedTools.length ? s.pinnedTools : defaults)
+  return s.pinnedTools
     .map((id) => {
       const tool = deskTools.find((t) => t[0] === id);
       if (!tool) return "";

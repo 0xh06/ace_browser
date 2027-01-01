@@ -21,6 +21,13 @@ const links = {
   mods: ['themes', 'extensions'],
 };
 const news = [
+  [
+    'ACE 10.1.0 · Turbo',
+    tr(
+      'Sur Windows, choisissez votre profil de performances. Les onglets libérés se rechargent à votre retour. Épinglez les pages à garder en mémoire.|Choose your performance profile on Windows. Unloaded tabs reload when you return. Pin pages to keep them in memory.|Elige el perfil de rendimiento en Windows. Las pestañas liberadas se recargan al volver. Fija las páginas que quieras mantener en memoria.|Wähle dein Leistungsprofil unter Windows. Entladene Tabs werden beim Öffnen neu geladen. Hefte wichtige Tabs an, um sie im Speicher zu behalten.|Escolha um perfil de desempenho no Windows. As páginas descarregadas são recarregadas ao voltar. Fixe as páginas que deseja manter na memória.|اختر ملف الأداء على ويندوز. يعاد تحميل علامات التبويب المحررة عند العودة إليها. ثبّت الصفحات التي تريد الاحتفاظ بها في الذاكرة.'
+    ),
+    'download',
+  ],
   ['ACE 10.0.0 · ONE',tr('Découvrez le catalogue local et ses filtres. Dans ACE pour Windows, transformez une recherche en fiche de sources ou en routine.|Explore the local directory and its filters. In ACE for Windows, turn results into a source list or a routine.|Explora el índice local y crea una lista de fuentes o una rutina en ACE para Windows.|Durchsuche den lokalen Katalog und erstelle Quellenlisten oder Routinen in ACE für Windows.|Explora o catálogo local e cria uma lista de fontes ou uma rotina no ACE para Windows.|استكشف الدليل المحلي وحوّل النتائج إلى قائمة مصادر أو روتين في ACE لويندوز.'),'search'],
   [
     'Web 5.1.0',
@@ -99,10 +106,10 @@ const extensions = [
   ],
 ];
 const plans = [
-  ['ACE Search', news[0][1], 'ready'],
-  ['ACE Continuity', news[2][1], 'ready'],
-  ['Aurora', news[3][1], 'ready'],
-  ['Infinity', news[4][1], 'ready'],
+  ['ACE Search', news[1][1], 'ready'],
+  ['ACE Continuity', news[3][1], 'ready'],
+  ['Aurora', news[4][1], 'ready'],
+  ['Infinity', news[5][1], 'ready'],
   [
     tr(
       'Distribution mobile|Mobile distribution|Distribución móvil|Mobile Verteilung|Distribuição móvel|توزيع التطبيقات',
@@ -237,7 +244,7 @@ const faqs = [
         <div class="entry">
           <h2>ACE</h2>
           <p>ACE Cloud · Continuity</p>
-          <p>{news[2][1]}</p>
+          <p>{news[3][1]}</p>
           <a class="more" href={path('cloud')}>
             {w.source} ↗
           </a>

@@ -26,9 +26,12 @@ def shell():
     build = (ROOT / 'build.rs').read_text()
     for key, path in re.findall(r'\.replace\(\s*"([^"]+)",\s*include_str!\("([^"]+)"\),?\s*\)', build):
         html = html.replace(key, (ROOT / path).read_text(encoding='utf8'))
-    for key, suffix in [('ALPES', ''), ('NUIT', '-night')]:
+    for suffix in ['', '-night']:
         photo = ROOT / '../../ace-website/app/public/images' / f'alpes{suffix}.webp'
-        html = html.replace('{{'+key+'}}', base64.b64encode(photo.read_bytes()).decode())
+        html = html.replace('http://acewall.localhost/' + photo.name, 'data:image/webp;base64,' + base64.b64encode(photo.read_bytes()).decode())
+    for module in ['editor', 'cloud-panel']:
+        script = (ROOT / 'ui' / (module + '.js')).read_text(encoding='utf8')
+        html = html.replace('</body>', '<script>' + script + '</script></body>')
     assert not re.search(r'/\*[A-Z-]+\*/', html)
     return html.replace('{{VERSION}}', VERSION)
 

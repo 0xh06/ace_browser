@@ -95,6 +95,14 @@ impl Browser {
         let url = msg["url"].as_str().unwrap_or_default();
         match msg["action"].as_str().unwrap_or_default() {
             "ready" => send(&self.shell, &self.initial),
+            "optional" => {
+                let script = match msg["name"].as_str() {
+                    Some("editor") => include_str!("../ui/editor.js"),
+                    Some("cloud") => include_str!("../ui/cloud-panel.js"),
+                    _ => return Ok(()),
+                };
+                self.shell.evaluate_script(script)?;
+            }
             "minimize" => self.window.set_minimized(true),
             "maximize" if self.window.fullscreen().is_none() => {
                 self.window.set_maximized(!self.window.is_maximized());
@@ -574,6 +582,26 @@ impl Browser {
                 if let Ok(v) = serde_json::from_str(req.body()) {
                     let _ = p.send_event(Event::Command(v));
                 }
+            })
+            .with_custom_protocol("acewall".into(), |_, request| {
+                let bytes: &'static [u8] = match request.uri().path() {
+                    "/alpes.webp" => {
+                        include_bytes!("../../../ace-website/app/public/images/alpes.webp")
+                    }
+                    "/alpes-night.webp" => {
+                        include_bytes!("../../../ace-website/app/public/images/alpes-night.webp")
+                    }
+                    _ => {
+                        return wry::http::Response::builder()
+                            .status(404)
+                            .body(std::borrow::Cow::Borrowed(&[][..]))
+                            .unwrap()
+                    }
+                };
+                wry::http::Response::builder()
+                    .header("Content-Type", "image/webp")
+                    .body(std::borrow::Cow::Borrowed(bytes))
+                    .unwrap()
             })
             .with_html(html())
             .build(&window)?;

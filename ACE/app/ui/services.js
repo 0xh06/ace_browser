@@ -205,7 +205,14 @@ function startServices(m) {
   changeLanguage();
 }
 setInterval(() => {
-  if (s?.battery && !capture) send("power");
+  if (
+    s &&
+    !capture &&
+    (s.oneBudget ||
+      s.performanceMode === "eco" ||
+      (s.battery && s.performanceMode !== "fast"))
+  )
+    send("power");
 }, 30000);
 setInterval(() => {
   if (!s?.oneLocal && s?.cloudAuto && windowIds[0] === windowId)
@@ -268,8 +275,9 @@ function processSummary(rows) {
   );
 }
 function adaptiveDelay(t) {
-  if (s.ultra) return 1;
   if (gameOn()) return 0.5;
+  if (s.performanceMode === "eco") return 1;
+  if (s.performanceMode === "fast") return Infinity;
   if (savingEnergy()) return 2;
   const base = Number(s.sleep_minutes);
   if (!s.adaptive || t.private) return base;

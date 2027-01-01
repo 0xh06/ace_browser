@@ -211,6 +211,12 @@ const messages = new Map(
     "Processus et performances|Processes and performance|العمليات والأداء\n" +
     "Données et confidentialité|Data and privacy|البيانات والخصوصية\n" +
     "Économie sur batterie|Battery saver|توفير البطارية\n" +
+    "Profil de performances|Performance profile|ملف الأداء\n" +
+    "Économie|Efficiency|توفير الطاقة\n" +
+    "Équilibré|Balanced|متوازن\n" +
+    "Performance|Performance|أداء عالٍ\n" +
+    "Libéré · rechargement au retour|Unloaded · reloads when selected|محرّر · يعاد تحميله عند العودة\n" +
+    "Économie allège l’accueil et suspend les pages après une minute. Sur Windows, les pages compatibles se rechargent au retour après 5 minutes de veille en Économie ou 30 en Équilibré. Performance les garde en mémoire. Épingle une page pour la préserver.|Efficiency simplifies Home and sleeps idle pages after one minute. On Windows, eligible tabs reload on return after 5 minutes asleep in Efficiency or 30 in Balanced. Performance keeps them in memory. Pin a tab to keep it loaded.|يبسّط وضع توفير الطاقة الصفحة الرئيسية ويعلّق الصفحات بعد دقيقة. في ويندوز يعاد تحميل الصفحات المؤهلة عند العودة بعد 5 دقائق من السكون في وضع التوفير أو 30 في الوضع المتوازن. يحتفظ وضع الأداء بها في الذاكرة. ثبّت علامة التبويب لإبقائها نشطة.\n" +
     "Veille adaptative|Adaptive sleep|السكون التكيفي\n" +
     "Nettoyer à la fermeture|Clear on exit|المسح عند الإغلاق\n" +
     "Vider le cache disque|Clear disk cache|مسح ذاكرة التخزين المؤقت\n" +
